@@ -5,7 +5,7 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-WorkingDirectory=%h/adaptive/authworks
+WorkingDirectory=/adaptive/authworks
 EnvironmentFile=%h/.config/authworks/authworks.env
 Environment=PATH=%h/.local/bin:%h/.bun/bin:/usr/local/bin:/usr/bin:/bin
 Environment=NODE_ENV=production
