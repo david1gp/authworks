@@ -247,7 +247,7 @@ test("every API client publishes its complete method set", () => {
   expect(Object.keys(mfa.mfaApiClientCreate(options))).toHaveLength(18)
   expect(Object.keys(passkeys.passkeyApiClientCreate(options))).toHaveLength(14)
   expect(Object.keys(machineUsers.machineUserApiClientCreate(options))).toHaveLength(23)
-  expect(Object.keys(projects.projectApiClientCreate(options))).toHaveLength(52)
+  expect(Object.keys(projects.projectApiClientCreate(options))).toHaveLength(53)
   expect(Object.keys(impersonation.impersonationApiClientCreate(options))).toHaveLength(3)
   expect(Object.keys(directory.directoryApiClientCreate(options))).toEqual([
     "directoryOrganizationUserList",

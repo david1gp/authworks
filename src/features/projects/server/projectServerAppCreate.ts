@@ -39,6 +39,7 @@ import { projectList } from "../actions/projectList.js"
 import { projectRoleCreate } from "../actions/projectRoleCreate.js"
 import { projectRoleDelete } from "../actions/projectRoleDelete.js"
 import { projectRoleList } from "../actions/projectRoleList.js"
+import { projectRoleListMany } from "../actions/projectRoleListMany.js"
 import { projectRoleUpdate } from "../actions/projectRoleUpdate.js"
 import { projectUpdate } from "../actions/projectUpdate.js"
 import { projectUserAssignmentCreate } from "../actions/projectUserAssignmentCreate.js"
@@ -55,6 +56,7 @@ import { projectGrantUpdateRequestSchema } from "../public/projectGrantUpdateReq
 import { projectLifecycleRequestSchema } from "../public/projectLifecycleRequestSchema.js"
 import { projectListQuerySchema } from "../public/projectListQuerySchema.js"
 import { projectRoleCreateRequestSchema } from "../public/projectRoleCreateRequestSchema.js"
+import { projectRoleListManyQuerySchema } from "../public/projectRoleListManyQuerySchema.js"
 import { projectRoleUpdateRequestSchema } from "../public/projectRoleUpdateRequestSchema.js"
 import { projectUpdateRequestSchema } from "../public/projectUpdateRequestSchema.js"
 import { projectUserAssignmentCreateRequestSchema } from "../public/projectUserAssignmentCreateRequestSchema.js"
@@ -163,6 +165,30 @@ function projectRoutesRegister(app: Hono<ProjectServerEnv>, prefix: string, auth
     )
   })
 
+  // Registered before `/projects/:projectId` so `roles` is not captured as a project id.
+  app.get(`${prefix}/projects/roles`, (context) => {
+    const authenticated = authenticate(context, authorizationPermissionDefinitions.projectRoleRead)
+    if (!authenticated.success) return projectErrorResponseCreate(context, authenticated)
+    const searchParams = new URL(context.req.url).searchParams
+    const query = listQueryFromSearchParams(searchParams)
+    if (!query.success) return projectErrorResponseCreate(context, query)
+    const projectIds = v.safeParse(projectRoleListManyQuerySchema, (searchParams.get("projectIds") ?? "").split(","))
+    if (!projectIds.success)
+      return projectErrorResponseCreate(context, {
+        errorMessage: "The project role list request is invalid.",
+        op: "projectRoleListMany",
+      })
+    return projectResultResponseCreate(
+      context,
+      projectRoleListMany({
+        context: authenticated.data,
+        database: projectDatabaseGet(app),
+        projectIds: projectIds.output,
+        query: query.data,
+        realmId: projectParamGet(context, "realmId"),
+      }),
+    )
+  })
   app.get(`${prefix}/projects/:projectId`, (context) => {
     const authenticated = authenticate(context, authorizationPermissionDefinitions.projectRead)
     if (!authenticated.success) return projectErrorResponseCreate(context, authenticated)

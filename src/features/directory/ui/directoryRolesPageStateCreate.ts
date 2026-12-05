@@ -4,6 +4,7 @@ import type { Result } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { ConfirmRequest } from "../../../ui/confirm/confirmStateCreate.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { OrganizationRole } from "../../organizations/public/organizationRoleSchema.js"
 import type { ProjectRoleCreateRequest } from "../../projects/public/projectRoleCreateRequestSchema.js"
 import type { ProjectRole } from "../../projects/public/projectRoleSchema.js"
@@ -55,6 +56,7 @@ export function directoryRolesPageStateCreate(options: {
     }
   }
 
+  const pageReload = productionPageReloadStateCreate()
   const fail = (failure: { readonly code?: string; readonly errorMessage: string; readonly statusCode?: number }) => {
     error.set(failure.errorMessage)
     if (failure.statusCode === 403 || failure.code?.endsWith(".forbidden")) return status.set("permission-denied")
@@ -62,34 +64,44 @@ export function directoryRolesPageStateCreate(options: {
     status.set("error")
   }
 
+  // Silent loads (cache restore or explicit reload of shown content) keep the current content visible and only
+  // dim it; a first load for an organization without shown content shows the full loading state.
   const load = async (silent: boolean) => {
-    if (!silent) {
+    const attempt = pageReload.start(organizationId(), silent || status.get() === "ready")
+    if (!silent && !attempt.keepContent) {
       status.set("loading")
       error.set(undefined)
     }
     notice.set(undefined)
+    try {
+      await loadContent(attempt)
+    } finally {
+      attempt.finish(status.get() === "ready")
+    }
+  }
+
+  const loadContent = async (attempt: { readonly isCurrent: () => boolean }) => {
     const [summaryResult, roleResult, projectResult] = await Promise.all([
       options.adapter.userSummary(),
       options.adapter.organizationRoleList(),
       options.adapter.projectList(),
     ])
+    if (!attempt.isCurrent()) return
     if (!summaryResult.success) return fail(summaryResult)
     if (!roleResult.success) return fail(roleResult)
     if (!projectResult.success) return fail(projectResult)
-    const roleLists = await Promise.all(
-      projectResult.data.map(async (project) => options.adapter.projectRoleList(project.id)),
-    )
-    const failed = roleLists.find((result): result is Extract<typeof result, { success: false }> => !result.success)
-    if (failed !== undefined) return fail(failed)
-    const loaded: DirectoryRolesProjectEntry[] = []
-    for (const [index, project] of projectResult.data.entries()) {
-      const roleList = roleLists[index]
-      if (roleList === undefined || !roleList.success) {
-        if (roleList !== undefined && !roleList.success) return fail(roleList)
-        continue
-      }
-      loaded.push({ owned: project.organizationId === organizationId(), project, roles: roleList.data })
-    }
+    const roleLists =
+      projectResult.data.length === 0
+        ? { success: true as const, data: [] }
+        : await options.adapter.projectRoleListMany(projectResult.data.map((project) => project.id))
+    if (!attempt.isCurrent()) return
+    if (!roleLists.success) return fail(roleLists)
+    const rolesByProject = new Map(roleLists.data.map((list) => [list.projectId, list.items]))
+    const loaded: DirectoryRolesProjectEntry[] = projectResult.data.map((project) => ({
+      owned: project.organizationId === organizationId(),
+      project,
+      roles: rolesByProject.get(project.id) ?? [],
+    }))
     summary.set(summaryResult.data)
     organizationRoles.set([...roleResult.data])
     const snapshot: DirectoryRolesCache = {
@@ -140,6 +152,7 @@ export function directoryRolesPageStateCreate(options: {
           organizationRoles.set(cached.organizationRoles)
           entries.set(cached.entries)
           status.set(cached.entries.length === 0 ? "empty" : "ready")
+          pageReload.show(organizationId())
           void load(true)
           return
         }
@@ -158,6 +171,7 @@ export function directoryRolesPageStateCreate(options: {
     organizationRoles: organizationRoles.get,
     pendingId: pendingId.get,
     reload: () => void load(status.get() === "ready"),
+    reloading: pageReload.reloading,
     roleCreate: async (projectId: string, input: ProjectRoleCreateRequest) => {
       const created = await mutate("role:create", () => options.adapter.projectRoleCreate(projectId, input))
       if (created === undefined) return false

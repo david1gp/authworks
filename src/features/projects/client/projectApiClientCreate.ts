@@ -67,6 +67,11 @@ import {
   type ProjectRoleDeleteResponse,
   projectRoleDeleteResponseSchema,
 } from "../public/projectRoleDeleteResponseSchema.js"
+import { projectRoleListManyQuerySchema } from "../public/projectRoleListManyQuerySchema.js"
+import {
+  type ProjectRoleListManyResponse,
+  projectRoleListManyResponseSchema,
+} from "../public/projectRoleListManyResponseSchema.js"
 import { type ProjectRoleListResponse, projectRoleListResponseSchema } from "../public/projectRoleListResponseSchema.js"
 import { type ProjectRoleResponse, projectRoleResponseSchema } from "../public/projectRoleResponseSchema.js"
 import {
@@ -449,6 +454,28 @@ export function projectApiClientCreate(options: ProjectApiClientCreateOptions) {
         projectListPath(`${projectTenantPath(realmId, projectId)}/roles`, query),
         { method: "GET" },
         projectRoleListResponseSchema,
+      )
+    },
+    projectTenantRoleListMany(
+      realmId: string,
+      projectIds: readonly string[],
+      query?: ListQuery,
+    ): Promise<Result<ProjectRoleListManyResponse>> {
+      const parsed = v.safeParse(projectRoleListManyQuerySchema, [...projectIds])
+      if (!parsed.success)
+        return Promise.resolve(
+          resultErrorCodedCreate(
+            "projectApiClientTenantRoleListMany",
+            "The project role list request is invalid.",
+            "projects.invalid",
+          ),
+        )
+      const search = new URLSearchParams({ projectIds: parsed.output.join(",") })
+      if (query?.pageSize !== undefined) search.set("pageSize", String(query.pageSize))
+      return browserRequest(
+        `${projectTenantPath(realmId)}/roles?${search.toString()}`,
+        { method: "GET" },
+        projectRoleListManyResponseSchema,
       )
     },
     projectTenantRoleUpdate(

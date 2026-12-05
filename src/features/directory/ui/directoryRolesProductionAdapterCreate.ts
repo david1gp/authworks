@@ -73,8 +73,8 @@ export function directoryRolesProductionAdapterCreate(options: {
         if (!result.success) return result
         return resultCreate({ deleted: true as const })
       }, "directoryRolesProductionRoleDelete"),
-    projectRoleList: async (projectId) => {
-      const result = await readClients().projects.projectTenantRoleList(realm(), projectId, { pageSize })
+    projectRoleListMany: async (projectIds) => {
+      const result = await readClients().projects.projectTenantRoleListMany(realm(), projectIds, { pageSize })
       if (!result.success) return result
       return resultCreate(result.data.items)
     },

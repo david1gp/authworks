@@ -21,6 +21,7 @@ import { AuthenticatedSelect } from "../../../ui/authenticated/AuthenticatedSele
 import { AuthenticatedSkeleton } from "../../../ui/authenticated/AuthenticatedSkeleton.js"
 import { authenticatedTableClasses } from "../../../ui/authenticated/authenticatedTableClasses.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ProductionReloadRegion } from "../../../ui/production/ProductionReloadRegion.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
 import { directoryRoleIconGet } from "./directoryRoleIconGet.js"
 import type { DirectoryRolesProjectEntry } from "./directoryRolesAdapter.js"
@@ -180,142 +181,150 @@ export function DirectoryRolesView(props: { readonly state: DirectoryRolesViewSt
             />
           }
         >
-          <AuthenticatedSection
-            label={messageTranslate("admin.roles.organizationRoles.title")}
-            title={messageTranslate("admin.roles.organizationRoles.title")}
-          >
-            <div class="divide-y divide-line-subtle">
-              <For each={page().organizationRoles()}>
-                {(role) => (
-                  <a
-                    aria-label={`${role.name} · ${directoryRolesMemberCountLabel(page().memberCount(role.id) ?? 0)}`}
-                    class="flex min-w-0 items-center gap-3 px-4 py-2 text-[13px] hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-accent"
-                    href={state.usersHref(role.id)}
-                  >
-                    <Icon aria-hidden="true" class="size-4 shrink-0 text-accent" path={directoryRoleIconGet(role.id)} />
-                    <span class="font-medium">{role.name}</span>
-                    <span class="text-xs text-muted-foreground">
-                      {directoryRolesMemberCountLabel(page().memberCount(role.id) ?? 0)}
-                    </span>
-                    <span class="ml-auto hidden truncate text-xs text-muted-foreground sm:block">
-                      {messageTranslate(`admin.roles.orgRole.${role.id}.description`)}
-                    </span>
-                  </a>
-                )}
-              </For>
-            </div>
-          </AuthenticatedSection>
-
-          <Show
-            when={page().entries().length > 0}
-            fallback={
-              <AuthenticatedSection
-                label={messageTranslate("admin.roles.projects.title")}
-                title={messageTranslate("admin.roles.projects.title")}
-              >
-                <div class="px-5 py-4">
-                  <ProductionStatePanel
-                    detail={messageTranslate("admin.roles.empty.description")}
-                    state="empty"
-                    title={messageTranslate("admin.roles.empty.title")}
-                  />
-                  <div class="mt-3 flex justify-center">
+          <ProductionReloadRegion reloading={page().reloading()}>
+            <AuthenticatedSection
+              label={messageTranslate("admin.roles.organizationRoles.title")}
+              title={messageTranslate("admin.roles.organizationRoles.title")}
+            >
+              <div class="divide-y divide-line-subtle">
+                <For each={page().organizationRoles()}>
+                  {(role) => (
                     <a
-                      class="inline-flex items-center gap-1.5 rounded-control border border-line bg-surface px-3.5 py-2 text-sm font-medium hover:border-line-strong"
-                      href={state.projectsHref()}
+                      aria-label={`${role.name} · ${directoryRolesMemberCountLabel(page().memberCount(role.id) ?? 0)}`}
+                      class="flex min-w-0 items-center gap-3 px-4 py-2 text-[13px] hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-accent"
+                      href={state.usersHref(role.id)}
                     >
-                      <Icon aria-hidden="true" class="size-4" path={mdiArrowRight} />
-                      {messageTranslate("admin.roles.empty.createProjects")}
+                      <Icon
+                        aria-hidden="true"
+                        class="size-4 shrink-0 text-accent"
+                        path={directoryRoleIconGet(role.id)}
+                      />
+                      <span class="font-medium">{role.name}</span>
+                      <span class="text-xs text-muted-foreground">
+                        {directoryRolesMemberCountLabel(page().memberCount(role.id) ?? 0)}
+                      </span>
+                      <span class="ml-auto hidden truncate text-xs text-muted-foreground sm:block">
+                        {messageTranslate(`admin.roles.orgRole.${role.id}.description`)}
+                      </span>
                     </a>
-                  </div>
-                </div>
-              </AuthenticatedSection>
-            }
-          >
-            <For each={page().entries()}>{(entry) => projectGroup(entry)}</For>
-          </Show>
+                  )}
+                </For>
+              </div>
+            </AuthenticatedSection>
 
-          <AuthenticatedDialog
-            description={messageTranslate(
-              state.isEditing() ? "admin.roles.dialog.editDescription" : "admin.roles.dialog.newDescription",
-            )}
-            onOpenChange={(open) => {
-              if (!open) state.dialogClose()
-            }}
-            open={state.dialogOpen()}
-            title={messageTranslate(state.isEditing() ? "admin.roles.dialog.editTitle" : "admin.roles.dialog.newTitle")}
-          >
-            <form class="grid gap-4" onSubmit={(event) => void state.dialogSubmit(event)}>
-              <Show when={!state.isEditing() && state.dialogEntry() === undefined}>
+            <Show
+              when={page().entries().length > 0}
+              fallback={
+                <AuthenticatedSection
+                  label={messageTranslate("admin.roles.projects.title")}
+                  title={messageTranslate("admin.roles.projects.title")}
+                >
+                  <div class="px-5 py-4">
+                    <ProductionStatePanel
+                      detail={messageTranslate("admin.roles.empty.description")}
+                      state="empty"
+                      title={messageTranslate("admin.roles.empty.title")}
+                    />
+                    <div class="mt-3 flex justify-center">
+                      <a
+                        class="inline-flex items-center gap-1.5 rounded-control border border-line bg-surface px-3.5 py-2 text-sm font-medium hover:border-line-strong"
+                        href={state.projectsHref()}
+                      >
+                        <Icon aria-hidden="true" class="size-4" path={mdiArrowRight} />
+                        {messageTranslate("admin.roles.empty.createProjects")}
+                      </a>
+                    </div>
+                  </div>
+                </AuthenticatedSection>
+              }
+            >
+              <For each={page().entries()}>{(entry) => projectGroup(entry)}</For>
+            </Show>
+
+            <AuthenticatedDialog
+              description={messageTranslate(
+                state.isEditing() ? "admin.roles.dialog.editDescription" : "admin.roles.dialog.newDescription",
+              )}
+              onOpenChange={(open) => {
+                if (!open) state.dialogClose()
+              }}
+              open={state.dialogOpen()}
+              title={messageTranslate(
+                state.isEditing() ? "admin.roles.dialog.editTitle" : "admin.roles.dialog.newTitle",
+              )}
+            >
+              <form class="grid gap-4" onSubmit={(event) => void state.dialogSubmit(event)}>
+                <Show when={!state.isEditing() && state.dialogEntry() === undefined}>
+                  <div class="grid gap-1.5">
+                    <Label class="text-[0.8125rem] font-medium" for="role-project">
+                      {messageTranslate("admin.roles.dialog.project")}
+                    </Label>
+                    <AuthenticatedSelect
+                      getOptions={() =>
+                        page()
+                          .entries()
+                          .map((entry) => entry.project.id)
+                      }
+                      id="role-project"
+                      valueSignal={state.projectId}
+                      valueText={(id) => page().entry(id)?.project.name ?? id}
+                    />
+                  </div>
+                </Show>
                 <div class="grid gap-1.5">
-                  <Label class="text-[0.8125rem] font-medium" for="role-project">
-                    {messageTranslate("admin.roles.dialog.project")}
+                  <Label class="text-[0.8125rem] font-medium" for="role-display-name">
+                    {messageTranslate("admin.roles.dialog.displayName")}
                   </Label>
-                  <AuthenticatedSelect
-                    getOptions={() =>
-                      page()
-                        .entries()
-                        .map((entry) => entry.project.id)
-                    }
-                    id="role-project"
-                    valueSignal={state.projectId}
-                    valueText={(id) => page().entry(id)?.project.name ?? id}
+                  <AuthenticatedInput
+                    id="role-display-name"
+                    onInput={(event) => state.displayNameInput(event.currentTarget.value)}
+                    value={state.displayName.get()}
                   />
                 </div>
-              </Show>
-              <div class="grid gap-1.5">
-                <Label class="text-[0.8125rem] font-medium" for="role-display-name">
-                  {messageTranslate("admin.roles.dialog.displayName")}
-                </Label>
-                <AuthenticatedInput
-                  id="role-display-name"
-                  onInput={(event) => state.displayNameInput(event.currentTarget.value)}
-                  value={state.displayName.get()}
-                />
-              </div>
-              <div class="grid gap-1.5">
-                <Label class="text-[0.8125rem] font-medium" for="role-key">
-                  {messageTranslate("admin.roles.dialog.key")}
-                </Label>
-                <AuthenticatedInput
-                  aria-describedby="role-key-hint"
-                  disabled={state.isEditing()}
-                  id="role-key"
-                  onInput={(event) => {
-                    state.keyTouched.set(true)
-                    state.key.set(event.currentTarget.value)
-                  }}
-                  value={state.key.get()}
-                />
-                <p class="text-xs text-muted-foreground" id="role-key-hint">
-                  {messageTranslate("admin.roles.dialog.keyHint")}
-                </p>
-              </div>
-              <div class="grid gap-1.5">
-                <Label class="text-[0.8125rem] font-medium" for="role-group">
-                  {messageTranslate("admin.roles.dialog.group")}
-                </Label>
-                <AuthenticatedInput
-                  id="role-group"
-                  onInput={(event) => state.group.set(event.currentTarget.value)}
-                  value={state.group.get()}
-                />
-              </div>
-              <Show when={state.formError()}>
-                {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
-              </Show>
-              <div class="flex justify-end gap-2">
-                <AuthenticatedButton
-                  disabled={page().pendingId() !== undefined}
-                  icon={mdiContentSave}
-                  type="submit"
-                  variant="filledBlue"
-                >
-                  {messageTranslate("common.save")}
-                </AuthenticatedButton>
-              </div>
-            </form>
-          </AuthenticatedDialog>
+                <div class="grid gap-1.5">
+                  <Label class="text-[0.8125rem] font-medium" for="role-key">
+                    {messageTranslate("admin.roles.dialog.key")}
+                  </Label>
+                  <AuthenticatedInput
+                    aria-describedby="role-key-hint"
+                    disabled={state.isEditing()}
+                    id="role-key"
+                    onInput={(event) => {
+                      state.keyTouched.set(true)
+                      state.key.set(event.currentTarget.value)
+                    }}
+                    value={state.key.get()}
+                  />
+                  <p class="text-xs text-muted-foreground" id="role-key-hint">
+                    {messageTranslate("admin.roles.dialog.keyHint")}
+                  </p>
+                </div>
+                <div class="grid gap-1.5">
+                  <Label class="text-[0.8125rem] font-medium" for="role-group">
+                    {messageTranslate("admin.roles.dialog.group")}
+                  </Label>
+                  <AuthenticatedInput
+                    id="role-group"
+                    onInput={(event) => state.group.set(event.currentTarget.value)}
+                    value={state.group.get()}
+                  />
+                </div>
+                <Show when={state.formError()}>
+                  {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
+                </Show>
+                <div class="flex justify-end gap-2">
+                  <AuthenticatedButton
+                    disabled={page().pendingId() !== undefined}
+                    icon={mdiContentSave}
+                    type="submit"
+                    variant="filledBlue"
+                  >
+                    {messageTranslate("common.save")}
+                  </AuthenticatedButton>
+                </div>
+              </form>
+            </AuthenticatedDialog>
+          </ProductionReloadRegion>
         </Show>
       </Show>
     </AuthenticatedPageBody>

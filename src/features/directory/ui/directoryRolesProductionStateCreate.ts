@@ -1,5 +1,6 @@
 import { useLocation } from "@solidjs/router"
 import { confirmStateCreate } from "../../../ui/confirm/confirmStateCreate.js"
+import { productionApiFetch } from "../../../ui/production/productionApiFetch.js"
 import { productionOrganizationBasePathGet } from "../../../ui/production/productionOrganizationBasePathGet.js"
 import { productionSessionContextGet } from "../../../ui/production/productionSessionContextGet.js"
 import { directoryRolesPageStateCreate } from "./directoryRolesPageStateCreate.js"
@@ -33,6 +34,7 @@ export function directoryRolesProductionStateCreate() {
   const confirmState = confirmStateCreate()
   const adapter = directoryRolesProductionAdapterCreate({
     baseUrl: window.location.origin,
+    fetch: productionApiFetch,
     organizationId,
     realmId,
   })

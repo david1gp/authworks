@@ -136,8 +136,15 @@ export function directoryRolesDemoAdapterCreate(fixtureState: () => DemoFixtureS
         if (index >= 0) roles.splice(index, 1)
         return resultCreate({ deleted: true } as const)
       }),
-    projectRoleList: (projectId) =>
-      gate(() => resultCreate(fixtureState() === "empty" ? [] : roles.filter((role) => role.projectId === projectId))),
+    projectRoleListMany: (projectIds) =>
+      gate(() =>
+        resultCreate(
+          projectIds.map((projectId) => ({
+            items: fixtureState() === "empty" ? [] : roles.filter((role) => role.projectId === projectId),
+            projectId,
+          })),
+        ),
+      ),
     projectRoleUpdate: (_projectId, roleId, input) =>
       gate(() => {
         const index = roles.findIndex((role) => role.id === roleId)
