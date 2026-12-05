@@ -1,6 +1,7 @@
 import { render } from "@solidjs/web"
 import { languageInitialize } from "./i18n/model/languageInitialize.js"
 import { productionApplicationContextsCreate } from "./production/productionApplicationContextsCreate.js"
+import { productionApiFetchVisibilityClearInstall } from "./production/productionApiFetchVisibilityClearInstall.js"
 import { productionFetchMutationResetInstall } from "./production/productionFetchMutationResetInstall.js"
 import { productionShellContextDefault } from "./production/productionShellContextDefault.js"
 import { UiRouter } from "./UiRouter.js"
@@ -10,6 +11,7 @@ const root = document.getElementById("app")
 
 if (root) {
   productionFetchMutationResetInstall(window)
+  productionApiFetchVisibilityClearInstall(document)
   const contexts =
     window.location.pathname === "/" || window.location.pathname.startsWith("/demo")
       ? Promise.resolve(productionShellContextDefault)

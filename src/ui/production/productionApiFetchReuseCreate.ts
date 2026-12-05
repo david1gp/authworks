@@ -1,22 +1,30 @@
 export type ProductionApiFetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>
 
-/** Paths whose GET responses must never be shared: CSRF tokens, OAuth flows and sign-out. */
+/** GETs never shared or reused: OAuth flows. Matched per path segment. */
 const reuseBypassSegments = ["oauth2"]
+/** GETs never shared or reused: CSRF and sign-out. */
 const reuseBypassPathSuffixes = ["/sessions/csrf", "/sessions/logout"]
+/**
+ * Session-state and event GETs (`/sessions/current`, `/me`, `/me/**`, `/events`) may share an identical request that is
+ * still in flight, so concurrent duplicates collapse, but a settled response is never kept for a later read.
+ */
+const inFlightOnlySegments = ["sessions", "me", "events"]
 
 /** Upper bound on retained settled responses; the oldest insertion is evicted first. */
-const maxSettledEntries = 50
+const maxSettledEntries = 100
 
 /**
  * Creates a browser fetch that shares identical GET requests within one page load.
  *
  * - Identical GETs (same URL, credentials, cache mode and headers) share one in-flight request.
- * - A successful response may be reused for `windowMs` after it settles, so immediate sequential duplicates
- *   from the bootstrap and page states collapse into one request.
+ * - A successful response may be reused for `ttlForPath(pathname)` after it settles (default `windowMs`), so
+ *   immediate sequential duplicates from the bootstrap and page states collapse into one request, and slow-changing
+ *   lookups can stay reusable across client navigation.
+ * - Session-state and event GETs share only while in flight and are never kept after settling.
  * - Every consumer receives its own clone, because a Response body can be read only once.
  * - Any non-GET request clears the whole map, before and after it runs, so a mutation is never masked by a
  *   stale read.
- * - Failures are never kept, `cache: "no-store"` requests and CSRF, OAuth and sign-out paths always bypass.
+ * - Failures are never kept. `cache: "no-store"` requests and OAuth, CSRF and sign-out paths always bypass.
  * - Expired settled responses are pruned on every GET, and the settled map holds at most `maxSettledEntries`.
  *
  * This lives in the production UI only. The published client libraries keep their plain `fetch` behavior.
@@ -24,6 +32,7 @@ const maxSettledEntries = 50
 export function productionApiFetchReuseCreate(options: {
   readonly baseFetch: ProductionApiFetch
   readonly now: () => number
+  readonly ttlForPath?: (pathname: string) => number
   readonly windowMs: number
 }): {
   readonly clear: () => void
@@ -54,6 +63,7 @@ export function productionApiFetchReuseCreate(options: {
 
     const url = new URL(String(input))
     if (isBypassPath(url.pathname)) return options.baseFetch(input, init)
+    const inFlightOnly = isInFlightOnlyPath(url.pathname)
 
     const key = requestKeyCreate(url, init)
     const now = options.now()
@@ -76,7 +86,7 @@ export function productionApiFetchReuseCreate(options: {
       throw error
     }
     if (inFlight.get(key) === pending) inFlight.delete(key)
-    if (response.ok && startedGeneration === generation) settledStore(key, response)
+    if (response.ok && !inFlightOnly && startedGeneration === generation) settledStore(key, response, url.pathname)
     return response.clone()
   }
 
@@ -84,9 +94,10 @@ export function productionApiFetchReuseCreate(options: {
     for (const [key, entry] of settled) if (entry.expiresAt <= now) settled.delete(key)
   }
 
-  function settledStore(key: string, response: Response): void {
+  function settledStore(key: string, response: Response, pathname: string): void {
+    const ttl = options.ttlForPath === undefined ? options.windowMs : options.ttlForPath(pathname)
     settled.delete(key)
-    settled.set(key, { expiresAt: options.now() + options.windowMs, response })
+    settled.set(key, { expiresAt: options.now() + ttl, response })
     const oldest = settled.keys().next()
     if (settled.size > maxSettledEntries && oldest.done !== true) settled.delete(oldest.value)
   }
@@ -103,6 +114,10 @@ function isBypassPath(pathname: string): boolean {
     pathname.split("/").some((segment) => reuseBypassSegments.includes(segment)) ||
     reuseBypassPathSuffixes.some((suffix) => pathname.endsWith(suffix))
   )
+}
+
+function isInFlightOnlyPath(pathname: string): boolean {
+  return pathname.split("/").some((segment) => inFlightOnlySegments.includes(segment))
 }
 
 function requestKeyCreate(url: URL, init: RequestInit | undefined): string {

@@ -1,10 +1,15 @@
 import { describe, expect, test } from "bun:test"
+import { productionApiFetchLookupTtlGet } from "./productionApiFetchLookupTtlGet.js"
 import { productionApiFetchReuseCreate } from "./productionApiFetchReuseCreate.js"
 
 const windowMs = 2000
-const url = "https://login.example/realms/r1/sessions/current"
+const url = "https://login.example/realms/r1/users/u1"
+const lookupUrl = "https://login.example/realms/r1/projects?pageSize=100"
 
-function setup(responder?: (call: number) => Response | Promise<Response>) {
+function setup(
+  responder?: (call: number) => Response | Promise<Response>,
+  options: { readonly ttlForPath?: (pathname: string) => number } = {},
+) {
   const calls: { readonly init: RequestInit | undefined; readonly input: string | URL | Request }[] = []
   let clock = 0
   const reuse = productionApiFetchReuseCreate({
@@ -13,6 +18,7 @@ function setup(responder?: (call: number) => Response | Promise<Response>) {
       return responder ? responder(calls.length) : Response.json({ call: calls.length })
     },
     now: () => clock,
+    ttlForPath: options.ttlForPath,
     windowMs,
   })
   return {
@@ -87,17 +93,44 @@ describe("productionApiFetchReuseCreate", () => {
     expect(calls).toHaveLength(2)
   })
 
-  test("CSRF, OAuth and sign-out paths are never shared", async () => {
+  test("CSRF, OAuth and sign-out paths are never shared or reused", async () => {
     const { calls, fetch } = setup()
-    for (const path of [
+    const paths = [
       "https://login.example/realms/r1/sessions/csrf",
       "https://login.example/oauth2/token",
       "https://login.example/realms/r1/sessions/logout",
-    ]) {
+    ]
+    for (const path of paths) {
       await fetch(path, { credentials: "include" })
       await fetch(path, { credentials: "include" })
     }
-    expect(calls).toHaveLength(6)
+    expect(calls).toHaveLength(paths.length * 2)
+  })
+
+  test("concurrent session-state GETs share one in-flight request", async () => {
+    let release: (response: Response) => void = () => undefined
+    const { calls, fetch } = setup(() => new Promise<Response>((resolve) => (release = resolve)))
+    const sessionUrl = "https://login.example/realms/r1/sessions/current"
+    const first = fetch(sessionUrl, { credentials: "include" })
+    const second = fetch(sessionUrl, { credentials: "include" })
+    release(Response.json({ session: 1 }))
+    expect(await (await first).json()).toEqual({ session: 1 })
+    expect(await (await second).json()).toEqual({ session: 1 })
+    expect(calls).toHaveLength(1)
+  })
+
+  test("sequential session-state GETs are never reused after settling", async () => {
+    const { calls, fetch } = setup()
+    for (const path of [
+      "https://login.example/realms/r1/sessions/current",
+      "https://login.example/realms/r1/me",
+      "https://login.example/realms/r1/me/organizations",
+      "https://login.example/realms/r1/events",
+    ]) {
+      await (await fetch(path, { credentials: "include" })).json()
+      await (await fetch(path, { credentials: "include" })).json()
+    }
+    expect(calls).toHaveLength(8)
   })
 
   test("failed responses are not kept for later reads", async () => {
@@ -142,10 +175,10 @@ describe("productionApiFetchReuseCreate", () => {
     expect(settledSize()).toBe(1)
   })
 
-  test("settled responses are capped, evicting the oldest first", async () => {
+  test("settled responses are capped at 100, evicting the oldest first", async () => {
     const { fetch, settledSize } = setup()
-    for (let page = 0; page < 60; page++) await (await fetch(`${url}?page=${page}`, { credentials: "include" })).json()
-    expect(settledSize()).toBe(50)
+    for (let page = 0; page < 110; page++) await (await fetch(`${url}?page=${page}`, { credentials: "include" })).json()
+    expect(settledSize()).toBe(100)
   })
 
   test("explicit clear drops reusable responses", async () => {
@@ -154,5 +187,35 @@ describe("productionApiFetchReuseCreate", () => {
     clear()
     await (await fetch(url, { credentials: "include" })).json()
     expect(calls).toHaveLength(2)
+  })
+
+  test("a lookup path is reused after 30 s and refetched after 61 s", async () => {
+    const { calls, fetch, advance } = setup(undefined, { ttlForPath: productionApiFetchLookupTtlGet })
+    await (await fetch(lookupUrl, { credentials: "include" })).json()
+    advance(30_000)
+    expect(await (await fetch(lookupUrl, { credentials: "include" })).json()).toEqual({ call: 1 })
+    advance(31_000)
+    expect(await (await fetch(lookupUrl, { credentials: "include" })).json()).toEqual({ call: 2 })
+    expect(calls).toHaveLength(2)
+  })
+
+  test("a non-lookup path is reused only within the 2 s window", async () => {
+    const { calls, fetch, advance } = setup(undefined, { ttlForPath: productionApiFetchLookupTtlGet })
+    await (await fetch(url, { credentials: "include" })).json()
+    advance(1_999)
+    await (await fetch(url, { credentials: "include" })).json()
+    expect(calls).toHaveLength(1)
+    advance(1)
+    await (await fetch(url, { credentials: "include" })).json()
+    expect(calls).toHaveLength(2)
+  })
+
+  test("a mutation clears lookup entries that would otherwise live for 60 s", async () => {
+    const { calls, fetch, advance } = setup(undefined, { ttlForPath: productionApiFetchLookupTtlGet })
+    await (await fetch(lookupUrl, { credentials: "include" })).json()
+    advance(5_000)
+    await fetch("https://login.example/realms/r1/projects", { body: "{}", credentials: "include", method: "POST" })
+    expect(await (await fetch(lookupUrl, { credentials: "include" })).json()).toEqual({ call: 3 })
+    expect(calls).toHaveLength(3)
   })
 })

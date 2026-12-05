@@ -18,7 +18,7 @@ test("a mutation through any client drops reused production GETs", async () => {
   }) as typeof fetch
   productionFetchMutationResetInstall(globalThis)
 
-  const url = "https://login.example.test/realms/realm-1/me/organizations"
+  const url = "https://login.example.test/realms/realm-1/organizations/org-1/teams"
   await productionApiFetch(url)
   await productionApiFetch(url)
   expect(reads).toBe(1)

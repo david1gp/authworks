@@ -1,5 +1,6 @@
 import { useLocation } from "@solidjs/router"
 import { confirmStateCreate } from "../../../ui/confirm/confirmStateCreate.js"
+import { productionApiFetch } from "../../../ui/production/productionApiFetch.js"
 import { productionOrganizationBasePathGet } from "../../../ui/production/productionOrganizationBasePathGet.js"
 import { productionSessionContextGet } from "../../../ui/production/productionSessionContextGet.js"
 import { organizationAdminApiCreate } from "./organizationAdminApiCreate.js"
@@ -36,7 +37,7 @@ export function organizationAdminProductionStateCreate(options: {
       organizations: session.organizations,
       pathname: location.pathname,
     })
-  const adapter = organizationAdminApiCreate({ baseUrl: window.location.origin, realmId })
+  const adapter = organizationAdminApiCreate({ baseUrl: window.location.origin, fetch: productionApiFetch, realmId })
   // Destructive prompts are rendered in-app, so they are translated and always cancelable.
   const confirmState = confirmStateCreate()
   const page = organizationAdminPageStateCreate({

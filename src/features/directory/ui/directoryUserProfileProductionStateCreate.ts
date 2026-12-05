@@ -1,5 +1,6 @@
 import { useLocation, useNavigate, useParams } from "@solidjs/router"
 import { confirmStateCreate } from "../../../ui/confirm/confirmStateCreate.js"
+import { productionApiFetch } from "../../../ui/production/productionApiFetch.js"
 import { productionOrganizationBasePathGet } from "../../../ui/production/productionOrganizationBasePathGet.js"
 import { productionSessionContextGet } from "../../../ui/production/productionSessionContextGet.js"
 import type { DirectoryUserProfileAdapter } from "./directoryUserProfileAdapter.js"
@@ -39,6 +40,7 @@ export function directoryUserProfileProductionStateCreate(options: { readonly us
   }
   const adapter: DirectoryUserProfileAdapter = directoryUserProfileProductionAdapterCreate({
     baseUrl: typeof window === "undefined" ? "http://localhost" : window.location.origin,
+    fetch: productionApiFetch,
     organizationId,
     realmId,
   })
