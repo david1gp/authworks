@@ -1,4 +1,7 @@
 import { expect, test } from "bun:test"
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { Hono } from "hono"
 import * as v from "valibot"
 import { resultErrorCodedCreate } from "../../src/platform/errors/resultErrorCodedCreate.js"
@@ -7,6 +10,7 @@ import { httpApiClientRequest } from "../../src/platform/http/httpApiClientReque
 import { httpDiagnosticPathCreate } from "../../src/platform/http/httpDiagnosticPathCreate.js"
 import { httpResultResponseCreate } from "../../src/platform/http/httpResultResponseCreate.js"
 import { httpServerDiagnosticsMiddlewareCreate } from "../../src/platform/http/httpServerDiagnosticsMiddlewareCreate.js"
+import { uiStaticServerAppCreate } from "../../src/platform/http/uiStaticServerAppCreate.js"
 
 const responseSchema = v.object({ value: v.string() })
 
@@ -211,4 +215,31 @@ test("path diagnostics redact dynamic values by route position even when they ma
   expect(httpDiagnosticPathCreate("https://identity.example.test/realms/realm-one/me/refresh-tokens")).toBe(
     "/realms/[redacted]/me/refresh-tokens",
   )
+})
+
+test("successful static asset requests are not logged while failing ones are", async () => {
+  const diagnostics: unknown[] = []
+  const uiDirectory = await mkdtemp(join(tmpdir(), "authworks-ui-"))
+  try {
+    await writeFile(join(uiDirectory, "index.html"), "<html></html>")
+    await mkdir(join(uiDirectory, "assets"))
+    await writeFile(join(uiDirectory, "assets", "app.js"), "console.log(1)")
+    const app = new Hono()
+    app.use("*", httpServerDiagnosticsMiddlewareCreate({ log: (diagnostic) => diagnostics.push(diagnostic) }))
+    app.route("/", uiStaticServerAppCreate({ uiDirectory }))
+
+    expect((await app.request("https://identity.example.test/assets/app.js")).status).toBe(200)
+    expect((await app.request("https://identity.example.test/favicon.ico")).status).toBe(404)
+    expect(diagnostics).toEqual([
+      {
+        event: "authworks.http.error",
+        method: "GET",
+        path: "/[redacted]",
+        requestId: expect.any(String),
+        status: 404,
+      },
+    ])
+  } finally {
+    await rm(uiDirectory, { force: true, recursive: true })
+  }
 })

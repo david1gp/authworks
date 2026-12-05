@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs"
 import { extname, isAbsolute, join, relative, resolve } from "node:path"
 import { Hono } from "hono"
+import { httpDiagnosticSkipVariable } from "./httpDiagnosticSkipVariable.js"
 
 type UiStaticServerAppCreateOptions = {
   readonly production?: boolean
@@ -33,7 +34,7 @@ const uiContentTypes: Readonly<Record<string, string>> = {
 }
 
 export function uiStaticServerAppCreate(options: UiStaticServerAppCreateOptions = {}) {
-  const app = new Hono()
+  const app = new Hono<{ Variables: { [httpDiagnosticSkipVariable]: boolean } }>()
   const uiDirectory = options.uiDirectory ?? uiDirectoryResolve()
 
   app.get("*", async (context) => {
@@ -48,7 +49,11 @@ export function uiStaticServerAppCreate(options: UiStaticServerAppCreateOptions 
       })
     }
     const staticFile = await uiStaticFileResponseCreate(uiDirectory, pathname, uiStaticCacheControlResolve(pathname))
-    if (staticFile !== null) return staticFile
+    if (staticFile !== null) {
+      // Successful static file hits are not logged by the HTTP diagnostics middleware.
+      context.set(httpDiagnosticSkipVariable, true)
+      return staticFile
+    }
     if (!uiBrowserPathIsKnown(pathname)) return context.notFound()
     return (await uiStaticFileResponseCreate(uiDirectory, "/index.html", uiIndexCacheControl)) ?? context.notFound()
   })

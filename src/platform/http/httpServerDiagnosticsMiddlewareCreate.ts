@@ -1,5 +1,6 @@
 import type { MiddlewareHandler } from "hono"
 import { httpDiagnosticPathCreate } from "./httpDiagnosticPathCreate.js"
+import { httpDiagnosticSkipVariable } from "./httpDiagnosticSkipVariable.js"
 
 type HttpServerDiagnostic = {
   readonly event: "authworks.http.error" | "authworks.http.request"
@@ -38,6 +39,7 @@ export function httpServerDiagnosticsMiddlewareCreate(
     }
 
     const status = context.res.status
+    if (status < 400 && context.get(httpDiagnosticSkipVariable) === true) return
     log(
       httpServerDiagnosticCreate({
         context,
