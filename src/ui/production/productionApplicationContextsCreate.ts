@@ -16,6 +16,7 @@ import { organizationBrandingIconUrlSelect } from "./organizationBrandingIconUrl
 import type { ProductionApiContextValue } from "./productionApiContextValue.js"
 import { productionApiFetch } from "./productionApiFetch.js"
 import { productionBootstrapHandoff } from "./productionBootstrapHandoff.js"
+import { productionPageMemory } from "./productionPageMemory.js"
 import { productionDiscoveryPrime } from "./productionDiscoveryPrime.js"
 import type { ProductionRouteGuardContext } from "./productionRouteGuardContext.js"
 import type { ProductionSessionContextValue } from "./productionSessionContextValue.js"
@@ -205,6 +206,9 @@ export async function productionApplicationContextsCreate(): Promise<{
     userId: session.userId ?? session.subjectId,
     values: { memberships, session: current, user },
   })
+
+  // Page snapshots are kept per realm and subject; the bootstrap subject is the only one this document may show.
+  productionPageMemory.scopeSet({ realmId, subjectId: session.userId ?? session.subjectId })
 
   const membershipsByOrganization = new Map(
     (memberships?.items ?? []).map((item) => [item.organization.id, [...item.membership.roles]] as const),
