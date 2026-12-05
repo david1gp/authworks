@@ -165,6 +165,7 @@ export function OidcAdminClientDetailView(props: {
                           </p>
                           <div class="flex shrink-0 flex-wrap gap-2">
                             <AuthenticatedButton
+                              class="gap-1 px-2"
                               disabled={state.page.pendingId() !== undefined}
                               icon={mdiAutorenew}
                               onClick={() => void state.page.clientSecretRotate(client().id)}
@@ -173,6 +174,7 @@ export function OidcAdminClientDetailView(props: {
                               {messageTranslate("admin.oidc.secret.rotate")}
                             </AuthenticatedButton>
                             <AuthenticatedButton
+                              class="gap-1 px-2"
                               disabled={state.page.pendingId() !== undefined}
                               icon={mdiCancel}
                               onClick={() => void state.page.clientSecretRevoke(client().id)}

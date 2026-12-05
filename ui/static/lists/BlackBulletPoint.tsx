@@ -10,8 +10,8 @@ export function BlackBulletPoint(p: BlackBulletPointProps) {
   return (
     <span
       class={classMerge(
-        "inline-block size-1.5 shrink-0 rounded-full bg-current", // dot
-        "mt-1.5 mr-1.5", // spacing
+        "inline-block size-1 shrink-0 rounded-full bg-current", // dot
+        "mt-2 mr-1.5", // spacing
         "text-black dark:text-white", // color
         p.class,
       )}

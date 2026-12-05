@@ -11,8 +11,8 @@ export function BlueBulletPoint(p: BlueBulletPointProps) {
   return (
     <span
       class={classMerge(
-        "inline-block size-1.5 shrink-0 rounded-full bg-current", // dot
-        "mr-1 mt-1.5", // spacing
+        "inline-block size-1 shrink-0 rounded-full bg-current", // dot
+        "mr-1 mt-2", // spacing
         classesTextLink,
         p.class,
       )}
