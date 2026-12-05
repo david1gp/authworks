@@ -5,6 +5,7 @@ import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { ListQuery } from "../../../platform/http/listQuerySchema.js"
 import { authenticatedUrlSearchParamWrite } from "../../../ui/authenticated/authenticatedUrlSearchParamWrite.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { Event as TenantEvent } from "../../events/public/eventSchema.js"
 import type { Realm } from "../../realms/public/realmSchema.js"
 import type { RealmStatus } from "../../realms/public/realmStatusSchema.js"
@@ -101,6 +102,7 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
   const signInSecret = createSignalObject("")
   const lifecycleConfirmation = createSignalObject("")
 
+  const pageReload = productionPageReloadStateCreate()
   const fail = (result: FailedResult) => {
     error.set(result.errorMessage)
     if (result.code === "sessions.unauthorized") return status.set("expired")
@@ -124,14 +126,26 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
     return token === undefined ? { pageSize } : { pageSize, pageToken: token }
   }
 
+  // A refetch of the same screen keeps its last-good content visible (dimmed) while filters, pages, or
+  // windows change; the first load of a screen still shows the full loading state.
   const load = async () => {
-    status.set("loading")
+    const attempt = pageReload.start(options.screen(), status.get() === "ready")
+    if (!attempt.keepContent) status.set("loading")
     error.set(undefined)
     notice.set(undefined)
+    try {
+      await loadContent(attempt)
+    } finally {
+      attempt.finish(status.get() === "ready")
+    }
+  }
+
+  const loadContent = async (attempt: { readonly isCurrent: () => boolean }) => {
     if (options.screen() === "sign-in") {
       // An existing administrator session is shown when present, but the sign-in form must stay
       // reachable when there is none, so a failed probe is not an error.
       const current = await options.adapter.sessionCurrent()
+      if (!attempt.isCurrent()) return
       if (!current.success) {
         // The sign-in form must stay reachable without a session, but a fixture or backend
         // failure still has to surface so the operator sees why sign-in cannot proceed.
@@ -147,28 +161,35 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
         ...query(),
         ...(trimmedSearch.length === 0 ? {} : { search: trimmedSearch }),
       })
+      if (!attempt.isCurrent()) return
       if (!result.success) return fail(result)
       sessions.set(result.data.items)
       nextPageToken.set(result.data.nextPageToken)
       return status.set(result.data.items.length === 0 ? "empty" : "ready")
     }
     if (options.screen() === "realm") {
-      const current = await options.adapter.sessionCurrent()
+      // The realm home loads are independent; failures keep their precedence: session, then realm.
+      // Summary, recent events and WhatsApp usage stay optional and only fill their own tiles.
+      const [current, result, summary, recent, usage] = await Promise.all([
+        options.adapter.sessionCurrent(),
+        options.adapter.realmGet(),
+        options.adapter.realmSummaryGet(),
+        options.adapter.eventList({ pageSize: 8 }),
+        options.adapter.whatsappOtpUsageGet(),
+      ])
+      if (!attempt.isCurrent()) return
       if (!current.success) return fail(current)
       session.set(current.data)
-      const result = await options.adapter.realmGet()
       if (!result.success) return fail(result)
       realmApply(result.data.realm)
-      const summary = await options.adapter.realmSummaryGet()
       realmSummary.set(summary.success ? summary.data : undefined)
-      const recent = await options.adapter.eventList({ pageSize: 8 })
       events.set(recent.success ? recent.data.items : [])
-      const usage = await options.adapter.whatsappOtpUsageGet()
       whatsappUsage.set(usage.success ? usage.data : undefined)
       return status.set("ready")
     }
     if (options.screen() === "audit-events") {
       const result = await options.adapter.eventList({ ...query(), ...adminEventFiltersToQuery(eventFilters()) })
+      if (!attempt.isCurrent()) return
       if (!result.success) return fail(result)
       events.set(result.data.items)
       nextPageToken.set(result.data.nextPageToken)
@@ -176,6 +197,7 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
     }
     if (options.screen() === "whatsapp") {
       const result = await options.adapter.whatsappOtpUsageGet({ window: whatsappWindow() })
+      if (!attempt.isCurrent()) return
       if (!result.success) return fail(result)
       whatsappUsage.set(result.data)
       const empty = result.data.senders.length === 0 && result.data.recent.length === 0
@@ -348,6 +370,7 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
     },
     realmStatus,
     reload: () => void load(),
+    reloading: pageReload.reloading,
     status: status.get,
     validationMessage: validationMessage.get,
   }

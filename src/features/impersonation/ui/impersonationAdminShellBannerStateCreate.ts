@@ -2,6 +2,7 @@ import { useLocation } from "@solidjs/router"
 import { createEffect, createSignal, untrack } from "solid-js"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionApiFetch } from "../../../ui/production/productionApiFetch.js"
 import { productionOrganizationBasePathGet } from "../../../ui/production/productionOrganizationBasePathGet.js"
 import { productionRealmIdResolve } from "../../../ui/production/productionRealmIdResolve.js"
 import { productionSessionContextGet } from "../../../ui/production/productionSessionContextGet.js"
@@ -33,6 +34,7 @@ export function impersonationAdminShellBannerStateCreate(options: {
   })
   const adapter = impersonationAdminProductionAdapterCreate({
     baseUrl,
+    fetch: productionApiFetch,
     realmId: realmId.get,
   })
   const active = createSignalObject<ImpersonationAdminSession | null>(null)

@@ -14,6 +14,8 @@ import { resultErrorCodedCreate } from "../../platform/errors/resultErrorCodedCr
 import { httpApiClientRequest } from "../../platform/http/httpApiClientRequest.js"
 import { organizationBrandingIconUrlSelect } from "./organizationBrandingIconUrlSelect.js"
 import type { ProductionApiContextValue } from "./productionApiContextValue.js"
+import { productionApiFetch } from "./productionApiFetch.js"
+import { productionDiscoveryPrime } from "./productionDiscoveryPrime.js"
 import type { ProductionRouteGuardContext } from "./productionRouteGuardContext.js"
 import type { ProductionSessionContextValue } from "./productionSessionContextValue.js"
 import { productionShellAccessResolve } from "./productionShellAccessResolve.js"
@@ -32,6 +34,12 @@ export async function productionApplicationContextsCreate(): Promise<{
   if (discovery === undefined || !discovery.found) return productionAnonymousContextsCreate()
 
   const realmId = discovery.organization.realmId
+  // Share this discovery with the shell and admin states so they do not repeat `/organization-discovery`.
+  productionDiscoveryPrime({
+    baseUrl: new URL(window.location.href).origin,
+    discovery,
+    domain: new URL(window.location.href).hostname,
+  })
   const current = await productionJsonGet(
     `/realms/${encodeURIComponent(realmId)}/sessions/current`,
     sessionCurrentResponseSchema,
@@ -45,44 +53,53 @@ export async function productionApplicationContextsCreate(): Promise<{
   }
 
   const session = current.session
-  const user =
+  // Independent reads start together. The tenant list is the only one that needs the user's
+  // capabilities, so it waits for `/me` alone instead of blocking on memberships or the realm read.
+  const userRequest =
     session.subjectType === "user"
-      ? await productionJsonGet(
+      ? productionJsonGet(
           `/realms/${encodeURIComponent(realmId)}/me`,
           userCurrentResponseSchema,
           "productionUserMeGet",
           { cache: "no-store" },
         )
-      : undefined
-  const memberships =
+      : Promise.resolve(undefined)
+  const membershipsRequest =
     session.subjectType === "user"
-      ? await productionJsonGet(
+      ? productionJsonGet(
           `/realms/${encodeURIComponent(realmId)}/me/organizations`,
           organizationMeListResponseSchema,
           "productionOrganizationMeList",
         )
-      : undefined
-  const realm = await productionJsonGet(
+      : Promise.resolve(undefined)
+  const realmRequest = productionJsonGet(
     `/realms/${encodeURIComponent(realmId)}`,
     realmResponseSchema,
     "productionRealmGet",
   )
-  // A 403 on the realm read (org admins are not realm admins) must not break org pages: fall back to
-  // the realm id as the label. `productionJsonGet` already swallows failures into `undefined`.
-  void realm
   // Realm administrators may switch into any active organization, not just their memberships.
   // Bootstrap sessions carry no memberships, so they read the same tenant list: without it the
   // organization list has no slugs and every `/orgs/{slug}` URL (and `/admin/*` redirect) breaks.
-  const realmAdministratorSession =
-    session.subjectType === "bootstrap_admin" ||
-    (session.subjectType === "user" && user?.capabilities?.realmAdministrator === true)
-  const allOrganizations = realmAdministratorSession
-    ? await productionJsonGet(
-        `/realms/${encodeURIComponent(realmId)}/organizations`,
-        organizationListResponseSchema,
-        "productionOrganizationTenantList",
-      )
-    : undefined
+  const allOrganizationsRequest = userRequest.then((loadedUser) => {
+    const realmAdministratorSession =
+      session.subjectType === "bootstrap_admin" ||
+      (session.subjectType === "user" && loadedUser?.capabilities?.realmAdministrator === true)
+    return realmAdministratorSession
+      ? productionJsonGet(
+          `/realms/${encodeURIComponent(realmId)}/organizations`,
+          organizationListResponseSchema,
+          "productionOrganizationTenantList",
+        )
+      : undefined
+  })
+  const [user, memberships, realm, allOrganizations] = await Promise.all([
+    userRequest,
+    membershipsRequest,
+    // A 403 on the realm read (org admins are not realm admins) must not break org pages: fall back to
+    // the realm id as the label. `productionJsonGet` already swallows failures into `undefined`.
+    realmRequest,
+    allOrganizationsRequest,
+  ])
   const organizations = (
     allOrganizations?.items.map((item) => ({
       id: item.id,
@@ -240,6 +257,7 @@ async function productionJsonGet<T>(
 ): Promise<T | undefined> {
   const result = await httpApiClientRequest({
     baseUrl: new URL(window.location.href).origin,
+    fetch: productionApiFetch,
     init: { ...options, credentials: "include", method: "GET" },
     op,
     path,

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test"
+import { productionApiFetchReset } from "../../src/ui/production/productionApiFetchReset.js"
 import { productionApplicationContextsCreate } from "../../src/ui/production/productionApplicationContextsCreate.js"
 
 const realmId = "018f0000-0000-7000-8000-000000000001"
@@ -8,6 +9,7 @@ const previousFetch = globalThis.fetch
 const previousWindow = globalThis.window
 
 afterEach(() => {
+  productionApiFetchReset()
   Object.defineProperty(globalThis, "fetch", { configurable: true, value: previousFetch })
   Object.defineProperty(globalThis, "window", { configurable: true, value: previousWindow })
 })
@@ -173,11 +175,14 @@ describe("production application contexts", () => {
       capabilities: { realmAdministrator: true, realmRead: true },
     }
     responses[`/realms/${realmId}/me/organizations`] = { items: [] }
+    // Shared GET reuse would otherwise return the previous `/me/organizations` body within its window.
+    productionApiFetchReset()
     const failedList = await productionApplicationContextsCreate()
     expect(failedList.session.guard.organization).toBe("missing")
     expect(failedList.session.guard.organizationResolutionFailed).toBe(true)
 
     responses[`/realms/${realmId}/organizations`] = { items: [] }
+    productionApiFetchReset()
     const emptyList = await productionApplicationContextsCreate()
     expect(emptyList.session.guard.organization).toBe("missing")
     expect(emptyList.session.guard.organizationResolutionFailed).toBe(false)

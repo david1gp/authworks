@@ -2,6 +2,7 @@ import { useLocation, useSearchParams } from "@solidjs/router"
 import { onSettled } from "solid-js"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { confirmStateCreate } from "../../../ui/confirm/confirmStateCreate.js"
+import { productionApiFetch } from "../../../ui/production/productionApiFetch.js"
 import { productionOrganizationBasePathGet } from "../../../ui/production/productionOrganizationBasePathGet.js"
 import { productionRealmIdResolve } from "../../../ui/production/productionRealmIdResolve.js"
 import { productionSessionContextGet } from "../../../ui/production/productionSessionContextGet.js"
@@ -40,6 +41,7 @@ export function impersonationAdminProductionStateCreate() {
   const page = impersonationAdminPageStateCreate({
     adapter: impersonationAdminProductionAdapterCreate({
       baseUrl,
+      fetch: productionApiFetch,
       organizationId,
       realmId: realmId.get,
     }),
