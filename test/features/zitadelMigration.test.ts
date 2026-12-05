@@ -284,15 +284,15 @@ test("migration rejects malformed membership IDs before writing", async () => {
     "zitadel-membership-1-2\n",
     "018F0000-0000-7000-8000-000000000001",
   ]
-  for (const id of invalidIds) {
-    const invalidSnapshot = structuredClone(snapshot)
-    invalidSnapshot.organizationMemberships[0]!.id = id
-    await withDatabase(async (database, realmId) => {
+  await withDatabase(async (database, realmId) => {
+    for (const id of invalidIds) {
+      const invalidSnapshot = structuredClone(snapshot)
+      invalidSnapshot.organizationMemberships[0]!.id = id
       const imported = zitadelMigrationImport({ database, realmId, snapshot: invalidSnapshot })
       expect(imported).toMatchObject({ code: "zitadel-migration.snapshot-invalid", success: false })
       expect(organizationRepositoryCreate(database.db).organizationList(realmId)).toEqual({ data: [], success: true })
-    })
-  }
+    }
+  })
 }, 15_000)
 
 test("migration rejects unsupported organization IDs before opening the import transaction", async () => {
