@@ -43,6 +43,8 @@ export function organizationAdminProductionStateCreate(options: {
   const page = organizationAdminPageStateCreate({
     adapter,
     confirm: confirmState.confirm,
+    onOrganizationUpdated: (updated) =>
+      session.organizationOptionUpdate?.({ id: updated.id, name: updated.name, slug: updated.slug }),
     listSearch: () => organizationAdminListSearchSelect(location.search),
     listStatus: () => organizationAdminListStatusSelect(location.search),
     organizationId,

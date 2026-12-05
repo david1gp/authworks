@@ -10,6 +10,12 @@ export type ProductionSessionContextValue = {
   readonly guard: ProductionRouteGuardContext
   readonly impersonation: ProductionImpersonationContext | null
   readonly organizations: readonly ProductionContextOption[]
+  /** Replaces one organization's label and slug in the shell list after a successful rename. */
+  readonly organizationOptionUpdate?: (organization: {
+    readonly id: string
+    readonly name: string
+    readonly slug: string
+  }) => void
   readonly organizationSelect: (organizationId: string) => Promise<Result<void>>
   readonly organizationSwitchPending: Accessor<boolean>
   readonly realms: readonly ProductionContextOption[]

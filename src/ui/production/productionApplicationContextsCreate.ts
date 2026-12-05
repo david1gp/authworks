@@ -18,6 +18,8 @@ import { productionApiFetch } from "./productionApiFetch.js"
 import { productionBootstrapHandoff } from "./productionBootstrapHandoff.js"
 import { productionPageMemory } from "./productionPageMemory.js"
 import { productionDiscoveryPrime } from "./productionDiscoveryPrime.js"
+import type { ProductionContextOption } from "./productionContextOption.js"
+import { productionOrganizationOptionUpdate } from "./productionOrganizationOptionUpdate.js"
 import type { ProductionRouteGuardContext } from "./productionRouteGuardContext.js"
 import type { ProductionSessionContextValue } from "./productionSessionContextValue.js"
 import { productionShellAccessResolve } from "./productionShellAccessResolve.js"
@@ -124,6 +126,8 @@ export async function productionApplicationContextsCreate(): Promise<{
   const organization = createSignalObject<ProductionRouteGuardContext["organization"]>(
     selectedOrganization === undefined ? "missing" : { organizationId: selectedOrganization.id, status: "available" },
   )
+  // The shell list is read through this signal so an in-app rename can update the label and slug without a reload.
+  const organizationList = createSignalObject<readonly ProductionContextOption[]>(organizations)
   const organizationSwitchPending = createSignalObject(false)
   let organizationSwitchGeneration = 0
   const organizationSelect = async (organizationId: string) => {
@@ -134,7 +138,7 @@ export async function productionApplicationContextsCreate(): Promise<{
         "The organization selection is invalid.",
         "organizations.invalid",
       )
-    if (!organizations.some((item) => item.id === selected.output))
+    if (!organizationList.get().some((item) => item.id === selected.output))
       return resultErrorCodedCreate(
         "productionOrganizationSelect",
         "The organization is not available in this realm.",
@@ -254,7 +258,12 @@ export async function productionApplicationContextsCreate(): Promise<{
               subjectLabel: session.userId ?? session.subjectId,
             }
           : null,
-      organizations,
+      get organizations() {
+        return organizationList.get()
+      },
+      organizationOptionUpdate: (updated) => {
+        organizationList.set(productionOrganizationOptionUpdate(organizationList.get(), updated))
+      },
       organizationSelect,
       organizationSwitchPending: organizationSwitchPending.get,
       realms: [{ id: realmId, label: realm?.realm.name ?? realmId }],

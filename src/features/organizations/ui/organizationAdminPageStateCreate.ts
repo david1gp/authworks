@@ -76,6 +76,8 @@ export function organizationAdminPageStateCreate(options: {
   readonly listSearch?: () => string
   readonly listStatus?: () => OrganizationListQuery["status"]
   readonly onInvitationTokenDismiss?: () => void
+  /** Called after a successful rename or slug change, so surfaces that list organizations can show the new values. */
+  readonly onOrganizationUpdated?: (organization: Organization) => void
   readonly organizationId: () => string
   readonly reloadKey?: () => string
   readonly screen: () => OrganizationAdminScreen
@@ -500,6 +502,7 @@ export function organizationAdminPageStateCreate(options: {
       )
       if (updated === undefined) return
       organization.set({ ...updated.organization })
+      options.onOrganizationUpdated?.(updated.organization)
       notice.set("organization-renamed")
     },
     organizationSlugSet: async (slug: string) => {
@@ -508,6 +511,7 @@ export function organizationAdminPageStateCreate(options: {
       )
       if (updated === undefined) return undefined
       organization.set({ ...updated.organization })
+      options.onOrganizationUpdated?.(updated.organization)
       // No success notice: the follow-up navigation to the new slug URL is the confirmation.
       return updated.organization
     },
