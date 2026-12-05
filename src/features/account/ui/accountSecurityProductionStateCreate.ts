@@ -33,9 +33,11 @@ export function accountSecurityProductionStateCreate(options: {
   readonly onIdentityLinked?: () => void
   readonly realmId: () => string
   readonly screen: () => AccountSecurityScreen
+  readonly userMeGet?: ReturnType<typeof accountSecurityApiCreate>["userGet"]
 }) {
   const apiBaseUrl = options.apiBaseUrl ?? window.location.origin
   const api = accountSecurityApiCreate({ baseUrl: apiBaseUrl })
+  const userMeGet = options.userMeGet ?? ((realmId: string) => api.userGet(realmId))
   const status = createSignalObject<"error" | "loading" | "ready">("loading")
   const error = createSignalObject<string | undefined>(undefined)
   const pendingId = createSignalObject<string | undefined>(undefined)
@@ -92,7 +94,7 @@ export function accountSecurityProductionStateCreate(options: {
     if (screen === "overview") {
       const [methodsResult, userResult, passkeysResult, identitiesResult, providersResult] = await Promise.all([
         api.methodsGet(realmId),
-        api.userGet(realmId),
+        userMeGet(realmId),
         api.passkeyList(realmId),
         api.identitiesList(realmId),
         api.identityProvidersList(realmId),
