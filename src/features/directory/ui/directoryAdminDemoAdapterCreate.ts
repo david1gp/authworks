@@ -74,6 +74,10 @@ export function directoryAdminDemoAdapterCreate(
     return Promise.resolve(value())
   }
   const empty = () => fixtureState() === "empty"
+  const summaryValue = () =>
+    empty()
+      ? { roles: { admin: 0, guest: 0, member: 0, owner: 0 }, total: 0 }
+      : { ...directoryAdminDemoSummary, roles: { ...directoryAdminDemoSummary.roles } }
 
   // The `?as=` role gates writes the same way the server would: admins never create users,
   // and nobody but a realm administrator may invite with the `owner` role.
@@ -242,15 +246,13 @@ export function directoryAdminDemoAdapterCreate(
         return resultCreate({ revoked: true as const })
       }),
     organizationUserList: (query?: DirectoryUserListQuery) =>
-      gate("directoryAdminDemoOrganizationUserList", () => peopleList(query, demoOrganizationId)),
+      gate("directoryAdminDemoOrganizationUserList", () => {
+        const listed = peopleList(query, demoOrganizationId)
+        if (!listed.success || query?.include !== "summary") return listed
+        return resultCreate({ ...listed.data, summary: summaryValue() })
+      }),
     organizationUserSummary: () =>
-      gate("directoryAdminDemoOrganizationUserSummary", () =>
-        resultCreate(
-          empty()
-            ? { roles: { admin: 0, guest: 0, member: 0, owner: 0 }, total: 0 }
-            : { ...directoryAdminDemoSummary, roles: { ...directoryAdminDemoSummary.roles } },
-        ),
-      ),
+      gate("directoryAdminDemoOrganizationUserSummary", () => resultCreate(summaryValue())),
     realmUserList: (query?: DirectoryUserListQuery) =>
       gate("directoryAdminDemoRealmUserList", () => {
         if (demoAccess() !== "realm-admin")

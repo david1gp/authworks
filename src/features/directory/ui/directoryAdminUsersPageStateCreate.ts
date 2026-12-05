@@ -195,21 +195,33 @@ export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersP
       invitationNextPageToken.set(listed.data.nextPageToken)
       return status.set(listed.data.items.length === 0 ? "empty" : "ready")
     }
-    const current = scope()
-    const [listed, summaryResult] =
-      current === "all"
-        ? await Promise.all([adapter.realmUserList(peopleQuery()), adapter.organizationUserSummary()])
-        : await Promise.all([adapter.organizationUserList(peopleQuery()), adapter.organizationUserSummary()])
+    const applyPeople = (
+      data: { readonly items: readonly DirectoryEntry[]; readonly nextPageToken?: string },
+      nextSummary: DirectoryOrganizationUserSummary | undefined,
+    ) => {
+      people.set([...data.items])
+      summary.set(nextSummary)
+      nextPageToken.set(data.nextPageToken)
+      return status.set(data.items.length === 0 ? "empty" : "ready")
+    }
     // The tenant context or a newer request may have superseded this one while the
     // adapter was in flight; a stale response must never repaint another org's tabs.
+    if (scope() === "all") {
+      // The realm list has no companion data, so realm scope reads the organization summary separately.
+      const [listed, summaryResult] = await Promise.all([
+        adapter.realmUserList(peopleQuery()),
+        adapter.organizationUserSummary(),
+      ])
+      if (!requestCurrent(requestId, requestRealmId, requestOrganizationId)) return
+      if (!listed.success) return fail(listed)
+      if (!summaryResult.success) return fail(summaryResult)
+      return applyPeople(listed.data, summaryResult.data)
+    }
+    // The organization list carries its summary in the same response (`include=summary`).
+    const listed = await adapter.organizationUserList({ ...peopleQuery(), include: "summary" })
     if (!requestCurrent(requestId, requestRealmId, requestOrganizationId)) return
     if (!listed.success) return fail(listed)
-    if (!summaryResult.success) return fail(summaryResult)
-    people.set([...listed.data.items])
-    summary.set(summaryResult.data)
-    nextPageToken.set(listed.data.nextPageToken)
-    cacheWrite(cacheKey(), listed.data.items)
-    return status.set(listed.data.items.length === 0 ? "empty" : "ready")
+    return applyPeople(listed.data, listed.data.summary)
   }
 
   const mutate = async <T>(id: string, operation: () => Promise<Result<T>>): Promise<T | undefined> => {

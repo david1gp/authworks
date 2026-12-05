@@ -490,3 +490,78 @@ describe("directory admin users organization context", () => {
     dispose()
   })
 })
+
+describe("directory admin users summary", () => {
+  test("organization scope loads the people and their summary in one list request", async () => {
+    const calls = { list: 0, summary: 0, queries: [] as unknown[] }
+    const base = adapterStubCreate({ list: 0 })
+    const adapter: DirectoryAdminAdapter = {
+      ...base,
+      organizationUserList: async (query) => {
+        calls.list += 1
+        calls.queries.push(query)
+        return resultCreate({
+          items: [entryFixture],
+          summary: { roles: { admin: 0, guest: 0, member: 1, owner: 0 }, total: 1 },
+        })
+      },
+      organizationUserSummary: async () => {
+        calls.summary += 1
+        return resultCreate({ roles: { admin: 9, guest: 9, member: 9, owner: 9 }, total: 36 })
+      },
+    }
+    const { page, dispose } = createRoot((dispose) => ({
+      dispose,
+      page: directoryAdminUsersPageStateCreate({
+        adapter,
+        confirm: () => false,
+        invitationOrigin: "https://auth.example",
+        organizationId: () => "organization-one",
+        realmAdministrator: () => false,
+        realmId: () => "realm-one",
+        search: () => "",
+      }),
+    }))
+    await flush()
+    flushSync()
+    expect(calls.list).toBe(1)
+    expect(calls.summary).toBe(0)
+    expect(calls.queries.at(-1)).toMatchObject({ include: "summary" })
+    expect(page.summary()).toEqual({ roles: { admin: 0, guest: 0, member: 1, owner: 0 }, total: 1 })
+    dispose()
+  })
+
+  test("realm scope still reads the organization summary alongside the realm list", async () => {
+    const calls = { list: 0, summary: 0 }
+    const base = adapterStubCreate({ list: 0 })
+    const adapter: DirectoryAdminAdapter = {
+      ...base,
+      organizationUserSummary: async () => {
+        calls.summary += 1
+        return resultCreate({ roles: { admin: 0, guest: 0, member: 1, owner: 0 }, total: 1 })
+      },
+      realmUserList: async () => {
+        calls.list += 1
+        return resultCreate({ items: [entryFixture] })
+      },
+    }
+    const { page, dispose } = createRoot((dispose) => ({
+      dispose,
+      page: directoryAdminUsersPageStateCreate({
+        adapter,
+        confirm: () => false,
+        invitationOrigin: "https://auth.example",
+        organizationId: () => "organization-one",
+        realmAdministrator: () => true,
+        realmId: () => "realm-one",
+        search: () => "?scope=all",
+      }),
+    }))
+    await flush()
+    flushSync()
+    expect(calls.list).toBe(1)
+    expect(calls.summary).toBe(1)
+    expect(page.summary()?.total).toBe(1)
+    dispose()
+  })
+})

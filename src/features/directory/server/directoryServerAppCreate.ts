@@ -2,6 +2,7 @@ import { Hono } from "hono"
 import type { ContentfulStatusCode } from "hono/utils/http-status"
 import * as v from "valibot"
 import type { Result } from "#result"
+import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
 import { httpResultResponseCreate } from "../../../platform/http/httpResultResponseCreate.js"
 import { listQueryFromSearchParams } from "../../../platform/http/listQueryFromSearchParams.js"
@@ -10,10 +11,12 @@ import type { AuthorizationActorContext } from "../../authorization/public/autho
 import { authorizationPermissionDefinitions } from "../../authorization/public/authorizationPermissionDefinitions.js"
 import { organizationContextAuthorize } from "../../organizations/actions/organizationContextAuthorize.js"
 import { organizationRepositoryCreate } from "../../organizations/persistence/organizationRepositoryCreate.js"
+import type { OrganizationRow } from "../../organizations/persistence/organizationTable.js"
 import type { RealmTenantContext } from "../../realms/server/index.js"
 import { realmAdministratorContextAuthorize } from "../../realms/server/index.js"
 import type { Session } from "../../sessions/public/sessionSchema.js"
 import { sessionProtectedMiddlewareCreate } from "../../sessions/server/sessionProtectedMiddlewareCreate.js"
+import type { DirectoryOrganizationUserSummary } from "../public/directoryOrganizationUserSummarySchema.js"
 import type { DirectoryUserListQuery } from "../public/directoryUserListSchema.js"
 import { directoryUserListQuerySchema } from "../public/directoryUserListSchema.js"
 import { directoryLeaderAccessAuthorize } from "./directoryLeaderAccessAuthorize.js"
@@ -94,18 +97,25 @@ export function directoryServerAppCreate(options: DirectoryServerAppCreateOption
     if (!query.success) return directoryErrorResponseCreate(context, query)
     const administrator = directoryRealmAdministratorCheck(options.database, realmId, actor)
     if (!administrator.success) return directoryErrorResponseCreate(context, administrator)
-    return directoryResultResponseCreate(
-      context,
-      directoryOrganizationUserList({
-        context: directorySystemContextShape(actor, realmId),
-        database: options.database,
-        includeOtherMemberships: administrator.data,
-        organizationId,
-        organizationName: organization.data.name,
-        query: query.data,
-        realmId,
-      }),
-    )
+    const listed = directoryOrganizationUserList({
+      context: directorySystemContextShape(actor, realmId),
+      database: options.database,
+      includeOtherMemberships: administrator.data,
+      organizationId,
+      organizationName: organization.data.name,
+      query: query.data,
+      realmId,
+    })
+    if (!listed.success || query.data.include !== "summary") return directoryResultResponseCreate(context, listed)
+    // `include=summary` adds exactly what `/users/summary` returns, under that endpoint's own authorization.
+    const summary = directoryOrganizationSummaryRead({
+      actor,
+      database: options.database,
+      organization: organization.data,
+      repository,
+    })
+    if (!summary.success) return directoryErrorResponseCreate(context, summary)
+    return directoryResultResponseCreate(context, resultCreate({ ...listed.data, summary: summary.data }))
   })
 
   app.get("/realms/:realmId/organizations/:organizationId/users/summary", protectedMiddleware, (context) => {
@@ -127,18 +137,14 @@ export function directoryServerAppCreate(options: DirectoryServerAppCreateOption
         errorMessage: "The organization was not found.",
         op: "directoryOrganizationUserSummary",
       })
-    const authorized = organizationContextAuthorize({
-      context: directorySystemContextShape(actor, realmId),
-      database: options.database,
-      membership: actor.kind === "user" ? unwrapMembership(repository, organizationId, actor.actorId) : undefined,
-      organization: organization.data,
-      repository,
-      requiredPermission: "user.read",
-    })
-    if (!authorized.success) return directoryErrorResponseCreate(context, authorized)
     return directoryResultResponseCreate(
       context,
-      directoryOrganizationUserSummary({ database: options.database, organizationId, realmId }),
+      directoryOrganizationSummaryRead({
+        actor,
+        database: options.database,
+        organization: organization.data,
+        repository,
+      }),
     )
   })
 
@@ -229,6 +235,33 @@ function directoryLeaderListAuthorize(options: {
   return { data: scope.data.some((team) => team.slug === options.team), success: true }
 }
 
+/** The `/users/summary` read: `user.read` on the organization, then the counts. Shared with `include=summary`. */
+function directoryOrganizationSummaryRead(options: {
+  readonly actor: AuthorizationActorContext
+  readonly database: StorageDatabase
+  readonly organization: OrganizationRow
+  readonly repository: ReturnType<typeof organizationRepositoryCreate>
+}): Result<DirectoryOrganizationUserSummary> {
+  const { organization } = options
+  const authorized = organizationContextAuthorize({
+    context: directorySystemContextShape(options.actor, organization.realmId),
+    database: options.database,
+    membership:
+      options.actor.kind === "user"
+        ? unwrapMembership(options.repository, organization.id, options.actor.actorId)
+        : undefined,
+    organization,
+    repository: options.repository,
+    requiredPermission: "user.read",
+  })
+  if (!authorized.success) return authorized
+  return directoryOrganizationUserSummary({
+    database: options.database,
+    organizationId: organization.id,
+    realmId: organization.realmId,
+  })
+}
+
 function directorySystemContextShape(
   actor: AuthorizationActorContext,
   realmId: string,
@@ -257,6 +290,7 @@ function directoryListQueryRead(requestUrl: string): Result<DirectoryUserListQue
   const roleParam = searchParams.get("role")
   const stateParam = searchParams.get("state")
   const emailVerifiedParam = searchParams.get("emailVerified")
+  const includeParam = searchParams.get("include")
   const includeDeletedParam = searchParams.get("includeDeleted")
   const teamParam = searchParams.get("team")
   const withoutFilters = new URLSearchParams(searchParams)
@@ -279,6 +313,8 @@ function directoryListQueryRead(requestUrl: string): Result<DirectoryUserListQue
         "directory.invalid",
       )
   }
+  if (includeParam !== null && includeParam !== "summary")
+    return resultErrorCodedCreate("directoryListQueryRead", "The directory list query is invalid.", "directory.invalid")
   let includeDeleted: boolean | undefined
   if (includeDeletedParam !== null) {
     if (includeDeletedParam === "true") includeDeleted = true
@@ -293,6 +329,7 @@ function directoryListQueryRead(requestUrl: string): Result<DirectoryUserListQue
   const query = v.safeParse(directoryUserListQuerySchema, {
     ...parsed.data,
     ...(emailVerified === undefined ? {} : { emailVerified }),
+    ...(includeParam === null ? {} : { include: includeParam }),
     ...(includeDeleted === undefined ? {} : { includeDeleted }),
     ...(roleParam === null ? {} : { role: roleParam }),
     ...(stateParam === null ? {} : { state: stateParam }),

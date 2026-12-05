@@ -9,7 +9,11 @@ import type { OrganizationInvitationListResponse } from "../../organizations/pub
 import type { UserCreateRequest } from "../../users/public/userCreateRequestSchema.js"
 import type { User } from "../../users/public/userSchema.js"
 import type { DirectoryOrganizationUserSummary } from "../public/directoryOrganizationUserSummarySchema.js"
-import type { DirectoryUserListQuery, DirectoryUserListResponse } from "../public/directoryUserListSchema.js"
+import type {
+  DirectoryOrganizationUserListResponse,
+  DirectoryUserListQuery,
+  DirectoryUserListResponse,
+} from "../public/directoryUserListSchema.js"
 
 /** A newly issued service-account credential, shown exactly once after creation. */
 export type DirectoryAdminServiceAccountIssue = {
@@ -31,7 +35,10 @@ export type DirectoryAdminAdapter = {
   ) => Promise<Result<OrganizationInvitationCreateResponse>>
   readonly invitationList: (query?: ListQuery) => Promise<Result<OrganizationInvitationListResponse>>
   readonly invitationRevoke: (invitationId: string) => Promise<Result<{ readonly revoked: boolean }>>
-  readonly organizationUserList: (query?: DirectoryUserListQuery) => Promise<Result<DirectoryUserListResponse>>
+  /** Pass `include: "summary"` to get the organization summary in the same response. */
+  readonly organizationUserList: (
+    query?: DirectoryUserListQuery,
+  ) => Promise<Result<DirectoryOrganizationUserListResponse>>
   readonly organizationUserSummary: () => Promise<Result<DirectoryOrganizationUserSummary>>
   readonly realmUserList: (query?: DirectoryUserListQuery) => Promise<Result<DirectoryUserListResponse>>
   readonly serviceAccountCreate: (input: MachineUserCreateRequest) => Promise<Result<DirectoryAdminServiceAccountIssue>>

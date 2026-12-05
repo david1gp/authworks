@@ -12,6 +12,8 @@ import {
 } from "../public/directoryOrganizationUserSummarySchema.js"
 import { type DirectoryUserAccess, directoryUserAccessSchema } from "../public/directoryUserAccessSchema.js"
 import {
+  type DirectoryOrganizationUserListResponse,
+  directoryOrganizationUserListResponseSchema,
   type DirectoryUserListQuery,
   type DirectoryUserListResponse,
   directoryUserListQuerySchema,
@@ -33,6 +35,7 @@ function directoryQueryToSearchParams(query: DirectoryUserListQuery | ListQuery 
   const filters = query as DirectoryUserListQuery
   if (filters.emailVerified !== undefined) params.set("emailVerified", filters.emailVerified ? "true" : "false")
   if (filters.includeDeleted !== undefined) params.set("includeDeleted", filters.includeDeleted ? "true" : "false")
+  if (filters.include !== undefined) params.set("include", filters.include)
   if (filters.role !== undefined) params.set("role", filters.role)
   if (filters.state !== undefined) params.set("state", filters.state)
   if (filters.team !== undefined) params.set("team", filters.team)
@@ -87,11 +90,12 @@ export function directoryApiClientCreate(options: DirectoryApiClientCreateOption
   }
 
   return {
+    /** `query.include: "summary"` adds the `/users/summary` payload to the response. */
     directoryOrganizationUserList(
       realmId: string,
       organizationId: string,
       query?: DirectoryUserListQuery,
-    ): Promise<Result<DirectoryUserListResponse>> {
+    ): Promise<Result<DirectoryOrganizationUserListResponse>> {
       const parsed = directoryListQueryParse(query, "directoryApiClientOrganizationUserList")
       if (!parsed.success) return Promise.resolve(parsed)
       return tenantMutation(
@@ -99,7 +103,7 @@ export function directoryApiClientCreate(options: DirectoryApiClientCreateOption
         "directoryApiClientOrganizationUserList",
         `/realms/${encodeURIComponent(realmId)}/organizations/${encodeURIComponent(organizationId)}/users${directoryQueryToSearchParams(parsed.data)}`,
         { method: "GET" },
-        directoryUserListResponseSchema,
+        directoryOrganizationUserListResponseSchema,
       )
     },
     directoryOrganizationUserSummary(

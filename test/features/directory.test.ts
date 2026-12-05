@@ -600,3 +600,51 @@ test("directory list paging helper keeps last sign-in nulls last", async () => {
   if (!page.success) return
   expect(page.data.items.map((item) => item.user.id)).toEqual(["b", "a"])
 })
+
+test("organization users list include=summary adds the summary endpoint payload under the same authorization", async () => {
+  await withDatabase(async (database) => {
+    const domain = "directory-include-summary.example.com"
+    const { memberAId, organizationA, ownerAId, ownerBId, realmId } = await setupTwoOrgRealm(database, domain)
+    const app = directoryServerAppCreate({ database, publicOrigin: `https://${domain}` })
+    const tokenFor = (userId: string) => {
+      const issued = sessionIssue({
+        assurance: "authenticated",
+        authenticationMethod: "password",
+        database,
+        realmId,
+        subjectId: userId,
+        userId,
+      })
+      expect(issued.success).toBe(true)
+      if (!issued.success) throw new Error("The session could not be issued.")
+      return issued.data.token
+    }
+    const get = (path: string, userId: string) =>
+      app.request(`https://${domain}/realms/${realmId}/organizations/${organizationA.id}${path}`, {
+        headers: { authorization: `Bearer ${tokenFor(userId)}` },
+      })
+
+    const plain = await get("/users", ownerAId)
+    expect(plain.status).toBe(200)
+    const plainBody = (await plain.json()) as Record<string, unknown>
+    expect(plainBody).not.toHaveProperty("summary")
+
+    const included = await get("/users?include=summary", ownerAId)
+    expect(included.status).toBe(200)
+    const includedBody = (await included.json()) as Record<string, unknown>
+    expect(includedBody.items).toEqual(plainBody.items)
+    const standaloneSummary = await get("/users/summary", ownerAId)
+    expect(standaloneSummary.status).toBe(200)
+    expect(includedBody.summary).toEqual(await standaloneSummary.json())
+    expect(includedBody.summary).toEqual({ roles: { admin: 0, guest: 0, member: 1, owner: 1 }, total: 2 })
+
+    // A member is denied the list and the summary alike; a user of another organization is denied both.
+    expect((await get("/users?include=summary", memberAId)).status).toBe(403)
+    expect((await get("/users/summary", memberAId)).status).toBe(403)
+    const outsider = await get("/users?include=summary", ownerBId)
+    expect([401, 403]).toContain(outsider.status)
+
+    const invalid = await get("/users?include=roles", ownerAId)
+    expect(invalid.status).toBe(400)
+  })
+})

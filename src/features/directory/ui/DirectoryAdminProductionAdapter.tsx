@@ -12,7 +12,6 @@ export function DirectoryAdminProductionAdapter(props: {
   readonly screen: DirectoryAdminScreen
   readonly userId?: string
 }) {
-  const roles = directoryRolesProductionStateCreate()
   return (
     <Switch>
       <Match when={props.screen === "users"}>
@@ -22,12 +21,25 @@ export function DirectoryAdminProductionAdapter(props: {
         <DirectoryUserProfileProductionAdapter userId={props.userId} />
       </Match>
       <Match when={props.screen === "roles"}>
-        <DirectoryRolesView state={roles.view} />
-        <ConfirmDialog state={roles.confirmState} titleKey="admin.common.confirmTitle" />
+        <DirectoryRolesProductionScreen />
       </Match>
       <Match when={props.screen === "realm-administrators"}>
         <DirectoryRealmAdministratorsProductionAdapter />
       </Match>
     </Switch>
+  )
+}
+
+/**
+ * Owns the roles page state, so its requests run only on the roles screen. Creating it in the
+ * dispatcher would also load roles and the organization summary on every other directory screen.
+ */
+function DirectoryRolesProductionScreen() {
+  const roles = directoryRolesProductionStateCreate()
+  return (
+    <>
+      <DirectoryRolesView state={roles.view} />
+      <ConfirmDialog state={roles.confirmState} titleKey="admin.common.confirmTitle" />
+    </>
   )
 }
