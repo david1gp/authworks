@@ -2,10 +2,12 @@ import { describe, expect, test } from "bun:test"
 import { accountDemoUserFixture } from "../../src/features/account/ui/accountDemoUserFixture.js"
 import { passwordApiClientCreate } from "../../src/features/passwords/client/passwordApiClientCreate.js"
 import { userApiClientCreate } from "../../src/features/users/client/userApiClientCreate.js"
+import { sessionCsrfTokenCacheStore } from "../../src/features/sessions/client/sessionCsrfTokenCacheStore.js"
 import { httpDateFormat } from "../../src/platform/http/httpDateFormat.js"
 
 describe("account browser clients", () => {
   test("subject-bound mutations acquire and send CSRF tokens", async () => {
+    sessionCsrfTokenCacheStore.clear()
     const requests: { init?: RequestInit; url: string }[] = []
     const fetch = async (input: string | URL | Request, init?: RequestInit) => {
       const url = String(input)
@@ -24,7 +26,8 @@ describe("account browser clients", () => {
     expect((await users.userMeDelete("realm-one")).success).toBe(true)
 
     const mutations = requests.filter((request) => !request.url.endsWith("/sessions/csrf"))
-    expect(requests.filter((request) => request.url.endsWith("/sessions/csrf"))).toHaveLength(3)
+    // One cached CSRF token per realm serves all three mutations.
+    expect(requests.filter((request) => request.url.endsWith("/sessions/csrf"))).toHaveLength(1)
     expect(mutations.map((request) => request.init?.method)).toEqual(["PATCH", "POST", "DELETE"])
     for (const mutation of mutations) {
       expect(new Headers(mutation.init?.headers).get("x-csrf-token")).toBe("deterministic-csrf")
