@@ -333,22 +333,33 @@ test("phone scope omits phone claims when the user has no verified number", asyn
   })
 })
 
-test("token endpoint Basic auth decodes RFC7617 credentials without URL decoding", async () => {
+test("OAuth Basic auth form-decodes each credential and rejects conflicting or malformed credentials", () => {
+  const clientId = "client: +%✓"
   const secret = "p:a%s s+word✓"
-  const header = `Basic ${Buffer.from(`client-id:${secret}`, "utf8").toString("base64")}`
-  const parsed = oidcBasicCredentialsParse(header, {})
-  expect(parsed).toMatchObject({ clientId: "client-id", clientSecret: secret, success: true })
-  const bodySecret = oidcBasicCredentialsParse(undefined, { client_id: "client-id", client_secret: secret })
-  expect(bodySecret).toMatchObject({ clientId: "client-id", clientSecret: secret, success: true })
-  // A body secret alongside a Basic header is rejected, and a mismatched body client_id is rejected.
-  expect(oidcBasicCredentialsParse(header, { client_id: "client-id", client_secret: "other" })).toMatchObject({
+  const formEncode = (value: string) => new URLSearchParams({ value }).toString().slice(6)
+  const header = `Basic ${Buffer.from(`${formEncode(clientId)}:${formEncode(secret)}`, "utf8").toString("base64")}`
+  expect(oidcBasicCredentialsParse(header, { client_id: clientId })).toEqual({
+    clientId,
+    clientSecret: secret,
+    success: true,
+  })
+  expect(oidcBasicCredentialsParse(undefined, { client_id: clientId, client_secret: secret })).toEqual({
+    clientId,
+    clientSecret: secret,
+    success: true,
+  })
+  const plain = `Basic ${Buffer.from("client-id:plain-secret", "utf8").toString("base64")}`
+  expect(oidcBasicCredentialsParse(plain, {})).toEqual({
+    clientId: "client-id",
+    clientSecret: "plain-secret",
+    success: true,
+  })
+  expect(oidcBasicCredentialsParse(header, { client_secret: "other" })).toEqual({ success: false })
+  expect(oidcBasicCredentialsParse(header, { client_id: "other-id" })).toEqual({ success: false })
+  expect(oidcBasicCredentialsParse("Bearer token", {})).toEqual({ success: false })
+  expect(oidcBasicCredentialsParse(`Basic ${Buffer.from("client:bad%2").toString("base64")}`, {})).toEqual({
     success: false,
   })
-  expect(oidcBasicCredentialsParse(header, { client_id: "other-id" })).toMatchObject({ success: false })
-  expect(oidcBasicCredentialsParse("Bearer token", {})).toMatchObject({ success: false })
-  // A literal plus or percent sequence survives: no form-decoding is applied.
-  const plus = oidcBasicCredentialsParse(`Basic ${Buffer.from("client-id:a+b%2Bc", "utf8").toString("base64")}`, {})
-  expect(plus).toMatchObject({ clientSecret: "a+b%2Bc", success: true })
 })
 
 test("token endpoint accepts Basic client authentication end to end", async () => {

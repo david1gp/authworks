@@ -911,10 +911,9 @@ export function oidcApiClientCreate(options: OidcApiClientCreateOptions) {
               "oidc.invalid-request",
             ),
           )
-        headers.set(
-          "authorization",
-          `Basic ${Buffer.from(`${parsed.output.client_id}:${parsed.output.client_secret}`).toString("base64")}`,
-        )
+        const clientId = new URLSearchParams({ value: parsed.output.client_id }).toString().slice(6)
+        const clientSecret = new URLSearchParams({ value: parsed.output.client_secret }).toString().slice(6)
+        headers.set("authorization", `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString("base64")}`)
       }
       return httpApiClientRequest({
         baseUrl: options.baseUrl,

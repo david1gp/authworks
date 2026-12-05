@@ -4,10 +4,8 @@ type OidcBasicCredentials = {
 }
 
 /**
- * Parse RFC 7617 Basic credentials: base64 of UTF-8 `client_id:client_secret`,
- * split on the first colon. The decoded value is used verbatim: no
- * `decodeURIComponent` and no `+`-to-space handling, so secrets containing
- * `%`, `+`, spaces, colons, or non-ASCII bytes round-trip exactly.
+ * Parse OAuth Basic credentials: split the base64-decoded value on the first
+ * colon, then form-decode each component as required by RFC 6749 §2.3.1.
  */
 export function oidcBasicCredentialsParse(
   authorization: string | undefined,
@@ -29,8 +27,8 @@ export function oidcBasicCredentialsParse(
     const decoded = Buffer.from(basic[1] ?? "", "base64").toString("utf8")
     const separator = decoded.indexOf(":")
     if (separator < 1 || bodyClientSecret !== undefined) return { success: false }
-    const clientId = decoded.slice(0, separator)
-    const clientSecret = decoded.slice(separator + 1)
+    const clientId = decodeURIComponent(decoded.slice(0, separator).replace(/\+/g, " "))
+    const clientSecret = decodeURIComponent(decoded.slice(separator + 1).replace(/\+/g, " "))
     if (bodyClientId !== undefined && bodyClientId !== clientId) return { success: false }
     return { clientId, clientSecret, success: true }
   } catch (_error) {
