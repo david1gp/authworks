@@ -10,6 +10,7 @@ import { mfaLoginResponseSchema } from "../../mfa/public/mfaLoginResponseSchema.
 import { mfaTotpEnrollmentConfirmResponseSchema } from "../../mfa/public/mfaTotpEnrollmentConfirmResponseSchema.js"
 import { mfaTotpEnrollmentStartResponseSchema } from "../../mfa/public/mfaTotpEnrollmentStartResponseSchema.js"
 import { organizationApiClientCreate } from "../../organizations/client/organizationApiClientCreate.js"
+import { organizationDiscoveryMemoGet } from "../../organizations/client/organizationDiscoveryMemoGet.js"
 import {
   type OrganizationMeListResponse,
   organizationMeListResponseSchema,
@@ -47,6 +48,9 @@ export function loginApiCreate(options: { readonly baseUrl: string; readonly fet
   const organizations = organizationApiClientCreate({ baseUrl: options.baseUrl, fetch: browserFetch })
   const sessions = sessionApiClientCreate({ baseUrl: options.baseUrl, fetch: browserFetch })
   const whatsappOtp = whatsappOtpApiClientCreate({ baseUrl: options.baseUrl, fetch: browserFetch })
+  // The first discovery reuses the answer the shell bootstrap already fetched for this host. Later calls are
+  // forced refreshes (method chooser, WhatsApp retry), which must see current login policy.
+  let initialDiscoveryPending = true
 
   const post = <T>(path: string, body: unknown, schema: v.GenericSchema<T>): Promise<Result<T>> =>
     httpApiClientRequest({
@@ -74,7 +78,11 @@ export function loginApiCreate(options: { readonly baseUrl: string; readonly fet
     })
 
   return {
-    discover: (domain: string) => organizations.organizationTenantDomainDiscover(domain),
+    discover: (domain: string) => {
+      if (!initialDiscoveryPending) return organizations.organizationTenantDomainDiscover(domain)
+      initialDiscoveryPending = false
+      return organizationDiscoveryMemoGet({ baseUrl: options.baseUrl, domain })
+    },
     meCurrentGet: (realmId: string): Promise<HttpGetResult<UserCurrentResponse>> =>
       httpApiClientGetRequest<UserCurrentResponse>({
         baseUrl: options.baseUrl,

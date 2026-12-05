@@ -32,6 +32,8 @@ export function loginProductionAdapterCreate(options: LoginProductionAdapterOpti
   const realmId = () => options.discovery()?.organization.realmId
   const organizationId = () => options.discovery()?.organization.id
   let whatsappAvailable = false
+  // Recent sessions are read alongside WhatsApp availability during discovery; the page consumes this once.
+  let recentPending: Promise<Result<readonly LoginRecentAccount[]>> | undefined
   let challengeToken: string | undefined
   const challengeRecord = (outcome: LoginAuthenticationOutcome): LoginAuthenticationOutcome => {
     if (outcome.challenge !== undefined) challengeToken = outcome.challenge.token
@@ -46,17 +48,39 @@ export function loginProductionAdapterCreate(options: LoginProductionAdapterOpti
         )
       : resultCreate(challengeToken)
 
+  const recentAccountsRequest = async (realm: string): Promise<Result<readonly LoginRecentAccount[]>> => {
+    const result = await api.recentList(realm)
+    if (!result.success) return resultCreate([] as readonly LoginRecentAccount[])
+    const identifiers = new Set<string>()
+    const accounts: LoginRecentAccount[] = []
+    for (const session of result.data.items) {
+      if (session.loginIdentifier === undefined || identifiers.has(session.loginIdentifier)) continue
+      const parsed = v.safeParse(loginRecentAccountSchema, {
+        authenticationMethod: session.authenticationMethod,
+        identifier: session.loginIdentifier,
+        label: session.label,
+        lastUsedAt: session.lastUsedAt,
+        sessionId: session.id,
+      })
+      if (!parsed.success) continue
+      identifiers.add(session.loginIdentifier)
+      accounts.push(parsed.output)
+    }
+    return resultCreate(accounts)
+  }
+
   return {
     discover: async () => {
       whatsappAvailable = false
+      recentPending = undefined
       const result = await api.discover(options.domain)
       if (!result.success) return result
       if (!result.data.found) return notDiscovered("loginDiscover")
+      const realm = result.data.organization.realmId
+      // Both reads need only the realm and organization just discovered, so they start together.
+      recentPending = recentAccountsRequest(realm)
       if (result.data.policy.allowWhatsappOtp === true) {
-        const availability = await api.whatsappOtpAvailabilityGet(
-          result.data.organization.realmId,
-          result.data.organization.id,
-        )
+        const availability = await api.whatsappOtpAvailabilityGet(realm, result.data.organization.id)
         whatsappAvailable = availability.success && availability.data.available
       }
       options.discoverySet(result.data)
@@ -234,26 +258,12 @@ export function loginProductionAdapterCreate(options: LoginProductionAdapterOpti
       return resultCreate({ authorizationUrl: result.data.authorizationUrl })
     },
     recentAccounts: async () => {
+      const pending = recentPending
+      recentPending = undefined
+      if (pending !== undefined) return pending
       const realm = realmId()
       if (realm === undefined) return resultCreate([] as readonly LoginRecentAccount[])
-      const result = await api.recentList(realm)
-      if (!result.success) return resultCreate([] as readonly LoginRecentAccount[])
-      const identifiers = new Set<string>()
-      const accounts: LoginRecentAccount[] = []
-      for (const session of result.data.items) {
-        if (session.loginIdentifier === undefined || identifiers.has(session.loginIdentifier)) continue
-        const parsed = v.safeParse(loginRecentAccountSchema, {
-          authenticationMethod: session.authenticationMethod,
-          identifier: session.loginIdentifier,
-          label: session.label,
-          lastUsedAt: session.lastUsedAt,
-          sessionId: session.id,
-        })
-        if (!parsed.success) continue
-        identifiers.add(session.loginIdentifier)
-        accounts.push(parsed.output)
-      }
-      return resultCreate(accounts)
+      return recentAccountsRequest(realm)
     },
     recentAccountResume: async (sessionId) => {
       const realm = realmId()

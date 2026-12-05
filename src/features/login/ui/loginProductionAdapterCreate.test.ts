@@ -135,3 +135,74 @@ describe("loginProductionAdapterCreate login-MFA transports", () => {
     expect(realmId).toBeString()
   })
 })
+
+const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
+
+describe("loginProductionAdapterCreate discovery reads", () => {
+  test("starts recent sessions while WhatsApp availability is still pending", async () => {
+    let releaseAvailability: ((value: unknown) => void) | undefined
+    const { adapter, calls } = adapterCreate({
+      discover: async () => resultCreate(demoLoginBootstrap),
+      recentList: async () => resultCreate({ items: [] }),
+      whatsappOtpAvailabilityGet: () =>
+        new Promise((resolve) => {
+          releaseAvailability = resolve
+        }),
+    })
+
+    const discovered = adapter.discover()
+    await settle()
+    // Both reads depend only on the discovered realm, so neither waits for the other to resolve.
+    expect(calls.map((call) => call.method)).toEqual(["discover", "recentList", "whatsappOtpAvailabilityGet"])
+    expect(releaseAvailability).toBeFunction()
+
+    releaseAvailability?.(resultCreate({ available: true }))
+    expect((await discovered).success).toBe(true)
+    expect(adapter.whatsappOtpAvailable?.()).toBe(true)
+  })
+
+  test("recent accounts keep the same mapping and are read once per discovery", async () => {
+    const { adapter, calls } = adapterCreate({
+      discover: async () => resultCreate(demoLoginBootstrap),
+      recentList: async () =>
+        resultCreate({
+          items: [
+            {
+              authenticationMethod: "password",
+              id: "session-1",
+              label: "Alex",
+              lastUsedAt: 10,
+              loginIdentifier: "alex@acme.example",
+            },
+            {
+              authenticationMethod: "passkey",
+              id: "session-2",
+              lastUsedAt: 20,
+              loginIdentifier: "alex@acme.example",
+            },
+            { authenticationMethod: "password", id: "session-3", lastUsedAt: 30 },
+          ],
+        }),
+      whatsappOtpAvailabilityGet: async () => resultCreate({ available: false }),
+    })
+
+    await adapter.discover()
+    const recent = await adapter.recentAccounts()
+    expect(recent.success).toBe(true)
+    if (!recent.success) return
+    expect(recent.data).toEqual([
+      {
+        authenticationMethod: "password",
+        identifier: "alex@acme.example",
+        label: "Alex",
+        lastUsedAt: 10,
+        sessionId: "session-1",
+      },
+    ])
+    expect(adapter.whatsappOtpAvailable?.()).toBe(false)
+    expect(calls.filter((call) => call.method === "recentList")).toHaveLength(1)
+
+    await adapter.recentAccounts()
+    expect(calls.filter((call) => call.method === "recentList")).toHaveLength(2)
+  })
+})

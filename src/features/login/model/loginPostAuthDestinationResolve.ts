@@ -16,10 +16,13 @@ export async function loginPostAuthDestinationResolve(options: {
   readonly organizationId: string | undefined
   readonly realmId: string
 }): Promise<"/account" | "/realm" | `/orgs/${string}/users` | undefined> {
-  const current = await options.api.meCurrentGet(options.realmId)
+  // Current user and memberships are independent reads; fetch them together and keep the same fallbacks.
+  const [current, memberships] = await Promise.all([
+    options.api.meCurrentGet(options.realmId),
+    options.api.meOrganizationsList(options.realmId),
+  ])
   if (!current.success) return undefined
   if (current.status !== "current") return undefined
-  const memberships = await options.api.meOrganizationsList(options.realmId)
   if (!memberships.success) return undefined
   if (memberships.status !== "current") return undefined
   const activeId = options.organizationId

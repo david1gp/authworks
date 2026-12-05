@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test"
+import { demoLoginBootstrap } from "../../src/features/demo/demoLoginBootstrap.js"
+import { organizationDiscoveryMemoPrime } from "../../src/features/organizations/client/organizationDiscoveryMemoPrime.js"
 import { loginApiCreate } from "../../src/features/login/ui/loginApiCreate.js"
 import { sessionBrowserModeHeaderName } from "../../src/features/sessions/public/sessionBrowserModeHeaderName.js"
 
@@ -140,12 +142,26 @@ describe("hosted login browser API", () => {
     expect(requestCount).toBe(1)
   })
 
-  test("realm discovery is requested at runtime rather than from a fixed realm identifier", async () => {
-    const { api, requests } = loginApiFixtureCreate(() => ({ found: false }))
+  test("later discovery calls are forced refreshes requested at runtime, not from a fixed realm identifier", async () => {
+    // Discovery is memoized per origin and domain for the whole process, so use an origin no other test primes.
+    const discoveryBaseUrl = "https://discover-runtime.example"
+    organizationDiscoveryMemoPrime({ baseUrl: discoveryBaseUrl, discovery: demoLoginBootstrap, domain: "acme.example" })
+    const requests: RecordedRequest[] = []
+    const api = loginApiCreate({
+      baseUrl: discoveryBaseUrl,
+      fetch: async (input, init) => {
+        requests.push({ init, url: String(input) })
+        return Response.json({ found: false })
+      },
+    })
+
+    // The first lookup answers from the bootstrap-primed memo, so it makes no request.
+    await api.discover("acme.example")
+    expect(requests).toHaveLength(0)
 
     await api.discover("acme.example")
 
-    expect(requests[0]?.url).toBe(`${baseUrl}/organization-discovery?domain=acme.example`)
+    expect(requests[0]?.url).toBe(`${discoveryBaseUrl}/organization-discovery?domain=acme.example`)
     expect(requests[0]?.url).not.toContain(realmId)
   })
 
