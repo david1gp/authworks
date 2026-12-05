@@ -5,6 +5,7 @@ import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { ListQuery } from "../../../platform/http/listQuerySchema.js"
 import { authenticatedUrlSearchParamWrite } from "../../../ui/authenticated/authenticatedUrlSearchParamWrite.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionPageMemory } from "../../../ui/production/productionPageMemory.js"
 import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { Event as TenantEvent } from "../../events/public/eventSchema.js"
 import type { Realm } from "../../realms/public/realmSchema.js"
@@ -28,6 +29,20 @@ import type { AdminScreen } from "./adminScreenSchema.js"
 import type { AdminViewStatus } from "./adminViewStatusSchema.js"
 
 type FailedResult = { readonly code?: string; readonly errorMessage: string; readonly statusCode?: number }
+
+/**
+ * Last-good list and summary data of one admin screen. Holds only what the screen displays: the signed-in admin
+ * session, the sign-in credential, and every form draft are never part of a snapshot.
+ */
+type AdminMemorySnapshot = {
+  readonly events?: readonly TenantEvent[]
+  readonly nextPageToken?: string
+  readonly realm?: Realm
+  readonly realmSummary?: RealmSummaryResponse
+  readonly sessions?: readonly Session[]
+  readonly status: "empty" | "ready"
+  readonly whatsappUsage?: WhatsappOtpUsageResponse
+}
 
 type AdminPageStateOptions = {
   readonly adapter: AdminAdapter
@@ -126,17 +141,76 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
     return token === undefined ? { pageSize } : { pageSize, pageToken: token }
   }
 
+  // The page query (filters, cursor, search, window) that a stored snapshot is keyed by.
+  const memoryQuery = () =>
+    JSON.stringify({
+      events: eventFiltersKey(),
+      page: pageTokens.get().at(-1) ?? "",
+      search: sessionSearch().trim(),
+      window: whatsappWindow(),
+    })
+
+  const memorySnapshotCreate = (screen: AdminScreen): AdminMemorySnapshot | undefined => {
+    const current = status.get()
+    if (current !== "ready" && current !== "empty") return undefined
+    if (screen === "sessions") return { nextPageToken: nextPageToken.get(), sessions: sessions.get(), status: current }
+    if (screen === "audit-events") return { events: events.get(), nextPageToken: nextPageToken.get(), status: current }
+    if (screen === "realm")
+      return {
+        events: events.get(),
+        realm: realm.get(),
+        realmSummary: realmSummary.get(),
+        status: current,
+        whatsappUsage: whatsappUsage.get(),
+      }
+    if (screen === "whatsapp") return { status: current, whatsappUsage: whatsappUsage.get() }
+    return undefined
+  }
+
+  const memoryApply = (screen: AdminScreen, snapshot: AdminMemorySnapshot) => {
+    if (screen === "sessions") {
+      sessions.set([...(snapshot.sessions ?? [])])
+      nextPageToken.set(snapshot.nextPageToken)
+    } else if (screen === "audit-events") {
+      events.set([...(snapshot.events ?? [])])
+      nextPageToken.set(snapshot.nextPageToken)
+    } else if (screen === "realm") {
+      if (snapshot.realm !== undefined) realmApply(snapshot.realm)
+      realmSummary.set(snapshot.realmSummary)
+      events.set([...(snapshot.events ?? [])])
+      whatsappUsage.set(snapshot.whatsappUsage)
+    } else if (screen === "whatsapp") {
+      whatsappUsage.set(snapshot.whatsappUsage)
+    }
+    status.set(snapshot.status)
+  }
+
   // A refetch of the same screen keeps its last-good content visible (dimmed) while filters, pages, or
-  // windows change; the first load of a screen still shows the full loading state.
+  // windows change. A revisit restores the stored content at once and refetches behind it; a first visit
+  // shows the full loading state. The sign-in screen holds no list, so it is never stored.
   const load = async () => {
-    const attempt = pageReload.start(options.screen(), status.get() === "ready")
+    const screen = options.screen()
+    const query = memoryQuery()
+    if (screen !== "sign-in" && !pageReload.shows(screen)) {
+      const snapshot = productionPageMemory.get<AdminMemorySnapshot>(screen, query)
+      if (snapshot !== undefined) {
+        memoryApply(screen, snapshot)
+        pageReload.show(screen)
+      }
+    }
+    const attempt = pageReload.start(
+      screen,
+      status.get() === "ready" || status.get() === "empty" || pageReload.shows(screen),
+    )
     if (!attempt.keepContent) status.set("loading")
     error.set(undefined)
     notice.set(undefined)
     try {
       await loadContent(attempt)
     } finally {
-      attempt.finish(status.get() === "ready")
+      attempt.finish(status.get() === "ready" || status.get() === "empty")
+      const snapshot = attempt.isCurrent() ? memorySnapshotCreate(screen) : undefined
+      if (snapshot !== undefined) productionPageMemory.set(screen, query, snapshot)
     }
   }
 

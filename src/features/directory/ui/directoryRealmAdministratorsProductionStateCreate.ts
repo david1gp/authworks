@@ -21,7 +21,6 @@ export function directoryRealmAdministratorsProductionStateCreate() {
   })
   const page = directoryRealmAdministratorsPageStateCreate({
     adapter,
-    cacheKey: () => `authworks.admin.realmAdministrators.${realmId()}`,
     confirm: confirmState.confirm,
     realmId: realmId(),
     search: () => location.search,

@@ -1,8 +1,8 @@
 import { createEffect, untrack } from "solid-js"
-import * as v from "valibot"
 import type { Result } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionPageMemory } from "../../../ui/production/productionPageMemory.js"
 import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { MachineUserCreateRequest } from "../../machineUsers/public/machineUserCreateRequestSchema.js"
 import type { MachineUser } from "../../machineUsers/public/machineUserSchema.js"
@@ -12,7 +12,6 @@ import type { OrganizationRoleId } from "../../organizations/public/organization
 import type { UserCreateRequest } from "../../users/public/userCreateRequestSchema.js"
 import type { User } from "../../users/public/userSchema.js"
 import type { DirectoryEntry } from "../public/directoryEntrySchema.js"
-import { directoryEntrySchema } from "../public/directoryEntrySchema.js"
 import type { DirectoryOrganizationUserSummary } from "../public/directoryOrganizationUserSummarySchema.js"
 import type { DirectoryUserListQuery } from "../public/directoryUserListSchema.js"
 import type { DirectoryAdminAdapter, DirectoryAdminServiceAccountIssue } from "./directoryAdminAdapter.js"
@@ -64,36 +63,18 @@ export type DirectoryAdminUsersPageStateCreateOptions = {
 
 const pageSize = 20
 
-const cacheSchemaName = "authworks.admin.users"
-const cacheEntrySchemaVersion = 2
-
-const cacheRead = (key: string): DirectoryEntry[] | undefined => {
-  try {
-    if (typeof localStorage === "undefined") return undefined
-    const raw = localStorage.getItem(key)
-    if (raw === null) return undefined
-    const parsed: unknown = JSON.parse(raw)
-    const validated = v.safeParse(
-      v.strictObject({
-        entries: v.array(directoryEntrySchema),
-        version: v.literal(cacheEntrySchemaVersion),
-      }),
-      parsed,
-    )
-    if (!validated.success) return undefined
-    return [...validated.output.entries]
-  } catch {
-    return undefined
-  }
-}
-
-const cacheWrite = (key: string, entries: readonly DirectoryEntry[]): void => {
-  try {
-    if (typeof localStorage === "undefined") return
-    localStorage.setItem(key, JSON.stringify({ entries: [...entries], version: cacheEntrySchemaVersion }))
-  } catch {
-    // A blocked storage partition must not break the screen; the list simply reloads.
-  }
+/**
+ * Last-good rows of one users tab. Kept in memory only (never on disk), and only for the records the tab lists: the
+ * one-time invitation token and the created service-account secret are never part of a snapshot.
+ */
+type DirectoryAdminUsersMemorySnapshot = {
+  readonly invitations?: OrganizationInvitation[]
+  readonly invitationNextPageToken?: string
+  readonly nextPageToken?: string
+  readonly people?: DirectoryEntry[]
+  readonly serviceAccounts?: MachineUser[]
+  readonly serviceNextPageToken?: string
+  readonly summary?: DirectoryOrganizationUserSummary
 }
 
 /**
@@ -126,15 +107,13 @@ export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersP
     if (!options.realmAdministrator()) return "organization"
     return query().scope ?? "organization"
   }
-  const cacheKey = () => `${cacheSchemaName}.${options.realmId()}.${options.organizationId()}.${scope()}`
-  const cached = untrack(() => cacheRead(cacheKey()))
-  const people = createSignalObject<readonly DirectoryEntry[]>(cached ?? [])
-  const status = createSignalObject<DirectoryAdminUsersStatus>(cached?.length ? "ready" : "loading")
+  const people = createSignalObject<readonly DirectoryEntry[]>([])
+  const status = createSignalObject<DirectoryAdminUsersStatus>("loading")
   // Content is identified by the directory dataset and tab: paging, searching, and filtering the same tab keep the
   // last-good rows visible, while switching tab, scope, or organization shows the full loading state.
-  const contentIdentity = () => `${cacheKey()}:${tab()}`
+  const contentScope = () => `${options.realmId()}.${options.organizationId()}.${scope()}`
+  const contentIdentity = () => `${contentScope()}:${tab()}`
   const pageReload = productionPageReloadStateCreate()
-  if (cached?.length) pageReload.show(untrack(contentIdentity))
 
   const fail = (result: FailedResult) => {
     error.set(result.errorMessage)
@@ -156,8 +135,52 @@ export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersP
     }
   }
 
+  // The page query (search, filters, sort, cursor) of the active tab; a revisit with the same query restores rows.
+  const memoryQuery = () => {
+    const activeTab = tab()
+    if (activeTab === "service-accounts") return JSON.stringify({ pageToken: servicePageTokens.get().at(-1) ?? "" })
+    if (activeTab === "invitations") return JSON.stringify({ pageToken: invitationPageTokens.get().at(-1) ?? "" })
+    return JSON.stringify(peopleQuery())
+  }
+
+  const memorySnapshotCreate = (): DirectoryAdminUsersMemorySnapshot => {
+    const activeTab = tab()
+    if (activeTab === "service-accounts")
+      return { serviceAccounts: [...serviceAccounts.get()], serviceNextPageToken: serviceNextPageToken.get() }
+    if (activeTab === "invitations")
+      return { invitationNextPageToken: invitationNextPageToken.get(), invitations: [...invitations.get()] }
+    return { nextPageToken: nextPageToken.get(), people: [...people.get()], summary: summary.get() }
+  }
+
+  const memoryApply = (snapshot: DirectoryAdminUsersMemorySnapshot) => {
+    if (snapshot.people !== undefined) {
+      people.set([...snapshot.people])
+      summary.set(snapshot.summary)
+      nextPageToken.set(snapshot.nextPageToken)
+    }
+    if (snapshot.serviceAccounts !== undefined) {
+      serviceAccounts.set([...snapshot.serviceAccounts])
+      serviceNextPageToken.set(snapshot.serviceNextPageToken)
+    }
+    if (snapshot.invitations !== undefined) {
+      invitations.set([...snapshot.invitations])
+      invitationNextPageToken.set(snapshot.invitationNextPageToken)
+    }
+  }
+
+  // A revisit renders the last-good rows at once (dimmed by the reload region) and refetches behind them.
   const load = async () => {
-    const attempt = pageReload.start(contentIdentity(), status.get() === "ready")
+    const identity = contentIdentity()
+    const query = memoryQuery()
+    if (!pageReload.shows(identity)) {
+      const snapshot = productionPageMemory.get<DirectoryAdminUsersMemorySnapshot>(identity, query)
+      if (snapshot !== undefined) {
+        memoryApply(snapshot)
+        pageReload.show(identity)
+        status.set("ready")
+      }
+    }
+    const attempt = pageReload.start(identity, status.get() === "ready" || pageReload.shows(identity))
     if (!attempt.keepContent) status.set("loading")
     error.set(undefined)
     notice.set(undefined)
@@ -165,6 +188,9 @@ export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersP
       await loadContent()
     } finally {
       attempt.finish(status.get() === "ready")
+      const settled = status.get()
+      if (attempt.isCurrent() && (settled === "ready" || settled === "empty"))
+        productionPageMemory.set(identity, query, memorySnapshotCreate())
     }
   }
 

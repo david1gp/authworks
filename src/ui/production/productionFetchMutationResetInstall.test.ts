@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from "bun:test"
 import { productionApiFetch } from "./productionApiFetch.js"
 import { productionApiFetchReset } from "./productionApiFetchReset.js"
+import { productionPageMemory } from "./productionPageMemory.js"
 import { productionFetchMutationResetInstall } from "./productionFetchMutationResetInstall.js"
 
 const originalFetch = globalThis.fetch
@@ -8,6 +9,7 @@ const originalFetch = globalThis.fetch
 afterEach(() => {
   globalThis.fetch = originalFetch
   productionApiFetchReset()
+  productionPageMemory.clear()
 })
 
 test("a mutation through any client drops reused production GETs", async () => {
@@ -27,4 +29,18 @@ test("a mutation through any client drops reused production GETs", async () => {
   const after = await productionApiFetch(url)
   expect(reads).toBe(2)
   expect(await after.json()).toEqual({ reads: 2 })
+})
+
+test("a mutation drops every stored page snapshot, sign-out included", async () => {
+  globalThis.fetch = (async () => Response.json({})) as unknown as typeof fetch
+  productionFetchMutationResetInstall(globalThis)
+  productionPageMemory.scopeSet({ realmId: "realm-one", subjectId: "user-a" })
+  productionPageMemory.set("projects", "", { items: [1] })
+
+  await globalThis.fetch("https://login.example.test/realms/realm-1/organizations", { method: "GET" })
+  expect(productionPageMemory.get("projects", "")).toEqual({ items: [1] })
+
+  await globalThis.fetch("https://login.example.test/realms/realm-1/projects", { method: "POST" })
+  expect(productionPageMemory.get("projects", "")).toBeUndefined()
+  productionPageMemory.scopeSet(undefined)
 })

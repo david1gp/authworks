@@ -3,6 +3,7 @@ import type { Result } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionPageMemory } from "../../../ui/production/productionPageMemory.js"
 import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { OidcClientCreateRequest } from "../public/oidcClientCreateRequestSchema.js"
 import type { OidcClient } from "../public/oidcClientSchema.js"
@@ -20,6 +21,23 @@ import type { OidcAdminStatus } from "./oidcAdminStatusSchema.js"
 
 type DirectoryUser = { readonly id: string; readonly label: string }
 type FailedResult = { readonly code?: string; readonly errorMessage: string; readonly statusCode?: number }
+
+/**
+ * Last-good list and document data of one OIDC screen. The one-time client secret and any freshly generated
+ * credential are never part of a snapshot: they live only in the issued-secret state, which is not stored.
+ */
+type OidcAdminMemorySnapshot = {
+  readonly client?: OidcClient
+  readonly clients?: readonly OidcClient[]
+  readonly consents?: readonly OidcConsent[]
+  readonly discovery?: OidcDiscovery
+  readonly jwks?: OidcJwks
+  readonly nextPageToken?: string
+  readonly signingKeys?: readonly OidcSigningKey[]
+  readonly status: "empty" | "ready"
+  readonly userNextPageToken?: string
+  readonly users?: readonly DirectoryUser[]
+}
 
 type OidcAdminPageStateCreateOptions = {
   readonly adapter: OidcAdminAdapter
@@ -78,11 +96,73 @@ export function oidcAdminPageStateCreate(options: OidcAdminPageStateCreateOption
   const issuedSecretSeed = () => options.issuedSecretSeed?.()
 
   const pageReload = productionPageReloadStateCreate()
-  // A refetch of the same subject keeps the last-good content visible (dimmed); another subject shows loading.
+  const identityGet = () => `${options.screen()}:${options.clientId() ?? ""}:${options.consentUserId() ?? ""}`
+  // The page query a snapshot is keyed by: the cursors and the directory search of the consent user list.
+  const memoryQueryGet = () =>
+    JSON.stringify({
+      page: pageToken() ?? "",
+      userPage: userPageTokens.get().at(-1) ?? "",
+      userSearch: options.consentUserSearch?.()?.trim() ?? "",
+    })
+
+  const memorySnapshotCreate = (screen: OidcAdminScreen): OidcAdminMemorySnapshot | undefined => {
+    const current = status.get()
+    if (current !== "ready" && current !== "empty") return undefined
+    if (screen === "oidc-clients")
+      return { clients: clients.get(), nextPageToken: nextPageToken.get(), status: current }
+    if (screen === "oidc-client-detail") return { client: client.get(), status: current }
+    if (screen === "signing-keys")
+      return { nextPageToken: nextPageToken.get(), signingKeys: signingKeys.get(), status: current }
+    if (screen === "oidc-consents")
+      return {
+        clients: clients.get(),
+        consents: consents.get(),
+        nextPageToken: nextPageToken.get(),
+        status: current,
+        userNextPageToken: userNextPageToken.get(),
+        users: users.get(),
+      }
+    return { discovery: discovery.get(), jwks: jwks.get(), status: current }
+  }
+
+  const memoryApply = (screen: OidcAdminScreen, snapshot: OidcAdminMemorySnapshot) => {
+    if (screen === "oidc-clients") {
+      clients.set([...(snapshot.clients ?? [])])
+      nextPageToken.set(snapshot.nextPageToken)
+    } else if (screen === "oidc-client-detail") {
+      if (snapshot.client !== undefined) client.set(snapshot.client)
+    } else if (screen === "signing-keys") {
+      signingKeys.set([...(snapshot.signingKeys ?? [])])
+      nextPageToken.set(snapshot.nextPageToken)
+    } else if (screen === "oidc-consents") {
+      users.set([...(snapshot.users ?? [])])
+      userNextPageToken.set(snapshot.userNextPageToken)
+      clients.set([...(snapshot.clients ?? [])])
+      consents.set([...(snapshot.consents ?? [])])
+      nextPageToken.set(snapshot.nextPageToken)
+    } else {
+      if (snapshot.discovery !== undefined) discovery.set(snapshot.discovery)
+      if (snapshot.jwks !== undefined) jwks.set(snapshot.jwks)
+    }
+    status.set(snapshot.status)
+  }
+
+  // A refetch of the same subject keeps the last-good content visible (dimmed); a revisit restores the stored
+  // content at once and refetches behind it; another subject shows loading.
   const load = async () => {
+    const screen = options.screen()
+    const identity = identityGet()
+    const query = memoryQueryGet()
+    if (!pageReload.shows(identity)) {
+      const snapshot = productionPageMemory.get<OidcAdminMemorySnapshot>(identity, query)
+      if (snapshot !== undefined) {
+        memoryApply(screen, snapshot)
+        pageReload.show(identity)
+      }
+    }
     const attempt = pageReload.start(
-      `${options.screen()}:${options.clientId() ?? ""}:${options.consentUserId() ?? ""}`,
-      status.get() === "ready",
+      identity,
+      status.get() === "ready" || status.get() === "empty" || pageReload.shows(identity),
     )
     if (!attempt.keepContent) status.set("loading")
     error.set(undefined)
@@ -90,7 +170,9 @@ export function oidcAdminPageStateCreate(options: OidcAdminPageStateCreateOption
     try {
       await loadContent(attempt)
     } finally {
-      attempt.finish(status.get() === "ready")
+      attempt.finish(status.get() === "ready" || status.get() === "empty")
+      const snapshot = attempt.isCurrent() ? memorySnapshotCreate(screen) : undefined
+      if (snapshot !== undefined) productionPageMemory.set(identity, query, snapshot)
     }
   }
 

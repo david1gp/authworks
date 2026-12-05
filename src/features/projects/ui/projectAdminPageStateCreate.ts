@@ -4,6 +4,7 @@ import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { ConfirmRequest } from "../../../ui/confirm/confirmStateCreate.js"
 import type { MessageKey } from "../../../ui/i18n/model/messageKeySchema.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionPageMemory } from "../../../ui/production/productionPageMemory.js"
 import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { ProjectAccessResponse } from "../public/projectAccessResponseSchema.js"
 import type { ProjectApplication } from "../public/projectApplicationSchema.js"
@@ -19,6 +20,22 @@ import type { ProjectAdminStatus } from "./projectAdminStatusSchema.js"
 
 type ProjectAdminOrganization = { readonly id: string; readonly name: string }
 type FailedResult = { readonly code?: string; readonly errorMessage: string; readonly statusCode?: number }
+
+/**
+ * Last-good content of one project screen. Holds only the records the screen displays: the one-time values of the
+ * project forms (for example a created application's secret) are never part of a snapshot.
+ */
+type ProjectAdminMemorySnapshot = {
+  readonly access?: ProjectAccessResponse
+  readonly applications?: readonly ProjectApplication[]
+  readonly assignments?: readonly ProjectUserAssignment[]
+  readonly grants?: readonly ProjectGrant[]
+  readonly nextPageToken?: string
+  readonly organizations: readonly ProjectAdminOrganization[]
+  readonly project?: Project
+  readonly projects?: readonly ProjectListItem[]
+  readonly roles?: readonly ProjectRole[]
+}
 
 type ProjectAdminPageStateCreateOptions = {
   readonly adapter: ProjectAdminAdapter
@@ -61,10 +78,45 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
 
   // A refetch of the same screen (and project) keeps the last-good content visible; any other load shows the
   // full loading state so a different project never shows the previous one.
+  const memoryQuery = (screen: ProjectAdminScreen) =>
+    screen === "projects"
+      ? JSON.stringify({
+          organizationId: options.organizationId() ?? "",
+          search: options.listSearch?.().trim() ?? "",
+          status: options.listStatus?.() ?? "",
+          pageToken: pageTokens.get().at(-1) ?? "",
+        })
+      : ""
+
+  const memoryApply = (screen: ProjectAdminScreen, snapshot: ProjectAdminMemorySnapshot) => {
+    organizations.set([...snapshot.organizations])
+    if (screen === "projects") {
+      projects.set([...(snapshot.projects ?? [])])
+      nextPageToken.set(snapshot.nextPageToken)
+      return
+    }
+    project.set(snapshot.project)
+    applications.set([...(snapshot.applications ?? [])])
+    assignments.set([...(snapshot.assignments ?? [])])
+    grants.set([...(snapshot.grants ?? [])])
+    roles.set([...(snapshot.roles ?? [])])
+    access.set(snapshot.access)
+  }
+
   const load = async () => {
     const screen = options.screen()
     const identity = screen === "projects" ? screen : `${screen}:${options.projectId() ?? ""}`
-    const attempt = pageReload.start(identity, status.get() === "ready")
+    const query = memoryQuery(screen)
+    // Revisits render the last-good content at once (dimmed by the reload region) and refetch behind it.
+    if (!pageReload.shows(identity)) {
+      const snapshot = productionPageMemory.get<ProjectAdminMemorySnapshot>(identity, query)
+      if (snapshot !== undefined) {
+        memoryApply(screen, snapshot)
+        pageReload.show(identity)
+        status.set("ready")
+      }
+    }
+    const attempt = pageReload.start(identity, status.get() === "ready" || pageReload.shows(identity))
     if (!attempt.keepContent) status.set("loading")
     error.set(undefined)
     notice.set(undefined)
@@ -95,6 +147,11 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
       if (organizationList.success) organizations.set(organizationList.data)
       projects.set(listed.data.items)
       nextPageToken.set(listed.data.nextPageToken)
+      productionPageMemory.set("projects", memoryQuery(screen), {
+        nextPageToken: listed.data.nextPageToken,
+        organizations: organizations.get(),
+        projects: listed.data.items,
+      } satisfies ProjectAdminMemorySnapshot)
       return status.set(listed.data.items.length === 0 ? "empty" : "ready")
     }
 
@@ -127,6 +184,15 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
     grants.set(grantList.data.items)
     roles.set(roleList.data.items)
     access.set(accessCheck.data)
+    productionPageMemory.set(`${screen}:${currentProjectId}`, "", {
+      access: accessCheck.data,
+      applications: applicationList.data.items,
+      assignments: assignmentList.data.items,
+      grants: grantList.data.items,
+      organizations: organizations.get(),
+      project: current.data,
+      roles: roleList.data.items,
+    } satisfies ProjectAdminMemorySnapshot)
     status.set("ready")
   }
 

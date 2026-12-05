@@ -3,6 +3,7 @@ import { languageInitialize } from "./i18n/model/languageInitialize.js"
 import { productionApplicationContextsCreate } from "./production/productionApplicationContextsCreate.js"
 import { productionApiFetchVisibilityClearInstall } from "./production/productionApiFetchVisibilityClearInstall.js"
 import { productionFetchMutationResetInstall } from "./production/productionFetchMutationResetInstall.js"
+import { productionLegacyAdminCacheRemove } from "./production/productionLegacyAdminCacheRemove.js"
 import { productionShellContextDefault } from "./production/productionShellContextDefault.js"
 import { UiRouter } from "./UiRouter.js"
 import "./tailwind.css"
@@ -12,6 +13,7 @@ const root = document.getElementById("app")
 if (root) {
   productionFetchMutationResetInstall(window)
   productionApiFetchVisibilityClearInstall(document)
+  productionLegacyAdminCacheRemove(() => window.localStorage)
   const contexts =
     window.location.pathname === "/" || window.location.pathname.startsWith("/demo")
       ? Promise.resolve(productionShellContextDefault)

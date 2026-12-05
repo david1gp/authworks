@@ -2,6 +2,7 @@ import { createEffect, untrack } from "solid-js"
 import type { Result } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionPageMemory } from "../../../ui/production/productionPageMemory.js"
 import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { ExternalIdentityProviderCreateRequest } from "../../externalIdentities/public/externalIdentityProviderCreateRequestSchema.js"
 import type { ExternalIdentityProvider } from "../../externalIdentities/public/externalIdentityProviderSchema.js"
@@ -47,6 +48,21 @@ const emptyPolicy: OrganizationLoginPolicy = {
   secondFactorCheckLifetimeSeconds: null,
   multiFactorCheckLifetimeSeconds: null,
   forceMfaLocalOnly: false,
+}
+
+/** Last-good content of one organization screen; a field is present only for the screens that display it. */
+type OrganizationAdminMemorySnapshot = {
+  readonly branding?: OrganizationBranding
+  readonly domains?: OrganizationDomain[]
+  readonly memberships?: OrganizationMembership[]
+  readonly nextPageToken?: string
+  readonly organization?: Organization
+  readonly organizations?: Organization[]
+  readonly overrides?: OrganizationLoginPolicyOverride
+  readonly passwordPolicy?: PasswordPolicy
+  readonly policy?: OrganizationLoginPolicy
+  readonly providers?: ExternalIdentityProvider[]
+  readonly realmPolicy?: OrganizationLoginPolicy
 }
 
 /**
@@ -123,12 +139,69 @@ export function organizationAdminPageStateCreate(options: {
   const collectionStatus = (length: number) => status.set(length === 0 ? "empty" : "ready")
   const pageToken = () => pageTokens.get().at(-1)
 
+  // Last-good content of each screen. It holds only the records the screen displays; one-time values such as the
+  // invitation token are never part of a snapshot.
+  const memorySnapshotCreate = (screen: OrganizationAdminScreen): OrganizationAdminMemorySnapshot => {
+    if (screen === "organizations")
+      return { nextPageToken: nextPageToken.get(), organizations: [...organizations.get()] }
+    if (screen === "organization-detail")
+      return { memberships: [...memberships.get()], organization: organization.get() }
+    if (screen === "configuration")
+      return {
+        branding: branding.get(),
+        domains: [...domains.get()],
+        nextPageToken: nextPageToken.get(),
+        organization: organization.get(),
+        overrides: overrides.get(),
+        policy: policy.get(),
+      }
+    return {
+      overrides: overrides.get(),
+      passwordPolicy: passwordPolicy.get(),
+      policy: policy.get(),
+      providers: [...providers.get()],
+      realmPolicy: realmPolicy.get(),
+    }
+  }
+
+  const memoryApply = (snapshot: OrganizationAdminMemorySnapshot) => {
+    if (snapshot.organizations !== undefined) organizations.set([...snapshot.organizations])
+    if (snapshot.organization !== undefined) organization.set(snapshot.organization)
+    if (snapshot.memberships !== undefined) memberships.set([...snapshot.memberships])
+    if (snapshot.branding !== undefined) branding.set(snapshot.branding)
+    if (snapshot.domains !== undefined) domains.set([...snapshot.domains])
+    if (snapshot.overrides !== undefined) overrides.set(snapshot.overrides)
+    if (snapshot.policy !== undefined) policy.set(snapshot.policy)
+    if (snapshot.realmPolicy !== undefined) realmPolicy.set(snapshot.realmPolicy)
+    if (snapshot.passwordPolicy !== undefined) passwordPolicy.set(snapshot.passwordPolicy)
+    if (snapshot.providers !== undefined) providers.set([...snapshot.providers])
+    if ("nextPageToken" in snapshot) nextPageToken.set(snapshot.nextPageToken)
+  }
+
+  const memoryQuery = (screen: OrganizationAdminScreen) =>
+    screen === "organizations"
+      ? JSON.stringify({
+          pageToken: pageToken() ?? "",
+          search: options.listSearch?.().trim() ?? "",
+          status: options.listStatus?.() ?? "",
+        })
+      : ""
+
   // A refetch of the same screen and organization keeps the last-good content visible (dimmed); a different
-  // organization or screen shows the full loading state.
+  // organization or screen shows the full loading state. A revisit restores the last-good content from memory first.
   const load = async () => {
     const screen = options.screen()
     const identity = screen === "organizations" ? screen : `${screen}:${options.organizationId()}`
-    const attempt = pageReload.start(identity, status.get() === "ready")
+    const query = memoryQuery(screen)
+    if (!pageReload.shows(identity)) {
+      const snapshot = productionPageMemory.get<OrganizationAdminMemorySnapshot>(identity, query)
+      if (snapshot !== undefined) {
+        memoryApply(snapshot)
+        pageReload.show(identity)
+        status.set("ready")
+      }
+    }
+    const attempt = pageReload.start(identity, status.get() === "ready" || pageReload.shows(identity))
     if (!attempt.keepContent) status.set("loading")
     error.set(undefined)
     notice.set(undefined)
@@ -136,6 +209,9 @@ export function organizationAdminPageStateCreate(options: {
       await loadContent(screen, attempt)
     } finally {
       attempt.finish(status.get() === "ready")
+      const settled = status.get()
+      if (attempt.isCurrent() && (settled === "ready" || settled === "empty"))
+        productionPageMemory.set(identity, query, memorySnapshotCreate(screen))
     }
   }
 

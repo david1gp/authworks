@@ -17,7 +17,6 @@ export function directoryRealmAdministratorsDemoStateCreate() {
   const adapter = directoryRealmAdministratorsDemoAdapterCreate(fixtureState)
   const page = directoryRealmAdministratorsPageStateCreate({
     adapter,
-    cacheKey: () => "authworks.admin.realmAdministrators.demo.01900000-0000-7000-8000-000000000001",
     confirm: confirmState.confirm,
     realmId: "01900000-0000-7000-8000-000000000001",
     reloadKey: fixtureState,

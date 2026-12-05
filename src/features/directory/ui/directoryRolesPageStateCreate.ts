@@ -1,9 +1,9 @@
 import { createEffect, untrack } from "solid-js"
-import * as v from "valibot"
 import type { Result } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { ConfirmRequest } from "../../../ui/confirm/confirmStateCreate.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionPageMemory } from "../../../ui/production/productionPageMemory.js"
 import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { OrganizationRole } from "../../organizations/public/organizationRoleSchema.js"
 import type { ProjectRoleCreateRequest } from "../../projects/public/projectRoleCreateRequestSchema.js"
@@ -11,17 +11,18 @@ import type { ProjectRole } from "../../projects/public/projectRoleSchema.js"
 import type { ProjectRoleUpdateRequest } from "../../projects/public/projectRoleUpdateRequestSchema.js"
 import type { DirectoryOrganizationUserSummary } from "../public/directoryOrganizationUserSummarySchema.js"
 import type { DirectoryRolesAdapter, DirectoryRolesProjectEntry } from "./directoryRolesAdapter.js"
-import { type DirectoryRolesCache, directoryRolesCacheSchema } from "./directoryRolesCacheSchema.js"
+import type { DirectoryRolesCache } from "./directoryRolesCacheSchema.js"
 
 export type DirectoryRolesStatus = "loading" | "ready" | "empty" | "error" | "permission-denied" | "cross-tenant"
 
 /**
  * Adapter-agnostic roles page state: organization summary plus every project of
- * the active organization with its roles. The last successful response is
- * cached per realm and organization so reloads render instantly, then refresh.
+ * the active organization with its roles. The last successful response is kept in
+ * the in-memory page store (never on disk), so revisits render instantly, then refresh.
  */
 export function directoryRolesPageStateCreate(options: {
   readonly adapter: DirectoryRolesAdapter
+  /** Identifies the roles dataset (realm, organization, and any demo state); a change reloads the page. */
   readonly cacheKey: () => string
   readonly canManage: () => boolean
   readonly confirm: (request: ConfirmRequest) => boolean | Promise<boolean>
@@ -36,26 +37,6 @@ export function directoryRolesPageStateCreate(options: {
   const entries = createSignalObject<readonly DirectoryRolesProjectEntry[]>([])
   const organizationId = () => options.organizationId()
 
-  const cacheRead = (): DirectoryRolesCache | undefined => {
-    if (typeof localStorage === "undefined") return undefined
-    try {
-      const raw = localStorage.getItem(options.cacheKey())
-      if (raw === null) return undefined
-      const parsed = v.safeParse(directoryRolesCacheSchema, JSON.parse(raw))
-      return parsed.success ? parsed.output : undefined
-    } catch {
-      return undefined
-    }
-  }
-  const cacheWrite = (cached: DirectoryRolesCache) => {
-    if (typeof localStorage === "undefined") return
-    try {
-      localStorage.setItem(options.cacheKey(), JSON.stringify(cached))
-    } catch {
-      // Browsers may block storage; the page simply reloads from the network.
-    }
-  }
-
   const pageReload = productionPageReloadStateCreate()
   const fail = (failure: { readonly code?: string; readonly errorMessage: string; readonly statusCode?: number }) => {
     error.set(failure.errorMessage)
@@ -64,11 +45,22 @@ export function directoryRolesPageStateCreate(options: {
     status.set("error")
   }
 
-  // Silent loads (cache restore or explicit reload of shown content) keep the current content visible and only
-  // dim it; a first load for an organization without shown content shows the full loading state.
-  const load = async (silent: boolean) => {
-    const attempt = pageReload.start(organizationId(), silent || status.get() === "ready")
-    if (!silent && !attempt.keepContent) {
+  // A refetch keeps the shown content visible and only dims it; a first load without shown content shows the full
+  // loading state. A revisit restores the last-good roles from the in-memory store before the refetch.
+  const load = async () => {
+    const identity = options.cacheKey()
+    if (!pageReload.shows(identity)) {
+      const snapshot = productionPageMemory.get<DirectoryRolesCache>(identity, "")
+      if (snapshot !== undefined) {
+        summary.set(snapshot.summary)
+        organizationRoles.set(snapshot.organizationRoles)
+        entries.set(snapshot.entries)
+        pageReload.show(identity)
+        status.set("ready")
+      }
+    }
+    const attempt = pageReload.start(identity, status.get() === "ready" || pageReload.shows(identity))
+    if (!attempt.keepContent) {
       status.set("loading")
       error.set(undefined)
     }
@@ -109,7 +101,7 @@ export function directoryRolesPageStateCreate(options: {
       summary: summaryResult.data,
     }
     entries.set(loaded)
-    cacheWrite(snapshot)
+    productionPageMemory.set(options.cacheKey(), "", snapshot)
     if (loaded.length === 0) return status.set("empty")
     status.set("ready")
   }
@@ -143,20 +135,7 @@ export function directoryRolesPageStateCreate(options: {
 
   createEffect(
     () => options.cacheKey(),
-    () =>
-      untrack(() => {
-        const cached = cacheRead()
-        if (cached !== undefined) {
-          summary.set(cached.summary)
-          organizationRoles.set(cached.organizationRoles)
-          entries.set(cached.entries)
-          status.set(cached.entries.length === 0 ? "empty" : "ready")
-          pageReload.show(organizationId())
-          void load(true)
-          return
-        }
-        void load(false)
-      }),
+    () => untrack(() => void load()),
   )
 
   return {
@@ -169,7 +148,7 @@ export function directoryRolesPageStateCreate(options: {
     organizationId,
     organizationRoles: organizationRoles.get,
     pendingId: pendingId.get,
-    reload: () => void load(status.get() === "ready"),
+    reload: () => void load(),
     reloading: pageReload.reloading,
     roleCreate: async (projectId: string, input: ProjectRoleCreateRequest) => {
       const created = await mutate("role:create", () => options.adapter.projectRoleCreate(projectId, input))

@@ -3,6 +3,7 @@ import * as v from "valibot"
 import type { Result } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionPageMemory } from "../../../ui/production/productionPageMemory.js"
 import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { Team } from "../../teams/public/teamSchema.js"
 import { teamSlugSchema } from "../../teams/public/teamSlugSchema.js"
@@ -54,6 +55,9 @@ const teamFailureMessage = (failure: FailedResult): string => {
  * detail, member search, and every teams mutation the view offers. Views read
  * only from here, so production and demo render identically.
  */
+/** Last-good team list of one realm and organization; the team records only, never member lists. */
+type TeamsMemorySnapshot = { readonly teams: readonly Team[]; readonly unassignedCount: number }
+
 export function directoryTeamsPageStateCreate(options: DirectoryTeamsPageStateCreateOptions) {
   const adapter = options.adapter
   const status = createSignalObject<DirectoryTeamsStatus>("loading")
@@ -126,9 +130,20 @@ export function directoryTeamsPageStateCreate(options: DirectoryTeamsPageStateCr
   const requestCurrent = (requestId: number, realmId: string, organizationId: string): boolean =>
     requestId === requestSequence && realmId === options.realmId() && organizationId === options.organizationId()
 
-  // A reload of the same realm and organization keeps the last-good team list visible (dimmed).
+  // A reload of the same realm and organization keeps the last-good team list visible (dimmed); a revisit restores
+  // the list from the in-memory page store first, so it renders at once.
   const teamsLoad = async () => {
-    const attempt = pageReload.start(`${options.realmId()}:${options.organizationId()}`, status.get() === "ready")
+    const identity = `${options.realmId()}:${options.organizationId()}`
+    if (!pageReload.shows(identity)) {
+      const snapshot = productionPageMemory.get<TeamsMemorySnapshot>(identity, "")
+      if (snapshot !== undefined) {
+        teams.set([...snapshot.teams])
+        unassignedCount.set(snapshot.unassignedCount)
+        pageReload.show(identity)
+        status.set("ready")
+      }
+    }
+    const attempt = pageReload.start(identity, status.get() === "ready" || pageReload.shows(identity))
     if (!attempt.keepContent) status.set("loading")
     error.set(undefined)
     try {
@@ -151,6 +166,10 @@ export function directoryTeamsPageStateCreate(options: DirectoryTeamsPageStateCr
     if (!listed.success) return fail(listed)
     teams.set([...listed.data.items])
     unassignedCount.set(listed.data.unassignedCount ?? 0)
+    productionPageMemory.set(`${requestRealmId}:${requestOrganizationId}`, "", {
+      teams: [...listed.data.items],
+      unassignedCount: listed.data.unassignedCount ?? 0,
+    } satisfies TeamsMemorySnapshot)
     status.set("ready")
     // A leader-scoped actor with no team selected defaults to their own team slug. This
     // runs here (not only in the URL effect) because teams arrive after the first effect run.

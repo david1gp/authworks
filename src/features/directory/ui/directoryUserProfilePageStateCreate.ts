@@ -3,6 +3,7 @@ import type { Result } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { ConfirmRequest } from "../../../ui/confirm/confirmStateCreate.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionPageMemory } from "../../../ui/production/productionPageMemory.js"
 import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { OrganizationRoleId } from "../../organizations/public/organizationRoleIdSchema.js"
 import type { ProjectRole } from "../../projects/public/projectRoleSchema.js"
@@ -32,6 +33,21 @@ type DirectoryUserProfilePageStateCreateOptions = {
   readonly realmId: () => string
   readonly reloadKey?: () => string
   readonly userId: () => string | undefined
+}
+
+/**
+ * Last-good profile content of one user in one organization: the profile, authentication method summary, active
+ * sessions, and team. Form drafts, passwords, confirmations, and the picker data are never part of a snapshot.
+ */
+type DirectoryUserProfileMemorySnapshot = {
+  readonly methods?: UserAuthenticationMethods
+  readonly methodsStatus: "empty" | "ready"
+  readonly profile?: DirectoryUserProfile
+  readonly sessions: readonly Session[]
+  readonly sessionsStatus: "empty" | "ready"
+  readonly status: "empty" | "ready"
+  readonly teams: readonly Team[]
+  readonly userTeam?: DirectoryEntryTeam | null
 }
 
 const failureStatusSelect = (failure: FailedResult): DirectoryUserProfileStatus => {
@@ -115,8 +131,28 @@ export function directoryUserProfilePageStateCreate(
       error.set(messageTranslate("admin.userProfile.missingId"))
       return status.set("error")
     }
-    // A refetch of the same user keeps the last-good profile visible (dimmed); another user shows loading.
-    const attempt = pageReload.start(userId, status.get() === "ready")
+    // The same user in the same organization is the identity of the content; the realm and subject scope the store.
+    const identity = `${options.organizationId()}:${userId}`
+    // A revisit restores the stored profile at once and refetches behind it; a refetch of the same user keeps the
+    // last-good profile visible (dimmed); another user shows loading.
+    if (!pageReload.shows(identity)) {
+      const snapshot = productionPageMemory.get<DirectoryUserProfileMemorySnapshot>(identity, "")
+      if (snapshot !== undefined) {
+        profile.set(snapshot.profile)
+        methods.set(snapshot.methods)
+        methodsStatus.set(snapshot.methodsStatus)
+        sessions.set([...snapshot.sessions])
+        sessionsStatus.set(snapshot.sessionsStatus)
+        teams.set([...snapshot.teams])
+        userTeam.set(snapshot.userTeam)
+        pageReload.show(identity)
+        status.set(snapshot.status)
+      }
+    }
+    const attempt = pageReload.start(
+      identity,
+      status.get() === "ready" || status.get() === "empty" || pageReload.shows(identity),
+    )
     if (!attempt.keepContent) {
       status.set("loading")
       userTeam.set(undefined)
@@ -125,7 +161,26 @@ export function directoryUserProfilePageStateCreate(
     try {
       await loadContent(userId, attempt)
     } finally {
-      attempt.finish(status.get() === "ready")
+      attempt.finish(status.get() === "ready" || status.get() === "empty")
+      // A load with a failed side list is not stored: its error must come from a fresh load, not a snapshot.
+      const settled = status.get()
+      if (
+        attempt.isCurrent() &&
+        (settled === "ready" || settled === "empty") &&
+        methodsStatus.get() !== "error" &&
+        sessionsStatus.get() !== "error"
+      ) {
+        productionPageMemory.set(identity, "", {
+          methods: methods.get(),
+          methodsStatus: methodsStatus.get() === "empty" ? "empty" : "ready",
+          profile: profile.get(),
+          sessions: sessions.get(),
+          sessionsStatus: sessionsStatus.get() === "empty" ? "empty" : "ready",
+          status: settled,
+          teams: teams.get(),
+          userTeam: userTeam.get(),
+        } satisfies DirectoryUserProfileMemorySnapshot)
+      }
     }
   }
 

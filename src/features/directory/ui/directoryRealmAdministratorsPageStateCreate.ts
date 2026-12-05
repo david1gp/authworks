@@ -3,6 +3,7 @@ import type { Result } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { ConfirmRequest } from "../../../ui/confirm/confirmStateCreate.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionPageMemory } from "../../../ui/production/productionPageMemory.js"
 import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { RealmAdministrator } from "../../realms/public/realmAdministratorSchema.js"
 import type { DirectoryEntry } from "../public/directoryEntrySchema.js"
@@ -17,8 +18,6 @@ type FailedResult = { readonly code?: string; readonly errorMessage: string; rea
 
 const pageSize = 20
 
-const cacheSchemaName = "authworks.admin.realmAdministrators"
-
 /**
  * Adapter-agnostic state for the realm administrators page: the administrator list,
  * the server-guarded last-administrator case, and the grant-picker user search.
@@ -26,7 +25,6 @@ const cacheSchemaName = "authworks.admin.realmAdministrators"
  */
 export function directoryRealmAdministratorsPageStateCreate(options: {
   readonly adapter: DirectoryRealmAdministratorsAdapter
-  readonly cacheKey: () => string
   readonly confirm: (request: ConfirmRequest) => boolean | Promise<boolean>
   readonly realmId: string
   /** Reactive key forcing a reload, such as the selected demo fixture state. */
@@ -45,26 +43,10 @@ export function directoryRealmAdministratorsPageStateCreate(options: {
   const administrators = createSignalObject<readonly RealmAdministrator[]>([])
   const candidates = createSignalObject<readonly DirectoryRealmAdministratorCandidate[]>([])
 
-  const cacheRead = (): readonly RealmAdministrator[] | undefined => {
-    try {
-      if (typeof localStorage === "undefined") return undefined
-      const raw = localStorage.getItem(options.cacheKey())
-      if (raw === null) return undefined
-      const parsed: unknown = JSON.parse(raw)
-      if (!Array.isArray(parsed)) return undefined
-      return parsed as readonly RealmAdministrator[]
-    } catch {
-      return undefined
-    }
-  }
-  const cacheWrite = (entries: readonly RealmAdministrator[]): void => {
-    try {
-      if (typeof localStorage === "undefined") return
-      localStorage.setItem(options.cacheKey(), JSON.stringify([...entries]))
-    } catch {
-      // A blocked storage partition must not break the screen; the list simply reloads.
-    }
-  }
+  // The administrator list lives in the in-memory page store only (never on disk).
+  const memoryIdentity = () => `realmAdministrators:${options.realmId}`
+  const memoryWrite = (entries: readonly RealmAdministrator[]) =>
+    productionPageMemory.set(memoryIdentity(), "", [...entries])
 
   const fail = (result: FailedResult) => {
     if (result.code === "realms.administrator-last") {
@@ -77,9 +59,17 @@ export function directoryRealmAdministratorsPageStateCreate(options: {
   }
   const confirmed = async (request: ConfirmRequest) => (await options.confirm(request)) === true
 
-  // A refetch for the same realm keeps the last-good administrators visible (dimmed).
+  // A refetch for the same realm keeps the last-good administrators visible (dimmed); a revisit restores them first.
   const load = async () => {
-    const attempt = pageReload.start(options.realmId, status.get() === "ready")
+    if (!pageReload.shows(memoryIdentity())) {
+      const snapshot = productionPageMemory.get<RealmAdministrator[]>(memoryIdentity(), "")
+      if (snapshot !== undefined) {
+        administrators.set(snapshot)
+        pageReload.show(memoryIdentity())
+        status.set("ready")
+      }
+    }
+    const attempt = pageReload.start(memoryIdentity(), status.get() === "ready" || pageReload.shows(memoryIdentity()))
     if (!attempt.keepContent) status.set("loading")
     error.set(undefined)
     danger.set(undefined)
@@ -100,7 +90,7 @@ export function directoryRealmAdministratorsPageStateCreate(options: {
     if (!attempt.isCurrent()) return
     if (!listed.success) return fail(listed)
     administrators.set([...listed.data])
-    cacheWrite(listed.data)
+    memoryWrite(listed.data)
     status.set(listed.data.length === 0 ? "empty" : "ready")
   }
 
@@ -185,19 +175,13 @@ export function directoryRealmAdministratorsPageStateCreate(options: {
       (left.user.displayName ?? left.user.userName).localeCompare(right.user.displayName ?? right.user.userName),
     )
     administrators.set(next)
-    cacheWrite(next)
+    memoryWrite(next)
     status.set("ready")
     notice.set(messageTranslate("admin.realmAdministrators.added", { name: candidate.displayName }))
     candidates.set(
       candidates.get().map((entry) => (entry.userId === candidate.userId ? { ...entry, alreadyAdmin: true } : entry)),
     )
     return true
-  }
-
-  const cached = cacheRead()
-  if (cached !== undefined && cached.length > 0) {
-    administrators.set(cached)
-    status.set("ready")
   }
 
   createEffect(
@@ -211,7 +195,6 @@ export function directoryRealmAdministratorsPageStateCreate(options: {
     administrators: administrators.get,
     administratorGrant,
     administratorRemove,
-    cacheKey: () => cacheSchemaName,
     candidates: candidates.get,
     candidateSearch,
     danger: danger.get,

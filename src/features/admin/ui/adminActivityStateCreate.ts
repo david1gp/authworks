@@ -1,5 +1,6 @@
 import { createEffect, onCleanup, untrack } from "solid-js"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
+import { productionPageMemory } from "../../../ui/production/productionPageMemory.js"
 import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { Event } from "../../events/public/eventSchema.js"
 import type { AdminActivityAdapter } from "./adminActivityAdapter.js"
@@ -23,8 +24,26 @@ export function adminActivityStateCreate(options: {
     const id = ++generation
     const realm = options.realmId()
     const organization = options.organizationId()
+    const identity = `${realm}:${organization ?? ""}`
+    const memoryQuery = token ?? ""
+    // A revisit of the same realm or organization and page restores its stored rows at once, then refetches.
+    if (!pageReload.shows(identity)) {
+      const snapshot = productionPageMemory.get<{ readonly events: readonly Event[]; readonly nextToken?: string }>(
+        identity,
+        memoryQuery,
+      )
+      if (snapshot !== undefined) {
+        events.set([...snapshot.events])
+        nextToken.set(snapshot.nextToken)
+        pageReload.show(identity)
+        status.set(snapshot.events.length === 0 ? "empty" : "ready")
+      }
+    }
     // Paging or refetching the same realm or organization keeps the last-good rows visible (dimmed).
-    const attempt = pageReload.start(`${realm}:${organization ?? ""}`, status.get() === "ready")
+    const attempt = pageReload.start(
+      identity,
+      status.get() === "ready" || status.get() === "empty" || pageReload.shows(identity),
+    )
     if (!attempt.keepContent) {
       status.set("loading")
       events.set([])
@@ -47,8 +66,12 @@ export function adminActivityStateCreate(options: {
       events.set(result.data.items)
       nextToken.set(result.data.nextPageToken)
       status.set(result.data.items.length === 0 ? "empty" : "ready")
+      productionPageMemory.set(identity, memoryQuery, {
+        events: result.data.items,
+        nextToken: result.data.nextPageToken,
+      })
     } finally {
-      attempt.finish(status.get() === "ready")
+      attempt.finish(status.get() === "ready" || status.get() === "empty")
     }
   }
   createEffect(

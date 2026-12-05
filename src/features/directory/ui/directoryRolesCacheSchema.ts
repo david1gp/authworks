@@ -1,20 +1,15 @@
-import * as v from "valibot"
-import { organizationRoleSchema } from "../../organizations/public/organizationRoleSchema.js"
-import { projectListItemSchema } from "../../projects/public/projectListItemSchema.js"
-import { projectRoleSchema } from "../../projects/public/projectRoleSchema.js"
-import { directoryOrganizationUserSummarySchema } from "../public/directoryOrganizationUserSummarySchema.js"
+import type { OrganizationRole } from "../../organizations/public/organizationRoleSchema.js"
+import type { ProjectListItem } from "../../projects/public/projectListItemSchema.js"
+import type { ProjectRole } from "../../projects/public/projectRoleSchema.js"
+import type { DirectoryOrganizationUserSummary } from "../public/directoryOrganizationUserSummarySchema.js"
 
-/** Last successful roles response, rendered immediately while the page refreshes. */
-export const directoryRolesCacheSchema = v.strictObject({
-  entries: v.array(
-    v.strictObject({
-      owned: v.boolean(),
-      project: projectListItemSchema,
-      roles: v.array(projectRoleSchema),
-    }),
-  ),
-  organizationRoles: v.array(organizationRoleSchema),
-  summary: directoryOrganizationUserSummarySchema,
-})
-
-export type DirectoryRolesCache = v.InferOutput<typeof directoryRolesCacheSchema>
+/** Last successful roles response, kept in the in-memory page store so revisits render at once. Never persisted. */
+export type DirectoryRolesCache = {
+  readonly entries: readonly {
+    readonly owned: boolean
+    readonly project: ProjectListItem
+    readonly roles: readonly ProjectRole[]
+  }[]
+  readonly organizationRoles: readonly OrganizationRole[]
+  readonly summary: DirectoryOrganizationUserSummary
+}

@@ -3,6 +3,7 @@ import type { Result } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionPageMemory } from "../../../ui/production/productionPageMemory.js"
 import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { MachineCredential } from "../public/machineCredentialSchema.js"
 import type { MachineUserCreateRequest } from "../public/machineUserCreateRequestSchema.js"
@@ -16,6 +17,18 @@ import type { MachineAdminScreen } from "./machineAdminScreenSchema.js"
 import type { MachineAdminStatus } from "./machineAdminStatusSchema.js"
 
 type FailedResult = { readonly code?: string; readonly errorMessage: string; readonly statusCode?: number }
+
+/**
+ * Last-good list and detail data of one machine-user screen. Secrets shown once (a created API key, a personal access
+ * token, a rotated client secret) live only in the issued-secret state, which is never part of a snapshot.
+ */
+type MachineAdminMemorySnapshot = {
+  readonly credentials?: readonly MachineCredential[]
+  readonly machineUser?: MachineUser
+  readonly machineUsers?: readonly MachineUser[]
+  readonly nextPageToken?: string
+  readonly status: "empty" | "ready"
+}
 
 type MachineCredentialIssueInput = {
   readonly expiresAt?: number
@@ -74,16 +87,57 @@ export function machineAdminPageStateCreate(options: MachineAdminPageStateCreate
     machineUserId
 
   const pageReload = productionPageReloadStateCreate()
-  // A refetch of the same subject keeps the last-good content visible (dimmed); another subject shows loading.
+  const identityGet = () => `${options.screen()}:${options.machineUserId() ?? ""}`
+  const memorySnapshotCreate = (screen: MachineAdminScreen): MachineAdminMemorySnapshot | undefined => {
+    const current = status.get()
+    if (current !== "ready" && current !== "empty") return undefined
+    if (screen === "machine-users")
+      return { machineUsers: machineUsers.get(), nextPageToken: nextPageToken.get(), status: current }
+    return {
+      credentials: credentials.get(),
+      machineUser: machineUser.get(),
+      machineUsers: machineUsers.get(),
+      nextPageToken: nextPageToken.get(),
+      status: current,
+    }
+  }
+
+  const memoryApply = (screen: MachineAdminScreen, snapshot: MachineAdminMemorySnapshot) => {
+    machineUsers.set([...(snapshot.machineUsers ?? [])])
+    nextPageToken.set(snapshot.nextPageToken)
+    if (screen !== "machine-users") {
+      credentials.set([...(snapshot.credentials ?? [])])
+      if (snapshot.machineUser !== undefined) machineUser.set(snapshot.machineUser)
+    }
+    status.set(snapshot.status)
+  }
+
+  // A refetch of the same subject keeps the last-good content visible (dimmed); a revisit restores the stored
+  // content at once and refetches behind it; another subject shows loading.
   const load = async () => {
-    const attempt = pageReload.start(`${options.screen()}:${options.machineUserId() ?? ""}`, status.get() === "ready")
+    const screen = options.screen()
+    const identity = identityGet()
+    const query = JSON.stringify({ page: pageToken() ?? "" })
+    if (!pageReload.shows(identity)) {
+      const snapshot = productionPageMemory.get<MachineAdminMemorySnapshot>(identity, query)
+      if (snapshot !== undefined) {
+        memoryApply(screen, snapshot)
+        pageReload.show(identity)
+      }
+    }
+    const attempt = pageReload.start(
+      identity,
+      status.get() === "ready" || status.get() === "empty" || pageReload.shows(identity),
+    )
     if (!attempt.keepContent) status.set("loading")
     error.set(undefined)
     notice.set(undefined)
     try {
       await loadContent(attempt)
     } finally {
-      attempt.finish(status.get() === "ready")
+      attempt.finish(status.get() === "ready" || status.get() === "empty")
+      const snapshot = attempt.isCurrent() ? memorySnapshotCreate(screen) : undefined
+      if (snapshot !== undefined) productionPageMemory.set(identity, query, snapshot)
     }
   }
 

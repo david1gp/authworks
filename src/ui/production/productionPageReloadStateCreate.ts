@@ -14,7 +14,9 @@ export function productionPageReloadStateCreate() {
 
   return {
     reloading: reloading.get,
-    /** Marks `identity` as the content on screen, for example when it was restored from a local cache. */
+    /** True when the content on screen belongs to `identity`. */
+    shows: (identity: string) => shownIdentity === identity,
+    /** Marks `identity` as the content on screen, for example when it was restored from the in-memory page store. */
     show: (identity: string) => {
       shownIdentity = identity
     },

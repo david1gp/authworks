@@ -3,6 +3,7 @@ import type { Result } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionPageMemory } from "../../../ui/production/productionPageMemory.js"
 import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { User } from "../../users/public/userSchema.js"
 import type {
@@ -17,6 +18,17 @@ import type { ImpersonationAdminStatus } from "./impersonationAdminStatusSchema.
 import { impersonationAdminUserLabel } from "./impersonationAdminUserLabel.js"
 
 type FailedResult = { readonly code?: string; readonly errorMessage: string; readonly statusCode?: number }
+
+/**
+ * Last-good content of the impersonation screen: the guard, the active session summary, and the lists it shows. The
+ * start form's draft (reason, duration, selections) is never part of a snapshot.
+ */
+type ImpersonationAdminMemorySnapshot = {
+  readonly active: ImpersonationAdminSession | null
+  readonly eligibility: ImpersonationAdminEligibility
+  readonly organizations: readonly ImpersonationAdminOrganizationOption[]
+  readonly users: readonly User[]
+}
 
 type ImpersonationAdminPageStateOptions = {
   readonly adapter: ImpersonationAdminAdapter
@@ -62,9 +74,30 @@ export function impersonationAdminPageStateCreate(options: ImpersonationAdminPag
   }
 
   const pageReload = productionPageReloadStateCreate()
-  // A refetch of the same subject keeps the last-good content visible (dimmed); another subject shows loading.
+  // Preselects the user the page was opened for, otherwise the first listed user, unless a draft already has one.
+  const targetDefaultSelect = (listedUsers: readonly User[]) => {
+    const preselected = options.targetUserId?.()
+    if (preselected !== undefined && preselected.length > 0) targetUserId.set(preselected)
+    else if (targetUserId.get().length === 0) targetUserId.set(listedUsers[0]?.id ?? "")
+  }
+
+  // A refetch of the same subject keeps the last-good content visible (dimmed); a revisit restores the stored
+  // content at once and refetches behind it; another subject shows loading.
   const load = async () => {
-    const attempt = pageReload.start(options.targetUserId?.() ?? "", status.get() === "ready")
+    const identity = options.targetUserId?.() ?? ""
+    if (!pageReload.shows(identity)) {
+      const snapshot = productionPageMemory.get<ImpersonationAdminMemorySnapshot>(identity, "")
+      if (snapshot !== undefined) {
+        eligibility.set(snapshot.eligibility)
+        active.set(snapshot.active)
+        users.set([...snapshot.users])
+        organizations.set([...snapshot.organizations])
+        targetDefaultSelect(snapshot.users)
+        pageReload.show(identity)
+        status.set("ready")
+      }
+    }
+    const attempt = pageReload.start(identity, status.get() === "ready" || pageReload.shows(identity))
     if (!attempt.keepContent) status.set("loading")
     error.set(undefined)
     notice.set(undefined)
@@ -72,6 +105,15 @@ export function impersonationAdminPageStateCreate(options: ImpersonationAdminPag
       await loadContent(attempt)
     } finally {
       attempt.finish(status.get() === "ready")
+      // Only a fully permitted load is stored; a guard outcome is always re-decided by a fresh load.
+      const eligibilityNow = eligibility.get()
+      if (attempt.isCurrent() && status.get() === "ready" && eligibilityNow !== undefined)
+        productionPageMemory.set(identity, "", {
+          active: active.get(),
+          eligibility: eligibilityNow,
+          organizations: organizations.get(),
+          users: users.get(),
+        } satisfies ImpersonationAdminMemorySnapshot)
     }
   }
 
@@ -107,9 +149,7 @@ export function impersonationAdminPageStateCreate(options: ImpersonationAdminPag
     users.set(listed.data)
     organizations.set(organizationsListed.data)
     active.set(activeSession.data)
-    const preselected = options.targetUserId?.()
-    if (preselected !== undefined && preselected.length > 0) targetUserId.set(preselected)
-    else if (targetUserId.get().length === 0) targetUserId.set(listed.data[0]?.id ?? "")
+    targetDefaultSelect(listed.data)
     if (options.endedSeed?.() === true) notice.set(messageTranslate("admin.impersonation.endedNotice"))
     status.set("ready")
   }

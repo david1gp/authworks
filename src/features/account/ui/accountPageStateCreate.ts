@@ -4,6 +4,7 @@ import type { Result } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { confirmStateCreate } from "../../../ui/confirm/confirmStateCreate.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionPageMemory } from "../../../ui/production/productionPageMemory.js"
 import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { PasswordMeChangeResponse } from "../../passwords/public/passwordMeChangeResponseSchema.js"
 import type { UserEmailAddressAddResendRequest } from "../../users/public/userEmailAddressAddResendRequestSchema.js"
@@ -64,6 +65,12 @@ type AccountPageAdapter = {
     newPassword: string
   }) => Promise<Result<PasswordMeChangeResponse>>
   readonly updateProfile: (input: UserProfileUpdateRequest) => Promise<Result<UserResponse>>
+}
+
+/** Last-good account content of one page kind: the profile and, on the pages that show it, the address list. */
+type AccountMemorySnapshot = {
+  readonly emailAddresses?: readonly UserEmailAddress[]
+  readonly user: User
 }
 
 export function accountPageStateCreate(options: {
@@ -227,10 +234,25 @@ export function accountPageStateCreate(options: {
     accountExportFileDownload(result.data)
   }
   // A refetch of the same page kind (for example after saving a profile field) keeps the shown content in place
-  // instead of swapping it for the loading panel; the first load of a page kind still shows loading.
+  // instead of swapping it for the loading panel; the first load of a page kind still shows loading. A revisit
+  // restores the stored account content at once and refetches behind it. Every account write is a non-GET request,
+  // which drops the stored snapshots, so a restored profile or address list never predates a change.
   const load = async (force = false) => {
     if (options.initialStatus === "loading" && !force) return
-    const attempt = pageReload.start(kind(), status.get() === "ready" || status.get() === "success")
+    const loadKind = kind()
+    if (!pageReload.shows(loadKind)) {
+      const snapshot = productionPageMemory.get<AccountMemorySnapshot>(loadKind, "")
+      if (snapshot !== undefined) {
+        userApply(snapshot.user)
+        if (snapshot.emailAddresses !== undefined) emailAddresses.set([...snapshot.emailAddresses])
+        pageReload.show(loadKind)
+        status.set("ready")
+      }
+    }
+    const attempt = pageReload.start(
+      loadKind,
+      status.get() === "ready" || status.get() === "success" || pageReload.shows(loadKind),
+    )
     if (!attempt.keepContent) status.set("loading")
     errorMessage.set(undefined)
     try {
@@ -255,6 +277,8 @@ export function accountPageStateCreate(options: {
       emailAddresses.set(addressResult.data.items)
     }
     if (loadGenerationSnapshot !== loadGeneration) return
+    const loadedUser = user.get()
+    const storesAddresses = loadKind === "email" || loadKind === "overview"
     phoneAddDialogOpen.set(false)
     phoneCandidate.set("")
     phoneChallengeId.set(undefined)
@@ -272,6 +296,12 @@ export function accountPageStateCreate(options: {
     emailActionId.set(undefined)
     if (loadKind === "delete") deletionDialogOpenSet(false)
     status.set("ready")
+    // Only the profile and the address list the page shows; recovery codes, MFA enrollment, and tokens never load here.
+    if (loadedUser !== undefined)
+      productionPageMemory.set(loadKind, "", {
+        emailAddresses: storesAddresses ? emailAddresses.get() : undefined,
+        user: loadedUser,
+      } satisfies AccountMemorySnapshot)
   }
   const profileSubmit = async (event: SubmitEvent) => {
     event.preventDefault()
