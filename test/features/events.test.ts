@@ -598,3 +598,117 @@ test("event list resolves realm user actor names and leaves unknown actors unnam
     expect(page.data.items.find((event) => event.actorId === undefined)?.actorDisplayName).toBeNull()
   })
 })
+
+function pagesOf(total: number, pageSize: number): number[] {
+  const pages: number[] = []
+  for (let remaining = total; remaining > 0; remaining -= pageSize) pages.push(Math.min(pageSize, remaining))
+  return pages
+}
+
+test("realm event list pages in SQL across multiple pages with filters and ordering", async () => {
+  await withDatabase(async (database) => {
+    const realm = await createRealm(database, "events-realm-paging.example.com")
+    const other = await createRealm(database, "events-realm-paging-other.example.com")
+    const seeded = storageTransactionRun(database, (transaction) => {
+      const rows: Array<{ eventType: string; occurredAt: number; realmId: string }> = [
+        { eventType: "page.alpha", occurredAt: 100, realmId: realm.id },
+        { eventType: "page.beta", occurredAt: 100, realmId: realm.id },
+        { eventType: "page.alpha", occurredAt: 200, realmId: realm.id },
+        { eventType: "page.alpha", occurredAt: 200, realmId: realm.id },
+        { eventType: "page.beta", occurredAt: 300, realmId: realm.id },
+        { eventType: "page.alpha", occurredAt: 300, realmId: realm.id },
+        { eventType: "page.alpha", occurredAt: 400, realmId: realm.id },
+        { eventType: "page.alpha", occurredAt: 400, realmId: other.id },
+      ]
+      for (const [index, row] of rows.entries()) {
+        const appended = storageEventAppend(transaction, {
+          aggregateId: `paging-${index}`,
+          aggregateType: "probe",
+          aggregateVersion: 1,
+          commandIndex: 0,
+          correlationId: "paging-correlation",
+          eventType: row.eventType,
+          metadata: {},
+          occurredAt: row.occurredAt,
+          payload: {},
+          realmId: row.realmId,
+        })
+        if (!appended.success) return appended
+      }
+      return resultCreate(undefined)
+    })
+    expect(seeded.success).toBe(true)
+    if (!seeded.success) return
+
+    const system = realmSystemContextCreate()
+    const listAll = (query: Parameters<typeof eventList>[0]["query"]) => {
+      const ids: string[] = []
+      const pages: number[] = []
+      let pageToken: string | undefined
+      do {
+        const page = eventList({ context: system, database, query: { ...query, pageToken }, realmId: realm.id })
+        expect(page.success).toBe(true)
+        if (!page.success) throw new Error(page.errorMessage)
+        pages.push(page.data.items.length)
+        ids.push(...page.data.items.map((event) => event.id))
+        pageToken = page.data.nextPageToken
+      } while (pageToken !== undefined)
+      return { ids, pages }
+    }
+
+    const unfiltered = eventList({ context: system, database, query: { pageSize: 100 }, realmId: realm.id })
+    expect(unfiltered.success).toBe(true)
+    if (!unfiltered.success) return
+    const total = unfiltered.data.items.length
+    expect(total).toBeGreaterThan(7)
+    expect(unfiltered.data.nextPageToken).toBeUndefined()
+    const expectedDesc = [...unfiltered.data.items]
+      .sort((left, right) => right.occurredAt - left.occurredAt || (left.id < right.id ? 1 : -1))
+      .map((event) => event.id)
+    expect(unfiltered.data.items.map((event) => event.id)).toEqual(expectedDesc)
+
+    const descPaged = listAll({ pageSize: 2, sortBy: "occurredAt", sortDirection: "desc" })
+    expect(descPaged.pages).toEqual(pagesOf(total, 2))
+    expect(descPaged.ids).toEqual(expectedDesc)
+
+    const ascPaged = listAll({ pageSize: 3, sortBy: "occurredAt", sortDirection: "asc" })
+    expect(ascPaged.pages).toEqual(pagesOf(total, 3))
+    const expectedAsc = [...unfiltered.data.items]
+      .sort((left, right) => left.occurredAt - right.occurredAt || (left.id < right.id ? -1 : 1))
+      .map((event) => event.id)
+    expect(ascPaged.ids).toEqual(expectedAsc)
+
+    const idPaged = listAll({ pageSize: 2, sortBy: "id", sortDirection: "desc" })
+    expect(idPaged.ids).toEqual(
+      [...unfiltered.data.items]
+        .map((event) => event.id)
+        .sort()
+        .reverse(),
+    )
+
+    const alphaPaged = listAll({ eventType: "page.alpha", pageSize: 2, sortBy: "occurredAt", sortDirection: "desc" })
+    const alphaTotal = unfiltered.data.items.filter((event) => event.eventType === "page.alpha").length
+    expect(alphaTotal).toBe(5)
+    expect(alphaPaged.pages).toEqual(pagesOf(alphaTotal, 2))
+    const alphaIds = new Set(unfiltered.data.items.filter((event) => event.eventType === "page.alpha").map((e) => e.id))
+    expect(new Set(alphaPaged.ids)).toEqual(alphaIds)
+
+    const windowPaged = listAll({ occurredFrom: 200, occurredTo: 300, pageSize: 1, sortBy: "occurredAt" })
+    const windowTotal = unfiltered.data.items.filter((event) => event.occurredAt >= 200 && event.occurredAt <= 300)
+    expect(windowPaged.pages).toEqual(pagesOf(windowTotal.length, 1))
+    expect(windowTotal.length).toBe(4)
+    expect(new Set(windowPaged.ids)).toEqual(
+      new Set(
+        unfiltered.data.items.filter((event) => event.occurredAt >= 200 && event.occurredAt <= 300).map((e) => e.id),
+      ),
+    )
+
+    const garbageCursor = eventList({
+      context: system,
+      database,
+      query: { pageToken: "not-a-cursor!" },
+      realmId: realm.id,
+    })
+    expect(garbageCursor.success).toBe(false)
+  })
+})

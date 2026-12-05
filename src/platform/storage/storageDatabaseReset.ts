@@ -25,6 +25,8 @@ export function storageDatabaseReset(database: StorageDatabase): Result<void> {
       transaction.run("DROP TRIGGER IF EXISTS user_emails_verified_user_name_collision_insert")
       transaction.run("DROP TRIGGER IF EXISTS user_emails_verified_user_name_collision_update")
       transaction.run("DROP INDEX IF EXISTS events_aggregate_version_idx")
+      transaction.run("DROP INDEX IF EXISTS events_realm_occurred_at_id_idx")
+      transaction.run("DROP INDEX IF EXISTS events_realm_id_idx")
       transaction.run("DROP INDEX IF EXISTS event_user_subjects_realm_user_position_idx")
       transaction.run("DROP INDEX IF EXISTS users_realm_id_id_idx")
       transaction.run("DROP INDEX IF EXISTS email_otp_challenges_realm_email_idx")

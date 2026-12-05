@@ -18,7 +18,11 @@ export const storageEventTable = sqliteTable(
     payload: text("payload", { mode: "json" }).notNull(),
     metadata: text("metadata", { mode: "json" }).notNull(),
   },
-  (table) => [index("events_aggregate_version_idx").on(table.aggregateType, table.aggregateId, table.aggregateVersion)],
+  (table) => [
+    index("events_aggregate_version_idx").on(table.aggregateType, table.aggregateId, table.aggregateVersion),
+    index("events_realm_occurred_at_id_idx").on(table.realmId, table.occurredAt, table.id),
+    index("events_realm_id_idx").on(table.realmId, table.id),
+  ],
 )
 
 export type StorageEvent = typeof storageEventTable.$inferSelect

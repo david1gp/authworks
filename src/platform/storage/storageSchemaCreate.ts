@@ -851,6 +851,9 @@ export function storageSchemaCreate(database: StorageExecutor): Result<void> {
     database.run(
       "CREATE INDEX IF NOT EXISTS events_aggregate_version_idx ON events (aggregate_type, aggregate_id, aggregate_version)",
     )
+    // Realm event lists filter by realm and page by (occurred_at, id) or id; these serve both orders.
+    database.run("CREATE INDEX IF NOT EXISTS events_realm_occurred_at_id_idx ON events (realm_id, occurred_at, id)")
+    database.run("CREATE INDEX IF NOT EXISTS events_realm_id_idx ON events (realm_id, id)")
     database.run("CREATE TABLE IF NOT EXISTS event_purges (aggregate_id TEXT PRIMARY KEY NOT NULL)")
     database.run(
       "CREATE TRIGGER IF NOT EXISTS events_append_only_update BEFORE UPDATE ON events BEGIN SELECT RAISE(ABORT, 'events are append-only'); END",
