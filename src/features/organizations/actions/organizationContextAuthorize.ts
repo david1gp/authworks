@@ -23,6 +23,8 @@ type OrganizationContextAuthorizeOptions = {
   readonly requiredPermission?: AuthorizationPermission
   readonly requiredRole?: "member" | "admin"
   readonly membership?: OrganizationMembershipRow | null
+  /** Precomputed `realmAdministratorIs` result for a user actor, so batch callers query it once. */
+  readonly realmAdministrator?: Result<boolean>
   readonly requireOwner?: boolean
 }
 
@@ -52,11 +54,13 @@ export function organizationContextAuthorize(options: OrganizationContextAuthori
       permission,
     })
   if (options.context.actor.kind === "user") {
-    const administrator = realmAdministratorIs({
-      database: options.database,
-      realmId: options.organization.realmId,
-      userId: options.context.actorId,
-    })
+    const administrator =
+      options.realmAdministrator ??
+      realmAdministratorIs({
+        database: options.database,
+        realmId: options.organization.realmId,
+        userId: options.context.actorId,
+      })
     if (!administrator.success) return administrator
     if (administrator.data)
       return authorizationEnforce({

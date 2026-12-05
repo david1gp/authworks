@@ -282,6 +282,25 @@ export function projectRepositoryCreate(database: StorageExecutor) {
       }
     },
 
+    projectGrantListByRealm(realmId: string): Result<ProjectGrantRow[]> {
+      try {
+        return resultCreate(
+          database
+            .select()
+            .from(projectGrantTable)
+            .where(eq(projectGrantTable.realmId, realmId))
+            .orderBy(asc(projectGrantTable.createdAt), asc(projectGrantTable.id))
+            .all(),
+        )
+      } catch (_error) {
+        return resultErrorCodedCreate(
+          "projectGrantListByRealm",
+          "The project grants could not be read.",
+          "projects.read-failed",
+        )
+      }
+    },
+
     projectGrantActiveListByGrantedOrganization(
       realmId: string,
       grantedOrganizationId: string,
@@ -555,6 +574,25 @@ export function projectRepositoryCreate(database: StorageExecutor) {
         )
       } catch (_error) {
         return resultErrorCodedCreate("projectRoleList", "The project roles could not be read.", "projects.read-failed")
+      }
+    },
+
+    projectRoleListByRealm(realmId: string): Result<ProjectRoleRow[]> {
+      try {
+        return resultCreate(
+          database
+            .select()
+            .from(projectRoleTable)
+            .where(eq(projectRoleTable.realmId, realmId))
+            .orderBy(asc(projectRoleTable.createdAt), asc(projectRoleTable.id))
+            .all(),
+        )
+      } catch (_error) {
+        return resultErrorCodedCreate(
+          "projectRoleListByRealm",
+          "The project roles could not be read.",
+          "projects.read-failed",
+        )
       }
     },
 

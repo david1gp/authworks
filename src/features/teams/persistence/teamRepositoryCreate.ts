@@ -1,8 +1,10 @@
-import { and, asc, eq } from "drizzle-orm"
+import { and, asc, count, eq, ne, notInArray } from "drizzle-orm"
 import { type Result } from "#result"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
 import type { StorageExecutor } from "../../../platform/storage/storageSchema.js"
+import { organizationMembershipTable } from "../../organizations/persistence/organizationMembershipTable.js"
+import { userTable } from "../../users/persistence/userTable.js"
 import { type TeamMembershipRow, teamMembershipTable } from "./teamMembershipTable.js"
 import { type TeamRow, teamTable } from "./teamTable.js"
 
@@ -177,6 +179,57 @@ export function teamRepositoryCreate(database: StorageExecutor) {
         return resultErrorCodedCreate(
           "teamMembershipListByOrganization",
           "The team memberships could not be read.",
+          "teams.read-failed",
+        )
+      }
+    },
+
+    teamMemberCountByOrganization(organizationId: string): Result<{ teamId: string; total: number }[]> {
+      try {
+        return resultCreate(
+          database
+            .select({ teamId: teamMembershipTable.teamId, total: count() })
+            .from(teamMembershipTable)
+            .where(eq(teamMembershipTable.organizationId, organizationId))
+            .groupBy(teamMembershipTable.teamId)
+            .all(),
+        )
+      } catch (_error) {
+        return resultErrorCodedCreate(
+          "teamMemberCountByOrganization",
+          "The team memberships could not be counted.",
+          "teams.read-failed",
+        )
+      }
+    },
+
+    /** Organization members who exist in the realm, are not deleted, and belong to no team of the organization. */
+    teamUnassignedMemberCount(realmId: string, organizationId: string): Result<number> {
+      try {
+        const assigned = database
+          .select({ userId: teamMembershipTable.userId })
+          .from(teamMembershipTable)
+          .where(eq(teamMembershipTable.organizationId, organizationId))
+        const row = database
+          .select({ total: count() })
+          .from(organizationMembershipTable)
+          .innerJoin(
+            userTable,
+            and(eq(userTable.id, organizationMembershipTable.userId), eq(userTable.realmId, realmId)),
+          )
+          .where(
+            and(
+              eq(organizationMembershipTable.organizationId, organizationId),
+              ne(userTable.state, "deleted"),
+              notInArray(organizationMembershipTable.userId, assigned),
+            ),
+          )
+          .get()
+        return resultCreate(row?.total ?? 0)
+      } catch (_error) {
+        return resultErrorCodedCreate(
+          "teamUnassignedMemberCount",
+          "The unassigned team members could not be counted.",
           "teams.read-failed",
         )
       }

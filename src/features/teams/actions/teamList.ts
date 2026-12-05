@@ -8,11 +8,10 @@ import type { StorageDatabase } from "../../../platform/storage/storageDatabaseO
 import { organizationRepositoryCreate } from "../../organizations/persistence/organizationRepositoryCreate.js"
 import type { RealmSystemContext } from "../../realms/domain/realmSystemContext.js"
 import type { RealmTenantContext } from "../../realms/domain/realmTenantContext.js"
-import { userBulkRead } from "../../users/server/userBulkRead.js"
 import { userSessionDisplayList } from "../../users/server/userSessionDisplayList.js"
 import { teamRepositoryCreate } from "../persistence/teamRepositoryCreate.js"
-import type { Team } from "../public/teamSchema.js"
 import type { TeamListResponse } from "../public/teamListResponseSchema.js"
+import type { Team } from "../public/teamSchema.js"
 import { teamContextAuthorize } from "./teamContextAuthorize.js"
 
 type TeamListOptions = {
@@ -61,30 +60,12 @@ export function teamList(options: TeamListOptions): Result<TeamListResponse> {
     if (led.data.length === 0) return admin
     rows = resultCreate(led.data)
   }
-  const memberships = repository.teamMembershipListByOrganization(options.organizationId)
-  if (!memberships.success) return memberships
-  const memberCountByTeam = new Map<string, number>()
-  const assignedUserIds = new Set<string>()
-  for (const membership of memberships.data) {
-    memberCountByTeam.set(membership.teamId, (memberCountByTeam.get(membership.teamId) ?? 0) + 1)
-    assignedUserIds.add(membership.userId)
-  }
-  const organizationMemberships = organizationRepository.organizationMembershipList(options.organizationId)
-  if (!organizationMemberships.success) return organizationMemberships
-  const users = userBulkRead({
-    database: options.database,
-    realmId: options.realmId,
-    userIds: organizationMemberships.data.map((membership) => membership.userId),
-  })
-  if (!users.success) return users
-  const stateByUserId = new Map(users.data.map((user) => [user.id, user.state]))
-  let unassignedCount = 0
-  for (const membership of organizationMemberships.data) {
-    if (assignedUserIds.has(membership.userId)) continue
-    if (stateByUserId.get(membership.userId) === "deleted") continue
-    if (!stateByUserId.has(membership.userId)) continue
-    unassignedCount += 1
-  }
+  const memberCounts = repository.teamMemberCountByOrganization(options.organizationId)
+  if (!memberCounts.success) return memberCounts
+  const memberCountByTeam = new Map(memberCounts.data.map((entry) => [entry.teamId, entry.total]))
+  const unassigned = repository.teamUnassignedMemberCount(options.realmId, options.organizationId)
+  if (!unassigned.success) return unassigned
+  const unassignedCount = unassigned.data
   const names = userSessionDisplayList({
     database: options.database,
     realmId: options.realmId,

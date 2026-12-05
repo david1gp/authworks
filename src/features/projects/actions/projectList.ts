@@ -10,7 +10,8 @@ import { projectPublicViewCreate } from "../domain/projectPublicViewCreate.js"
 import { projectRepositoryCreate } from "../persistence/projectRepositoryCreate.js"
 import type { ProjectListItem } from "../public/projectListItemSchema.js"
 import type { ProjectListQuery } from "../public/projectListQuerySchema.js"
-import { projectContextAuthorize } from "./projectContextAuthorize.js"
+import { projectAccessDecide } from "./projectAccessDecide.js"
+import { projectAccessLoadersCreate } from "./projectAccessLoadersCreate.js"
 
 type ProjectListOptions = {
   readonly context: RealmSystemContext | RealmTenantContext
@@ -43,6 +44,19 @@ export function projectList(options: ProjectListOptions): Result<{ items: Projec
   }
   const status = options.query?.status ?? "active"
   const search = options.query?.search?.trim().toLowerCase()
+  // Actor-level access facts (realm admin, memberships, grants, assignments) are loaded once per call.
+  const tenant =
+    options.context.kind === "tenant"
+      ? {
+          context: options.context,
+          loaders: projectAccessLoadersCreate({
+            actorId: options.context.actorId,
+            database: options.database,
+            realmId: options.realmId,
+            scope: "realm",
+          }),
+        }
+      : undefined
   const views: { project: ProjectListItem }[] = []
   for (const project of rows.data) {
     if (project.status === "removed") continue
@@ -56,16 +70,16 @@ export function projectList(options: ProjectListOptions): Result<{ items: Projec
       !grantedProjectIds.has(project.id)
     )
       continue
-    if (options.context.kind === "system") {
+    if (tenant === undefined) {
       views.push({ project: projectPublicViewCreate(project) })
       continue
     }
-    const authorized = projectContextAuthorize({
-      context: options.context,
-      database: options.database,
-      realmId: options.realmId,
+    const authorized = projectAccessDecide({
+      context: tenant.context,
+      loaders: tenant.loaders,
       permission: "project.read",
       project,
+      realmId: options.realmId,
     })
     if (authorized.success) views.push({ project: projectPublicViewCreate(project) })
   }
