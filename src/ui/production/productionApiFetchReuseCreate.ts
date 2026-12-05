@@ -32,6 +32,8 @@ const maxSettledEntries = 100
 export function productionApiFetchReuseCreate(options: {
   readonly baseFetch: ProductionApiFetch
   readonly now: () => number
+  /** Origin of the page; defaults to `globalThis.location.origin`, read per request. */
+  readonly pageOrigin?: () => string | undefined
   readonly ttlForPath?: (pathname: string) => number
   readonly windowMs: number
 }): {
@@ -65,7 +67,7 @@ export function productionApiFetchReuseCreate(options: {
     if (isBypassPath(url.pathname)) return options.baseFetch(input, init)
     const inFlightOnly = isInFlightOnlyPath(url.pathname)
 
-    const key = requestKeyCreate(url, init)
+    const key = requestKeyCreate(url, init, options.pageOrigin?.() ?? globalThis.location?.origin)
     const now = options.now()
     settledPrune(now)
     const reusable = settled.get(key)
@@ -120,7 +122,22 @@ function isInFlightOnlyPath(pathname: string): boolean {
   return pathname.split("/").some((segment) => inFlightOnlySegments.includes(segment))
 }
 
-function requestKeyCreate(url: URL, init: RequestInit | undefined): string {
+/**
+ * Identical requests share one key. Header names are already lowercased by `Headers`, and their order is normalized.
+ * For a same-origin URL, `include` and `same-origin` send the same cookies, so they share a key. Cross-origin
+ * requests and `omit` keep their own credential mode.
+ */
+function requestKeyCreate(url: URL, init: RequestInit | undefined, pageOrigin: string | undefined): string {
   const headers = [...new Headers(init?.headers).entries()].sort(([left], [right]) => left.localeCompare(right))
-  return JSON.stringify([url.toString(), init?.credentials ?? "same-origin", init?.cache ?? "default", headers])
+  return JSON.stringify([
+    url.toString(),
+    credentialsKeyGet(init?.credentials ?? "same-origin", url, pageOrigin),
+    init?.cache ?? "default",
+    headers,
+  ])
+}
+
+function credentialsKeyGet(credentials: RequestCredentials, url: URL, pageOrigin: string | undefined): string {
+  if (credentials === "include" && pageOrigin !== undefined && url.origin === pageOrigin) return "same-origin"
+  return credentials
 }
