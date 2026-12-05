@@ -1,5 +1,6 @@
 import { createEffect, onCleanup, untrack } from "solid-js"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
+import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { Event } from "../../events/public/eventSchema.js"
 import type { AdminActivityAdapter } from "./adminActivityAdapter.js"
 
@@ -17,29 +18,38 @@ export function adminActivityStateCreate(options: {
   const nextToken = createSignalObject<string | undefined>(undefined)
   let generation = 0
   let disposed = false
+  const pageReload = productionPageReloadStateCreate()
   const load = async (token = tokens.get().at(-1)) => {
     const id = ++generation
     const realm = options.realmId()
     const organization = options.organizationId()
-    status.set("loading")
-    error.set(undefined)
-    events.set([])
-    nextToken.set(undefined)
-    const query = { pageSize: options.pageSize ?? 20, ...(token ? { pageToken: token } : {}) }
-    const result =
-      organization !== undefined
-        ? await options.adapter.organizationList(realm, organization, query)
-        : await options.adapter.realmList(realm, query)
-    if (disposed || id !== generation || realm !== options.realmId() || organization !== options.organizationId())
-      return
-    if (!result.success) {
-      error.set(result.errorMessage)
-      status.set(result.statusCode === 403 ? "permission-denied" : "error")
-      return
+    // Paging or refetching the same realm or organization keeps the last-good rows visible (dimmed).
+    const attempt = pageReload.start(`${realm}:${organization ?? ""}`, status.get() === "ready")
+    if (!attempt.keepContent) {
+      status.set("loading")
+      events.set([])
     }
-    events.set(result.data.items)
-    nextToken.set(result.data.nextPageToken)
-    status.set(result.data.items.length === 0 ? "empty" : "ready")
+    error.set(undefined)
+    nextToken.set(undefined)
+    try {
+      const query = { pageSize: options.pageSize ?? 20, ...(token ? { pageToken: token } : {}) }
+      const result =
+        organization !== undefined
+          ? await options.adapter.organizationList(realm, organization, query)
+          : await options.adapter.realmList(realm, query)
+      if (disposed || id !== generation || realm !== options.realmId() || organization !== options.organizationId())
+        return
+      if (!result.success) {
+        error.set(result.errorMessage)
+        status.set(result.statusCode === 403 ? "permission-denied" : "error")
+        return
+      }
+      events.set(result.data.items)
+      nextToken.set(result.data.nextPageToken)
+      status.set(result.data.items.length === 0 ? "empty" : "ready")
+    } finally {
+      attempt.finish(status.get() === "ready")
+    }
   }
   createEffect(
     () => `${options.realmId()}:${options.organizationId()}`,
@@ -53,6 +63,7 @@ export function adminActivityStateCreate(options: {
     generation++
   })
   return {
+    reloading: pageReload.reloading,
     status: status.get,
     error: error.get,
     events: events.get,

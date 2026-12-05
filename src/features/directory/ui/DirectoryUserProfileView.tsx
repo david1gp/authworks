@@ -49,6 +49,7 @@ import type { ConfirmState } from "../../../ui/confirm/confirmStateCreate.js"
 import { localeDateFormat } from "../../../ui/i18n/model/localeDateFormat.js"
 import type { MessageKey } from "../../../ui/i18n/model/messageKeySchema.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ProductionReloadRegion } from "../../../ui/production/ProductionReloadRegion.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
 import type { OrganizationRoleId } from "../../organizations/public/organizationRoleIdSchema.js"
 import type { Session } from "../../sessions/public/sessionSchema.js"
@@ -67,6 +68,7 @@ export type DirectoryUserProfileViewState = {
   readonly dialogOpenSet: (
     dialog: "edit-profile" | "assign-roles" | "set-password" | "delete" | "purge" | undefined,
   ) => (open: boolean) => void
+  readonly navigateTo: (href: string) => void
   readonly organizationName: () => string
   readonly page: DirectoryUserProfilePageState
   readonly tab: () => "overview" | "access" | "security"
@@ -195,9 +197,7 @@ export function DirectoryUserProfileView(props: { readonly state: DirectoryUserP
         icon: mdiAccountArrowRight,
         label: messageTranslate("admin.userProfile.impersonate"),
         onSelect: () => {
-          window.location.assign(
-            state.withActor(`${state.basePath}/impersonation?userId=${encodeURIComponent(current.id)}`),
-          )
+          state.navigateTo(state.withActor(`${state.basePath}/impersonation?userId=${encodeURIComponent(current.id)}`))
         },
       })
     if (can.setPassword)
@@ -258,130 +258,138 @@ export function DirectoryUserProfileView(props: { readonly state: DirectoryUserP
           </div>
         }
       >
-        <Show
-          when={page().statusGet() === "ready"}
-          fallback={
-            <ProductionStatePanel
-              detail={page().errorGet()}
-              onRetry={page().statusGet() === "error" ? page().reload : undefined}
-              state={
-                page().statusGet() === "expired" || page().statusGet() === "permission-denied"
-                  ? "inaccessible"
-                  : "error"
-              }
-            />
-          }
-        >
-          <Show when={user()}>
-            {(current) => (
-              <>
-                <AuthenticatedDetailHeader
-                  backHref={backHref()}
-                  backLabel={messageTranslate("admin.userProfile.backToUsers")}
-                  actions={
-                    <>
-                      <Show when={page().permissionsGet().editProfile}>
-                        <AuthenticatedButton icon={mdiPencil} onClick={() => editProfileOpen(state)} variant="outline">
-                          {messageTranslate("admin.userProfile.editProfile")}
-                        </AuthenticatedButton>
-                      </Show>
-                      <AuthenticatedActionMenu items={actionItems()} />
-                    </>
-                  }
-                  leading={<AuthenticatedAvatar name={displayName()} size="sm" src={current().profile.picture?.url} />}
-                  badges={
-                    <>
-                      <AuthenticatedChip
-                        label={messageTranslate(`admin.users.lifecycle.${current().state}`)}
-                        tone={directoryUserProfileStateTone(current().state)}
-                      />
-                      <Show when={page().targetRolesGet()?.[0]}>
-                        {(role) => (
-                          <AuthenticatedChip
-                            icon={directoryRoleIconGet(role())}
-                            label={messageTranslate(directoryRoleLabelKeyGet(role()))}
-                            tone="accent"
+        <ProductionReloadRegion reloading={page().reloadingGet()}>
+          <Show
+            when={page().statusGet() === "ready"}
+            fallback={
+              <ProductionStatePanel
+                detail={page().errorGet()}
+                onRetry={page().statusGet() === "error" ? page().reload : undefined}
+                state={
+                  page().statusGet() === "expired" || page().statusGet() === "permission-denied"
+                    ? "inaccessible"
+                    : "error"
+                }
+              />
+            }
+          >
+            <Show when={user()}>
+              {(current) => (
+                <>
+                  <AuthenticatedDetailHeader
+                    backHref={backHref()}
+                    backLabel={messageTranslate("admin.userProfile.backToUsers")}
+                    actions={
+                      <>
+                        <Show when={page().permissionsGet().editProfile}>
+                          <AuthenticatedButton
+                            icon={mdiPencil}
+                            onClick={() => editProfileOpen(state)}
+                            variant="outline"
+                          >
+                            {messageTranslate("admin.userProfile.editProfile")}
+                          </AuthenticatedButton>
+                        </Show>
+                        <AuthenticatedActionMenu items={actionItems()} />
+                      </>
+                    }
+                    leading={
+                      <AuthenticatedAvatar name={displayName()} size="sm" src={current().profile.picture?.url} />
+                    }
+                    badges={
+                      <>
+                        <AuthenticatedChip
+                          label={messageTranslate(`admin.users.lifecycle.${current().state}`)}
+                          tone={directoryUserProfileStateTone(current().state)}
+                        />
+                        <Show when={page().targetRolesGet()?.[0]}>
+                          {(role) => (
+                            <AuthenticatedChip
+                              icon={directoryRoleIconGet(role())}
+                              label={messageTranslate(directoryRoleLabelKeyGet(role()))}
+                              tone="accent"
+                            />
+                          )}
+                        </Show>
+                      </>
+                    }
+                    facts={[
+                      {
+                        label: "ID",
+                        value: (
+                          <AuthenticatedCopyableId
+                            label={messageTranslate("admin.redesign.userId")}
+                            value={current().id}
                           />
-                        )}
-                      </Show>
-                    </>
-                  }
-                  facts={[
-                    {
-                      label: "ID",
-                      value: (
-                        <AuthenticatedCopyableId
-                          label={messageTranslate("admin.redesign.userId")}
-                          value={current().id}
-                        />
-                      ),
-                    },
-                    {
-                      label: messageTranslate("admin.userProfile.username"),
-                      value: <span class="font-mono">@{current().userName}</span>,
-                    },
-                    {
-                      label: messageTranslate("admin.userProfile.lastSignIn"),
-                      value: (
-                        <AuthenticatedRelativeTime
-                          fallback={
-                            <span class="text-muted-foreground">{messageTranslate("admin.userProfile.never")}</span>
-                          }
-                          value={current().lastSignInAt}
-                        />
-                      ),
-                    },
-                    {
-                      label: messageTranslate("admin.userProfile.memberSince"),
-                      value: <AuthenticatedRelativeTime value={current().createdAt} />,
-                    },
-                  ]}
-                  subtitle={
-                    <span class="inline-flex items-center gap-1">
-                      {current().email}
-                      <Show when={current().emailVerified}>
-                        <span
-                          title={messageTranslate("admin.userProfile.emailVerified")}
-                          role="img"
-                          aria-label={messageTranslate("admin.userProfile.emailVerified")}
-                        >
-                          <Icon aria-hidden="true" class="size-3.5" path={mdiCheck} />
-                        </span>
-                      </Show>
-                    </span>
-                  }
-                  title={displayName()}
-                />
+                        ),
+                      },
+                      {
+                        label: messageTranslate("admin.userProfile.username"),
+                        value: <span class="font-mono">@{current().userName}</span>,
+                      },
+                      {
+                        label: messageTranslate("admin.userProfile.lastSignIn"),
+                        value: (
+                          <AuthenticatedRelativeTime
+                            fallback={
+                              <span class="text-muted-foreground">{messageTranslate("admin.userProfile.never")}</span>
+                            }
+                            value={current().lastSignInAt}
+                          />
+                        ),
+                      },
+                      {
+                        label: messageTranslate("admin.userProfile.memberSince"),
+                        value: <AuthenticatedRelativeTime value={current().createdAt} />,
+                      },
+                    ]}
+                    subtitle={
+                      <span class="inline-flex items-center gap-1">
+                        {current().email}
+                        <Show when={current().emailVerified}>
+                          <span
+                            title={messageTranslate("admin.userProfile.emailVerified")}
+                            role="img"
+                            aria-label={messageTranslate("admin.userProfile.emailVerified")}
+                          >
+                            <Icon aria-hidden="true" class="size-3.5" path={mdiCheck} />
+                          </span>
+                        </Show>
+                      </span>
+                    }
+                    title={displayName()}
+                  />
 
-                <AuthenticatedTabs
-                  active={state.tab()}
-                  items={tabs}
-                  label={messageTranslate("admin.users.detailTitle")}
-                />
+                  <AuthenticatedTabs
+                    active={state.tab()}
+                    items={tabs}
+                    label={messageTranslate("admin.users.detailTitle")}
+                  />
 
-                <Errored
-                  fallback={<ProductionStatePanel detail={page().errorGet()} onRetry={page().reload} state="error" />}
-                >
-                  <Show when={state.tab() === "overview"}>
-                    <OverviewTab state={state} />
-                  </Show>
-                  <Show when={state.tab() === "access"}>
-                    <AccessTab state={state} />
-                  </Show>
-                  <Show when={state.tab() === "security"}>
-                    <SecurityTab state={state} />
-                  </Show>
-                </Errored>
+                  <Errored
+                    fallback={<ProductionStatePanel detail={page().errorGet()} onRetry={page().reload} state="error" />}
+                  >
+                    <Show when={state.tab() === "overview"}>
+                      <OverviewTab state={state} />
+                    </Show>
+                    <Show when={state.tab() === "access"}>
+                      <AccessTab state={state} />
+                    </Show>
+                    <Show when={state.tab() === "security"}>
+                      <SecurityTab state={state} />
+                    </Show>
+                  </Errored>
 
-                <EditProfileDialog state={state} />
-                <SetPasswordDialog state={state} />
-                <DeleteUserDialog state={state} />
-                <PurgeUserDialog state={state} />
-                <AssignRolesDialog state={state} />
-              </>
-            )}
+                  <EditProfileDialog state={state} />
+                  <SetPasswordDialog state={state} />
+                  <DeleteUserDialog state={state} />
+                  <PurgeUserDialog state={state} />
+                  <AssignRolesDialog state={state} />
+                </>
+              )}
+            </Show>
           </Show>
-        </Show>
+        </ProductionReloadRegion>
       </Show>
     </AuthenticatedPageBody>
   )
@@ -1141,7 +1149,7 @@ function DeleteUserBody(props: { readonly close: () => void; readonly state: Dir
               const removed = await page().deleteSubmit()
               if (removed) {
                 props.close()
-                window.location.assign(props.state.withActor(`${props.state.basePath}/users`))
+                props.state.navigateTo(props.state.withActor(`${props.state.basePath}/users`))
               }
             })()
           }}
@@ -1217,7 +1225,7 @@ function PurgeUserBody(props: { readonly close: () => void; readonly state: Dire
               const purged = await page().purgeSubmit()
               if (purged) {
                 props.close()
-                window.location.assign(props.state.withActor(`${props.state.basePath}/users`))
+                props.state.navigateTo(props.state.withActor(`${props.state.basePath}/users`))
               }
             })()
           }}
