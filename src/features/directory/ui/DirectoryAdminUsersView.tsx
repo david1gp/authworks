@@ -881,7 +881,7 @@ function InviteUserDialog(props: { state: DirectoryAdminUsersViewState }) {
       <Show when={page().invitationToken() === undefined} fallback={<InvitationTokenPanel state={props.state} />}>
         <form class="grid gap-4" onSubmit={dialogs().inviteSubmit}>
           <div class="grid gap-1.5">
-            <Label class="text-[0.8125rem] font-medium" for="directory-invite-email">
+            <Label class="text-sm font-medium" for="directory-invite-email">
               {messageTranslate("admin.users.directoryInviteEmail")}
             </Label>
             <AuthenticatedInput
@@ -892,7 +892,7 @@ function InviteUserDialog(props: { state: DirectoryAdminUsersViewState }) {
             />
           </div>
           <fieldset class="grid min-w-0 gap-1.5">
-            <legend class="text-[0.8125rem] font-medium">{messageTranslate("admin.users.directoryInviteRole")}</legend>
+            <legend class="text-sm font-medium">{messageTranslate("admin.users.directoryInviteRole")}</legend>
             <p class="text-xs text-muted-foreground" id="directory-invite-role-hint">
               {messageTranslate("admin.users.directoryInviteRoleHint")}
             </p>
@@ -934,7 +934,7 @@ function InviteUserDialog(props: { state: DirectoryAdminUsersViewState }) {
           </fieldset>
           <Show when={props.state.teams.canManageAll()}>
             <div class="grid gap-1.5">
-              <Label class="text-[0.8125rem] font-medium" for="directory-invite-team">
+              <Label class="text-sm font-medium" for="directory-invite-team">
                 {messageTranslate("admin.organizations.invitations.team")}
               </Label>
               <AuthenticatedSelect
@@ -1042,7 +1042,7 @@ function CreateUserDialog(props: { state: DirectoryAdminUsersViewState }) {
     >
       <form class="grid gap-4" onSubmit={dialogs().createSubmit}>
         <div class="grid gap-1.5">
-          <Label class="text-[0.8125rem] font-medium" for="directory-create-user-name">
+          <Label class="text-sm font-medium" for="directory-create-user-name">
             {messageTranslate("admin.users.userName")}
           </Label>
           <AuthenticatedInput
@@ -1052,7 +1052,7 @@ function CreateUserDialog(props: { state: DirectoryAdminUsersViewState }) {
           />
         </div>
         <div class="grid gap-1.5">
-          <Label class="text-[0.8125rem] font-medium" for="directory-create-email">
+          <Label class="text-sm font-medium" for="directory-create-email">
             {messageTranslate("admin.users.email")}
           </Label>
           <AuthenticatedInput
@@ -1063,7 +1063,7 @@ function CreateUserDialog(props: { state: DirectoryAdminUsersViewState }) {
           />
         </div>
         <div class="grid gap-1.5">
-          <Label class="text-[0.8125rem] font-medium" for="directory-create-first-name">
+          <Label class="text-sm font-medium" for="directory-create-first-name">
             {messageTranslate("admin.users.firstName")}
           </Label>
           <AuthenticatedInput
@@ -1073,7 +1073,7 @@ function CreateUserDialog(props: { state: DirectoryAdminUsersViewState }) {
           />
         </div>
         <div class="grid gap-1.5">
-          <Label class="text-[0.8125rem] font-medium" for="directory-create-last-name">
+          <Label class="text-sm font-medium" for="directory-create-last-name">
             {messageTranslate("admin.users.lastName")}
           </Label>
           <AuthenticatedInput
@@ -1129,7 +1129,7 @@ function ServiceAccountDialog(props: { state: DirectoryAdminUsersViewState }) {
       <Show when={page().serviceSecret() === undefined} fallback={<ServiceAccountSecretPanel state={props.state} />}>
         <form class="grid gap-4" onSubmit={dialogs().serviceSubmit}>
           <div class="grid gap-1.5">
-            <Label class="text-[0.8125rem] font-medium" for="directory-service-name">
+            <Label class="text-sm font-medium" for="directory-service-name">
               {messageTranslate("admin.users.directoryServiceAccountName")}
             </Label>
             <AuthenticatedInput
@@ -1139,7 +1139,7 @@ function ServiceAccountDialog(props: { state: DirectoryAdminUsersViewState }) {
             />
           </div>
           <div class="grid gap-1.5">
-            <Label class="text-[0.8125rem] font-medium" for="directory-service-user-name">
+            <Label class="text-sm font-medium" for="directory-service-user-name">
               {messageTranslate("admin.users.directoryServiceAccountUserName")}
             </Label>
             <AuthenticatedInput
@@ -1153,7 +1153,7 @@ function ServiceAccountDialog(props: { state: DirectoryAdminUsersViewState }) {
             </p>
           </div>
           <div class="grid gap-1.5">
-            <Label class="text-[0.8125rem] font-medium" for="directory-service-scopes">
+            <Label class="text-sm font-medium" for="directory-service-scopes">
               {messageTranslate("admin.users.directoryServiceAccountScopes")}
             </Label>
             <AuthenticatedInput
@@ -2083,7 +2083,7 @@ function CreateTeamDialog(props: { state: DirectoryAdminUsersViewState }) {
     >
       <form class="grid gap-4" onSubmit={submit}>
         <div class="grid gap-1.5">
-          <Label class="text-[0.8125rem] font-medium" for="directory-team-create-name">
+          <Label class="text-sm font-medium" for="directory-team-create-name">
             {messageTranslate("admin.teams.name")}
           </Label>
           <AuthenticatedInput
@@ -2093,7 +2093,7 @@ function CreateTeamDialog(props: { state: DirectoryAdminUsersViewState }) {
           />
         </div>
         <div class="grid gap-1.5">
-          <Label class="text-[0.8125rem] font-medium" for="directory-team-create-slug">
+          <Label class="text-sm font-medium" for="directory-team-create-slug">
             {messageTranslate("admin.teams.slug")}
           </Label>
           <AuthenticatedInput
@@ -2176,7 +2176,7 @@ function EditTeamDialog(props: { state: DirectoryAdminUsersViewState }) {
         {(current) => (
           <form class="grid gap-4" onSubmit={submit}>
             <div class="grid gap-1.5">
-              <Label class="text-[0.8125rem] font-medium" for="directory-team-edit-name">
+              <Label class="text-sm font-medium" for="directory-team-edit-name">
                 {messageTranslate("admin.teams.name")}
               </Label>
               <AuthenticatedInput
@@ -2186,7 +2186,7 @@ function EditTeamDialog(props: { state: DirectoryAdminUsersViewState }) {
               />
             </div>
             <div class="grid gap-1.5">
-              <Label class="text-[0.8125rem] font-medium" for="directory-team-edit-slug">
+              <Label class="text-sm font-medium" for="directory-team-edit-slug">
                 {messageTranslate("admin.teams.slug")}
               </Label>
               <AuthenticatedInput
@@ -2244,7 +2244,7 @@ function TeamLeaderPicker(props: {
   }
   return (
     <div class="grid gap-1.5">
-      <Label class="text-[0.8125rem] font-medium" for={props.id}>
+      <Label class="text-sm font-medium" for={props.id}>
         {messageTranslate("admin.teams.leader")}
       </Label>
       <p class="text-xs leading-4 text-muted-foreground">{messageTranslate("admin.teams.leaderHint")}</p>
@@ -2265,7 +2265,7 @@ function TeamLeaderPicker(props: {
               const leadsOther = () => teams().teamLeadershipOfGet(entry.user.id)
               return (
                 <label
-                  class={`flex cursor-pointer items-center gap-2 rounded-control border px-3 py-2 text-[13px] hover:border-line-strong ${props.value === entry.user.id ? "border-accent bg-accent-soft/60" : "border-line bg-surface"}`}
+                  class={`flex cursor-pointer items-center gap-2 rounded-control border px-3 py-2 text-sm hover:border-line-strong ${props.value === entry.user.id ? "border-accent bg-accent-soft/60" : "border-line bg-surface"}`}
                 >
                   <input
                     checked={props.value === entry.user.id}

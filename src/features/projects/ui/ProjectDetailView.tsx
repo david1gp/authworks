@@ -196,7 +196,7 @@ export function ProjectDetailView(props: { readonly state: ProjectDetailScreenSt
           >
             <form class="grid gap-4" onSubmit={state.detail.renameSubmit}>
               <div class="grid gap-1.5">
-                <Label class="text-[0.8125rem] font-medium" for="project-detail-rename">
+                <Label class="text-sm font-medium" for="project-detail-rename">
                   {messageTranslate("admin.projects.list.name")}
                 </Label>
                 <AuthenticatedInput
@@ -229,7 +229,7 @@ export function ProjectDetailView(props: { readonly state: ProjectDetailScreenSt
                     {messageTranslate("admin.projects.detail.removeTypePrompt")}
                   </p>
                   <div class="grid gap-1.5">
-                    <Label class="text-[0.8125rem] font-medium" for="project-detail-remove-confirm">
+                    <Label class="text-sm font-medium" for="project-detail-remove-confirm">
                       {messageTranslate("admin.projects.detail.removeTypeLabel")}
                     </Label>
                     <AuthenticatedInput

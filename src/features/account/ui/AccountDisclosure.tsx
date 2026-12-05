@@ -69,7 +69,7 @@ export function AccountDisclosure(
                   {(status) => (
                     <span
                       class={[
-                        "inline-flex items-center rounded-full px-2 py-0.5 text-2xs font-medium",
+                        "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium",
                         {
                           "bg-success-soft text-success": props.statusTone === "success",
                           "bg-danger-soft text-danger": props.statusTone === "danger",

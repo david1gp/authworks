@@ -33,7 +33,7 @@ export function ProjectDetailRolesTab(props: {
       key: "displayName",
     },
     {
-      cell: (role: ProjectRole) => <span class="font-mono text-[0.8125rem]">{role.key}</span>,
+      cell: (role: ProjectRole) => <span class="font-mono text-sm">{role.key}</span>,
       header: messageTranslate("admin.projects.roles.key"),
       key: "key",
     },
@@ -60,7 +60,7 @@ export function ProjectDetailRolesTab(props: {
             >
               <form class="grid gap-4" onSubmit={(event) => void state.createSubmit(event)}>
                 <div class="grid gap-1.5">
-                  <Label class="text-[0.8125rem] font-medium" for="project-role-key">
+                  <Label class="text-sm font-medium" for="project-role-key">
                     {messageTranslate("admin.projects.roles.key")}
                   </Label>
                   <AuthenticatedInput
@@ -70,7 +70,7 @@ export function ProjectDetailRolesTab(props: {
                   />
                 </div>
                 <div class="grid gap-1.5">
-                  <Label class="text-[0.8125rem] font-medium" for="project-role-display-name">
+                  <Label class="text-sm font-medium" for="project-role-display-name">
                     {messageTranslate("admin.projects.roles.displayName")}
                   </Label>
                   <AuthenticatedInput
@@ -80,7 +80,7 @@ export function ProjectDetailRolesTab(props: {
                   />
                 </div>
                 <div class="grid gap-1.5">
-                  <Label class="text-[0.8125rem] font-medium" for="project-role-group">
+                  <Label class="text-sm font-medium" for="project-role-group">
                     {messageTranslate("admin.projects.roles.group")}
                   </Label>
                   <AuthenticatedInput

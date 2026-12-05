@@ -27,7 +27,7 @@ export function RecentAccountChooser(props: RecentAccountChooserProps) {
         />
       </Show>
       <Show when={props.embedded}>
-        <p class="m-0 mb-2.5 text-[13px] font-bold uppercase tracking-[0.05em] text-muted-foreground">
+        <p class="m-0 mb-2.5 text-sm font-bold uppercase tracking-[0.05em] text-muted-foreground">
           {messageTranslate("login.recent.heading")}
         </p>
       </Show>
@@ -63,7 +63,7 @@ export function RecentAccountChooser(props: RecentAccountChooserProps) {
       <Show when={props.embedded && props.onUseAnotherAccount}>
         <div class="mt-2">
           <Button
-            class="px-0 py-[5px] text-[13px] font-bold"
+            class="px-0 py-[5px] text-sm font-bold"
             disabled={props.pending}
             onClick={props.onUseAnotherAccount}
             type="button"

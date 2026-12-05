@@ -168,7 +168,7 @@ export function OrganizationConfigurationDomainsSection(props: {
               />
             </div>
             <label
-              class="flex min-h-10 items-center gap-3 rounded-control border border-line-subtle px-3 py-2 text-[0.8125rem] font-medium"
+              class="flex min-h-10 items-center gap-3 rounded-control border border-line-subtle px-3 py-2 text-sm font-medium"
               for="configuration-domain-claim-primary"
             >
               <input

@@ -10,16 +10,13 @@ export function BlackBulletPoint(p: BlackBulletPointProps) {
   return (
     <span
       class={classMerge(
-        "text-sm select-none", // font
+        "inline-block size-1.5 shrink-0 rounded-full bg-current", // dot
         "mt-1.5 mr-1.5", // spacing
         "text-black dark:text-white", // color
         p.class,
       )}
-      style={{ "font-size": "0.5rem" }}
       aria-hidden="true"
       {...rest}
-    >
-      ●
-    </span>
+    />
   )
 }

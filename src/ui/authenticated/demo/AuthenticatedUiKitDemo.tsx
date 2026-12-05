@@ -261,7 +261,7 @@ export function AuthenticatedUiKitDemo() {
               ]}
               label={messageTranslate("ui.authenticated.demo.tabsTitle")}
             />
-            <p class="mt-3 text-[0.8125rem] text-muted-foreground">
+            <p class="mt-3 text-sm text-muted-foreground">
               {state.activeTab() === "people"
                 ? messageTranslate("ui.authenticated.demo.peopleBlurb")
                 : state.activeTab() === "service-accounts"
@@ -300,7 +300,7 @@ export function AuthenticatedUiKitDemo() {
               ]}
               label={messageTranslate("ui.authenticated.demo.subNavTitle")}
             />
-            <p class="text-[0.8125rem] text-muted-foreground">{messageTranslate("ui.authenticated.demo.rolesBlurb")}</p>
+            <p class="text-sm text-muted-foreground">{messageTranslate("ui.authenticated.demo.rolesBlurb")}</p>
           </div>
         </AuthenticatedSection>
       </div>
@@ -352,13 +352,13 @@ export function AuthenticatedUiKitDemo() {
           />
           <Show when={state.actionMessage()}>
             {(selected) => (
-              <span class="text-[0.8125rem] text-muted-foreground" role="status">
+              <span class="text-sm text-muted-foreground" role="status">
                 {selected()}
               </span>
             )}
           </Show>
         </div>
-        <p class="border-t border-line-subtle px-5 py-3 text-[0.8125rem] text-muted-foreground">
+        <p class="border-t border-line-subtle px-5 py-3 text-sm text-muted-foreground">
           {messageTranslate("ui.authenticated.demo.chipBlurb")}
         </p>
       </AuthenticatedSection>
@@ -497,7 +497,7 @@ export function AuthenticatedUiKitDemo() {
           <AuthenticatedAvatar name="Priya Raman" size="md" />
           <AuthenticatedAvatar name="Sam Okafor" size="lg" />
           <AuthenticatedAvatar name="Noor Haddad" size="xl" />
-          <span class="inline-flex items-center gap-2 text-[0.8125rem] text-muted-foreground">
+          <span class="inline-flex items-center gap-2 text-sm text-muted-foreground">
             <AuthenticatedRelativeTime value={demoUiKitRecentSignInAt} />
             <span class="grid size-5 place-items-center rounded-full bg-success-soft text-success">
               <Icon aria-hidden="true" class="size-3.5" path={mdiCheck} />

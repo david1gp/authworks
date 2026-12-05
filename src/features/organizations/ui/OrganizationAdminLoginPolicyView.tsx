@@ -190,7 +190,7 @@ export function OrganizationAdminLoginPolicyView(props: {
         onRetry={props.onRetry}
         status={props.status}
       >
-        <div class="grid min-w-0 gap-3 [&>*]:min-w-0 [&_label]:text-[0.8125rem]">
+        <div class="grid min-w-0 gap-3 [&>*]:min-w-0 [&_label]:text-sm">
           <AuthenticatedSection
             description={messageTranslate("admin.organizations.policy.description")}
             title={messageTranslate("admin.organizations.policy.title")}
@@ -202,7 +202,7 @@ export function OrganizationAdminLoginPolicyView(props: {
                     <For each={policyFields}>
                       {(field) => (
                         <label
-                          class="flex min-w-0 items-start gap-2 py-1 text-[0.8125rem] font-medium"
+                          class="flex min-w-0 items-start gap-2 py-1 text-sm font-medium"
                           for={`policy-${field.key}`}
                         >
                           <input
@@ -229,7 +229,7 @@ export function OrganizationAdminLoginPolicyView(props: {
                 >
                   <div class="grid min-w-0 gap-x-3 gap-y-2 sm:grid-cols-2">
                     <div class="grid min-w-0 content-start gap-1">
-                      <Label class="whitespace-normal text-[0.8125rem] font-medium" for="policy-session-lifetime">
+                      <Label class="whitespace-normal text-sm font-medium" for="policy-session-lifetime">
                         {messageTranslate("admin.organizations.policy.sessionLifetime")}{" "}
                         <OrganizationAdminPolicyInheritedBadge
                           show={props.policyScope === "organization" && props.overrides.sessionLifetimeSeconds == null}
@@ -254,7 +254,7 @@ export function OrganizationAdminLoginPolicyView(props: {
                     <For each={policyMfaLifetimeFields}>
                       {(field) => (
                         <div class="grid min-w-0 content-start gap-1">
-                          <Label class="whitespace-normal text-[0.8125rem] font-medium" for={`policy-${field.key}`}>
+                          <Label class="whitespace-normal text-sm font-medium" for={`policy-${field.key}`}>
                             {messageTranslate(field.labelKey)}{" "}
                             <OrganizationAdminPolicyInheritedBadge
                               show={props.policyScope === "organization" && props.overrides[field.key] == null}
@@ -289,7 +289,7 @@ export function OrganizationAdminLoginPolicyView(props: {
                       <For each={props.providers}>
                         {(provider) => (
                           <label
-                            class="flex min-w-0 items-center gap-2 py-1 text-[0.8125rem] font-medium"
+                            class="flex min-w-0 items-center gap-2 py-1 text-sm font-medium"
                             for={`policy-provider-${provider.id}`}
                           >
                             <input
@@ -756,7 +756,7 @@ export function OrganizationAdminLoginPolicyView(props: {
                   </div>
                 </div>
                 <label
-                  class="flex min-h-10 items-center gap-3 rounded-control border border-line-subtle px-3 py-2 text-[0.8125rem] font-medium"
+                  class="flex min-h-10 items-center gap-3 rounded-control border border-line-subtle px-3 py-2 text-sm font-medium"
                   for="provider-account-creation"
                 >
                   <input

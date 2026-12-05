@@ -51,7 +51,7 @@ function AdminWhatsappSenderCard(props: { readonly card: WhatsappSenderCard }) {
     <div class={["rounded-panel border border-line bg-surface p-4 shadow-panel", { "opacity-60": props.card.dimmed }]}>
       <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div class="min-w-0">
-          <p class="truncate text-[0.9375rem] font-semibold tracking-tight">{props.card.sessionName}</p>
+          <p class="truncate text-sm font-semibold tracking-tight">{props.card.sessionName}</p>
           <p class="truncate font-mono text-xs text-muted-foreground">{props.card.endpointId}</p>
         </div>
         <AuthenticatedStatus label={props.card.healthLabel} tone={props.card.healthTone} />

@@ -80,7 +80,7 @@ export function ProjectDetailAccessTab(props: {
       key: "organization",
     },
     {
-      cell: (grant) => <span class="font-mono text-[0.8125rem]">{grant.roleKeys.join(", ") || "—"}</span>,
+      cell: (grant) => <span class="font-mono text-sm">{grant.roleKeys.join(", ") || "—"}</span>,
       header: messageTranslate("admin.projects.grants.roleKeys"),
       key: "roles",
     },
@@ -157,7 +157,7 @@ export function ProjectDetailAccessTab(props: {
             >
               <form class="grid gap-4" onSubmit={(event) => void state.grantRoleSubmit(event)}>
                 <div class="grid gap-1.5">
-                  <Label class="text-[0.8125rem] font-medium" for="grant-organization">
+                  <Label class="text-sm font-medium" for="grant-organization">
                     {messageTranslate("admin.projects.grants.grantedOrganization")}
                   </Label>
                   <AuthenticatedSelect
@@ -168,7 +168,7 @@ export function ProjectDetailAccessTab(props: {
                   />
                 </div>
                 <fieldset class="flex flex-wrap gap-2 rounded-control border border-line bg-muted/40 p-3">
-                  <legend class="px-1 text-[0.8125rem] font-medium">
+                  <legend class="px-1 text-sm font-medium">
                     {messageTranslate("admin.projects.access.selectRoles")}
                   </legend>
                   <For each={state.page.roles()}>
@@ -238,7 +238,7 @@ export function ProjectDetailAccessTab(props: {
             >
               <form class="grid gap-4" onSubmit={(event) => void state.assignSubmit(event)}>
                 <div class="grid gap-1.5">
-                  <Label class="text-[0.8125rem] font-medium" for="assignment-user">
+                  <Label class="text-sm font-medium" for="assignment-user">
                     {messageTranslate("admin.projects.assignments.user")}
                   </Label>
                   <AuthenticatedInput
@@ -248,7 +248,7 @@ export function ProjectDetailAccessTab(props: {
                   />
                 </div>
                 <fieldset class="flex flex-wrap gap-2 rounded-control border border-line bg-muted/40 p-3">
-                  <legend class="px-1 text-[0.8125rem] font-medium">
+                  <legend class="px-1 text-sm font-medium">
                     {messageTranslate("admin.projects.access.selectRoles")}
                   </legend>
                   <For each={state.page.roles()}>
@@ -350,7 +350,7 @@ export function ProjectDetailAccessTab(props: {
               key: "name",
             },
             {
-              cell: (role) => <span class="font-mono text-[0.8125rem]">{role.roleId}</span>,
+              cell: (role) => <span class="font-mono text-sm">{role.roleId}</span>,
               header: messageTranslate("admin.projects.roles.key"),
               key: "key",
             },

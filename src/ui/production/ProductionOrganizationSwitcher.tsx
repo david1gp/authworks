@@ -116,7 +116,7 @@ export function ProductionOrganizationSwitcher(props: {
                   <Icon aria-hidden="true" class="size-4 shrink-0 text-muted-foreground" path={mdiMagnify} />
                   <input
                     aria-label={messageTranslate("shell.nav.organizationSwitcherSearch")}
-                    class="min-w-0 flex-1 bg-transparent text-[0.8125rem] outline-none placeholder:text-muted-foreground"
+                    class="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
                     onInput={state.queryInput}
                     onKeyDown={state.searchKeyDown}
                     placeholder={messageTranslate("shell.nav.organizationSwitcherSearch")}
@@ -131,7 +131,7 @@ export function ProductionOrganizationSwitcher(props: {
                 role="listbox"
               >
                 <Show when={realmVisible()}>
-                  <p class="px-2.5 pt-1.5 pb-0.5 text-[0.6875rem] font-medium uppercase tracking-wide text-muted-foreground">
+                  <p class="px-2.5 pt-1.5 pb-0.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     {messageTranslate("shell.nav.realmGroup")}
                   </p>
                   <button
@@ -161,7 +161,7 @@ export function ProductionOrganizationSwitcher(props: {
                   </button>
                 </Show>
                 <Show when={props.canAccessRealm}>
-                  <p class="px-2.5 pt-1.5 pb-0.5 text-[0.6875rem] font-medium uppercase tracking-wide text-muted-foreground">
+                  <p class="px-2.5 pt-1.5 pb-0.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     {messageTranslate("shell.nav.organizations")}
                   </p>
                 </Show>
@@ -170,7 +170,7 @@ export function ProductionOrganizationSwitcher(props: {
                   fallback={
                     <Show
                       fallback={
-                        <p class="px-2.5 py-2 text-[0.8125rem] text-muted-foreground">
+                        <p class="px-2.5 py-2 text-sm text-muted-foreground">
                           {messageTranslate("shell.nav.organizationSwitcherEmpty")}
                         </p>
                       }

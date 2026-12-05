@@ -15,10 +15,10 @@ export function AuthenticatedStatTile(props: {
 }) {
   const body = (
     <>
-      <p class="truncate text-2xs font-medium tracking-wide text-muted-foreground uppercase">{props.label}</p>
+      <p class="truncate text-xs font-medium tracking-wide text-muted-foreground uppercase">{props.label}</p>
       <p class="mt-1 truncate text-2xl compact:text-lg font-semibold tracking-tight tabular-nums">{props.value}</p>
       <Show when={props.hint}>
-        {(hint) => <p class="mt-1 line-clamp-2 text-[0.8125rem] leading-5 text-muted-foreground">{hint()}</p>}
+        {(hint) => <p class="mt-1 line-clamp-2 text-sm leading-5 text-muted-foreground">{hint()}</p>}
       </Show>
     </>
   )

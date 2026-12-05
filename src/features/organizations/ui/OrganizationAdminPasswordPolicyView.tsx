@@ -39,7 +39,7 @@ export function OrganizationAdminPasswordPolicyView(props: {
       <form class="grid gap-3 px-4 py-3" onSubmit={props.onSubmit}>
         <div class="grid gap-3 sm:grid-cols-3">
           <div class="grid min-w-0 gap-1.5">
-            <Label class="text-[0.8125rem] font-medium" for="password-policy-minimum-length">
+            <Label class="text-sm font-medium" for="password-policy-minimum-length">
               {messageTranslate("admin.organizations.passwordPolicy.minimumLength")}
             </Label>
             <AuthenticatedInput
@@ -56,7 +56,7 @@ export function OrganizationAdminPasswordPolicyView(props: {
             </p>
           </div>
           <div class="grid min-w-0 gap-1.5">
-            <Label class="text-[0.8125rem] font-medium" for="password-policy-maximum-attempts">
+            <Label class="text-sm font-medium" for="password-policy-maximum-attempts">
               {messageTranslate("admin.organizations.passwordPolicy.maximumAttempts")}
             </Label>
             <AuthenticatedInput
@@ -73,7 +73,7 @@ export function OrganizationAdminPasswordPolicyView(props: {
             </p>
           </div>
           <div class="grid min-w-0 gap-1.5">
-            <Label class="text-[0.8125rem] font-medium" for="password-policy-lockout-minutes">
+            <Label class="text-sm font-medium" for="password-policy-lockout-minutes">
               {messageTranslate("admin.organizations.passwordPolicy.lockoutMinutes")}
             </Label>
             <AuthenticatedInput
@@ -93,7 +93,7 @@ export function OrganizationAdminPasswordPolicyView(props: {
           <For each={complexityFields}>
             {(field) => (
               <label
-                class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 rounded-control border border-line-subtle px-3 py-1.5 text-[0.8125rem] font-medium"
+                class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 rounded-control border border-line-subtle px-3 py-1.5 text-sm font-medium"
                 for={`password-policy-${field.key}`}
               >
                 <input

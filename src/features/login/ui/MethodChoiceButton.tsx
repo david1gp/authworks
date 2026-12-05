@@ -67,7 +67,7 @@ export function MethodChoiceButton(props: MethodChoiceButtonProps) {
         <span>
           {apple() ? messageTranslate("login.provider.appleSubmit") : props.label}
           <Show when={props.lastUsed}>
-            <span class="ms-2 inline-block max-w-full rounded-full bg-accent px-2 py-0.5 align-middle text-[0.6875rem] font-extrabold leading-none text-accent-contrast [overflow-wrap:anywhere]">
+            <span class="ms-2 inline-block max-w-full rounded-full bg-accent px-2 py-0.5 align-middle text-xs font-extrabold leading-none text-accent-contrast [overflow-wrap:anywhere]">
               {messageTranslate("login.chooser.lastUsed")}
             </span>
           </Show>

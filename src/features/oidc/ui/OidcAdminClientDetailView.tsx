@@ -93,7 +93,7 @@ export function OidcAdminClientDetailView(props: {
 
               <div class="grid min-w-0 items-start gap-3 xl:grid-cols-[minmax(0,1fr)_320px]">
                 <AuthenticatedSection title={messageTranslate("admin.oidc.clients.settingsTitle")}>
-                  <form class="grid gap-3 px-4 py-3 [&_label.text-sm]:text-[13px]" onSubmit={state.settingsSubmit}>
+                  <form class="grid gap-3 px-4 py-3 [&_label.text-sm]:text-sm" onSubmit={state.settingsSubmit}>
                     <OidcAdminClientFormFields
                       accessTokenLifetimeSeconds={state.accessTokenLifetimeSeconds}
                       accessTokenRoleAssertion={state.accessTokenRoleAssertion}

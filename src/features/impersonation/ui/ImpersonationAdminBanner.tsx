@@ -23,7 +23,7 @@ export function ImpersonationAdminBanner(props: {
   return (
     <aside
       aria-label={messageTranslate("admin.impersonation.bannerLabel")}
-      class="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-warning/35 bg-warning-soft px-4 sm:px-6 py-2 text-[0.8125rem] text-warning"
+      class="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-warning/35 bg-warning-soft px-4 sm:px-6 py-2 text-sm text-warning"
       data-impersonation-banner
     >
       <div class="flex min-w-0 flex-1 basis-full items-start gap-2.5 sm:basis-0">

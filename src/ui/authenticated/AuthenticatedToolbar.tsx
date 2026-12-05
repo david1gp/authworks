@@ -27,7 +27,7 @@ export function AuthenticatedToolbar(props: {
       <Show when={props.summary || actions.toArray().length > 0}>
         <div class="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-start sm:gap-3">
           <Show when={props.summary}>
-            {(summary) => <span class="text-[0.8125rem] tabular-nums text-muted-foreground">{summary()}</span>}
+            {(summary) => <span class="text-sm tabular-nums text-muted-foreground">{summary()}</span>}
           </Show>
           <Show when={actions.toArray().length > 0}>
             <div class="ms-auto flex items-center gap-1.5">{actions()}</div>

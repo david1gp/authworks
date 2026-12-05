@@ -44,7 +44,7 @@ export function AuthenticatedProfileHeader(props: {
           <For each={props.meta ?? []}>
             {(entry) => (
               <div class="min-w-0">
-                <dt class="text-2xs font-medium tracking-wide text-muted-foreground uppercase">{entry.label}</dt>
+                <dt class="text-xs font-medium tracking-wide text-muted-foreground uppercase">{entry.label}</dt>
                 <dd class="mt-0.5 min-w-0 truncate text-sm font-medium">{entry.value}</dd>
               </div>
             )}

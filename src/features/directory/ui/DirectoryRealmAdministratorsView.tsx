@@ -291,7 +291,7 @@ function AddAdministratorDialog(props: { readonly state: DirectoryRealmAdministr
     >
       <div class="grid gap-4">
         <div class="grid gap-1.5">
-          <Label class="text-[0.8125rem] font-medium" for="realm-administrators-search">
+          <Label class="text-sm font-medium" for="realm-administrators-search">
             {messageTranslate("admin.realmAdministrators.search")}
           </Label>
           <AuthenticatedInput

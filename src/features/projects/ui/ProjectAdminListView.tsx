@@ -114,7 +114,7 @@ export function ProjectAdminListView(props: { readonly state: ReturnType<typeof 
           >
             <form class="grid gap-4" onSubmit={(event) => void state.createSubmit(event)}>
               <div class="grid gap-1.5">
-                <Label class="text-[0.8125rem] font-medium" for="project-name">
+                <Label class="text-sm font-medium" for="project-name">
                   {messageTranslate("admin.projects.list.name")}
                 </Label>
                 <AuthenticatedInput
@@ -125,7 +125,7 @@ export function ProjectAdminListView(props: { readonly state: ReturnType<typeof 
               </div>
               <Show when={state.page.organizations().length > 1}>
                 <div class="grid gap-1.5">
-                  <Label class="text-[0.8125rem] font-medium" for="project-organization">
+                  <Label class="text-sm font-medium" for="project-organization">
                     {messageTranslate("admin.projects.detail.organization")}
                   </Label>
                   <AuthenticatedSelect

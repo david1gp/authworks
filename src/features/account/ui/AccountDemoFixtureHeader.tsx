@@ -17,7 +17,7 @@ export function AccountDemoFixtureHeader(props: {
       eyebrow={messageTranslate("demo.fixture.preview")}
       meta={
         <>
-          <span class="text-2xs font-semibold tracking-[0.12em] uppercase">
+          <span class="text-xs font-semibold tracking-[0.12em] uppercase">
             {messageTranslate("demo.fixture.state")}
           </span>
           <DemoFixtureStateSelector options={props.stateOptions} />

@@ -31,8 +31,8 @@ export function AuthenticatedFieldList(props: {
             <dt class="text-xs font-medium text-muted-foreground">{field.label}</dt>
             <dd
               class={classMerge(
-                "mt-1 compact:mt-0 min-w-0 text-sm compact:text-[13px]",
-                field.identifier ? "truncate font-mono text-[0.8125rem] text-foreground/75" : "font-medium",
+                "mt-1 compact:mt-0 min-w-0 text-sm",
+                field.identifier ? "truncate font-mono text-sm text-foreground/75" : "font-medium",
               )}
               title={field.identifier && typeof field.value === "string" ? field.value : undefined}
             >

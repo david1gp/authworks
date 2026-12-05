@@ -189,7 +189,7 @@ export function DirectoryRolesView(props: { readonly state: DirectoryRolesViewSt
                 {(role) => (
                   <a
                     aria-label={`${role.name} · ${directoryRolesMemberCountLabel(page().memberCount(role.id) ?? 0)}`}
-                    class="flex min-w-0 items-center gap-3 px-4 py-2 text-[13px] hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-accent"
+                    class="flex min-w-0 items-center gap-3 px-4 py-2 text-sm hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-accent"
                     href={state.usersHref(role.id)}
                   >
                     <Icon aria-hidden="true" class="size-4 shrink-0 text-accent" path={directoryRoleIconGet(role.id)} />
@@ -248,7 +248,7 @@ export function DirectoryRolesView(props: { readonly state: DirectoryRolesViewSt
             <form class="grid gap-4" onSubmit={(event) => void state.dialogSubmit(event)}>
               <Show when={!state.isEditing() && state.dialogEntry() === undefined}>
                 <div class="grid gap-1.5">
-                  <Label class="text-[0.8125rem] font-medium" for="role-project">
+                  <Label class="text-sm font-medium" for="role-project">
                     {messageTranslate("admin.roles.dialog.project")}
                   </Label>
                   <AuthenticatedSelect
@@ -264,7 +264,7 @@ export function DirectoryRolesView(props: { readonly state: DirectoryRolesViewSt
                 </div>
               </Show>
               <div class="grid gap-1.5">
-                <Label class="text-[0.8125rem] font-medium" for="role-display-name">
+                <Label class="text-sm font-medium" for="role-display-name">
                   {messageTranslate("admin.roles.dialog.displayName")}
                 </Label>
                 <AuthenticatedInput
@@ -274,7 +274,7 @@ export function DirectoryRolesView(props: { readonly state: DirectoryRolesViewSt
                 />
               </div>
               <div class="grid gap-1.5">
-                <Label class="text-[0.8125rem] font-medium" for="role-key">
+                <Label class="text-sm font-medium" for="role-key">
                   {messageTranslate("admin.roles.dialog.key")}
                 </Label>
                 <AuthenticatedInput
@@ -292,7 +292,7 @@ export function DirectoryRolesView(props: { readonly state: DirectoryRolesViewSt
                 </p>
               </div>
               <div class="grid gap-1.5">
-                <Label class="text-[0.8125rem] font-medium" for="role-group">
+                <Label class="text-sm font-medium" for="role-group">
                   {messageTranslate("admin.roles.dialog.group")}
                 </Label>
                 <AuthenticatedInput

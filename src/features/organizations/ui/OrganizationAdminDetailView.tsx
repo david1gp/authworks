@@ -185,7 +185,7 @@ export function OrganizationAdminDetailView(props: {
                             },
                           ]}
                           title={
-                            <span class="block truncate text-[0.8125rem]" title={membership.userId}>
+                            <span class="block truncate text-sm" title={membership.userId}>
                               {membership.displayName?.trim() || membership.email || membership.userId}
                               <Show when={membership.email}>
                                 <span class="ml-2 text-xs font-normal text-muted-foreground">{membership.email}</span>

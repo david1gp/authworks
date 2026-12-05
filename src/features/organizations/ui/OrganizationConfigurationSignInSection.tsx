@@ -78,7 +78,7 @@ export function OrganizationConfigurationSignInSection(props: {
           title={messageTranslate("admin.configuration.loginTitle")}
         >
           <form
-            class="grid gap-3 px-4 py-3 [&_label]:text-[0.8125rem]"
+            class="grid gap-3 px-4 py-3 [&_label]:text-sm"
             onSubmit={(event) => {
               event.preventDefault()
               if (!props.canEdit) return
@@ -89,7 +89,7 @@ export function OrganizationConfigurationSignInSection(props: {
               <For each={policyFields}>
                 {(field) => (
                   <label
-                    class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1.5 rounded-control border border-line-subtle px-3 py-1.5 text-[0.8125rem] font-medium"
+                    class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1.5 rounded-control border border-line-subtle px-3 py-1.5 text-sm font-medium"
                     for={`configuration-policy-${field.key}`}
                   >
                     <input
@@ -119,7 +119,7 @@ export function OrganizationConfigurationSignInSection(props: {
               </For>
             </div>
             <div class="grid min-w-0 gap-1.5">
-              <Label class="text-[0.8125rem] font-medium" for="configuration-policy-session-lifetime">
+              <Label class="text-sm font-medium" for="configuration-policy-session-lifetime">
                 {messageTranslate("admin.organizations.policy.sessionLifetime")}
               </Label>
               <AuthenticatedInput
@@ -140,7 +140,7 @@ export function OrganizationConfigurationSignInSection(props: {
               <For each={policyMfaLifetimeFields}>
                 {(field) => (
                   <div class="grid min-w-0 content-start gap-1.5">
-                    <Label class="text-[0.8125rem] font-medium" for={`configuration-policy-${field.key}`}>
+                    <Label class="text-sm font-medium" for={`configuration-policy-${field.key}`}>
                       {messageTranslate(field.labelKey)}
                     </Label>
                     <AuthenticatedInput
@@ -162,9 +162,7 @@ export function OrganizationConfigurationSignInSection(props: {
             </p>
             <Show when={props.page.providers().length > 0 || props.screen.policyDraft().providerIds != null}>
               <div class="grid min-w-0 gap-2">
-                <p class="text-[0.8125rem] font-medium">
-                  {messageTranslate("admin.organizations.policy.providerAllowlist")}
-                </p>
+                <p class="text-sm font-medium">{messageTranslate("admin.organizations.policy.providerAllowlist")}</p>
                 <p class="text-xs text-muted-foreground">
                   {messageTranslate("admin.organizations.policy.providerAllowlistDescription")}
                 </p>
@@ -172,7 +170,7 @@ export function OrganizationConfigurationSignInSection(props: {
                   <For each={props.page.providers()}>
                     {(provider) => (
                       <label
-                        class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1.5 rounded-control border border-line-subtle px-3 py-1.5 text-[0.8125rem] font-medium"
+                        class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1.5 rounded-control border border-line-subtle px-3 py-1.5 text-sm font-medium"
                         for={`configuration-policy-provider-${provider.id}`}
                       >
                         <input

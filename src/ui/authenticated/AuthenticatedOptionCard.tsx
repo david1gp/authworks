@@ -61,10 +61,10 @@ export function AuthenticatedOptionCard(props: {
         </Show>
       </span>
       <Show when={props.description}>
-        {(description) => <span class="text-[0.8125rem] leading-5 text-muted-foreground">{description()}</span>}
+        {(description) => <span class="text-sm leading-5 text-muted-foreground">{description()}</span>}
       </Show>
       <Show when={(props.bullets?.length ?? 0) > 0}>
-        <ul class="grid gap-1 text-[0.8125rem] leading-5 text-muted-foreground">
+        <ul class="grid gap-1 text-sm leading-5 text-muted-foreground">
           <For each={props.bullets ?? []}>
             {(bullet) => (
               <li class="flex items-start gap-1.5">

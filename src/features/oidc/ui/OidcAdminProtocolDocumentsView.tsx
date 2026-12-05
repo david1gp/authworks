@@ -74,7 +74,7 @@ export function OidcAdminProtocolDocumentsView(props: { readonly state: OidcAdmi
                         <span class="min-w-0 truncate font-mono text-xs" title={key.kid}>
                           {key.kid}
                         </span>
-                        <span class="shrink-0 text-2xs font-medium text-muted-foreground">{key.alg}</span>
+                        <span class="shrink-0 text-xs font-medium text-muted-foreground">{key.alg}</span>
                       </li>
                     )}
                   </For>

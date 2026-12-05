@@ -51,13 +51,13 @@ export function OrganizationConfigurationBrandingSection(props: {
     >
       <OrganizationAdminNotice notice={props.notice} />
       <div class="grid min-w-0 items-start gap-3 xl:grid-cols-[minmax(0,1fr)_22rem] [&>*]:min-w-0">
-        <div class="grid min-w-0 gap-3 [&>*]:min-w-0 [&_label]:text-[13px]">
+        <div class="grid min-w-0 gap-3 [&>*]:min-w-0 [&_label]:text-sm">
           <AuthenticatedSection
             description={messageTranslate("admin.configuration.brandingFormDescription")}
             title={messageTranslate("admin.configuration.brandingFormTitle")}
           >
             <form
-              class="grid gap-3 px-4 py-3 [&_label]:text-[0.8125rem]"
+              class="grid gap-3 px-4 py-3 [&_label]:text-sm"
               onSubmit={(event) => {
                 event.preventDefault()
                 void state.save()
@@ -239,7 +239,7 @@ export function OrganizationConfigurationBrandingSection(props: {
               </div>
             </div>
             <label
-              class="mx-5 mb-4 flex min-h-10 items-center gap-3 rounded-control border border-line-subtle px-3 py-2 text-[0.8125rem] font-medium"
+              class="mx-5 mb-4 flex min-h-10 items-center gap-3 rounded-control border border-line-subtle px-3 py-2 text-sm font-medium"
               for="configuration-branding-watermark"
             >
               <input

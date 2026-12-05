@@ -10,12 +10,12 @@ export const authenticatedTableClasses = {
   header: "bg-muted/70 [&_tr]:border-line compact:[&_th]:z-10 compact:[&_th]:bg-muted",
   /** Monospace, truncating cell for identifiers and other long technical values. */
   identifier:
-    "max-w-[22ch] truncate px-3 py-3 compact:py-1.5 compact:text-xs align-middle font-mono text-[0.8125rem] text-muted-foreground first:ps-5 last:pe-5",
+    "max-w-[22ch] truncate px-3 py-3 compact:py-1.5 compact:text-xs align-middle font-mono text-sm text-muted-foreground first:ps-5 last:pe-5",
   row: "border-line-subtle hover:bg-surface-hover/70",
-  table: "text-sm compact:text-[13px] compact:tabular-nums",
+  table: "text-sm compact:tabular-nums",
   /**
    * Table half of a responsive pair: hidden below `md`, where `AuthenticatedRecordList` renders the
    * same records stacked so no column or action is clipped on a phone.
    */
-  tableWide: "hidden text-sm compact:text-[13px] compact:tabular-nums md:table",
+  tableWide: "hidden text-sm compact:tabular-nums md:table",
 } as const

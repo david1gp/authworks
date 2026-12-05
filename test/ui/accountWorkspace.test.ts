@@ -50,7 +50,7 @@ describe("account workspace", () => {
     // the chevron rotation still reads the open state of its parent details.
     expect(disclosure).not.toContain("group group/summary")
     expect(disclosure).toContain("<AccountCardIcon")
-    expect(disclosure).toContain("rounded-full px-2 py-0.5 text-2xs font-medium")
+    expect(disclosure).toContain("rounded-full px-2 py-0.5 text-xs font-medium")
     expect(disclosure).not.toContain("statusIcon")
     // The subject icon is a bare large glyph; only the chevron keeps the small accent icon.
     expect(disclosure).not.toContain('class="size-5 text-accent"')
