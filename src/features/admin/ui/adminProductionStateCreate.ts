@@ -2,6 +2,7 @@ import { useLocation } from "@solidjs/router"
 import { onSettled } from "solid-js"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { confirmStateCreate } from "../../../ui/confirm/confirmStateCreate.js"
+import { productionApiFetch } from "../../../ui/production/productionApiFetch.js"
 import { productionRealmIdResolve } from "../../../ui/production/productionRealmIdResolve.js"
 import { productionSessionContextGet } from "../../../ui/production/productionSessionContextGet.js"
 import { adminApiCreate } from "./adminApiCreate.js"
@@ -29,7 +30,10 @@ export function adminProductionStateCreate(screen: () => AdminScreen) {
   // Production shows the same localized dialog as the demo rather than a native prompt.
   const confirmState = confirmStateCreate()
   const page = adminPageStateCreate({
-    adapter: adminProductionAdapterCreate({ api: adminApiCreate({ baseUrl }), realmId: realmId.get }),
+    adapter: adminProductionAdapterCreate({
+      api: adminApiCreate({ baseUrl, fetch: productionApiFetch }),
+      realmId: realmId.get,
+    }),
     confirm: confirmState.confirm,
     eventFilterSearch: () => location.search,
     sessionListSearch: () => new URLSearchParams(location.search).get("q") ?? "",

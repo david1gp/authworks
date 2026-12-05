@@ -1,3 +1,4 @@
+import { productionApiFetch } from "../../../ui/production/productionApiFetch.js"
 import { productionSessionContextGet } from "../../../ui/production/productionSessionContextGet.js"
 import { oidcAdminProductionAdapterCreate } from "./oidcAdminProductionAdapterCreate.js"
 import type { OidcAdminScreen } from "./oidcAdminScreenSchema.js"
@@ -14,7 +15,7 @@ export function oidcAdminProductionStateCreate(options: {
   }
 
   return oidcAdminScreenStateCreate({
-    adapter: oidcAdminProductionAdapterCreate({ baseUrl: window.location.origin, realmId }),
+    adapter: oidcAdminProductionAdapterCreate({ baseUrl: window.location.origin, fetch: productionApiFetch, realmId }),
     basePath: "/realm",
     clientId: options.clientId,
     screen: options.screen,

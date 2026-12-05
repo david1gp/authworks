@@ -1,4 +1,5 @@
 import { useLocation } from "@solidjs/router"
+import { productionApiFetch } from "../../../ui/production/productionApiFetch.js"
 import { productionOrganizationBasePathGet } from "../../../ui/production/productionOrganizationBasePathGet.js"
 import { productionSessionContextGet } from "../../../ui/production/productionSessionContextGet.js"
 import { projectAdminProductionAdapterCreate } from "./projectAdminProductionAdapterCreate.js"
@@ -33,7 +34,11 @@ export function projectAdminProductionStateCreate(options: {
     })
 
   return projectAdminScreenStateCreate({
-    adapter: projectAdminProductionAdapterCreate({ baseUrl: window.location.origin, realmId }),
+    adapter: projectAdminProductionAdapterCreate({
+      baseUrl: window.location.origin,
+      fetch: productionApiFetch,
+      realmId,
+    }),
     basePath: organizationBasePath,
     canManage,
     organizationId,

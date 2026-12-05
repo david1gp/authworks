@@ -17,6 +17,7 @@ export function accountProductionAdapterStateCreate(
     readonly onPasswordChanged?: () => void
     readonly realmId?: string
     readonly session?: ProductionSessionContextValue
+    readonly userMeGet?: ReturnType<typeof userApiClientCreate>["userMeGet"]
   } = {},
 ) {
   const session = options.session ?? productionSessionContextGet()
@@ -34,6 +35,7 @@ export function accountProductionAdapterStateCreate(
     })
   }
   const users = userApiClientCreate({ baseUrl })
+  const userMeGet = options.userMeGet ?? ((realmId: string) => users.userMeGet(realmId))
   const passwords = passwordApiClientCreate({ baseUrl })
   const whatsappOtp = whatsappOtpApiClientCreate({ baseUrl })
   let userOperationTail = Promise.resolve()
@@ -78,7 +80,7 @@ export function accountProductionAdapterStateCreate(
       emailAddressRemove: async (emailId) => users.userMeEmailAddressRemove(await realmIdResolve(), emailId),
       loadUser: () =>
         userOperationRun(async () => {
-          const result = await users.userMeGet(await realmIdResolve())
+          const result = await userMeGet(await realmIdResolve())
           if (!result.success) return result
           if (result.status === "unchanged")
             return resultErrorCodedCreate(

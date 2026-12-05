@@ -302,7 +302,7 @@ describe("account security management", () => {
       state.indexOf('if (screen === "sessions")'),
     )
     expect(overviewBlock).toContain("api.methodsGet(realmId)")
-    expect(overviewBlock).toContain("api.userGet(realmId)")
+    expect(overviewBlock).toContain("userMeGet(realmId)")
     expect(overviewBlock).toContain("api.passkeyList(realmId)")
     expect(overviewBlock).toContain("api.identitiesList(realmId)")
     expect(overviewBlock).toContain("api.identityProvidersList(realmId)")

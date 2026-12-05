@@ -1,5 +1,6 @@
 import { useLocation, useNavigate } from "@solidjs/router"
 import { confirmStateCreate } from "../../../ui/confirm/confirmStateCreate.js"
+import { productionApiFetch } from "../../../ui/production/productionApiFetch.js"
 import { productionOrganizationBasePathGet } from "../../../ui/production/productionOrganizationBasePathGet.js"
 import { productionSessionContextGet } from "../../../ui/production/productionSessionContextGet.js"
 import { directoryAdminProductionAdapterCreate } from "./directoryAdminProductionAdapterCreate.js"
@@ -40,6 +41,7 @@ export function directoryAdminUsersProductionStateCreate() {
   }
   const adapter = directoryAdminProductionAdapterCreate({
     baseUrl: typeof window === "undefined" ? "http://localhost" : window.location.origin,
+    fetch: productionApiFetch,
     organizationId,
     realmId,
   })
@@ -56,6 +58,7 @@ export function directoryAdminUsersProductionStateCreate() {
   })
   const teamsAdapter = directoryTeamsProductionAdapterCreate({
     baseUrl: typeof window === "undefined" ? "http://localhost" : window.location.origin,
+    fetch: productionApiFetch,
     organizationId,
     realmId,
   })
