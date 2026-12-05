@@ -1,9 +1,10 @@
+import { type JSX } from "@solidjs/web"
 import { Show } from "solid-js"
 import { authenticatedSignInAgainNavigate } from "../../../ui/authenticated/authenticatedSignInAgainNavigate.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ProductionReloadRegion } from "../../../ui/production/ProductionReloadRegion.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
 import type { MachineAdminStatus } from "./machineAdminStatusSchema.js"
-import { type JSX } from "@solidjs/web"
 
 /** Renders the shared loading, empty, error, denied, assurance, and cross-tenant states. */
 export function MachineAdminStateBoundary(props: {
@@ -11,6 +12,8 @@ export function MachineAdminStateBoundary(props: {
   readonly emptyDetail: string
   readonly error?: string
   readonly onRetry: () => void
+  /** True while a refetch keeps the previous content on screen. */
+  readonly reloading?: boolean
   readonly status: MachineAdminStatus
 }) {
   const detail = () => {
@@ -50,7 +53,7 @@ export function MachineAdminStateBoundary(props: {
         />
       }
     >
-      {props.children}
+      <ProductionReloadRegion reloading={props.reloading === true}>{props.children}</ProductionReloadRegion>
     </Show>
   )
 }

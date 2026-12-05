@@ -37,6 +37,7 @@ export function OrganizationAdminListView(props: {
   readonly pendingId?: string
   readonly previousPageAvailable: boolean
   readonly search: string
+  readonly reloading?: boolean
   readonly status: OrganizationAdminStatus
   readonly statusFilter: string
   readonly validationMessage?: string
@@ -124,6 +125,7 @@ export function OrganizationAdminListView(props: {
         emptyDetail={messageTranslate("admin.organizations.list.empty")}
         error={props.error}
         onRetry={props.onRetry}
+        reloading={props.reloading}
         status={props.status}
       >
         <div>

@@ -3,6 +3,7 @@ import type { Result } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { ConfirmRequest } from "../../../ui/confirm/confirmStateCreate.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { RealmAdministrator } from "../../realms/public/realmAdministratorSchema.js"
 import type { DirectoryEntry } from "../public/directoryEntrySchema.js"
 import type {
@@ -40,6 +41,7 @@ export function directoryRealmAdministratorsPageStateCreate(options: {
   const notice = createSignalObject<string | undefined>(undefined)
   const danger = createSignalObject<string | undefined>(undefined)
   const pendingId = createSignalObject<string | undefined>(undefined)
+  const pageReload = productionPageReloadStateCreate()
   const administrators = createSignalObject<readonly RealmAdministrator[]>([])
   const candidates = createSignalObject<readonly DirectoryRealmAdministratorCandidate[]>([])
 
@@ -75,16 +77,27 @@ export function directoryRealmAdministratorsPageStateCreate(options: {
   }
   const confirmed = async (request: ConfirmRequest) => (await options.confirm(request)) === true
 
+  // A refetch for the same realm keeps the last-good administrators visible (dimmed).
   const load = async () => {
-    status.set("loading")
+    const attempt = pageReload.start(options.realmId, status.get() === "ready")
+    if (!attempt.keepContent) status.set("loading")
     error.set(undefined)
     danger.set(undefined)
     notice.set(undefined)
+    try {
+      await loadContent(attempt)
+    } finally {
+      attempt.finish(status.get() === "ready")
+    }
+  }
+
+  const loadContent = async (attempt: { readonly isCurrent: () => boolean }) => {
     if (options.realmId.length === 0) {
       error.set(messageTranslate("admin.common.permission"))
       return status.set("permission-denied")
     }
     const listed = await adapter.administratorList()
+    if (!attempt.isCurrent()) return
     if (!listed.success) return fail(listed)
     administrators.set([...listed.data])
     cacheWrite(listed.data)
@@ -207,6 +220,7 @@ export function directoryRealmAdministratorsPageStateCreate(options: {
     notice: notice.get,
     pendingId: pendingId.get,
     reload: () => void load(),
+    reloading: pageReload.reloading,
     searchError: searchError.get,
     searchStatus: searchStatus.get,
     status: status.get,

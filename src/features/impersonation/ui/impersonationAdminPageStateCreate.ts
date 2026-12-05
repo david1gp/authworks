@@ -1,7 +1,9 @@
 import { createEffect } from "solid-js"
 import type { Result } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
+
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { User } from "../../users/public/userSchema.js"
 import type {
   ImpersonationAdminAdapter,
@@ -59,11 +61,23 @@ export function impersonationAdminPageStateCreate(options: ImpersonationAdminPag
     status.set(impersonationAdminFailureStatusSelect(result))
   }
 
+  const pageReload = productionPageReloadStateCreate()
+  // A refetch of the same subject keeps the last-good content visible (dimmed); another subject shows loading.
   const load = async () => {
-    status.set("loading")
+    const attempt = pageReload.start(options.targetUserId?.() ?? "", status.get() === "ready")
+    if (!attempt.keepContent) status.set("loading")
     error.set(undefined)
     notice.set(undefined)
+    try {
+      await loadContent(attempt)
+    } finally {
+      attempt.finish(status.get() === "ready")
+    }
+  }
+
+  const loadContent = async (attempt: { readonly isCurrent: () => boolean }) => {
     const current = await adapter.eligibilityGet()
+    if (!attempt.isCurrent()) return
     if (!current.success) return fail(current)
     eligibility.set(current.data)
     // Guards resolve from eligibility alone: a denied or un-stepped-up actor never
@@ -72,6 +86,7 @@ export function impersonationAdminPageStateCreate(options: ImpersonationAdminPag
       // A nested attempt only happens inside an impersonation, so the active session
       // still loads and its banner stays visible in this guarded state.
       const nestedSession = await adapter.activeGet()
+      if (!attempt.isCurrent()) return
       if (!nestedSession.success) return fail(nestedSession)
       active.set(nestedSession.data)
       return status.set("nested-rejected")
@@ -85,6 +100,7 @@ export function impersonationAdminPageStateCreate(options: ImpersonationAdminPag
       adapter.organizationList(),
       adapter.activeGet(),
     ])
+    if (!attempt.isCurrent()) return
     if (!listed.success) return fail(listed)
     if (!organizationsListed.success) return fail(organizationsListed)
     if (!activeSession.success) return fail(activeSession)
@@ -208,6 +224,7 @@ export function impersonationAdminPageStateCreate(options: ImpersonationAdminPag
       if (session === null) return 0
       return Math.max(0, Math.floor((session.expiresAt - options.now()) / 1_000))
     },
+    reloading: pageReload.reloading,
     status: status.get,
     targetUserId,
     userLabel: impersonationAdminUserLabel,

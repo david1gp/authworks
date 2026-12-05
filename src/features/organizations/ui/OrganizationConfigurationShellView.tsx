@@ -90,6 +90,7 @@ export function OrganizationConfigurationShellView(props: {
             organizationName={props.page.organization()?.name}
             previewTheme={props.branding.previewTheme()}
             previewThemeSet={props.branding.previewThemeSet}
+            reloading={props.page.reloading()}
             status={props.page.status()}
             statusError={props.page.error()}
             statusRetry={props.page.reload}

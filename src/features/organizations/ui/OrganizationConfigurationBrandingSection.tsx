@@ -37,6 +37,7 @@ export function OrganizationConfigurationBrandingSection(props: {
   readonly organizationName?: string
   readonly previewTheme: OrganizationConfigurationThemeKey
   readonly previewThemeSet: (theme: OrganizationConfigurationThemeKey) => void
+  readonly reloading?: boolean
   readonly status: string
   readonly statusError?: string
   readonly statusRetry: () => void
@@ -47,6 +48,7 @@ export function OrganizationConfigurationBrandingSection(props: {
       emptyDetail={messageTranslate("admin.organizations.configuration.brandingDescription")}
       error={props.statusError}
       onRetry={props.statusRetry}
+      reloading={props.reloading}
       status={props.status as "empty" | "error" | "loading" | "ready"}
     >
       <OrganizationAdminNotice notice={props.notice} />

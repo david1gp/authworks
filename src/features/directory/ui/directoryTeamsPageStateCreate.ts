@@ -3,6 +3,7 @@ import * as v from "valibot"
 import type { Result } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { Team } from "../../teams/public/teamSchema.js"
 import { teamSlugSchema } from "../../teams/public/teamSlugSchema.js"
 import type { DirectoryEntry } from "../public/directoryEntrySchema.js"
@@ -60,6 +61,7 @@ export function directoryTeamsPageStateCreate(options: DirectoryTeamsPageStateCr
   const notice = createSignalObject<string | undefined>(undefined)
   const validationMessage = createSignalObject<string | undefined>(undefined)
   const pendingId = createSignalObject<string | undefined>(undefined)
+  const pageReload = productionPageReloadStateCreate()
   const teams = createSignalObject<readonly Team[]>([])
   const unassignedCount = createSignalObject(0)
   const members = createSignalObject<readonly DirectoryEntry[]>([])
@@ -124,12 +126,22 @@ export function directoryTeamsPageStateCreate(options: DirectoryTeamsPageStateCr
   const requestCurrent = (requestId: number, realmId: string, organizationId: string): boolean =>
     requestId === requestSequence && realmId === options.realmId() && organizationId === options.organizationId()
 
+  // A reload of the same realm and organization keeps the last-good team list visible (dimmed).
   const teamsLoad = async () => {
+    const attempt = pageReload.start(`${options.realmId()}:${options.organizationId()}`, status.get() === "ready")
+    if (!attempt.keepContent) status.set("loading")
+    error.set(undefined)
+    try {
+      await teamsLoadContent()
+    } finally {
+      attempt.finish(status.get() === "ready")
+    }
+  }
+
+  const teamsLoadContent = async () => {
     const requestId = requestNext()
     const requestRealmId = options.realmId()
     const requestOrganizationId = options.organizationId()
-    status.set("loading")
-    error.set(undefined)
     if (requestRealmId.length === 0 || requestOrganizationId.length === 0) {
       error.set(messageTranslate("admin.common.permission"))
       return status.set("permission-denied")
@@ -269,6 +281,7 @@ export function directoryTeamsPageStateCreate(options: DirectoryTeamsPageStateCr
       const slug = selectedSlug()
       return slug === undefined || slug === "unassigned" ? undefined : teamBySlug(slug)
     },
+    reloading: pageReload.reloading,
     status: status.get,
     teamBySlug,
     teamCreateSubmit: async (input: { leaderUserId: string; name: string; slug: string }) => {

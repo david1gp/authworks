@@ -51,6 +51,7 @@ export function OrganizationConfigurationGeneralSection(props: {
       emptyDetail={messageTranslate("admin.organizations.configuration.generalDescription")}
       error={props.page.error()}
       onRetry={props.page.reload}
+      reloading={props.page.reloading()}
       status={props.page.status()}
     >
       <OrganizationAdminNotice notice={props.page.notice()} />

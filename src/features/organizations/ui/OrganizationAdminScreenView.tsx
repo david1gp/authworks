@@ -17,6 +17,7 @@ export function OrganizationAdminScreenView(props: { readonly state: Organizatio
         <Match when={state.page.screen() === "organizations"}>
           <OrganizationAdminListView
             createName={state.form.createName.get()}
+            reloading={state.page.reloading()}
             createOpen={state.createOpen()}
             detailHrefBuild={state.detailHrefBuild}
             error={state.page.error()}
@@ -42,6 +43,7 @@ export function OrganizationAdminScreenView(props: { readonly state: Organizatio
         <Match when={state.page.screen() === "organization-detail"}>
           <OrganizationAdminDetailView
             backHref={state.listHref()}
+            reloading={state.page.reloading()}
             error={state.page.error()}
             machineCredentialsHref={state.machineCredentialsHref()}
             machinesHref={state.machinesHref()}
@@ -64,6 +66,7 @@ export function OrganizationAdminScreenView(props: { readonly state: Organizatio
         <Match when={state.page.screen() === "login-policy"}>
           <OrganizationAdminLoginPolicyView
             error={state.page.error()}
+            reloading={state.page.reloading()}
             notice={state.page.notice()}
             onMfaLifetimeInput={state.policyLifetimeSet}
             onPasswordPolicyLockoutMinutesInput={state.passwordPolicyLockoutMinutesSet}

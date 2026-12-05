@@ -11,6 +11,7 @@ export function DirectoryUserProfileProductionAdapter(props: { readonly userId?:
     confirmState: screen.confirmState,
     dialog: screen.dialog,
     dialogOpenSet: screen.dialogOpenSet,
+    navigateTo: screen.navigateTo,
     organizationName: screen.organizationName,
     page: screen.page,
     tab: screen.tab,

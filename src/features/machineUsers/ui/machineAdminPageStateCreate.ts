@@ -1,12 +1,14 @@
 import { createEffect, untrack } from "solid-js"
 import type { Result } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
+
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { MachineCredential } from "../public/machineCredentialSchema.js"
 import type { MachineUserCreateRequest } from "../public/machineUserCreateRequestSchema.js"
-import type { MachineUserUpdateRequest } from "../public/machineUserUpdateRequestSchema.js"
 import type { MachineUser } from "../public/machineUserSchema.js"
 import type { MachineUserStatus } from "../public/machineUserStatusSchema.js"
+import type { MachineUserUpdateRequest } from "../public/machineUserUpdateRequestSchema.js"
 import type { MachineAdminAdapter } from "./machineAdminAdapter.js"
 import { machineAdminFailureStatusSelect } from "./machineAdminFailureStatusSelect.js"
 import type { MachineAdminIssuedSecret } from "./machineAdminIssuedSecret.js"
@@ -71,14 +73,26 @@ export function machineAdminPageStateCreate(options: MachineAdminPageStateCreate
     (machineUser.get()?.id === machineUserId ? machineUser.get()?.displayName : undefined) ??
     machineUserId
 
+  const pageReload = productionPageReloadStateCreate()
+  // A refetch of the same subject keeps the last-good content visible (dimmed); another subject shows loading.
   const load = async () => {
-    status.set("loading")
+    const attempt = pageReload.start(`${options.screen()}:${options.machineUserId() ?? ""}`, status.get() === "ready")
+    if (!attempt.keepContent) status.set("loading")
     error.set(undefined)
     notice.set(undefined)
+    try {
+      await loadContent(attempt)
+    } finally {
+      attempt.finish(status.get() === "ready")
+    }
+  }
+
+  const loadContent = async (attempt: { readonly isCurrent: () => boolean }) => {
     const screen = options.screen()
 
     if (screen === "machine-users") {
       const listed = await adapter.machineUserList(pageToken())
+      if (!attempt.isCurrent()) return
       if (!listed.success) return fail(listed)
       machineUsers.set(listed.data.items)
       nextPageToken.set(listed.data.nextPageToken)
@@ -93,9 +107,11 @@ export function machineAdminPageStateCreate(options: MachineAdminPageStateCreate
         return status.set("error")
       }
       const current = await adapter.machineUserGet(currentMachineUserId)
+      if (!attempt.isCurrent()) return
       if (!current.success) return fail(current)
       machineUser.set(current.data)
       const listed = await adapter.credentialList(currentMachineUserId, pageToken())
+      if (!attempt.isCurrent()) return
       if (!listed.success) return fail(listed)
       credentials.set(listed.data.items)
       nextPageToken.set(listed.data.nextPageToken)
@@ -104,6 +120,7 @@ export function machineAdminPageStateCreate(options: MachineAdminPageStateCreate
 
     // The credential overview resolves its subject from the directory when none is selected.
     const directory = await adapter.machineUserList()
+    if (!attempt.isCurrent()) return
     if (!directory.success) return fail(directory)
     machineUsers.set(directory.data.items)
     const selectedId = currentMachineUserId ?? directory.data.items[0]?.id
@@ -115,6 +132,7 @@ export function machineAdminPageStateCreate(options: MachineAdminPageStateCreate
       adapter.machineUserGet(selectedId),
       adapter.credentialList(selectedId, pageToken()),
     ])
+    if (!attempt.isCurrent()) return
     if (!current.success) return fail(current)
     if (!listed.success) return fail(listed)
     machineUser.set(current.data)
@@ -294,6 +312,7 @@ export function machineAdminPageStateCreate(options: MachineAdminPageStateCreate
       return true
     },
     reload: () => void load(),
+    reloading: pageReload.reloading,
     status: status.get,
   }
 }

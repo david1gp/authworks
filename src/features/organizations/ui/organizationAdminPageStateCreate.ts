@@ -2,6 +2,7 @@ import { createEffect, untrack } from "solid-js"
 import type { Result } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { ExternalIdentityProviderCreateRequest } from "../../externalIdentities/public/externalIdentityProviderCreateRequestSchema.js"
 import type { ExternalIdentityProvider } from "../../externalIdentities/public/externalIdentityProviderSchema.js"
 import type { ExternalIdentityProviderUpdateRequest } from "../../externalIdentities/public/externalIdentityProviderUpdateRequestSchema.js"
@@ -89,6 +90,7 @@ export function organizationAdminPageStateCreate(options: {
   const pageTokens = createSignalObject<string[]>([])
   const invitationToken = createSignalObject<string | undefined>(untrack(() => options.initialInvitationToken?.()))
 
+  const pageReload = productionPageReloadStateCreate()
   const fail = (failure: { code?: string; errorMessage: string; statusCode?: number }) => {
     error.set(failure.errorMessage)
     status.set(organizationAdminFailureStatusSelect(failure))
@@ -100,12 +102,13 @@ export function organizationAdminPageStateCreate(options: {
   // non-essential reads (realm default policy, provider list) degrade to empty data with a
   // section-level notice. The supplemental result runs outside the essential await chain so a
   // slow or failing optional read can never delay or break the page.
-  const configurationSupplementalLoad = (configurationId: string) => {
+  const configurationSupplementalLoad = (configurationId: string, isCurrent: () => boolean) => {
     void Promise.all([
       options.adapter.loginPolicyGet(""),
       options.adapter.providerList(configurationId),
       options.adapter.metadataList(configurationId),
     ]).then(([realmPolicyResult, providerList, metadataList]) => {
+      if (!isCurrent()) return
       if (!realmPolicyResult.success || !providerList.success || !metadataList.success) {
         providers.set(providerList.success ? [...providerList.data.items] : [])
         metadataItems.set(metadataList.success ? [...metadataList.data.items] : [])
@@ -120,11 +123,23 @@ export function organizationAdminPageStateCreate(options: {
   const collectionStatus = (length: number) => status.set(length === 0 ? "empty" : "ready")
   const pageToken = () => pageTokens.get().at(-1)
 
+  // A refetch of the same screen and organization keeps the last-good content visible (dimmed); a different
+  // organization or screen shows the full loading state.
   const load = async () => {
-    status.set("loading")
+    const screen = options.screen()
+    const identity = screen === "organizations" ? screen : `${screen}:${options.organizationId()}`
+    const attempt = pageReload.start(identity, status.get() === "ready")
+    if (!attempt.keepContent) status.set("loading")
     error.set(undefined)
     notice.set(undefined)
-    const screen = options.screen()
+    try {
+      await loadContent(screen, attempt)
+    } finally {
+      attempt.finish(status.get() === "ready")
+    }
+  }
+
+  const loadContent = async (screen: OrganizationAdminScreen, attempt: { readonly isCurrent: () => boolean }) => {
     const organizationId = options.organizationId()
 
     if (screen === "organizations") {
@@ -135,6 +150,7 @@ export function organizationAdminPageStateCreate(options: {
         ...(options.listStatus?.() === undefined ? {} : { status: options.listStatus?.() }),
         ...(token === undefined ? {} : { pageToken: token }),
       })
+      if (!attempt.isCurrent()) return
       if (!result.success) return fail(result)
       organizations.set([...result.data.items])
       nextPageToken.set(result.data.nextPageToken)
@@ -145,6 +161,7 @@ export function organizationAdminPageStateCreate(options: {
         options.adapter.organizationGet(organizationId),
         options.adapter.membershipList(organizationId),
       ])
+      if (!attempt.isCurrent()) return
       if (!detail.success) return fail(detail)
       if (!membershipList.success) return fail(membershipList)
       organization.set(detail.data.organization)
@@ -163,6 +180,7 @@ export function organizationAdminPageStateCreate(options: {
         options.adapter.loginPolicyGet(configurationId),
         options.adapter.domainList(configurationId),
       ])
+      if (!attempt.isCurrent()) return
       if (!detail.success) return fail(detail)
       if (!brandingResult.success) return fail(brandingResult)
       if (!policyResult.success) return fail(policyResult)
@@ -173,7 +191,7 @@ export function organizationAdminPageStateCreate(options: {
       overrides.set(policyResult.data.overrides)
       domains.set([...domainList.data.items])
       nextPageToken.set(domainList.data.nextPageToken)
-      configurationSupplementalLoad(configurationId)
+      configurationSupplementalLoad(configurationId, attempt.isCurrent)
       return status.set("ready")
     }
     if (screen === "login-policy") {
@@ -184,6 +202,7 @@ export function organizationAdminPageStateCreate(options: {
         options.adapter.providerList(realmScope ? undefined : organizationId),
         realmScope ? options.adapter.passwordPolicyGet() : Promise.resolve(undefined),
       ])
+      if (!attempt.isCurrent()) return
       if (!policyResult.success) return fail(policyResult)
       if (!realmPolicyResult.success) return fail(realmPolicyResult)
       if (passwordPolicyResult !== undefined) {
@@ -478,6 +497,7 @@ export function organizationAdminPageStateCreate(options: {
     },
     reload: () => void load(),
     realmPolicy: realmPolicy.get,
+    reloading: pageReload.reloading,
     roles: roles.get,
     screen: options.screen,
     status: status.get,

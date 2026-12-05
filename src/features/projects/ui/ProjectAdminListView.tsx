@@ -18,6 +18,7 @@ import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStat
 import { AuthenticatedToolbar } from "../../../ui/authenticated/AuthenticatedToolbar.js"
 import type { AuthenticatedDataTableColumn } from "../../../ui/authenticated/authenticatedDataTableColumn.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ProductionReloadRegion } from "../../../ui/production/ProductionReloadRegion.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
 import type { ProjectListItem } from "../public/projectListItemSchema.js"
 import { ProjectFaviconImage } from "./ProjectFaviconImage.js"
@@ -201,27 +202,29 @@ export function ProjectAdminListView(props: { readonly state: ReturnType<typeof 
           </Show>
         }
       >
-        <Show
-          when={state.filteredProjects().length > 0}
-          fallback={
+        <ProductionReloadRegion reloading={state.page.reloading()}>
+          <Show
+            when={state.filteredProjects().length > 0}
+            fallback={
+              <AuthenticatedSection>
+                <AuthenticatedEmptyState
+                  description={messageTranslate("admin.projects.list.emptyDetail")}
+                  title={messageTranslate("admin.projects.list.empty")}
+                />
+              </AuthenticatedSection>
+            }
+          >
             <AuthenticatedSection>
-              <AuthenticatedEmptyState
-                description={messageTranslate("admin.projects.list.emptyDetail")}
-                title={messageTranslate("admin.projects.list.empty")}
+              <AuthenticatedDataTable
+                caption={messageTranslate("admin.projects.list.title")}
+                columns={columns}
+                rowHref={(project) => state.projectHref(project.id)}
+                rowKey={(project) => project.id}
+                rows={state.filteredProjects()}
               />
             </AuthenticatedSection>
-          }
-        >
-          <AuthenticatedSection>
-            <AuthenticatedDataTable
-              caption={messageTranslate("admin.projects.list.title")}
-              columns={columns}
-              rowHref={(project) => state.projectHref(project.id)}
-              rowKey={(project) => project.id}
-              rows={state.filteredProjects()}
-            />
-          </AuthenticatedSection>
-        </Show>
+          </Show>
+        </ProductionReloadRegion>
       </Show>
     </div>
   )

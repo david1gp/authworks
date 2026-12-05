@@ -4,6 +4,7 @@ import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { ConfirmRequest } from "../../../ui/confirm/confirmStateCreate.js"
 import type { MessageKey } from "../../../ui/i18n/model/messageKeySchema.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { ProjectAccessResponse } from "../public/projectAccessResponseSchema.js"
 import type { ProjectApplication } from "../public/projectApplicationSchema.js"
 import type { ProjectGrant } from "../public/projectGrantSchema.js"
@@ -50,6 +51,7 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
   const nextPageToken = createSignalObject<string | undefined>(undefined)
   const pageTokens = createSignalObject<readonly string[]>([])
 
+  const pageReload = productionPageReloadStateCreate()
   const fail = (result: FailedResult) => {
     error.set(result.errorMessage)
     if (result.statusCode === 403 || result.code?.endsWith(".forbidden")) return status.set("permission-denied")
@@ -57,11 +59,23 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
     status.set("error")
   }
 
+  // A refetch of the same screen (and project) keeps the last-good content visible; any other load shows the
+  // full loading state so a different project never shows the previous one.
   const load = async () => {
-    status.set("loading")
+    const screen = options.screen()
+    const identity = screen === "projects" ? screen : `${screen}:${options.projectId() ?? ""}`
+    const attempt = pageReload.start(identity, status.get() === "ready")
+    if (!attempt.keepContent) status.set("loading")
     error.set(undefined)
     notice.set(undefined)
-    const screen = options.screen()
+    try {
+      await loadContent(screen, attempt)
+    } finally {
+      attempt.finish(status.get() === "ready")
+    }
+  }
+
+  const loadContent = async (screen: ProjectAdminScreen, attempt: { readonly isCurrent: () => boolean }) => {
     const currentProjectId = options.projectId()
 
     if (screen === "projects") {
@@ -76,6 +90,7 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
         }),
         adapter.organizations(),
       ])
+      if (!attempt.isCurrent()) return
       if (!listed.success) return fail(listed)
       if (organizationList.success) organizations.set(organizationList.data)
       projects.set(listed.data.items)
@@ -98,6 +113,7 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
         adapter.projectAccessCheck(currentProjectId),
         adapter.organizations(),
       ])
+    if (!attempt.isCurrent()) return
     if (!current.success) return fail(current)
     if (!applicationList.success) return fail(applicationList)
     if (!assignmentList.success) return fail(assignmentList)
@@ -334,6 +350,7 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
       roles.set(remaining)
       if (remaining.length === 0 && grants.get().length === 0) status.set("empty")
     },
+    reloading: pageReload.reloading,
     roles: roles.get,
     status: status.get,
   }

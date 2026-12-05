@@ -42,6 +42,7 @@ export function OidcAdminClientDetailView(props: {
         error={state.page.error()}
         onRetry={state.page.reload}
         status={state.page.status()}
+        reloading={state.page.reloading()}
       >
         <Show when={state.page.client()}>
           {(client) => (

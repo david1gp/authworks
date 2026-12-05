@@ -85,6 +85,7 @@ export function directoryUserProfileProductionStateCreate(options: { readonly us
     confirmState,
     dialog: () => directoryUserProfileDialogSelect(location.search),
     dialogOpenSet,
+    navigateTo: (href: string) => navigate(href),
     organizationName,
     page,
     tab: () => directoryUserProfileTabSelect(location.search),

@@ -151,6 +151,7 @@ export function OidcAdminClientListView(props: {
         error={state.page.error()}
         onRetry={state.page.reload}
         status={state.page.status()}
+        reloading={state.page.reloading()}
       >
         <AuthenticatedSection>
           {/* A search with no matches shows the empty state instead of a header-only table. */}

@@ -11,6 +11,7 @@ import { AuthenticatedPagination } from "../../../ui/authenticated/Authenticated
 import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
 import { AuthenticatedToolbar } from "../../../ui/authenticated/AuthenticatedToolbar.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ProductionReloadRegion } from "../../../ui/production/ProductionReloadRegion.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
 import { AdminEventTable } from "./AdminEventTable.js"
 import type { adminPageStateCreate } from "./adminPageStateCreate.js"
@@ -146,28 +147,30 @@ export function AdminEventListView(props: { readonly state: ReturnType<typeof ad
           />
         }
       >
-        <AuthenticatedSection>
-          {/* A search with no matches shows the empty state instead of a header-only table. */}
-          <Show
-            fallback={
-              <AuthenticatedEmptyState
-                description={messageTranslate("admin.events.empty")}
-                icon={mdiMagnify}
-                title={messageTranslate("admin.events.search")}
-              />
-            }
-            when={props.state.events().length > 0}
-          >
-            <AdminEventTable state={props.state} />
-          </Show>
-          <AuthenticatedPagination
-            nextAvailable={props.state.hasNextPage()}
-            onNext={props.state.pageNext}
-            onPrevious={props.state.pagePrevious}
-            previousAvailable={props.state.hasPreviousPage()}
-            summary={messageTranslate("admin.events.count", { count: props.state.events().length })}
-          />
-        </AuthenticatedSection>
+        <ProductionReloadRegion reloading={props.state.reloading()}>
+          <AuthenticatedSection>
+            {/* A search with no matches shows the empty state instead of a header-only table. */}
+            <Show
+              fallback={
+                <AuthenticatedEmptyState
+                  description={messageTranslate("admin.events.empty")}
+                  icon={mdiMagnify}
+                  title={messageTranslate("admin.events.search")}
+                />
+              }
+              when={props.state.events().length > 0}
+            >
+              <AdminEventTable state={props.state} />
+            </Show>
+            <AuthenticatedPagination
+              nextAvailable={props.state.hasNextPage()}
+              onNext={props.state.pageNext}
+              onPrevious={props.state.pagePrevious}
+              previousAvailable={props.state.hasPreviousPage()}
+              summary={messageTranslate("admin.events.count", { count: props.state.events().length })}
+            />
+          </AuthenticatedSection>
+        </ProductionReloadRegion>
       </Show>
     </section>
   )

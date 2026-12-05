@@ -73,6 +73,7 @@ export function OidcAdminSigningKeysView(props: { readonly state: OidcAdminPageS
         error={state.error()}
         onRetry={state.reload}
         status={state.status()}
+        reloading={state.reloading()}
       >
         <AuthenticatedSection>
           <AuthenticatedRecordList label={messageTranslate("admin.oidc.keys.title")}>

@@ -2,6 +2,7 @@ import { ConfirmDialog } from "../../../ui/confirm/ConfirmDialog.js"
 import { AdminRealmView } from "./AdminRealmView.js"
 import { AdminScreenView } from "./AdminScreenView.js"
 import { adminDemoStateCreate } from "./adminDemoStateCreate.js"
+import { adminDemoRealmAdministratorsHref } from "./adminRealmAdministratorsHref.js"
 import type { AdminScreen } from "./adminScreenSchema.js"
 
 export function AdminDemoAdapter(props: { readonly screen: AdminScreen }) {
@@ -9,7 +10,12 @@ export function AdminDemoAdapter(props: { readonly screen: AdminScreen }) {
   return (
     <div class="grid min-w-0 gap-4 [&>*]:min-w-0">
       {props.screen === "realm" ? (
-        <AdminRealmView basePath="/demo/admin" state={state} usersHref="/demo/admin/users" />
+        <AdminRealmView
+          administratorsHref={adminDemoRealmAdministratorsHref}
+          basePath="/demo/admin"
+          state={state}
+          usersHref="/demo/admin/users"
+        />
       ) : (
         <>
           {props.screen === "sign-in" && <h1 class="sr-only">{state.scenarioTitle()}</h1>}

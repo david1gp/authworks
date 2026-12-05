@@ -9,6 +9,7 @@ import { AuthenticatedStatTile } from "../../../ui/authenticated/AuthenticatedSt
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
 import { authenticatedTableClasses } from "../../../ui/authenticated/authenticatedTableClasses.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ProductionReloadRegion } from "../../../ui/production/ProductionReloadRegion.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
 import type { adminPageStateCreate } from "./adminPageStateCreate.js"
 import { adminViewStatusPanelState } from "./adminViewStatusPanelState.js"
@@ -107,116 +108,118 @@ export function AdminWhatsappView(props: { readonly state: ReturnType<typeof adm
           />
         }
       >
-        <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          <For each={view.tiles()}>{(tile) => <AuthenticatedStatTile label={tile.label} value={tile.value} />}</For>
-        </div>
+        <ProductionReloadRegion reloading={props.state.reloading()}>
+          <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <For each={view.tiles()}>{(tile) => <AuthenticatedStatTile label={tile.label} value={tile.value} />}</For>
+          </div>
 
-        <Show when={view.senderCards().length > 0}>
-          <AuthenticatedSection title={messageTranslate("admin.whatsapp.senders")}>
-            <div class="grid gap-2 p-4 lg:grid-cols-2">
-              <For each={view.senderCards()}>{(card) => <AdminWhatsappSenderCard card={card} />}</For>
-            </div>
-          </AuthenticatedSection>
-        </Show>
+          <Show when={view.senderCards().length > 0}>
+            <AuthenticatedSection title={messageTranslate("admin.whatsapp.senders")}>
+              <div class="grid gap-2 p-4 lg:grid-cols-2">
+                <For each={view.senderCards()}>{(card) => <AdminWhatsappSenderCard card={card} />}</For>
+              </div>
+            </AuthenticatedSection>
+          </Show>
 
-        <Show when={view.purposeEntries().length > 0}>
-          <AuthenticatedSection title={messageTranslate("admin.whatsapp.purposes")}>
-            <div class="grid gap-2 p-4 sm:grid-cols-2 lg:grid-cols-3">
-              <For each={view.purposeEntries()}>
-                {(purpose) => <AuthenticatedStatTile label={purpose.name} value={purpose.count} />}
-              </For>
-            </div>
-          </AuthenticatedSection>
-        </Show>
+          <Show when={view.purposeEntries().length > 0}>
+            <AuthenticatedSection title={messageTranslate("admin.whatsapp.purposes")}>
+              <div class="grid gap-2 p-4 sm:grid-cols-2 lg:grid-cols-3">
+                <For each={view.purposeEntries()}>
+                  {(purpose) => <AuthenticatedStatTile label={purpose.name} value={purpose.count} />}
+                </For>
+              </div>
+            </AuthenticatedSection>
+          </Show>
 
-        <div
-          aria-label={messageTranslate("admin.whatsapp.windowLabel")}
-          class="flex min-w-0 gap-1.5 overflow-x-auto rounded-panel border border-line bg-muted/60 p-1.5"
-          role="group"
-        >
-          <For each={view.windowOptions()}>
-            {(option) => (
-              <Button
-                aria-pressed={view.windowSelected(option.value) ? "true" : "false"}
-                class={classMerge(
-                  "shrink-0 gap-2 rounded-control border px-3.5 py-2 text-sm whitespace-nowrap shadow-none focus-visible:ring-accent",
-                  view.windowSelected(option.value)
-                    ? "border-accent/50 bg-surface text-foreground shadow-sm"
-                    : "border-transparent text-muted-foreground hover:border-line hover:bg-surface/70 hover:text-foreground",
-                )}
-                onClick={() => props.state.whatsappWindowSet(option.value)}
-                type="button"
-                variant="none"
-              >
-                {option.label}
-              </Button>
-            )}
-          </For>
-        </div>
+          <div
+            aria-label={messageTranslate("admin.whatsapp.windowLabel")}
+            class="flex min-w-0 gap-1.5 overflow-x-auto rounded-panel border border-line bg-muted/60 p-1.5"
+            role="group"
+          >
+            <For each={view.windowOptions()}>
+              {(option) => (
+                <Button
+                  aria-pressed={view.windowSelected(option.value) ? "true" : "false"}
+                  class={classMerge(
+                    "shrink-0 gap-2 rounded-control border px-3.5 py-2 text-sm whitespace-nowrap shadow-none focus-visible:ring-accent",
+                    view.windowSelected(option.value)
+                      ? "border-accent/50 bg-surface text-foreground shadow-sm"
+                      : "border-transparent text-muted-foreground hover:border-line hover:bg-surface/70 hover:text-foreground",
+                  )}
+                  onClick={() => props.state.whatsappWindowSet(option.value)}
+                  type="button"
+                  variant="none"
+                >
+                  {option.label}
+                </Button>
+              )}
+            </For>
+          </div>
 
-        <Show when={view.recentRows().length > 0}>
-          <AuthenticatedSection title={messageTranslate("admin.whatsapp.recent")}>
-            <div class="overflow-x-auto">
-              <Table class={authenticatedTableClasses.table}>
-                <TableHeader class={authenticatedTableClasses.header}>
-                  <TableRow>
-                    <TableHead class={authenticatedTableClasses.head}>
-                      {messageTranslate("admin.whatsapp.time")}
-                    </TableHead>
-                    <TableHead class={authenticatedTableClasses.head}>
-                      {messageTranslate("admin.whatsapp.sender")}
-                    </TableHead>
-                    <TableHead class={authenticatedTableClasses.head}>
-                      {messageTranslate("admin.whatsapp.endpoint")}
-                    </TableHead>
-                    <TableHead class={authenticatedTableClasses.head}>
-                      {messageTranslate("admin.whatsapp.purpose")}
-                    </TableHead>
-                    <TableHead class={authenticatedTableClasses.head}>
-                      {messageTranslate("admin.whatsapp.status")}
-                    </TableHead>
-                    <TableHead class={`${authenticatedTableClasses.head} text-right`}>
-                      {messageTranslate("admin.whatsapp.phone")}
-                    </TableHead>
-                    <TableHead class={`${authenticatedTableClasses.head} text-right`}>
-                      {messageTranslate("admin.whatsapp.code")}
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  <For each={view.recentRows()}>
-                    {(row) => (
-                      <TableRow class={authenticatedTableClasses.row}>
-                        <TableCell class={`${authenticatedTableClasses.cell} whitespace-nowrap tabular-nums`}>
-                          <AuthenticatedRelativeTime value={row.createdAt} />
-                        </TableCell>
-                        <TableCell class={authenticatedTableClasses.cell}>
-                          {row.sessionName ?? messageTranslate("admin.whatsapp.noSender")}
-                        </TableCell>
-                        <TableCell class={`${authenticatedTableClasses.cell} font-mono text-xs`}>
-                          {row.endpointId}
-                        </TableCell>
-                        <TableCell class={authenticatedTableClasses.cell}>{row.purpose}</TableCell>
-                        <TableCell class={authenticatedTableClasses.cell}>
-                          <AuthenticatedStatus
-                            label={view.recentStatusGet(row.status).label}
-                            tone={view.recentStatusGet(row.status).tone}
-                          />
-                        </TableCell>
-                        <TableCell class={`${authenticatedTableClasses.cell} text-right font-mono text-xs`}>
-                          {row.phone}
-                        </TableCell>
-                        <TableCell class={`${authenticatedTableClasses.cell} text-right font-mono text-xs`}>
-                          {row.code}
-                        </TableCell>
-                      </TableRow>
-                    )}
-                  </For>
-                </TableBody>
-              </Table>
-            </div>
-          </AuthenticatedSection>
-        </Show>
+          <Show when={view.recentRows().length > 0}>
+            <AuthenticatedSection title={messageTranslate("admin.whatsapp.recent")}>
+              <div class="overflow-x-auto">
+                <Table class={authenticatedTableClasses.table}>
+                  <TableHeader class={authenticatedTableClasses.header}>
+                    <TableRow>
+                      <TableHead class={authenticatedTableClasses.head}>
+                        {messageTranslate("admin.whatsapp.time")}
+                      </TableHead>
+                      <TableHead class={authenticatedTableClasses.head}>
+                        {messageTranslate("admin.whatsapp.sender")}
+                      </TableHead>
+                      <TableHead class={authenticatedTableClasses.head}>
+                        {messageTranslate("admin.whatsapp.endpoint")}
+                      </TableHead>
+                      <TableHead class={authenticatedTableClasses.head}>
+                        {messageTranslate("admin.whatsapp.purpose")}
+                      </TableHead>
+                      <TableHead class={authenticatedTableClasses.head}>
+                        {messageTranslate("admin.whatsapp.status")}
+                      </TableHead>
+                      <TableHead class={`${authenticatedTableClasses.head} text-right`}>
+                        {messageTranslate("admin.whatsapp.phone")}
+                      </TableHead>
+                      <TableHead class={`${authenticatedTableClasses.head} text-right`}>
+                        {messageTranslate("admin.whatsapp.code")}
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    <For each={view.recentRows()}>
+                      {(row) => (
+                        <TableRow class={authenticatedTableClasses.row}>
+                          <TableCell class={`${authenticatedTableClasses.cell} whitespace-nowrap tabular-nums`}>
+                            <AuthenticatedRelativeTime value={row.createdAt} />
+                          </TableCell>
+                          <TableCell class={authenticatedTableClasses.cell}>
+                            {row.sessionName ?? messageTranslate("admin.whatsapp.noSender")}
+                          </TableCell>
+                          <TableCell class={`${authenticatedTableClasses.cell} font-mono text-xs`}>
+                            {row.endpointId}
+                          </TableCell>
+                          <TableCell class={authenticatedTableClasses.cell}>{row.purpose}</TableCell>
+                          <TableCell class={authenticatedTableClasses.cell}>
+                            <AuthenticatedStatus
+                              label={view.recentStatusGet(row.status).label}
+                              tone={view.recentStatusGet(row.status).tone}
+                            />
+                          </TableCell>
+                          <TableCell class={`${authenticatedTableClasses.cell} text-right font-mono text-xs`}>
+                            {row.phone}
+                          </TableCell>
+                          <TableCell class={`${authenticatedTableClasses.cell} text-right font-mono text-xs`}>
+                            {row.code}
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </For>
+                  </TableBody>
+                </Table>
+              </div>
+            </AuthenticatedSection>
+          </Show>
+        </ProductionReloadRegion>
       </Show>
     </section>
   )

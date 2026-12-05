@@ -23,6 +23,7 @@ import { authenticatedIconRegistry } from "../../../ui/authenticated/authenticat
 import { ConfirmDialog } from "../../../ui/confirm/ConfirmDialog.js"
 import type { ConfirmState } from "../../../ui/confirm/confirmStateCreate.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ProductionReloadRegion } from "../../../ui/production/ProductionReloadRegion.js"
 import type { RealmAdministrator } from "../../realms/public/realmAdministratorSchema.js"
 import {
   type DirectoryRealmAdministratorCandidate,
@@ -136,138 +137,140 @@ export function DirectoryRealmAdministratorsView(props: { readonly state: Direct
       <Show when={page().notice()}>{(notice) => <AuthenticatedNotice message={notice()} />}</Show>
       <Show when={page().danger()}>{(danger) => <AuthenticatedNotice message={danger()} tone="danger" />}</Show>
       <AuthenticatedPageBody>
-        <Show
-          when={page().status() === "ready" || page().status() === "empty"}
-          fallback={
+        <ProductionReloadRegion reloading={page().reloading()}>
+          <Show
+            when={page().status() === "ready" || page().status() === "empty"}
+            fallback={
+              <Show
+                when={page().status() === "loading"}
+                fallback={
+                  <AuthenticatedSection>
+                    <AuthenticatedEmptyState
+                      actions={
+                        <AuthenticatedButton onClick={page().reload} variant="outline">
+                          {messageTranslate("common.retry")}
+                        </AuthenticatedButton>
+                      }
+                      description={page().error() ?? messageTranslate("common.error")}
+                      title={messageTranslate("common.error")}
+                    />
+                  </AuthenticatedSection>
+                }
+              >
+                <AuthenticatedSection>
+                  <div class="grid gap-2 p-5">
+                    <For each={[0, 1, 2]}>{(index) => <AuthenticatedSkeleton index={index} />}</For>
+                  </div>
+                </AuthenticatedSection>
+              </Show>
+            }
+          >
             <Show
-              when={page().status() === "loading"}
+              when={page().administrators().length > 0}
               fallback={
                 <AuthenticatedSection>
                   <AuthenticatedEmptyState
                     actions={
-                      <AuthenticatedButton onClick={page().reload} variant="outline">
-                        {messageTranslate("common.retry")}
+                      <AuthenticatedButton
+                        icon={authenticatedIconRegistry.directoryCreateUser}
+                        onClick={() => view().dialogOpenSet(true)}
+                        variant="filledBlue"
+                      >
+                        {messageTranslate("admin.realmAdministrators.add")}
                       </AuthenticatedButton>
                     }
-                    description={page().error() ?? messageTranslate("common.error")}
-                    title={messageTranslate("common.error")}
+                    description={messageTranslate("admin.realmAdministrators.emptyDescription")}
+                    title={messageTranslate("admin.realmAdministrators.emptyTitle")}
                   />
                 </AuthenticatedSection>
               }
             >
-              <AuthenticatedSection>
-                <div class="grid gap-2 p-5">
-                  <For each={[0, 1, 2]}>{(index) => <AuthenticatedSkeleton index={index} />}</For>
+              <AuthenticatedSection
+                description={countLabel()}
+                label={messageTranslate("admin.realmAdministrators.title")}
+                title={messageTranslate("admin.realmAdministrators.title")}
+              >
+                <div class="hidden md:block">
+                  <AuthenticatedDataTable
+                    caption={messageTranslate("admin.realmAdministrators.title")}
+                    columns={administratorColumns()}
+                    rowKey={(admin) => admin.userId}
+                    rows={page().administrators()}
+                  />
                 </div>
+                <AuthenticatedRecordList label={messageTranslate("admin.realmAdministrators.title")}>
+                  <For each={page().administrators()}>
+                    {(admin) => (
+                      <AuthenticatedRecordItem
+                        compact
+                        meta={[
+                          `@${admin.user.userName}`,
+                          admin.user.email,
+                          <AuthenticatedRelativeTime value={admin.createdAt} />,
+                          admin.createdBy === undefined ? (
+                            messageTranslate("admin.realmAdministrators.systemAdded")
+                          ) : (
+                            <AuthenticatedCopyableId
+                              label={messageTranslate("admin.redesign.administratorId")}
+                              value={admin.createdBy}
+                            />
+                          ),
+                        ]}
+                        actions={
+                          <Show
+                            when={!page().lastAdmin()}
+                            fallback={
+                              <span title={messageTranslate("admin.realmAdministrators.lastAdminHint")}>
+                                <AuthenticatedButton disabled icon={directoryRoleIconGet("owner")} variant="outline">
+                                  {messageTranslate("admin.realmAdministrators.remove")}
+                                </AuthenticatedButton>
+                              </span>
+                            }
+                          >
+                            <AuthenticatedButton
+                              disabled={page().pendingId() === `revoke:${admin.userId}`}
+                              icon={directoryRoleIconGet("owner")}
+                              onClick={() => void page().administratorRemove(admin)}
+                              variant="outlineRed"
+                            >
+                              {messageTranslate("admin.realmAdministrators.remove")}
+                            </AuthenticatedButton>
+                          </Show>
+                        }
+                        fields={[
+                          {
+                            label: messageTranslate("admin.realmAdministrators.tableAdded"),
+                            value: <AuthenticatedRelativeTime value={admin.createdAt} />,
+                          },
+                          {
+                            label: messageTranslate("admin.realmAdministrators.tableAddedBy"),
+                            value:
+                              admin.createdBy === undefined ? (
+                                messageTranslate("admin.realmAdministrators.systemAdded")
+                              ) : (
+                                <AuthenticatedCopyableId
+                                  label={messageTranslate("admin.redesign.administratorId")}
+                                  value={admin.createdBy}
+                                />
+                              ),
+                          },
+                        ]}
+                        title={
+                          <span class="flex items-center gap-2">
+                            <AuthenticatedAvatar class="size-6" name={administratorNameGet(admin)} size="sm" />
+                            <span class="grid min-w-0">
+                              <span class="truncate">{administratorNameGet(admin)}</span>
+                            </span>
+                          </span>
+                        }
+                      />
+                    )}
+                  </For>
+                </AuthenticatedRecordList>
               </AuthenticatedSection>
             </Show>
-          }
-        >
-          <Show
-            when={page().administrators().length > 0}
-            fallback={
-              <AuthenticatedSection>
-                <AuthenticatedEmptyState
-                  actions={
-                    <AuthenticatedButton
-                      icon={authenticatedIconRegistry.directoryCreateUser}
-                      onClick={() => view().dialogOpenSet(true)}
-                      variant="filledBlue"
-                    >
-                      {messageTranslate("admin.realmAdministrators.add")}
-                    </AuthenticatedButton>
-                  }
-                  description={messageTranslate("admin.realmAdministrators.emptyDescription")}
-                  title={messageTranslate("admin.realmAdministrators.emptyTitle")}
-                />
-              </AuthenticatedSection>
-            }
-          >
-            <AuthenticatedSection
-              description={countLabel()}
-              label={messageTranslate("admin.realmAdministrators.title")}
-              title={messageTranslate("admin.realmAdministrators.title")}
-            >
-              <div class="hidden md:block">
-                <AuthenticatedDataTable
-                  caption={messageTranslate("admin.realmAdministrators.title")}
-                  columns={administratorColumns()}
-                  rowKey={(admin) => admin.userId}
-                  rows={page().administrators()}
-                />
-              </div>
-              <AuthenticatedRecordList label={messageTranslate("admin.realmAdministrators.title")}>
-                <For each={page().administrators()}>
-                  {(admin) => (
-                    <AuthenticatedRecordItem
-                      compact
-                      meta={[
-                        `@${admin.user.userName}`,
-                        admin.user.email,
-                        <AuthenticatedRelativeTime value={admin.createdAt} />,
-                        admin.createdBy === undefined ? (
-                          messageTranslate("admin.realmAdministrators.systemAdded")
-                        ) : (
-                          <AuthenticatedCopyableId
-                            label={messageTranslate("admin.redesign.administratorId")}
-                            value={admin.createdBy}
-                          />
-                        ),
-                      ]}
-                      actions={
-                        <Show
-                          when={!page().lastAdmin()}
-                          fallback={
-                            <span title={messageTranslate("admin.realmAdministrators.lastAdminHint")}>
-                              <AuthenticatedButton disabled icon={directoryRoleIconGet("owner")} variant="outline">
-                                {messageTranslate("admin.realmAdministrators.remove")}
-                              </AuthenticatedButton>
-                            </span>
-                          }
-                        >
-                          <AuthenticatedButton
-                            disabled={page().pendingId() === `revoke:${admin.userId}`}
-                            icon={directoryRoleIconGet("owner")}
-                            onClick={() => void page().administratorRemove(admin)}
-                            variant="outlineRed"
-                          >
-                            {messageTranslate("admin.realmAdministrators.remove")}
-                          </AuthenticatedButton>
-                        </Show>
-                      }
-                      fields={[
-                        {
-                          label: messageTranslate("admin.realmAdministrators.tableAdded"),
-                          value: <AuthenticatedRelativeTime value={admin.createdAt} />,
-                        },
-                        {
-                          label: messageTranslate("admin.realmAdministrators.tableAddedBy"),
-                          value:
-                            admin.createdBy === undefined ? (
-                              messageTranslate("admin.realmAdministrators.systemAdded")
-                            ) : (
-                              <AuthenticatedCopyableId
-                                label={messageTranslate("admin.redesign.administratorId")}
-                                value={admin.createdBy}
-                              />
-                            ),
-                        },
-                      ]}
-                      title={
-                        <span class="flex items-center gap-2">
-                          <AuthenticatedAvatar class="size-6" name={administratorNameGet(admin)} size="sm" />
-                          <span class="grid min-w-0">
-                            <span class="truncate">{administratorNameGet(admin)}</span>
-                          </span>
-                        </span>
-                      }
-                    />
-                  )}
-                </For>
-              </AuthenticatedRecordList>
-            </AuthenticatedSection>
           </Show>
-        </Show>
+        </ProductionReloadRegion>
       </AuthenticatedPageBody>
       <AddAdministratorDialog state={view()} />
     </div>

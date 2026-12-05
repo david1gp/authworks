@@ -1,7 +1,9 @@
 import { createEffect, untrack } from "solid-js"
 import type { Result } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
+
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { OidcClientCreateRequest } from "../public/oidcClientCreateRequestSchema.js"
 import type { OidcClient } from "../public/oidcClientSchema.js"
 import type { OidcClientStatus } from "../public/oidcClientStatusSchema.js"
@@ -75,14 +77,29 @@ export function oidcAdminPageStateCreate(options: OidcAdminPageStateCreateOption
   const pageToken = () => pageTokens.get().at(-1)
   const issuedSecretSeed = () => options.issuedSecretSeed?.()
 
+  const pageReload = productionPageReloadStateCreate()
+  // A refetch of the same subject keeps the last-good content visible (dimmed); another subject shows loading.
   const load = async () => {
-    status.set("loading")
+    const attempt = pageReload.start(
+      `${options.screen()}:${options.clientId() ?? ""}:${options.consentUserId() ?? ""}`,
+      status.get() === "ready",
+    )
+    if (!attempt.keepContent) status.set("loading")
     error.set(undefined)
     notice.set(undefined)
+    try {
+      await loadContent(attempt)
+    } finally {
+      attempt.finish(status.get() === "ready")
+    }
+  }
+
+  const loadContent = async (attempt: { readonly isCurrent: () => boolean }) => {
     const screen = options.screen()
 
     if (screen === "oidc-clients") {
       const listed = await adapter.clientList(pageToken())
+      if (!attempt.isCurrent()) return
       if (!listed.success) return fail(listed)
       clients.set(listed.data.items)
       nextPageToken.set(listed.data.nextPageToken)
@@ -96,6 +113,7 @@ export function oidcAdminPageStateCreate(options: OidcAdminPageStateCreateOption
         return status.set("error")
       }
       const current = await adapter.clientGet(currentClientId)
+      if (!attempt.isCurrent()) return
       if (!current.success) return fail(current)
       client.set(current.data)
       return status.set("ready")
@@ -103,6 +121,7 @@ export function oidcAdminPageStateCreate(options: OidcAdminPageStateCreateOption
 
     if (screen === "signing-keys") {
       const listed = await adapter.signingKeyList(pageToken())
+      if (!attempt.isCurrent()) return
       if (!listed.success) return fail(listed)
       signingKeys.set(listed.data.items)
       nextPageToken.set(listed.data.nextPageToken)
@@ -116,6 +135,7 @@ export function oidcAdminPageStateCreate(options: OidcAdminPageStateCreateOption
         ...(userPageToken === undefined ? {} : { pageToken: userPageToken }),
         ...(userSearch.length === 0 ? {} : { search: userSearch }),
       })
+      if (!attempt.isCurrent()) return
       if (!directory.success) return fail(directory)
       users.set(directory.data.items)
       userNextPageToken.set(directory.data.nextPageToken)
@@ -128,6 +148,7 @@ export function oidcAdminPageStateCreate(options: OidcAdminPageStateCreateOption
         adapter.consentList(selectedUserId, pageToken()),
         adapter.clientList(),
       ])
+      if (!attempt.isCurrent()) return
       if (!listed.success) return fail(listed)
       if (clientList.success) clients.set(clientList.data.items)
       consents.set(listed.data.items)
@@ -136,6 +157,7 @@ export function oidcAdminPageStateCreate(options: OidcAdminPageStateCreateOption
     }
 
     const [discovered, keys] = await Promise.all([adapter.discoveryGet(), adapter.jwksGet()])
+    if (!attempt.isCurrent()) return
     if (!discovered.success) return fail(discovered)
     if (!keys.success) return fail(keys)
     discovery.set(discovered.data)
@@ -302,6 +324,7 @@ export function oidcAdminPageStateCreate(options: OidcAdminPageStateCreateOption
       notice.set("signing-key-rotated")
     },
     signingKeys: signingKeys.get,
+    reloading: pageReload.reloading,
     status: status.get,
     userHasNextPage: () => userNextPageToken.get() !== undefined,
     userHasPreviousPage: () => userPageTokens.get().length > 0,

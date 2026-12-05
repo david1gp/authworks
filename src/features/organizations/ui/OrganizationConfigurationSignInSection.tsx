@@ -69,6 +69,7 @@ export function OrganizationConfigurationSignInSection(props: {
       emptyDetail={messageTranslate("admin.organizations.configuration.signInDescription")}
       error={props.page.error()}
       onRetry={props.page.reload}
+      reloading={props.page.reloading()}
       status={props.page.status()}
     >
       <OrganizationAdminNotice notice={props.page.notice()} />

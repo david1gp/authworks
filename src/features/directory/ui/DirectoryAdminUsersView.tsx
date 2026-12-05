@@ -1,15 +1,14 @@
 import { useLocation, useNavigate } from "@solidjs/router"
 import { For, Show } from "solid-js"
-import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { Label } from "#ui/input/label/Label.jsx"
 import { Icon } from "#ui/static/icon/Icon.jsx"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "#ui/table/Table.jsx"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { AuthenticatedAvatar } from "../../../ui/authenticated/AuthenticatedAvatar.js"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
-import { AuthenticatedChip } from "../../../ui/authenticated/AuthenticatedChip.js"
 import { AuthenticatedCardList } from "../../../ui/authenticated/AuthenticatedCardList.js"
 import { AuthenticatedCardListSkeleton } from "../../../ui/authenticated/AuthenticatedCardListSkeleton.js"
-import { AuthenticatedSortSelect } from "../../../ui/authenticated/AuthenticatedSortSelect.js"
+import { AuthenticatedChip } from "../../../ui/authenticated/AuthenticatedChip.js"
 import { AuthenticatedDialog } from "../../../ui/authenticated/AuthenticatedDialog.js"
 import { AuthenticatedEmptyState } from "../../../ui/authenticated/AuthenticatedEmptyState.js"
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
@@ -23,6 +22,7 @@ import { AuthenticatedSearchField } from "../../../ui/authenticated/Authenticate
 import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
 import { AuthenticatedSelect } from "../../../ui/authenticated/AuthenticatedSelect.js"
 import { AuthenticatedSkeleton } from "../../../ui/authenticated/AuthenticatedSkeleton.js"
+import { AuthenticatedSortSelect } from "../../../ui/authenticated/AuthenticatedSortSelect.js"
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
 import { AuthenticatedTabs } from "../../../ui/authenticated/AuthenticatedTabs.js"
 import { AuthenticatedToolbar } from "../../../ui/authenticated/AuthenticatedToolbar.js"
@@ -34,21 +34,22 @@ import { ConfirmDialog } from "../../../ui/confirm/ConfirmDialog.js"
 import type { ConfirmState } from "../../../ui/confirm/confirmStateCreate.js"
 import type { MessageKey } from "../../../ui/i18n/model/messageKeySchema.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ProductionReloadRegion } from "../../../ui/production/ProductionReloadRegion.js"
 import { machineUserStatusTone } from "../../machineUsers/ui/machineUserStatusTone.js"
 import type { OrganizationRoleId } from "../../organizations/public/organizationRoleIdSchema.js"
-import type { Team } from "../../teams/public/teamSchema.js"
 import { organizationAdminInvitationStatusTone } from "../../organizations/ui/organizationAdminInvitationStatusTone.js"
-import type { DirectoryAdminTab } from "./directoryAdminTabSchema.js"
+import type { Team } from "../../teams/public/teamSchema.js"
 import { DirectoryUserCard } from "./DirectoryUserCard.js"
+import type { DirectoryAdminTab } from "./directoryAdminTabSchema.js"
 import type { DirectoryAdminUsersDialogsState } from "./directoryAdminUsersDialogsStateCreate.js"
 import type { DirectoryAdminUsersPageState } from "./directoryAdminUsersPageStateCreate.js"
-import type { DirectoryTeamsDialogsState } from "./directoryTeamsDialogsStateCreate.js"
-import type { DirectoryTeamsPageState } from "./directoryTeamsPageStateCreate.js"
 import { directoryAdminUsersQueryParse } from "./directoryAdminUsersQuerySchema.js"
 import { directoryRoleDescriptionKeyGet } from "./directoryRoleDescriptionKeyGet.js"
 import { directoryRoleIconGet } from "./directoryRoleIconGet.js"
 import { directoryRoleLabelKeyGet } from "./directoryRoleLabelKeyGet.js"
 import { directoryTabIconGet } from "./directoryTabIconGet.js"
+import type { DirectoryTeamsDialogsState } from "./directoryTeamsDialogsStateCreate.js"
+import type { DirectoryTeamsPageState } from "./directoryTeamsPageStateCreate.js"
 
 const directoryRoleMessageKey = (role: OrganizationRoleId): MessageKey => directoryRoleLabelKeyGet(role)
 
@@ -349,108 +350,110 @@ export function DirectoryAdminUsersView(props: { readonly state: DirectoryAdminU
           </AuthenticatedButton>
         </AuthenticatedToolbar>
 
-        <Show
-          when={page().status() === "ready" || page().status() === "empty"}
-          fallback={
+        <ProductionReloadRegion reloading={page().reloading()}>
+          <Show
+            when={page().status() === "ready" || page().status() === "empty"}
+            fallback={
+              <Show
+                when={page().status() === "loading"}
+                fallback={
+                  <AuthenticatedSection>
+                    <AuthenticatedEmptyState
+                      actions={
+                        <AuthenticatedButton
+                          icon={authenticatedIconRegistry.directoryRetry}
+                          onClick={page().reload}
+                          variant="outline"
+                        >
+                          {messageTranslate("common.retry")}
+                        </AuthenticatedButton>
+                      }
+                      description={page().error() ?? messageTranslate("common.error")}
+                      title={messageTranslate("common.error")}
+                    />
+                  </AuthenticatedSection>
+                }
+              >
+                <div>
+                  <AuthenticatedCardListSkeleton count={5} />
+                </div>
+              </Show>
+            }
+          >
             <Show
-              when={page().status() === "loading"}
+              when={page().people().length > 0}
               fallback={
                 <AuthenticatedSection>
                   <AuthenticatedEmptyState
                     actions={
-                      <AuthenticatedButton
-                        icon={authenticatedIconRegistry.directoryRetry}
-                        onClick={page().reload}
-                        variant="outline"
+                      <Show
+                        when={
+                          (query().q ?? "").length > 0 ||
+                          activeRole() !== undefined ||
+                          activeTeamFilter() !== undefined ||
+                          showDeletedActive()
+                        }
                       >
-                        {messageTranslate("common.retry")}
-                      </AuthenticatedButton>
+                        <AuthenticatedButton
+                          icon={authenticatedIconRegistry.directoryClearFilters}
+                          onClick={() => {
+                            authenticatedUrlSearchParamWrite("q", "")
+                            roleSet(undefined)
+                            teamFilterSet(undefined)
+                            showDeletedSet(false)
+                          }}
+                          variant="outline"
+                        >
+                          {messageTranslate("admin.users.directoryClearFilters")}
+                        </AuthenticatedButton>
+                      </Show>
                     }
-                    description={page().error() ?? messageTranslate("common.error")}
-                    title={messageTranslate("common.error")}
+                    description={
+                      (query().q ?? "").length > 0 ||
+                      activeRole() !== undefined ||
+                      activeTeamFilter() !== undefined ||
+                      showDeletedActive()
+                        ? activeTeamFilter() !== undefined
+                          ? messageTranslate("admin.users.directoryEmptySearchTeamDetail")
+                          : messageTranslate("admin.users.directoryEmptySearchDetail")
+                        : messageTranslate("admin.users.directoryNoPeopleDetail")
+                    }
+                    icon={directoryTabIconGet("people")}
+                    title={
+                      (query().q ?? "").length > 0 ||
+                      activeRole() !== undefined ||
+                      activeTeamFilter() !== undefined ||
+                      showDeletedActive()
+                        ? messageTranslate("admin.users.directoryEmptySearch")
+                        : messageTranslate("admin.users.directoryNoPeople")
+                    }
                   />
                 </AuthenticatedSection>
               }
             >
               <div>
-                <AuthenticatedCardListSkeleton count={5} />
+                <AuthenticatedCardList label={messageTranslate("admin.users.directoryTabPeople")}>
+                  <For each={page().people()}>
+                    {(entry) => (
+                      <DirectoryUserCard
+                        entry={entry}
+                        href={profileHref(entry.user.id)}
+                        organizationId={page().organizationId()}
+                        scope={activeScope()}
+                      />
+                    )}
+                  </For>
+                </AuthenticatedCardList>
+                <AuthenticatedPagination
+                  nextAvailable={page().nextPageAvailable()}
+                  onNext={page().pageNext}
+                  onPrevious={page().pagePrevious}
+                  previousAvailable={page().previousPageAvailable()}
+                />
               </div>
             </Show>
-          }
-        >
-          <Show
-            when={page().people().length > 0}
-            fallback={
-              <AuthenticatedSection>
-                <AuthenticatedEmptyState
-                  actions={
-                    <Show
-                      when={
-                        (query().q ?? "").length > 0 ||
-                        activeRole() !== undefined ||
-                        activeTeamFilter() !== undefined ||
-                        showDeletedActive()
-                      }
-                    >
-                      <AuthenticatedButton
-                        icon={authenticatedIconRegistry.directoryClearFilters}
-                        onClick={() => {
-                          authenticatedUrlSearchParamWrite("q", "")
-                          roleSet(undefined)
-                          teamFilterSet(undefined)
-                          showDeletedSet(false)
-                        }}
-                        variant="outline"
-                      >
-                        {messageTranslate("admin.users.directoryClearFilters")}
-                      </AuthenticatedButton>
-                    </Show>
-                  }
-                  description={
-                    (query().q ?? "").length > 0 ||
-                    activeRole() !== undefined ||
-                    activeTeamFilter() !== undefined ||
-                    showDeletedActive()
-                      ? activeTeamFilter() !== undefined
-                        ? messageTranslate("admin.users.directoryEmptySearchTeamDetail")
-                        : messageTranslate("admin.users.directoryEmptySearchDetail")
-                      : messageTranslate("admin.users.directoryNoPeopleDetail")
-                  }
-                  icon={directoryTabIconGet("people")}
-                  title={
-                    (query().q ?? "").length > 0 ||
-                    activeRole() !== undefined ||
-                    activeTeamFilter() !== undefined ||
-                    showDeletedActive()
-                      ? messageTranslate("admin.users.directoryEmptySearch")
-                      : messageTranslate("admin.users.directoryNoPeople")
-                  }
-                />
-              </AuthenticatedSection>
-            }
-          >
-            <div>
-              <AuthenticatedCardList label={messageTranslate("admin.users.directoryTabPeople")}>
-                <For each={page().people()}>
-                  {(entry) => (
-                    <DirectoryUserCard
-                      entry={entry}
-                      href={profileHref(entry.user.id)}
-                      organizationId={page().organizationId()}
-                      scope={activeScope()}
-                    />
-                  )}
-                </For>
-              </AuthenticatedCardList>
-              <AuthenticatedPagination
-                nextAvailable={page().nextPageAvailable()}
-                onNext={page().pageNext}
-                onPrevious={page().pagePrevious}
-                previousAvailable={page().previousPageAvailable()}
-              />
-            </div>
           </Show>
-        </Show>
+        </ProductionReloadRegion>
       </Show>
 
       <Show when={activeTab() === "teams"}>
@@ -533,6 +536,150 @@ function ServiceAccountsSection(props: {
         label={messageTranslate("admin.users.directoryTabServiceAccounts")}
         summary={messageTranslate("admin.users.directorySubtitle", { count: page().serviceAccounts().length })}
       />
+      <ProductionReloadRegion reloading={page().reloading()}>
+        <Show
+          when={page().status() === "ready" || page().status() === "empty"}
+          fallback={
+            <Show
+              when={page().status() === "loading"}
+              fallback={<DirectoryTabStatePanel onRetry={page().reload} state={page} />}
+            >
+              <AuthenticatedSection>
+                <div class="grid gap-2 p-5">
+                  <For each={[0, 1, 2]}>{(index) => <AuthenticatedSkeleton index={index} />}</For>
+                </div>
+              </AuthenticatedSection>
+            </Show>
+          }
+        >
+          <Show
+            when={page().serviceAccounts().length > 0}
+            fallback={
+              <AuthenticatedSection>
+                <AuthenticatedEmptyState
+                  description={messageTranslate("admin.users.directoryServiceAccountEmptyDetail")}
+                  icon={directoryTabIconGet("service-accounts")}
+                  title={messageTranslate("admin.users.directoryServiceAccountEmpty")}
+                />
+              </AuthenticatedSection>
+            }
+          >
+            <AuthenticatedSection>
+              <Table
+                aria-label={messageTranslate("admin.users.directoryTabServiceAccounts")}
+                class={authenticatedTableClasses.tableWide}
+                tabindex={0}
+              >
+                <TableHeader class={authenticatedTableClasses.header}>
+                  <TableRow>
+                    <TableHead class={authenticatedTableClasses.head}>
+                      {messageTranslate("admin.users.directoryServiceAccountName")}
+                    </TableHead>
+                    <TableHead class={authenticatedTableClasses.head}>
+                      {messageTranslate("admin.users.directoryServiceAccountUserName")}
+                    </TableHead>
+                    <TableHead class={authenticatedTableClasses.head}>
+                      {messageTranslate("admin.users.directoryServiceAccountStatus")}
+                    </TableHead>
+                    <TableHead class={authenticatedTableClasses.head}>
+                      {messageTranslate("admin.users.directoryCreated")}
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  <For each={page().serviceAccounts()}>
+                    {(account) => (
+                      <TableRow class={authenticatedTableClasses.row}>
+                        <TableCell class={authenticatedTableClasses.cell}>
+                          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <a
+                              class="font-medium text-accent hover:underline"
+                              href={`${props.state.basePath}/machine-users/${account.id}`}
+                            >
+                              {account.displayName}
+                            </a>
+                            <a
+                              class="text-xs font-medium text-accent hover:underline"
+                              href={`${props.state.basePath}/machine-credentials?machineUserId=${encodeURIComponent(account.id)}`}
+                            >
+                              {messageTranslate("shell.nav.credentialsTokens")}
+                            </a>
+                          </div>
+                        </TableCell>
+                        <TableCell class={authenticatedTableClasses.identifier}>{account.userName}</TableCell>
+                        <TableCell class={authenticatedTableClasses.cell}>
+                          <AuthenticatedStatus
+                            label={messageTranslate(`admin.machine.statusValue.${account.status}`)}
+                            tone={machineUserStatusTone(account.status)}
+                          />
+                        </TableCell>
+                        <TableCell class={`${authenticatedTableClasses.cell} whitespace-nowrap tabular-nums`}>
+                          <AuthenticatedRelativeTime value={account.createdAt} />
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </For>
+                </TableBody>
+              </Table>
+              <AuthenticatedRecordList label={messageTranslate("admin.users.directoryTabServiceAccounts")}>
+                <For each={page().serviceAccounts()}>
+                  {(account) => (
+                    <AuthenticatedRecordItem
+                      fields={[
+                        {
+                          identifier: true,
+                          label: messageTranslate("admin.users.directoryServiceAccountUserName"),
+                          value: account.userName,
+                        },
+                        {
+                          label: messageTranslate("admin.users.directoryCreated"),
+                          value: <AuthenticatedRelativeTime value={account.createdAt} />,
+                        },
+                      ]}
+                      status={
+                        <AuthenticatedStatus
+                          label={messageTranslate(`admin.machine.statusValue.${account.status}`)}
+                          tone={machineUserStatusTone(account.status)}
+                        />
+                      }
+                      title={
+                        <a
+                          class="truncate text-accent hover:underline"
+                          href={`${props.state.basePath}/machine-users/${account.id}`}
+                        >
+                          {account.displayName}
+                        </a>
+                      }
+                      actions={
+                        <a
+                          class="text-xs font-medium text-accent hover:underline"
+                          href={`${props.state.basePath}/machine-credentials?machineUserId=${encodeURIComponent(account.id)}`}
+                        >
+                          {messageTranslate("shell.nav.credentialsTokens")}
+                        </a>
+                      }
+                    />
+                  )}
+                </For>
+              </AuthenticatedRecordList>
+              <AuthenticatedPagination
+                nextAvailable={page().serviceNextPageAvailable()}
+                onNext={page().servicePageNext}
+                onPrevious={page().servicePagePrevious}
+                previousAvailable={page().servicePreviousPageAvailable()}
+              />
+            </AuthenticatedSection>
+          </Show>
+        </Show>
+      </ProductionReloadRegion>
+    </div>
+  )
+}
+
+function InvitationsSection(props: { state: DirectoryAdminUsersViewState }) {
+  const page = () => props.state.page
+  return (
+    <ProductionReloadRegion reloading={page().reloading()}>
       <Show
         when={page().status() === "ready" || page().status() === "empty"}
         fallback={
@@ -542,186 +689,124 @@ function ServiceAccountsSection(props: {
           >
             <AuthenticatedSection>
               <div class="grid gap-2 p-5">
-                <For each={[0, 1, 2]}>{(index) => <AuthenticatedSkeleton index={index} />}</For>
+                <For each={[0, 1]}>{(index) => <AuthenticatedSkeleton index={index} />}</For>
               </div>
             </AuthenticatedSection>
           </Show>
         }
       >
         <Show
-          when={page().serviceAccounts().length > 0}
+          when={page().invitations().length > 0}
           fallback={
             <AuthenticatedSection>
               <AuthenticatedEmptyState
-                description={messageTranslate("admin.users.directoryServiceAccountEmptyDetail")}
-                icon={directoryTabIconGet("service-accounts")}
-                title={messageTranslate("admin.users.directoryServiceAccountEmpty")}
+                description={messageTranslate("admin.organizations.invitations.empty")}
+                icon={directoryTabIconGet("invitations")}
+                title={messageTranslate("admin.organizations.invitations.title")}
               />
             </AuthenticatedSection>
           }
         >
-          <AuthenticatedSection>
+          <AuthenticatedSection title={messageTranslate("admin.organizations.invitations.title")}>
+            <AuthenticatedRecordList label={messageTranslate("admin.organizations.invitations.title")}>
+              <For each={page().invitations()}>
+                {(invitation) => (
+                  <AuthenticatedRecordItem
+                    actions={
+                      <Show when={invitation.status === "pending"}>
+                        <AuthenticatedButton
+                          disabled={page().pendingId() === `invitation:${invitation.id}`}
+                          icon={authenticatedIconRegistry.directoryInviteRevoke}
+                          onClick={() => page().invitationRevoke(invitation.id, invitation.email)}
+                          variant="outline"
+                        >
+                          {messageTranslate("admin.organizations.invitations.revoke")}
+                        </AuthenticatedButton>
+                      </Show>
+                    }
+                    fields={[
+                      {
+                        label: messageTranslate("admin.organizations.memberships.roles"),
+                        value: (
+                          <span class="flex flex-wrap items-center gap-1">
+                            <For each={invitation.roles}>
+                              {(role) => (
+                                <AuthenticatedChip
+                                  icon={directoryRoleIconGet(role)}
+                                  label={messageTranslate(directoryRoleMessageKey(role))}
+                                  tone="neutral"
+                                />
+                              )}
+                            </For>
+                          </span>
+                        ),
+                      },
+                      {
+                        label: messageTranslate("admin.organizations.invitations.team"),
+                        value: invitation.team?.name ?? messageTranslate("admin.organizations.invitations.teamNone"),
+                      },
+                      {
+                        label: messageTranslate("admin.organizations.invitations.invitedBy"),
+                        value:
+                          invitation.invitedBy?.displayName ??
+                          invitation.invitedBy?.email ??
+                          messageTranslate("admin.userProfile.invitedByUnknown"),
+                      },
+                      {
+                        label: messageTranslate("admin.organizations.invitations.expires"),
+                        value: <AuthenticatedRelativeTime value={invitation.expiresAt} />,
+                      },
+                    ]}
+                    status={
+                      <AuthenticatedStatus
+                        label={messageTranslate(`admin.organizations.invitations.statusValue.${invitation.status}`)}
+                        tone={organizationAdminInvitationStatusTone(invitation.status)}
+                      />
+                    }
+                    title={invitation.email}
+                  />
+                )}
+              </For>
+            </AuthenticatedRecordList>
             <Table
-              aria-label={messageTranslate("admin.users.directoryTabServiceAccounts")}
+              aria-label={messageTranslate("admin.organizations.invitations.title")}
               class={authenticatedTableClasses.tableWide}
               tabindex={0}
             >
               <TableHeader class={authenticatedTableClasses.header}>
                 <TableRow>
                   <TableHead class={authenticatedTableClasses.head}>
-                    {messageTranslate("admin.users.directoryServiceAccountName")}
+                    {messageTranslate("admin.organizations.invitations.email")}
                   </TableHead>
                   <TableHead class={authenticatedTableClasses.head}>
-                    {messageTranslate("admin.users.directoryServiceAccountUserName")}
+                    {messageTranslate("admin.organizations.memberships.roles")}
                   </TableHead>
                   <TableHead class={authenticatedTableClasses.head}>
-                    {messageTranslate("admin.users.directoryServiceAccountStatus")}
+                    {messageTranslate("admin.organizations.invitations.team")}
                   </TableHead>
                   <TableHead class={authenticatedTableClasses.head}>
-                    {messageTranslate("admin.users.directoryCreated")}
+                    {messageTranslate("admin.organizations.invitations.invitedBy")}
+                  </TableHead>
+                  <TableHead class={authenticatedTableClasses.head}>
+                    {messageTranslate("admin.organizations.status")}
+                  </TableHead>
+                  <TableHead class={authenticatedTableClasses.head}>
+                    {messageTranslate("admin.users.directoryUserInvited")}
+                  </TableHead>
+                  <TableHead class={authenticatedTableClasses.head}>
+                    {messageTranslate("admin.organizations.invitations.expires")}
+                  </TableHead>
+                  <TableHead class={authenticatedTableClasses.head}>
+                    <span class="sr-only">{messageTranslate("admin.organizations.invitations.revoke")}</span>
                   </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                <For each={page().serviceAccounts()}>
-                  {(account) => (
+                <For each={page().invitations()}>
+                  {(invitation) => (
                     <TableRow class={authenticatedTableClasses.row}>
+                      <TableCell class={`${authenticatedTableClasses.cell} font-medium`}>{invitation.email}</TableCell>
                       <TableCell class={authenticatedTableClasses.cell}>
-                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                          <a
-                            class="font-medium text-accent hover:underline"
-                            href={`${props.state.basePath}/machine-users/${account.id}`}
-                          >
-                            {account.displayName}
-                          </a>
-                          <a
-                            class="text-xs font-medium text-accent hover:underline"
-                            href={`${props.state.basePath}/machine-credentials?machineUserId=${encodeURIComponent(account.id)}`}
-                          >
-                            {messageTranslate("shell.nav.credentialsTokens")}
-                          </a>
-                        </div>
-                      </TableCell>
-                      <TableCell class={authenticatedTableClasses.identifier}>{account.userName}</TableCell>
-                      <TableCell class={authenticatedTableClasses.cell}>
-                        <AuthenticatedStatus
-                          label={messageTranslate(`admin.machine.statusValue.${account.status}`)}
-                          tone={machineUserStatusTone(account.status)}
-                        />
-                      </TableCell>
-                      <TableCell class={`${authenticatedTableClasses.cell} whitespace-nowrap tabular-nums`}>
-                        <AuthenticatedRelativeTime value={account.createdAt} />
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </For>
-              </TableBody>
-            </Table>
-            <AuthenticatedRecordList label={messageTranslate("admin.users.directoryTabServiceAccounts")}>
-              <For each={page().serviceAccounts()}>
-                {(account) => (
-                  <AuthenticatedRecordItem
-                    fields={[
-                      {
-                        identifier: true,
-                        label: messageTranslate("admin.users.directoryServiceAccountUserName"),
-                        value: account.userName,
-                      },
-                      {
-                        label: messageTranslate("admin.users.directoryCreated"),
-                        value: <AuthenticatedRelativeTime value={account.createdAt} />,
-                      },
-                    ]}
-                    status={
-                      <AuthenticatedStatus
-                        label={messageTranslate(`admin.machine.statusValue.${account.status}`)}
-                        tone={machineUserStatusTone(account.status)}
-                      />
-                    }
-                    title={
-                      <a
-                        class="truncate text-accent hover:underline"
-                        href={`${props.state.basePath}/machine-users/${account.id}`}
-                      >
-                        {account.displayName}
-                      </a>
-                    }
-                    actions={
-                      <a
-                        class="text-xs font-medium text-accent hover:underline"
-                        href={`${props.state.basePath}/machine-credentials?machineUserId=${encodeURIComponent(account.id)}`}
-                      >
-                        {messageTranslate("shell.nav.credentialsTokens")}
-                      </a>
-                    }
-                  />
-                )}
-              </For>
-            </AuthenticatedRecordList>
-            <AuthenticatedPagination
-              nextAvailable={page().serviceNextPageAvailable()}
-              onNext={page().servicePageNext}
-              onPrevious={page().servicePagePrevious}
-              previousAvailable={page().servicePreviousPageAvailable()}
-            />
-          </AuthenticatedSection>
-        </Show>
-      </Show>
-    </div>
-  )
-}
-
-function InvitationsSection(props: { state: DirectoryAdminUsersViewState }) {
-  const page = () => props.state.page
-  return (
-    <Show
-      when={page().status() === "ready" || page().status() === "empty"}
-      fallback={
-        <Show
-          when={page().status() === "loading"}
-          fallback={<DirectoryTabStatePanel onRetry={page().reload} state={page} />}
-        >
-          <AuthenticatedSection>
-            <div class="grid gap-2 p-5">
-              <For each={[0, 1]}>{(index) => <AuthenticatedSkeleton index={index} />}</For>
-            </div>
-          </AuthenticatedSection>
-        </Show>
-      }
-    >
-      <Show
-        when={page().invitations().length > 0}
-        fallback={
-          <AuthenticatedSection>
-            <AuthenticatedEmptyState
-              description={messageTranslate("admin.organizations.invitations.empty")}
-              icon={directoryTabIconGet("invitations")}
-              title={messageTranslate("admin.organizations.invitations.title")}
-            />
-          </AuthenticatedSection>
-        }
-      >
-        <AuthenticatedSection title={messageTranslate("admin.organizations.invitations.title")}>
-          <AuthenticatedRecordList label={messageTranslate("admin.organizations.invitations.title")}>
-            <For each={page().invitations()}>
-              {(invitation) => (
-                <AuthenticatedRecordItem
-                  actions={
-                    <Show when={invitation.status === "pending"}>
-                      <AuthenticatedButton
-                        disabled={page().pendingId() === `invitation:${invitation.id}`}
-                        icon={authenticatedIconRegistry.directoryInviteRevoke}
-                        onClick={() => page().invitationRevoke(invitation.id, invitation.email)}
-                        variant="outline"
-                      >
-                        {messageTranslate("admin.organizations.invitations.revoke")}
-                      </AuthenticatedButton>
-                    </Show>
-                  }
-                  fields={[
-                    {
-                      label: messageTranslate("admin.organizations.memberships.roles"),
-                      value: (
                         <span class="flex flex-wrap items-center gap-1">
                           <For each={invitation.roles}>
                             {(role) => (
@@ -733,126 +818,48 @@ function InvitationsSection(props: { state: DirectoryAdminUsersViewState }) {
                             )}
                           </For>
                         </span>
-                      ),
-                    },
-                    {
-                      label: messageTranslate("admin.organizations.invitations.team"),
-                      value: invitation.team?.name ?? messageTranslate("admin.organizations.invitations.teamNone"),
-                    },
-                    {
-                      label: messageTranslate("admin.organizations.invitations.invitedBy"),
-                      value:
-                        invitation.invitedBy?.displayName ??
-                        invitation.invitedBy?.email ??
-                        messageTranslate("admin.userProfile.invitedByUnknown"),
-                    },
-                    {
-                      label: messageTranslate("admin.organizations.invitations.expires"),
-                      value: <AuthenticatedRelativeTime value={invitation.expiresAt} />,
-                    },
-                  ]}
-                  status={
-                    <AuthenticatedStatus
-                      label={messageTranslate(`admin.organizations.invitations.statusValue.${invitation.status}`)}
-                      tone={organizationAdminInvitationStatusTone(invitation.status)}
-                    />
-                  }
-                  title={invitation.email}
-                />
-              )}
-            </For>
-          </AuthenticatedRecordList>
-          <Table
-            aria-label={messageTranslate("admin.organizations.invitations.title")}
-            class={authenticatedTableClasses.tableWide}
-            tabindex={0}
-          >
-            <TableHeader class={authenticatedTableClasses.header}>
-              <TableRow>
-                <TableHead class={authenticatedTableClasses.head}>
-                  {messageTranslate("admin.organizations.invitations.email")}
-                </TableHead>
-                <TableHead class={authenticatedTableClasses.head}>
-                  {messageTranslate("admin.organizations.memberships.roles")}
-                </TableHead>
-                <TableHead class={authenticatedTableClasses.head}>
-                  {messageTranslate("admin.organizations.invitations.team")}
-                </TableHead>
-                <TableHead class={authenticatedTableClasses.head}>
-                  {messageTranslate("admin.organizations.invitations.invitedBy")}
-                </TableHead>
-                <TableHead class={authenticatedTableClasses.head}>
-                  {messageTranslate("admin.organizations.status")}
-                </TableHead>
-                <TableHead class={authenticatedTableClasses.head}>
-                  {messageTranslate("admin.users.directoryUserInvited")}
-                </TableHead>
-                <TableHead class={authenticatedTableClasses.head}>
-                  {messageTranslate("admin.organizations.invitations.expires")}
-                </TableHead>
-                <TableHead class={authenticatedTableClasses.head}>
-                  <span class="sr-only">{messageTranslate("admin.organizations.invitations.revoke")}</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <For each={page().invitations()}>
-                {(invitation) => (
-                  <TableRow class={authenticatedTableClasses.row}>
-                    <TableCell class={`${authenticatedTableClasses.cell} font-medium`}>{invitation.email}</TableCell>
-                    <TableCell class={authenticatedTableClasses.cell}>
-                      <span class="flex flex-wrap items-center gap-1">
-                        <For each={invitation.roles}>
-                          {(role) => (
-                            <AuthenticatedChip
-                              icon={directoryRoleIconGet(role)}
-                              label={messageTranslate(directoryRoleMessageKey(role))}
-                              tone="neutral"
-                            />
-                          )}
-                        </For>
-                      </span>
-                    </TableCell>
-                    <TableCell class={authenticatedTableClasses.cell}>
-                      {invitation.team?.name ?? messageTranslate("admin.organizations.invitations.teamNone")}
-                    </TableCell>
-                    <TableCell class={authenticatedTableClasses.cell}>
-                      {invitation.invitedBy?.displayName ??
-                        invitation.invitedBy?.email ??
-                        messageTranslate("admin.userProfile.invitedByUnknown")}
-                    </TableCell>
-                    <TableCell class={authenticatedTableClasses.cell}>
-                      <AuthenticatedStatus
-                        label={messageTranslate(`admin.organizations.invitations.statusValue.${invitation.status}`)}
-                        tone={organizationAdminInvitationStatusTone(invitation.status)}
-                      />
-                    </TableCell>
-                    <TableCell class={`${authenticatedTableClasses.cell} whitespace-nowrap tabular-nums`}>
-                      <AuthenticatedRelativeTime value={invitation.createdAt} />
-                    </TableCell>
-                    <TableCell class={`${authenticatedTableClasses.cell} whitespace-nowrap tabular-nums`}>
-                      <AuthenticatedRelativeTime value={invitation.expiresAt} />
-                    </TableCell>
-                    <TableCell class={authenticatedTableClasses.action}>
-                      <Show when={invitation.status === "pending"}>
-                        <AuthenticatedButton
-                          disabled={page().pendingId() === `invitation:${invitation.id}`}
-                          icon={authenticatedIconRegistry.directoryInviteRevoke}
-                          onClick={() => page().invitationRevoke(invitation.id, invitation.email)}
-                          variant="outline"
-                        >
-                          {messageTranslate("admin.organizations.invitations.revoke")}
-                        </AuthenticatedButton>
-                      </Show>
-                    </TableCell>
-                  </TableRow>
-                )}
-              </For>
-            </TableBody>
-          </Table>
-        </AuthenticatedSection>
+                      </TableCell>
+                      <TableCell class={authenticatedTableClasses.cell}>
+                        {invitation.team?.name ?? messageTranslate("admin.organizations.invitations.teamNone")}
+                      </TableCell>
+                      <TableCell class={authenticatedTableClasses.cell}>
+                        {invitation.invitedBy?.displayName ??
+                          invitation.invitedBy?.email ??
+                          messageTranslate("admin.userProfile.invitedByUnknown")}
+                      </TableCell>
+                      <TableCell class={authenticatedTableClasses.cell}>
+                        <AuthenticatedStatus
+                          label={messageTranslate(`admin.organizations.invitations.statusValue.${invitation.status}`)}
+                          tone={organizationAdminInvitationStatusTone(invitation.status)}
+                        />
+                      </TableCell>
+                      <TableCell class={`${authenticatedTableClasses.cell} whitespace-nowrap tabular-nums`}>
+                        <AuthenticatedRelativeTime value={invitation.createdAt} />
+                      </TableCell>
+                      <TableCell class={`${authenticatedTableClasses.cell} whitespace-nowrap tabular-nums`}>
+                        <AuthenticatedRelativeTime value={invitation.expiresAt} />
+                      </TableCell>
+                      <TableCell class={authenticatedTableClasses.action}>
+                        <Show when={invitation.status === "pending"}>
+                          <AuthenticatedButton
+                            disabled={page().pendingId() === `invitation:${invitation.id}`}
+                            icon={authenticatedIconRegistry.directoryInviteRevoke}
+                            onClick={() => page().invitationRevoke(invitation.id, invitation.email)}
+                            variant="outline"
+                          >
+                            {messageTranslate("admin.organizations.invitations.revoke")}
+                          </AuthenticatedButton>
+                        </Show>
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </For>
+              </TableBody>
+            </Table>
+          </AuthenticatedSection>
+        </Show>
       </Show>
-    </Show>
+    </ProductionReloadRegion>
   )
 }
 
@@ -1271,59 +1278,61 @@ function TeamsSection(props: {
           <AuthenticatedNotice message={messageTranslate("admin.teams.scopeNotice", { name: leaderTeam().name })} />
         )}
       </Show>
-      <Show
-        when={teams().status() === "ready"}
-        fallback={
-          <Show
-            when={teams().status() === "loading"}
-            fallback={<DirectoryTabStatePanel onRetry={teams().teamsReload} state={teams} />}
-          >
-            <AuthenticatedSection>
-              <div class="grid gap-2 p-5">
-                <For each={[0, 1, 2]}>{(index) => <AuthenticatedSkeleton index={index} />}</For>
-              </div>
-            </AuthenticatedSection>
-          </Show>
-        }
-      >
+      <ProductionReloadRegion reloading={teams().reloading()}>
         <Show
-          when={slug() === undefined}
-          fallback={<TeamDetail dialogOpenSet={props.dialogOpenSet} onSelect={teamSelect} state={props.state} />}
-        >
-          <AuthenticatedToolbar
-            actions={
-              <Show when={teams().canManageAll()}>
-                <AuthenticatedButton
-                  icon={authenticatedIconRegistry.directoryTeamCreate}
-                  onClick={() => {
-                    props.state.teamsDialogs.createOpen()
-                    props.dialogOpenSet("create-team")
-                  }}
-                  variant="filledBlue"
-                >
-                  {messageTranslate("admin.teams.create")}
-                </AuthenticatedButton>
-              </Show>
-            }
-            label={messageTranslate("admin.teams.title")}
-            summary={messageTranslate("admin.teams.description")}
-          />
-          <Show
-            when={teams().teams().length > 0}
-            fallback={
+          when={teams().status() === "ready"}
+          fallback={
+            <Show
+              when={teams().status() === "loading"}
+              fallback={<DirectoryTabStatePanel onRetry={teams().teamsReload} state={teams} />}
+            >
               <AuthenticatedSection>
-                <AuthenticatedEmptyState
-                  description={messageTranslate("admin.teams.listEmptyDetail")}
-                  icon={directoryTabIconGet("teams")}
-                  title={messageTranslate("admin.teams.listEmpty")}
-                />
+                <div class="grid gap-2 p-5">
+                  <For each={[0, 1, 2]}>{(index) => <AuthenticatedSkeleton index={index} />}</For>
+                </div>
               </AuthenticatedSection>
-            }
+            </Show>
+          }
+        >
+          <Show
+            when={slug() === undefined}
+            fallback={<TeamDetail dialogOpenSet={props.dialogOpenSet} onSelect={teamSelect} state={props.state} />}
           >
-            <TeamsList onSelect={teamSelect} state={props.state} />
+            <AuthenticatedToolbar
+              actions={
+                <Show when={teams().canManageAll()}>
+                  <AuthenticatedButton
+                    icon={authenticatedIconRegistry.directoryTeamCreate}
+                    onClick={() => {
+                      props.state.teamsDialogs.createOpen()
+                      props.dialogOpenSet("create-team")
+                    }}
+                    variant="filledBlue"
+                  >
+                    {messageTranslate("admin.teams.create")}
+                  </AuthenticatedButton>
+                </Show>
+              }
+              label={messageTranslate("admin.teams.title")}
+              summary={messageTranslate("admin.teams.description")}
+            />
+            <Show
+              when={teams().teams().length > 0}
+              fallback={
+                <AuthenticatedSection>
+                  <AuthenticatedEmptyState
+                    description={messageTranslate("admin.teams.listEmptyDetail")}
+                    icon={directoryTabIconGet("teams")}
+                    title={messageTranslate("admin.teams.listEmpty")}
+                  />
+                </AuthenticatedSection>
+              }
+            >
+              <TeamsList onSelect={teamSelect} state={props.state} />
+            </Show>
           </Show>
         </Show>
-      </Show>
+      </ProductionReloadRegion>
     </div>
   )
 }

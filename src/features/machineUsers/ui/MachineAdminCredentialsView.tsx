@@ -71,6 +71,7 @@ export function MachineAdminCredentialsView(props: {
         error={state.page.error()}
         onRetry={state.page.reload}
         status={state.page.status()}
+        reloading={state.page.reloading()}
       >
         <AuthenticatedSection>
           <MachineAdminCredentialTable state={state.page} />

@@ -34,6 +34,7 @@ export function OrganizationConfigurationDomainsSection(props: {
       emptyDetail={messageTranslate("admin.organizations.domains.empty")}
       error={props.page.error()}
       onRetry={props.page.reload}
+      reloading={props.page.reloading()}
       status={props.page.status()}
     >
       <OrganizationAdminNotice notice={props.page.notice()} />

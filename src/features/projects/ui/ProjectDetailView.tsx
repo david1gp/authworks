@@ -21,6 +21,7 @@ import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStat
 import { AuthenticatedTabs } from "../../../ui/authenticated/AuthenticatedTabs.js"
 import type { AuthenticatedActionMenuItem } from "../../../ui/authenticated/authenticatedActionMenuItem.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ProductionReloadRegion } from "../../../ui/production/ProductionReloadRegion.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
 import { ProjectDetailAccessTab } from "./ProjectDetailAccessTab.js"
 import { ProjectDetailApplicationsTab } from "./ProjectDetailApplicationsTab.js"
@@ -88,177 +89,179 @@ export function ProjectDetailView(props: { readonly state: ProjectDetailScreenSt
             />
           }
         >
-          <AuthenticatedDetailHeader
-            backHref={state.detail.backHref()}
-            backLabel={messageTranslate("admin.projects.detail.backToProjects")}
-            actions={
-              <AuthenticatedActionMenu items={actionItems()} label={messageTranslate("admin.projects.detailTitle")} />
-            }
-            badges={
-              <>
-                <AuthenticatedChip
-                  label={messageTranslate(owned() ? "admin.projects.detail.owned" : "admin.projects.detail.shared")}
-                  tone={owned() ? "accent" : "neutral"}
-                />
-                <Show when={project()}>
-                  {(current) => (
-                    <AuthenticatedStatus
-                      label={messageTranslate(`admin.projects.statusValue.${current().status}`)}
-                      tone={projectAdminStatusTone(current().status)}
-                    />
-                  )}
-                </Show>
-              </>
-            }
-            subtitle={project() ? state.page.organizationName(project()!.organizationId) : undefined}
-            title={project()?.name ?? messageTranslate("admin.projects.detailTitle")}
-            facts={
-              project()
-                ? [
-                    {
-                      label: "ID",
-                      value: (
-                        <AuthenticatedCopyableId
-                          label={messageTranslate("admin.redesign.projectId")}
-                          value={project()!.id}
-                        />
-                      ),
-                    },
-                    {
-                      label: messageTranslate("admin.projects.detail.created"),
-                      value: <AuthenticatedRelativeTime value={project()!.createdAt} />,
-                    },
-                    {
-                      label: messageTranslate("admin.projects.detail.updated"),
-                      value: <AuthenticatedRelativeTime value={project()!.updatedAt} />,
-                    },
-                  ]
-                : []
-            }
-          />
-
-          <Show when={!owned()}>
-            <AuthenticatedNotice message={messageTranslate("admin.projects.detail.readOnly")} />
-          </Show>
-          <Show when={state.page.notice()}>
-            {(name) => <AuthenticatedNotice message={messageTranslate("admin.projects.saved", { name: name() })} />}
-          </Show>
-
-          <AuthenticatedTabs
-            active={state.tab()}
-            items={[
-              {
-                href: state.detail.tabHref("overview"),
-                icon: mdiTuneVariant,
-                label: messageTranslate("admin.projects.detail.overviewTab"),
-                value: "overview",
-              },
-              {
-                href: state.detail.tabHref("roles"),
-                icon: mdiShieldOutline,
-                label: messageTranslate("admin.projects.detail.rolesTab"),
-                value: "roles",
-              },
-              {
-                href: state.detail.tabHref("applications"),
-                icon: mdiApplicationOutline,
-                label: messageTranslate("admin.projects.detail.applicationsTab"),
-                value: "applications",
-              },
-              {
-                href: state.detail.tabHref("access"),
-                icon: mdiEyeOutline,
-                label: messageTranslate("admin.projects.detail.accessTab"),
-                value: "access",
-              },
-            ]}
-            label={messageTranslate("admin.projects.detailTitle")}
-          />
-
-          <Show when={state.tab() === "overview"}>
-            <ProjectDetailOverviewTab owned={owned()} state={state.overview} />
-          </Show>
-          <Show when={state.tab() === "roles"}>
-            <ProjectDetailRolesTab owned={owned()} state={state.rolesTab} />
-          </Show>
-          <Show when={state.tab() === "applications"}>
-            <ProjectDetailApplicationsTab owned={owned()} state={state.applications} />
-          </Show>
-          <Show when={state.tab() === "access"}>
-            <ProjectDetailAccessTab owned={owned()} state={state.accessTab} />
-          </Show>
-
-          <AuthenticatedDialog
-            description={messageTranslate("admin.projects.detail.renameDescription")}
-            onOpenChange={state.detail.renameOpenSet}
-            open={state.detail.renameOpen()}
-            title={messageTranslate("admin.projects.detail.renameTitle")}
-          >
-            <form class="grid gap-4" onSubmit={state.detail.renameSubmit}>
-              <div class="grid gap-1.5">
-                <Label class="text-[0.8125rem] font-medium" for="project-detail-rename">
-                  {messageTranslate("admin.projects.list.name")}
-                </Label>
-                <AuthenticatedInput
-                  id="project-detail-rename"
-                  onInput={(event) => state.detail.renameName.set(event.currentTarget.value)}
-                  value={state.detail.renameName.get()}
-                />
-              </div>
-              <Show when={state.detail.renameError()}>
-                {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
-              </Show>
-              <div class="flex justify-end gap-2">
-                <AuthenticatedButton icon={mdiPencil} type="submit" variant="filledBlue">
-                  {messageTranslate("admin.projects.detail.rename")}
-                </AuthenticatedButton>
-              </div>
-            </form>
-          </AuthenticatedDialog>
-
-          <Show when={project()}>
-            {(_) => (
-              <AuthenticatedDialog
-                description={messageTranslate("admin.projects.deleteConfirm")}
-                onOpenChange={state.detail.removeOpenSet}
-                open={state.detail.removeOpen()}
-                title={messageTranslate("admin.projects.deleteConfirmTitle")}
-              >
-                <form class="grid gap-4" onSubmit={(event) => void state.detail.removeSubmit(event)}>
-                  <p class="text-sm text-muted-foreground">
-                    {messageTranslate("admin.projects.detail.removeTypePrompt")}
-                  </p>
-                  <div class="grid gap-1.5">
-                    <Label class="text-[0.8125rem] font-medium" for="project-detail-remove-confirm">
-                      {messageTranslate("admin.projects.detail.removeTypeLabel")}
-                    </Label>
-                    <AuthenticatedInput
-                      autocomplete="off"
-                      id="project-detail-remove-confirm"
-                      onInput={(event) => {
-                        state.detail.removeName.set(event.currentTarget.value)
-                        state.detail.removeErrorClear()
-                      }}
-                      value={state.detail.removeName.get()}
-                    />
-                  </div>
-                  <Show when={state.detail.removeError()}>
-                    {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
+          <ProductionReloadRegion reloading={state.page.reloading()}>
+            <AuthenticatedDetailHeader
+              backHref={state.detail.backHref()}
+              backLabel={messageTranslate("admin.projects.detail.backToProjects")}
+              actions={
+                <AuthenticatedActionMenu items={actionItems()} label={messageTranslate("admin.projects.detailTitle")} />
+              }
+              badges={
+                <>
+                  <AuthenticatedChip
+                    label={messageTranslate(owned() ? "admin.projects.detail.owned" : "admin.projects.detail.shared")}
+                    tone={owned() ? "accent" : "neutral"}
+                  />
+                  <Show when={project()}>
+                    {(current) => (
+                      <AuthenticatedStatus
+                        label={messageTranslate(`admin.projects.statusValue.${current().status}`)}
+                        tone={projectAdminStatusTone(current().status)}
+                      />
+                    )}
                   </Show>
-                  <div class="flex justify-end gap-2">
-                    <AuthenticatedButton
-                      disabled={state.page.pendingId() !== undefined}
-                      icon={mdiDeleteOutline}
-                      type="submit"
-                      variant="filledRed"
-                    >
-                      {messageTranslate("admin.projects.deleteConfirmAccept")}
-                    </AuthenticatedButton>
-                  </div>
-                </form>
-              </AuthenticatedDialog>
-            )}
-          </Show>
+                </>
+              }
+              subtitle={project() ? state.page.organizationName(project()!.organizationId) : undefined}
+              title={project()?.name ?? messageTranslate("admin.projects.detailTitle")}
+              facts={
+                project()
+                  ? [
+                      {
+                        label: "ID",
+                        value: (
+                          <AuthenticatedCopyableId
+                            label={messageTranslate("admin.redesign.projectId")}
+                            value={project()!.id}
+                          />
+                        ),
+                      },
+                      {
+                        label: messageTranslate("admin.projects.detail.created"),
+                        value: <AuthenticatedRelativeTime value={project()!.createdAt} />,
+                      },
+                      {
+                        label: messageTranslate("admin.projects.detail.updated"),
+                        value: <AuthenticatedRelativeTime value={project()!.updatedAt} />,
+                      },
+                    ]
+                  : []
+              }
+            />
+
+            <Show when={!owned()}>
+              <AuthenticatedNotice message={messageTranslate("admin.projects.detail.readOnly")} />
+            </Show>
+            <Show when={state.page.notice()}>
+              {(name) => <AuthenticatedNotice message={messageTranslate("admin.projects.saved", { name: name() })} />}
+            </Show>
+
+            <AuthenticatedTabs
+              active={state.tab()}
+              items={[
+                {
+                  href: state.detail.tabHref("overview"),
+                  icon: mdiTuneVariant,
+                  label: messageTranslate("admin.projects.detail.overviewTab"),
+                  value: "overview",
+                },
+                {
+                  href: state.detail.tabHref("roles"),
+                  icon: mdiShieldOutline,
+                  label: messageTranslate("admin.projects.detail.rolesTab"),
+                  value: "roles",
+                },
+                {
+                  href: state.detail.tabHref("applications"),
+                  icon: mdiApplicationOutline,
+                  label: messageTranslate("admin.projects.detail.applicationsTab"),
+                  value: "applications",
+                },
+                {
+                  href: state.detail.tabHref("access"),
+                  icon: mdiEyeOutline,
+                  label: messageTranslate("admin.projects.detail.accessTab"),
+                  value: "access",
+                },
+              ]}
+              label={messageTranslate("admin.projects.detailTitle")}
+            />
+
+            <Show when={state.tab() === "overview"}>
+              <ProjectDetailOverviewTab owned={owned()} state={state.overview} />
+            </Show>
+            <Show when={state.tab() === "roles"}>
+              <ProjectDetailRolesTab owned={owned()} state={state.rolesTab} />
+            </Show>
+            <Show when={state.tab() === "applications"}>
+              <ProjectDetailApplicationsTab owned={owned()} state={state.applications} />
+            </Show>
+            <Show when={state.tab() === "access"}>
+              <ProjectDetailAccessTab owned={owned()} state={state.accessTab} />
+            </Show>
+
+            <AuthenticatedDialog
+              description={messageTranslate("admin.projects.detail.renameDescription")}
+              onOpenChange={state.detail.renameOpenSet}
+              open={state.detail.renameOpen()}
+              title={messageTranslate("admin.projects.detail.renameTitle")}
+            >
+              <form class="grid gap-4" onSubmit={state.detail.renameSubmit}>
+                <div class="grid gap-1.5">
+                  <Label class="text-[0.8125rem] font-medium" for="project-detail-rename">
+                    {messageTranslate("admin.projects.list.name")}
+                  </Label>
+                  <AuthenticatedInput
+                    id="project-detail-rename"
+                    onInput={(event) => state.detail.renameName.set(event.currentTarget.value)}
+                    value={state.detail.renameName.get()}
+                  />
+                </div>
+                <Show when={state.detail.renameError()}>
+                  {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
+                </Show>
+                <div class="flex justify-end gap-2">
+                  <AuthenticatedButton icon={mdiPencil} type="submit" variant="filledBlue">
+                    {messageTranslate("admin.projects.detail.rename")}
+                  </AuthenticatedButton>
+                </div>
+              </form>
+            </AuthenticatedDialog>
+
+            <Show when={project()}>
+              {(_) => (
+                <AuthenticatedDialog
+                  description={messageTranslate("admin.projects.deleteConfirm")}
+                  onOpenChange={state.detail.removeOpenSet}
+                  open={state.detail.removeOpen()}
+                  title={messageTranslate("admin.projects.deleteConfirmTitle")}
+                >
+                  <form class="grid gap-4" onSubmit={(event) => void state.detail.removeSubmit(event)}>
+                    <p class="text-sm text-muted-foreground">
+                      {messageTranslate("admin.projects.detail.removeTypePrompt")}
+                    </p>
+                    <div class="grid gap-1.5">
+                      <Label class="text-[0.8125rem] font-medium" for="project-detail-remove-confirm">
+                        {messageTranslate("admin.projects.detail.removeTypeLabel")}
+                      </Label>
+                      <AuthenticatedInput
+                        autocomplete="off"
+                        id="project-detail-remove-confirm"
+                        onInput={(event) => {
+                          state.detail.removeName.set(event.currentTarget.value)
+                          state.detail.removeErrorClear()
+                        }}
+                        value={state.detail.removeName.get()}
+                      />
+                    </div>
+                    <Show when={state.detail.removeError()}>
+                      {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
+                    </Show>
+                    <div class="flex justify-end gap-2">
+                      <AuthenticatedButton
+                        disabled={state.page.pendingId() !== undefined}
+                        icon={mdiDeleteOutline}
+                        type="submit"
+                        variant="filledRed"
+                      >
+                        {messageTranslate("admin.projects.deleteConfirmAccept")}
+                      </AuthenticatedButton>
+                    </div>
+                  </form>
+                </AuthenticatedDialog>
+              )}
+            </Show>
+          </ProductionReloadRegion>
         </Show>
       </Show>
     </div>

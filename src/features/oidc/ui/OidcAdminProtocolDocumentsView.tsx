@@ -32,6 +32,7 @@ export function OidcAdminProtocolDocumentsView(props: { readonly state: OidcAdmi
         error={state.page.error()}
         onRetry={state.page.reload}
         status={state.page.status()}
+        reloading={state.page.reloading()}
       >
         <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
           <Show when={state.page.discovery()}>

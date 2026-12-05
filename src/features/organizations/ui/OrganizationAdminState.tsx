@@ -1,9 +1,10 @@
+import { type JSX } from "@solidjs/web"
 import { Show } from "solid-js"
 import { authenticatedSignInAgainNavigate } from "../../../ui/authenticated/authenticatedSignInAgainNavigate.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ProductionReloadRegion } from "../../../ui/production/ProductionReloadRegion.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
 import type { OrganizationAdminStatus } from "./organizationAdminStatusSchema.js"
-import { type JSX } from "@solidjs/web"
 
 /** Renders the shared loading, empty, error, denied, and assurance states for administration pages. */
 export function OrganizationAdminState(props: {
@@ -11,6 +12,8 @@ export function OrganizationAdminState(props: {
   readonly emptyDetail: string
   readonly error?: string
   readonly onRetry: () => void
+  /** True while a refetch keeps the previous content on screen. */
+  readonly reloading?: boolean
   readonly status: OrganizationAdminStatus
 }) {
   return (
@@ -48,7 +51,7 @@ export function OrganizationAdminState(props: {
         />
       }
     >
-      {props.children}
+      <ProductionReloadRegion reloading={props.reloading === true}>{props.children}</ProductionReloadRegion>
     </Show>
   )
 }

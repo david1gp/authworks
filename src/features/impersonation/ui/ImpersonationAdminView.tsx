@@ -40,7 +40,12 @@ export function ImpersonationAdminView(props: {
 
       <Show when={state.notice()}>{(notice) => <AuthenticatedNotice message={notice()} />}</Show>
 
-      <ImpersonationAdminStateBoundary error={state.error()} onRetry={state.reload} status={state.status()}>
+      <ImpersonationAdminStateBoundary
+        error={state.error()}
+        onRetry={state.reload}
+        reloading={state.reloading()}
+        status={state.status()}
+      >
         <Show when={state.active()} fallback={<ImpersonationAdminStartSection state={state} />}>
           {(session) => (
             <AuthenticatedSection

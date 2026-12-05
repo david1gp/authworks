@@ -78,6 +78,7 @@ export function OidcAdminConsentsView(props: { readonly state: ReturnType<typeof
         error={state.page.error()}
         onRetry={state.page.reload}
         status={state.page.status()}
+        reloading={state.page.reloading()}
       >
         <AuthenticatedSection>
           <AuthenticatedRecordList label={messageTranslate("admin.oidc.consents.title")}>

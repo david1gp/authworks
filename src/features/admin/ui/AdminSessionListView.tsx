@@ -4,6 +4,7 @@ import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { AuthenticatedPagination } from "../../../ui/authenticated/AuthenticatedPagination.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ProductionReloadRegion } from "../../../ui/production/ProductionReloadRegion.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
 import { AdminSessionCard } from "./AdminSessionCard.js"
 import type { adminPageStateCreate } from "./adminPageStateCreate.js"
@@ -50,25 +51,27 @@ export function AdminSessionListView(props: { readonly state: ReturnType<typeof 
           />
         }
       >
-        <div>
-          <AuthenticatedCardList label={messageTranslate("shell.nav.sessions")}>
-            <For each={props.state.sessions()}>
-              {(session) => (
-                <AdminSessionCard
-                  session={session}
-                  disabled={props.state.pendingId() !== undefined}
-                  onRevoke={() => void props.state.sessionRevoke(session.userId ?? session.subjectId, session.id)}
-                />
-              )}
-            </For>
-          </AuthenticatedCardList>
-          <AuthenticatedPagination
-            nextAvailable={props.state.hasNextPage()}
-            onNext={props.state.pageNext}
-            onPrevious={props.state.pagePrevious}
-            previousAvailable={props.state.hasPreviousPage()}
-          />
-        </div>
+        <ProductionReloadRegion reloading={props.state.reloading()}>
+          <div>
+            <AuthenticatedCardList label={messageTranslate("shell.nav.sessions")}>
+              <For each={props.state.sessions()}>
+                {(session) => (
+                  <AdminSessionCard
+                    session={session}
+                    disabled={props.state.pendingId() !== undefined}
+                    onRevoke={() => void props.state.sessionRevoke(session.userId ?? session.subjectId, session.id)}
+                  />
+                )}
+              </For>
+            </AuthenticatedCardList>
+            <AuthenticatedPagination
+              nextAvailable={props.state.hasNextPage()}
+              onNext={props.state.pageNext}
+              onPrevious={props.state.pagePrevious}
+              previousAvailable={props.state.hasPreviousPage()}
+            />
+          </div>
+        </ProductionReloadRegion>
       </Show>
       <Show when={props.state.status() === "empty"}>
         <AuthenticatedPagination

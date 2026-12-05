@@ -152,6 +152,7 @@ export function OrganizationAdminLoginPolicyView(props: {
   readonly providerEdits: Readonly<Record<string, OrganizationAdminProviderEditDraft>>
   readonly providers: readonly ExternalIdentityProvider[]
   readonly providerSecrets: Readonly<Record<string, string>>
+  readonly reloading?: boolean
   readonly status: OrganizationAdminStatus
   readonly securityPolicy: ReturnType<typeof organizationAdminSecurityPolicyDraftCreate>
   readonly validationMessage?: string
@@ -188,6 +189,7 @@ export function OrganizationAdminLoginPolicyView(props: {
         emptyDetail={messageTranslate("admin.organizations.providers.empty")}
         error={props.error}
         onRetry={props.onRetry}
+        reloading={props.reloading}
         status={props.status}
       >
         <div class="grid min-w-0 gap-3 [&>*]:min-w-0 [&_label]:text-[0.8125rem]">

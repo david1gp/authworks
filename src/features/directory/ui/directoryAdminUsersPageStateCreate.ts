@@ -3,6 +3,7 @@ import * as v from "valibot"
 import type { Result } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { MachineUserCreateRequest } from "../../machineUsers/public/machineUserCreateRequestSchema.js"
 import type { MachineUser } from "../../machineUsers/public/machineUserSchema.js"
 import { machineAdminScopeListParse } from "../../machineUsers/ui/machineAdminScopeListParse.js"
@@ -129,6 +130,11 @@ export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersP
   const cached = untrack(() => cacheRead(cacheKey()))
   const people = createSignalObject<readonly DirectoryEntry[]>(cached ?? [])
   const status = createSignalObject<DirectoryAdminUsersStatus>(cached?.length ? "ready" : "loading")
+  // Content is identified by the directory dataset and tab: paging, searching, and filtering the same tab keep the
+  // last-good rows visible, while switching tab, scope, or organization shows the full loading state.
+  const contentIdentity = () => `${cacheKey()}:${tab()}`
+  const pageReload = productionPageReloadStateCreate()
+  if (cached?.length) pageReload.show(untrack(contentIdentity))
 
   const fail = (result: FailedResult) => {
     error.set(result.errorMessage)
@@ -151,12 +157,21 @@ export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersP
   }
 
   const load = async () => {
+    const attempt = pageReload.start(contentIdentity(), status.get() === "ready")
+    if (!attempt.keepContent) status.set("loading")
+    error.set(undefined)
+    notice.set(undefined)
+    try {
+      await loadContent()
+    } finally {
+      attempt.finish(status.get() === "ready")
+    }
+  }
+
+  const loadContent = async () => {
     const requestId = requestNext()
     const requestRealmId = options.realmId()
     const requestOrganizationId = options.organizationId()
-    status.set("loading")
-    error.set(undefined)
-    notice.set(undefined)
     if (requestRealmId.length === 0 || requestOrganizationId.length === 0) {
       error.set(messageTranslate("admin.common.permission"))
       return status.set("permission-denied")
@@ -390,6 +405,7 @@ export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersP
     servicePreviousPageAvailable: () => servicePageTokens.get().length > 0,
     serviceSecret: serviceSecret.get,
     serviceSecretAcknowledge: () => serviceSecret.set(undefined),
+    reloading: pageReload.reloading,
     status: status.get,
     summary: summary.get,
     tab,

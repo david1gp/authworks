@@ -65,6 +65,7 @@ export function directoryUserProfileDemoStateCreate() {
     dialog: () => directoryUserProfileDialogSelect(location.search),
     dialogOpenSet,
     fixtureState,
+    navigateTo: (href: string) => navigate(href),
     organizationName: () => "Acme Corporation",
     page,
     stateOptions: () =>

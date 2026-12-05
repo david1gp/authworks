@@ -4,6 +4,7 @@ import type { Result } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { confirmStateCreate } from "../../../ui/confirm/confirmStateCreate.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { PasswordMeChangeResponse } from "../../passwords/public/passwordMeChangeResponseSchema.js"
 import type { UserEmailAddressAddResendRequest } from "../../users/public/userEmailAddressAddResendRequestSchema.js"
 import type { UserEmailAddressAddResendResponse } from "../../users/public/userEmailAddressAddResendResponseSchema.js"
@@ -24,8 +25,8 @@ import type { User } from "../../users/public/userSchema.js"
 import { whatsappOtpPhoneChangeStartRequestSchema } from "../../whatsappOtp/public/whatsappOtpPhoneChangeStartRequestSchema.js"
 import type { WhatsappOtpPhoneChangeStartResponse } from "../../whatsappOtp/public/whatsappOtpPhoneChangeStartResponseSchema.js"
 import { whatsappOtpPhoneChangeVerifyRequestSchema } from "../../whatsappOtp/public/whatsappOtpPhoneChangeVerifyRequestSchema.js"
-import { accountExportFileDownload } from "./accountExportFileDownload.js"
 import type { AccountEmailViewStatus } from "./accountEmailViewStatus.js"
+import { accountExportFileDownload } from "./accountExportFileDownload.js"
 import type { AccountPhoneViewStatus } from "./accountPhoneViewStatus.js"
 import type { AccountPictureViewStatus } from "./accountPictureViewStatus.js"
 import type { AccountViewStatus } from "./accountViewStatusSchema.js"
@@ -77,8 +78,11 @@ export function accountPageStateCreate(options: {
     | "profile"
     | Accessor<"delete" | "email" | "overview" | "password" | "profile">
 }) {
-  const kind = typeof options.kind === "function" ? options.kind : () => options.kind
+  const optionKind = options.kind
+  const kind: () => "delete" | "email" | "overview" | "password" | "profile" =
+    typeof optionKind === "function" ? optionKind : () => optionKind
   const status = createSignalObject<AccountViewStatus>(options.initialStatus ?? "loading")
+  const pageReload = productionPageReloadStateCreate()
   const user = createSignalObject<User | undefined>(undefined)
   const errorMessage = createSignalObject<string | undefined>(undefined)
   const validationMessage = createSignalObject<string | undefined>(undefined)
@@ -222,12 +226,22 @@ export function accountPageStateCreate(options: {
     }
     accountExportFileDownload(result.data)
   }
+  // A refetch of the same page kind (for example after saving a profile field) keeps the shown content in place
+  // instead of swapping it for the loading panel; the first load of a page kind still shows loading.
   const load = async (force = false) => {
     if (options.initialStatus === "loading" && !force) return
+    const attempt = pageReload.start(kind(), status.get() === "ready" || status.get() === "success")
+    if (!attempt.keepContent) status.set("loading")
+    errorMessage.set(undefined)
+    try {
+      await loadContent()
+    } finally {
+      attempt.finish(status.get() === "ready" || status.get() === "success")
+    }
+  }
+  const loadContent = async () => {
     const loadGenerationSnapshot = ++loadGeneration
     const loadKind = kind()
-    status.set("loading")
-    errorMessage.set(undefined)
     const userResult = await options.adapter.loadUser()
     if (loadGenerationSnapshot !== loadGeneration) return
     if (!userResult.success) return resultFail(userResult)

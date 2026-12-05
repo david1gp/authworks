@@ -3,17 +3,18 @@ import type { Result } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { ConfirmRequest } from "../../../ui/confirm/confirmStateCreate.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { OrganizationRoleId } from "../../organizations/public/organizationRoleIdSchema.js"
 import type { ProjectRole } from "../../projects/public/projectRoleSchema.js"
 import type { ProjectUserAssignment } from "../../projects/public/projectUserAssignmentSchema.js"
 import type { Session } from "../../sessions/public/sessionSchema.js"
+import type { Team } from "../../teams/public/teamSchema.js"
 import type { UserAuthenticationMethods } from "../../users/public/userAuthenticationMethodsSchema.js"
 import type { UserState } from "../../users/public/userStateSchema.js"
 import type { UserVerificationState } from "../../users/public/userVerificationStateSchema.js"
 import type { DirectoryEntryTeam } from "../public/directoryEntryTeamSchema.js"
 import type { DirectoryInvitedBy } from "../public/directoryInvitedBySchema.js"
 import type { DirectoryProjectAssignment } from "../public/directoryUserAccessSchema.js"
-import type { Team } from "../../teams/public/teamSchema.js"
 import type { DirectoryUserProfile, DirectoryUserProfileAdapter } from "./directoryUserProfileAdapter.js"
 import { directoryUserProfilePermissionsResolve } from "./directoryUserProfilePermissions.js"
 
@@ -77,16 +78,18 @@ export function directoryUserProfilePageStateCreate(
 
   let lastErrorCode: string | undefined
   const errorCodeGet = () => lastErrorCode
+  const pageReload = productionPageReloadStateCreate()
   const fail = (failure: FailedResult) => {
     lastErrorCode = failure.code
     error.set(failure.errorMessage)
     status.set(failureStatusSelect(failure))
   }
 
-  const methodsLoad = async () => {
+  const methodsLoad = async (isCurrent: () => boolean = () => true) => {
     const userId = options.userId()
     if (userId === undefined) return
     const methodsResult = await adapter.authenticationMethodsGet(userId)
+    if (!isCurrent()) return
     if (!methodsResult.success) {
       methodsError.set(methodsResult.errorMessage)
       methodsStatus.set("error")
@@ -112,16 +115,29 @@ export function directoryUserProfilePageStateCreate(
       error.set(messageTranslate("admin.userProfile.missingId"))
       return status.set("error")
     }
-    status.set("loading")
+    // A refetch of the same user keeps the last-good profile visible (dimmed); another user shows loading.
+    const attempt = pageReload.start(userId, status.get() === "ready")
+    if (!attempt.keepContent) {
+      status.set("loading")
+      userTeam.set(undefined)
+    }
     error.set(undefined)
-    userTeam.set(undefined)
+    try {
+      await loadContent(userId, attempt)
+    } finally {
+      attempt.finish(status.get() === "ready")
+    }
+  }
+
+  const loadContent = async (userId: string, attempt: { readonly isCurrent: () => boolean }) => {
     const [userResult, , sessionsResult, teamResult, teamsResult] = await Promise.all([
       adapter.userGet(userId),
-      methodsLoad(),
+      methodsLoad(attempt.isCurrent),
       adapter.sessionsList(userId),
       adapter.userTeamGet(userId),
       adapter.teamList(),
     ])
+    if (!attempt.isCurrent()) return
     if (!userResult.success) return fail(userResult)
     profile.set(userResult.data)
     if (teamResult.success) userTeam.set(teamResult.data.team)
@@ -619,6 +635,7 @@ export function directoryUserProfilePageStateCreate(
       sessionsStatus.set("empty")
       notice.set(messageTranslate("admin.userProfile.revokeAllDone"))
     },
+    reloadingGet: pageReload.reloading,
     statusGet: status.get,
     invitedByGet,
     targetRolesGet: targetRoles,

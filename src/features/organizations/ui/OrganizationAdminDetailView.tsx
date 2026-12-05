@@ -43,6 +43,7 @@ export function OrganizationAdminDetailView(props: {
   readonly organization?: Organization
   readonly pendingId?: string
   readonly slug: string
+  readonly reloading?: boolean
   readonly status: OrganizationAdminStatus
 }) {
   return (
@@ -53,6 +54,7 @@ export function OrganizationAdminDetailView(props: {
         emptyDetail={messageTranslate("admin.organizations.list.empty")}
         error={props.error}
         onRetry={props.onRetry}
+        reloading={props.reloading}
         status={props.status}
       >
         <Show when={props.organization}>

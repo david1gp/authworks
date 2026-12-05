@@ -1,15 +1,18 @@
+import { type JSX } from "@solidjs/web"
 import { Show } from "solid-js"
 import { authenticatedSignInAgainNavigate } from "../../../ui/authenticated/authenticatedSignInAgainNavigate.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ProductionReloadRegion } from "../../../ui/production/ProductionReloadRegion.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
 import type { ImpersonationAdminStatus } from "./impersonationAdminStatusSchema.js"
-import { type JSX } from "@solidjs/web"
 
 /** Renders the shared loading, error, denied, assurance, and nested-rejected states. */
 export function ImpersonationAdminStateBoundary(props: {
   readonly children: JSX.Element
   readonly error?: string
   readonly onRetry: () => void
+  /** True while a refetch keeps the previous content on screen. */
+  readonly reloading?: boolean
   readonly status: ImpersonationAdminStatus
 }) {
   const detail = () => {
@@ -48,7 +51,7 @@ export function ImpersonationAdminStateBoundary(props: {
         />
       }
     >
-      {props.children}
+      <ProductionReloadRegion reloading={props.reloading === true}>{props.children}</ProductionReloadRegion>
     </Show>
   )
 }
