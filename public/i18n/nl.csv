@@ -1250,6 +1250,7 @@ admin.users.createDescription,Voeg een menselijke gebruiker toe aan het huidige 
 admin.users.createSubmit,Aanmaken
 admin.users.created,{userName} is aangemaakt.
 admin.users.createdAt,Aangemaakt
+admin.users.createdNotMember,"{userName} is aangemaakt, maar kon niet aan deze organisatie worden toegevoegd."
 admin.users.deleteWarning,Het verwijderen van deze gebruiker trekt onmiddellijk hun sessies en toegang in.
 admin.users.detailTitle,Gebruikersdetail
 admin.users.directoryClearFilters,Filters wissen

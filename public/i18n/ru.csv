@@ -1250,6 +1250,7 @@ admin.users.createDescription,Добавьте человека-пользова
 admin.users.createSubmit,Создать
 admin.users.created,{userName} создан.
 admin.users.createdAt,Создано
+admin.users.createdNotMember,"{userName} создан, но не удалось добавить его в эту организацию."
 admin.users.deleteWarning,Удаление этого пользователя немедленно отзывает его сеансы и доступ.
 admin.users.detailTitle,Сведения о пользователе
 admin.users.directoryClearFilters,Очистить фильтры

@@ -1250,6 +1250,7 @@ admin.users.createDescription,Adicione um utilizador humano ao realm atual.
 admin.users.createSubmit,Criar
 admin.users.created,{userName} foi criado.
 admin.users.createdAt,Criado
+admin.users.createdNotMember,"{userName} foi criado, mas não foi possível adicioná-lo a esta organização."
 admin.users.deleteWarning,Eliminar este utilizador revoga imediatamente as suas sessões e acessos.
 admin.users.detailTitle,Detalhe do utilizador
 admin.users.directoryClearFilters,Limpar filtros

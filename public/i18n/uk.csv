@@ -1250,6 +1250,7 @@ admin.users.createDescription,Додайте користувача-людину
 admin.users.createSubmit,Створити
 admin.users.created,{userName} створено.
 admin.users.createdAt,Створено
+admin.users.createdNotMember,"{userName} створено, але не вдалося додати його до цієї організації."
 admin.users.deleteWarning,Видалення цього користувача негайно відкликає його сеанси та доступ.
 admin.users.detailTitle,Відомості про користувача
 admin.users.directoryClearFilters,Очистити фільтри

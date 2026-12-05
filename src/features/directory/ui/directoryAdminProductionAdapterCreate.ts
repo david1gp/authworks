@@ -82,6 +82,8 @@ export function directoryAdminProductionAdapterCreate(options: {
       write((clients) =>
         clients.organizations.organizationTenantInvitationRevoke(realm(), organization(), invitationId),
       ),
+    membershipCreate: (organizationId, input) =>
+      write((clients) => clients.organizations.organizationTenantMembershipCreate(realm(), organizationId, input)),
     organizationUserList: (query?: DirectoryUserListQuery) =>
       readClients().directory.directoryOrganizationUserList(realm(), organization(), directoryQuery(query)),
     organizationUserSummary: () => readClients().directory.directoryOrganizationUserSummary(realm(), organization()),

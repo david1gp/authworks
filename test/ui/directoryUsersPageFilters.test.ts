@@ -44,6 +44,7 @@ describe("users page people filter and pagination", () => {
       invitationCreate: () => Promise.resolve(resultCreate({ invitation: undefined as never, token: "" })),
       invitationList: () => Promise.resolve(resultCreate({ items: [] })),
       invitationRevoke: () => Promise.resolve(resultCreate({ revoked: true as const })),
+      membershipCreate: () => Promise.resolve(resultCreate({ membership: undefined as never })),
       organizationUserList: (query) => {
         seenQueries.push(query === undefined ? undefined : { ...query })
         return Promise.resolve(resultCreate({ items: [], nextPageToken: "cursor-1" }))

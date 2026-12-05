@@ -173,16 +173,9 @@ export function directoryAdminDemoAdapterCreate(
           userName: parsed.output.userName,
           verificationState: "unverified",
         }
+        // A new user starts with no organization membership, as on the server; membershipCreate adds it.
         people.push({
-          memberships: [
-            {
-              createdAt: now,
-              membershipId: demoResourceIdGenerate(),
-              organizationId: demoOrganizationId,
-              organizationName: "Acme Corporation",
-              roles: ["member"],
-            },
-          ],
+          memberships: [],
           team: null,
           user: {
             createdAt: user.createdAt,
@@ -244,6 +237,47 @@ export function directoryAdminDemoAdapterCreate(
           )
         invitations.splice(index, 1)
         return resultCreate({ revoked: true as const })
+      }),
+    membershipCreate: (organizationId, input) =>
+      gate("directoryAdminDemoMembershipCreate", () => {
+        if (demoAccess() !== "realm-admin")
+          return resultErrorCodedCreate(
+            "directoryAdminDemoMembershipCreate",
+            "You do not manage this organization.",
+            "organizations.forbidden",
+          )
+        const entry = people.find((item) => item.user.id === input.userId)
+        if (entry === undefined)
+          return resultErrorCodedCreate(
+            "directoryAdminDemoMembershipCreate",
+            "The user was not found.",
+            "users.not-found",
+          )
+        if (organizationId !== demoOrganizationId)
+          return resultErrorCodedCreate(
+            "directoryAdminDemoMembershipCreate",
+            "The organization was not found.",
+            "organizations.not-found",
+          )
+        const membership = {
+          createdAt: now,
+          membershipId: demoResourceIdGenerate(),
+          organizationId,
+          organizationName: "Acme Corporation",
+          roles: [...input.roles],
+        }
+        entry.memberships.push(membership)
+        return resultCreate({
+          membership: {
+            createdAt: now,
+            id: membership.membershipId,
+            organizationId,
+            realmId: demoRealmId,
+            roles: [...input.roles],
+            updatedAt: now,
+            userId: input.userId,
+          },
+        })
       }),
     organizationUserList: (query?: DirectoryUserListQuery) =>
       gate("directoryAdminDemoOrganizationUserList", () => {

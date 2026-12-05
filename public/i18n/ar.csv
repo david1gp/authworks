@@ -1250,6 +1250,7 @@ admin.users.createDescription,أضف مستخدماً بشرياً إلى الن
 admin.users.createSubmit,إنشاء
 admin.users.created,تم إنشاء {userName}.
 admin.users.createdAt,تاريخ الإنشاء
+admin.users.createdNotMember,تم إنشاء {userName}، لكن تعذّرت إضافته إلى هذه المؤسسة.
 admin.users.deleteWarning,يؤدي حذف هذا المستخدم إلى إبطال جلساته ووصوله فوراً.
 admin.users.detailTitle,تفاصيل المستخدم
 admin.users.directoryClearFilters,مسح عوامل التصفية

@@ -458,6 +458,8 @@ export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersP
         validationMessage.set(messageTranslate("admin.users.invalid"))
         return
       }
+      const requestOrganizationId = options.organizationId()
+      const addToOrganization = scope() === "organization"
       const created = await mutate("user:create", () =>
         adapter.directoryUserCreate({
           email,
@@ -473,6 +475,20 @@ export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersP
         // The page-level error is invisible inside the dialog; mirror it into the dialog channel.
         validationMessage.set(error.get() ?? messageTranslate("common.error"))
         return
+      }
+      // Creating a user does not join it to the organization; the organization scope adds the default member role.
+      if (addToOrganization) {
+        const membership = await mutate(`membership:create:${created.user.id}`, () =>
+          adapter.membershipCreate(requestOrganizationId, { roles: ["member"], userId: created.user.id }),
+        )
+        if (membership === undefined) {
+          if (requestOrganizationId !== options.organizationId()) return
+          // The user exists but is not a member: keep the dialog open with the reason, then reload the list.
+          validationMessage.set(error.get() ?? messageTranslate("common.error"))
+          await load()
+          notice.set(messageTranslate("admin.users.createdNotMember", { userName: created.user.userName }))
+          return
+        }
       }
       createdUser.set(created.user)
       notice.set(messageTranslate("admin.users.created", { userName: created.user.userName }))

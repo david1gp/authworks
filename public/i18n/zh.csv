@@ -1250,6 +1250,7 @@ admin.users.createDescription,向当前领域添加一个真人用户。
 admin.users.createSubmit,创建
 admin.users.created,{userName} 已创建。
 admin.users.createdAt,创建时间
+admin.users.createdNotMember,{userName} 已创建，但无法将其添加到此组织。
 admin.users.deleteWarning,删除该用户会立即撤销其会话和访问权限。
 admin.users.detailTitle,用户详情
 admin.users.directoryClearFilters,清除筛选

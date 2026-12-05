@@ -1250,6 +1250,7 @@ admin.users.createDescription,Dodaj użytkownika do bieżącego realmu.
 admin.users.createSubmit,Utwórz
 admin.users.created,{userName} został utworzony.
 admin.users.createdAt,Utworzono
+admin.users.createdNotMember,"{userName} został utworzony, ale nie udało się dodać go do tej organizacji."
 admin.users.deleteWarning,Usunięcie tego użytkownika natychmiast unieważnia jego sesje i dostęp.
 admin.users.detailTitle,Szczegóły użytkownika
 admin.users.directoryClearFilters,Wyczyść filtry

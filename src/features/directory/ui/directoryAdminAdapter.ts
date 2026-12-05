@@ -6,6 +6,8 @@ import type { MachineUser } from "../../machineUsers/public/machineUserSchema.js
 import type { OrganizationInvitationCreateRequest } from "../../organizations/public/organizationInvitationCreateRequestSchema.js"
 import type { OrganizationInvitationCreateResponse } from "../../organizations/public/organizationInvitationCreateResponseSchema.js"
 import type { OrganizationInvitationListResponse } from "../../organizations/public/organizationInvitationListResponseSchema.js"
+import type { OrganizationMembershipCreateRequest } from "../../organizations/public/organizationMembershipCreateRequestSchema.js"
+import type { OrganizationMembershipResponse } from "../../organizations/public/organizationMembershipResponseSchema.js"
 import type { UserCreateRequest } from "../../users/public/userCreateRequestSchema.js"
 import type { User } from "../../users/public/userSchema.js"
 import type { DirectoryOrganizationUserSummary } from "../public/directoryOrganizationUserSummarySchema.js"
@@ -35,6 +37,11 @@ export type DirectoryAdminAdapter = {
   ) => Promise<Result<OrganizationInvitationCreateResponse>>
   readonly invitationList: (query?: ListQuery) => Promise<Result<OrganizationInvitationListResponse>>
   readonly invitationRevoke: (invitationId: string) => Promise<Result<{ readonly revoked: boolean }>>
+  /** Adds an existing user to an organization with the given roles (organization administrators). */
+  readonly membershipCreate: (
+    organizationId: string,
+    input: OrganizationMembershipCreateRequest,
+  ) => Promise<Result<OrganizationMembershipResponse>>
   /** Pass `include: "summary"` to get the organization summary in the same response. */
   readonly organizationUserList: (
     query?: DirectoryUserListQuery,

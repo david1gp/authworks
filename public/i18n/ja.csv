@@ -1250,6 +1250,7 @@ admin.users.createDescription,現在のレルムに人間のユーザーを追�
 admin.users.createSubmit,作成
 admin.users.created,{userName} を作成しました。
 admin.users.createdAt,作成日時
+admin.users.createdNotMember,{userName} を作成しましたが、この組織に追加できませんでした。
 admin.users.deleteWarning,このユーザーを削除すると、セッションとアクセス権が直ちに取り消されます。
 admin.users.detailTitle,ユーザー詳細
 admin.users.directoryClearFilters,フィルターをクリア

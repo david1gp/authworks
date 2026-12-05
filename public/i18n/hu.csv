@@ -1250,6 +1250,7 @@ admin.users.createDescription,Adjon hozzá egy emberi felhasználót a jelenlegi
 admin.users.createSubmit,Létrehozás
 admin.users.created,A(z) {userName} létrehozva.
 admin.users.createdAt,Létrehozva
+admin.users.createdNotMember,"A(z) {userName} létrehozva, de nem sikerült hozzáadni ehhez a szervezethez."
 admin.users.deleteWarning,A felhasználó törlése azonnal visszavonja a munkameneteit és hozzáféréseit.
 admin.users.detailTitle,Felhasználó részletei
 admin.users.directoryClearFilters,Szűrők törlése

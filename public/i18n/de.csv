@@ -1250,6 +1250,7 @@ admin.users.createDescription,Fügen Sie dem aktuellen Realm einen menschlichen 
 admin.users.createSubmit,Erstellen
 admin.users.created,{userName} wurde erstellt.
 admin.users.createdAt,Erstellt
+admin.users.createdNotMember,"{userName} wurde erstellt, konnte aber nicht zu dieser Organisation hinzugefügt werden."
 admin.users.deleteWarning,Das Löschen dieses Benutzers widerruft sofort seine Sitzungen und Zugriffe.
 admin.users.detailTitle,Benutzerdetails
 admin.users.directoryClearFilters,Filter zurücksetzen

@@ -38,6 +38,7 @@ const baseAdapter = (
   invitationCreate: () => Promise.resolve(resultErrorCreate("invitationCreate", "The invitation was not sent.")),
   invitationList: () => listOk({ items: [] }),
   invitationRevoke: () => listOk({ revoked: true }),
+  membershipCreate: () => Promise.resolve(resultErrorCreate("membershipCreate", "The membership was not created.")),
   organizationUserList: () => listOk({ items: [] }),
   organizationUserSummary: () => listOk(emptySummary),
   realmUserList: () => listOk({ items: [] }),

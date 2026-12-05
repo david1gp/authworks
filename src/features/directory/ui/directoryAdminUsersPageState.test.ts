@@ -41,6 +41,7 @@ const adapterStubCreate = (calls: { list: number }): DirectoryAdminAdapter =>
     invitationCreate: async () => ({ errorMessage: "unused", success: false }) as never,
     invitationList: async () => resultCreate({ items: [] }),
     invitationRevoke: async () => resultCreate({ revoked: true }),
+    membershipCreate: async () => resultCreate({ membership: undefined as never }),
     organizationUserList: async () => {
       calls.list += 1
       return resultCreate({ items: [entryFixture] })

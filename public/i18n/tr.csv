@@ -1250,6 +1250,7 @@ admin.users.createDescription,Geçerli realm'e bir insan kullanıcı ekleyin.
 admin.users.createSubmit,Oluştur
 admin.users.created,{userName} oluşturuldu.
 admin.users.createdAt,Oluşturulma
+admin.users.createdNotMember,"{userName} oluşturuldu, ancak bu kuruluşa eklenemedi."
 admin.users.deleteWarning,Bu kullanıcıyı silmek oturumlarını ve erişimini anında iptal eder.
 admin.users.detailTitle,Kullanıcı ayrıntısı
 admin.users.directoryClearFilters,Filtreleri temizle

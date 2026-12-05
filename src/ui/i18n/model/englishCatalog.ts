@@ -1249,6 +1249,7 @@ export const englishCatalog = {
   "admin.users.createSubmit": "Create",
   "admin.users.created": "{userName} was created.",
   "admin.users.createdAt": "Created",
+  "admin.users.createdNotMember": "{userName} was created, but could not be added to this organization.",
   "admin.users.deleteWarning": "Deleting this user immediately revokes their sessions and access.",
   "admin.users.detailTitle": "User detail",
   "admin.users.directoryClearFilters": "Clear filters",
