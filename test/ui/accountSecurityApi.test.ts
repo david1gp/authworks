@@ -1,7 +1,10 @@
-import { describe, expect, test } from "bun:test"
+import { beforeEach, describe, expect, test } from "bun:test"
 import { accountSecurityApiCreate } from "../../src/features/account/ui/accountSecurityApiCreate.js"
+import { sessionCsrfTokenCacheStore } from "../../src/features/sessions/client/sessionCsrfTokenCacheStore.js"
 
 describe("account security external identity API", () => {
+  beforeEach(() => sessionCsrfTokenCacheStore.clear())
+
   test("uses the authenticated /me provider, callback, confirmation, and unlink surfaces", async () => {
     const requests: { readonly init?: RequestInit; readonly url: string }[] = []
     const fetch = async (input: string | URL | Request, init?: RequestInit) => {
@@ -91,7 +94,7 @@ describe("account security external identity API", () => {
       "/realms/realm-one/me/external-identities/provider-google/link/complete",
       "/realms/realm-one/me/external-identities/provider-google/subject-1",
     ])
-    expect(requests.filter((request) => request.url.endsWith("/sessions/csrf"))).toHaveLength(3)
+    expect(requests.filter((request) => request.url.endsWith("/sessions/csrf"))).toHaveLength(1)
     for (const request of mutations) {
       expect(new Headers(request.init?.headers).get("x-csrf-token")).toBe("csrf-token")
       expect(request.init?.credentials).toBe("include")
@@ -133,7 +136,7 @@ describe("account security external identity API", () => {
       "/realms/realm-one/me/refresh-tokens/family-one/revoke",
       "/realms/realm-one/me/refresh-tokens/revoke-all",
     ])
-    expect(requests.filter((request) => request.url.endsWith("/sessions/csrf"))).toHaveLength(2)
+    expect(requests.filter((request) => request.url.endsWith("/sessions/csrf"))).toHaveLength(1)
     for (const request of mutations) {
       expect(new Headers(request.init?.headers).get("x-csrf-token")).toBe("csrf-token")
       expect(request.init?.credentials).toBe("include")

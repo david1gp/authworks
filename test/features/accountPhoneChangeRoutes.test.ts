@@ -6,6 +6,7 @@ import { accountDemoUserFixture } from "../../src/features/account/ui/accountDem
 import { realmCreate } from "../../src/features/realms/actions/realmCreate.js"
 import { realmSystemContextCreate } from "../../src/features/realms/domain/realmSystemContextCreate.js"
 import { sessionIssue } from "../../src/features/sessions/actions/sessionIssue.js"
+import { sessionCsrfTokenCacheStore } from "../../src/features/sessions/client/sessionCsrfTokenCacheStore.js"
 import { sessionCsrfTokenCreate } from "../../src/features/sessions/domain/sessionCsrfTokenCreate.js"
 import { userCreate } from "../../src/features/users/actions/userCreate.js"
 import { userLifecycleSet } from "../../src/features/users/actions/userLifecycleSet.js"
@@ -135,6 +136,7 @@ test("account phone-change routes require the authenticated same user and browse
 })
 
 test("account phone-change browser client sends typed mutations and maps HTTP errors", async () => {
+  sessionCsrfTokenCacheStore.clear()
   const requests: Array<{ body?: unknown; init?: RequestInit; url: string }> = []
   const fetch = async (input: string | URL | Request, init?: RequestInit) => {
     const url = input.toString()
@@ -171,7 +173,8 @@ test("account phone-change browser client sends typed mutations and maps HTTP er
   ).toBe(true)
 
   const mutations = requests.filter((request) => !request.url.endsWith("/sessions/csrf"))
-  expect(requests.filter((request) => request.url.endsWith("/sessions/csrf"))).toHaveLength(3)
+  // The browser session caches one CSRF token per realm, so the three mutations share a single token fetch.
+  expect(requests.filter((request) => request.url.endsWith("/sessions/csrf"))).toHaveLength(1)
   expect(mutations.map((request) => request.url)).toEqual([
     "https://account-client.example.com/realms/realm%2Fclient/me/phone-change/start",
     "https://account-client.example.com/realms/realm%2Fclient/me/phone-change/resend",

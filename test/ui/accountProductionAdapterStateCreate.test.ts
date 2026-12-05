@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test"
-import { flush, createRoot, createSignal } from "solid-js"
+import { createRoot, createSignal, flush } from "solid-js"
 import { accountProductionAdapterStateCreate } from "../../src/features/account/ui/accountProductionAdapterStateCreate.js"
 import type { UserCurrentResponse } from "../../src/features/users/public/userCurrentResponseSchema.js"
 import type { User } from "../../src/features/users/public/userSchema.js"
@@ -443,12 +443,8 @@ describe("account production adapter state", () => {
         path: `/realms/${workspaceRealmId}/me/phone-change/start`,
       },
     ])
-    expect(csrfPaths).toEqual([
-      `/realms/${workspaceRealmId}/sessions/csrf`,
-      `/realms/${workspaceRealmId}/sessions/csrf`,
-      `/realms/${workspaceRealmId}/sessions/csrf`,
-      `/realms/${workspaceRealmId}/sessions/csrf`,
-    ])
+    // The CSRF token is cached per realm, so it is fetched once for all phone-change calls.
+    expect(csrfPaths).toEqual([`/realms/${workspaceRealmId}/sessions/csrf`])
     expect(state.phoneStatus.get()).toBe("error")
     expect(state.phoneErrorMessage.get()).toBe("The WhatsApp OTP is currently unavailable.")
   })
