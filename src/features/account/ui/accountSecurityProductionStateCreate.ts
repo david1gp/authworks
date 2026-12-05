@@ -2,6 +2,7 @@ import { createEffect, onCleanup, untrack } from "solid-js"
 import * as v from "valibot"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { confirmStateCreate } from "../../../ui/confirm/confirmStateCreate.js"
+import { productionSessionContextGet } from "../../../ui/production/productionSessionContextGet.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { ExternalIdentityCallbackResponse } from "../../externalIdentities/public/externalIdentityCallbackResponseSchema.js"
 import { externalIdentityCallbackResponseSchema } from "../../externalIdentities/public/externalIdentityCallbackResponseSchema.js"
@@ -17,6 +18,7 @@ import type { UserAuthenticationMethods } from "../../users/public/userAuthentic
 import type { User } from "../../users/public/userSchema.js"
 import type { AccountSecurityHistoryItem } from "../public/accountSecurityHistoryItemSchema.js"
 import { accountSecurityApiCreate } from "./accountSecurityApiCreate.js"
+import { accountUserMeHandoffCreate } from "./accountUserMeHandoffCreate.js"
 import type { AccountSecurityScreen } from "./accountSecurityScreenSchema.js"
 import { passkeyRegistrationRun } from "./passkeyRegistrationRun.js"
 
@@ -37,7 +39,9 @@ export function accountSecurityProductionStateCreate(options: {
 }) {
   const apiBaseUrl = options.apiBaseUrl ?? window.location.origin
   const api = accountSecurityApiCreate({ baseUrl: apiBaseUrl })
-  const userMeGet = options.userMeGet ?? ((realmId: string) => api.userGet(realmId))
+  const userMeGet =
+    options.userMeGet ??
+    accountUserMeHandoffCreate((realmId: string) => api.userGet(realmId), productionSessionContextGet())
   const status = createSignalObject<"error" | "loading" | "ready">("loading")
   const error = createSignalObject<string | undefined>(undefined)
   const pendingId = createSignalObject<string | undefined>(undefined)

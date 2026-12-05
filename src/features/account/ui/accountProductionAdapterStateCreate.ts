@@ -8,6 +8,7 @@ import { passwordApiClientCreate } from "../../passwords/client/passwordApiClien
 import { userApiClientCreate } from "../../users/client/userApiClientCreate.js"
 import { whatsappOtpApiClientCreate } from "../../whatsappOtp/client/whatsappOtpApiClientCreate.js"
 import { accountPageStateCreate } from "./accountPageStateCreate.js"
+import { accountUserMeHandoffCreate } from "./accountUserMeHandoffCreate.js"
 import type { AccountViewStatus } from "./accountViewStatusSchema.js"
 
 export function accountProductionAdapterStateCreate(
@@ -35,7 +36,8 @@ export function accountProductionAdapterStateCreate(
     })
   }
   const users = userApiClientCreate({ baseUrl })
-  const userMeGet = options.userMeGet ?? ((realmId: string) => users.userMeGet(realmId))
+  const userMeGet =
+    options.userMeGet ?? accountUserMeHandoffCreate((realmId: string) => users.userMeGet(realmId), session)
   const passwords = passwordApiClientCreate({ baseUrl })
   const whatsappOtp = whatsappOtpApiClientCreate({ baseUrl })
   let userOperationTail = Promise.resolve()

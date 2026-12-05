@@ -1,5 +1,6 @@
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
+import { productionBootstrapHandoff } from "../../../ui/production/productionBootstrapHandoff.js"
 import type { AdminAdapter } from "./adminAdapter.js"
 import type { adminApiCreate } from "./adminApiCreate.js"
 
@@ -37,7 +38,8 @@ export function adminSessionProductionAdapterCreate(options: {
     sessionCurrent: async () => {
       const realmId = options.realmId()
       if (realmId.length === 0) return missingRealm("adminSessionCurrent")
-      const result = await options.api.sessionCurrent(realmId)
+      const handed = productionBootstrapHandoff.take("session", { realmId })
+      const result = handed === undefined ? await options.api.sessionCurrent(realmId) : resultCreate(handed)
       if (!result.success) return result
       return resultCreate({
         expiresAt: result.data.session.expiresAt,

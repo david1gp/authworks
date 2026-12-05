@@ -1,9 +1,12 @@
 import { createEffect, untrack } from "solid-js"
 import type { Result } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
+import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { confirmStateCreate } from "../../../ui/confirm/confirmStateCreate.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionBootstrapHandoff } from "../../../ui/production/productionBootstrapHandoff.js"
 import { productionSessionContextGet } from "../../../ui/production/productionSessionContextGet.js"
+import { productionSessionUserIdGet } from "../../../ui/production/productionSessionUserIdGet.js"
 import type { ProductionSessionContextValue } from "../../../ui/production/productionSessionContextValue.js"
 import type { OidcConsent } from "../../oidc/public/oidcConsentSchema.js"
 import type { OrganizationInvitationMeInspectResponse } from "../../organizations/public/organizationInvitationMeInspectResponseSchema.js"
@@ -106,7 +109,11 @@ export function accountAccessProductionStateCreate(
     error.set(undefined)
     if (loadScreen === "organizations") {
       organizations.set([])
-      const result = await api.organizationList(loadRealmId)
+      const handed = productionBootstrapHandoff.take("memberships", {
+        realmId: loadRealmId,
+        userId: productionSessionUserIdGet(session),
+      })
+      const result = handed === undefined ? await api.organizationList(loadRealmId) : resultCreate(handed)
       if (!isCurrentLoad()) return
       if (!result.success) return fail(result)
       organizations.set(result.data.items)

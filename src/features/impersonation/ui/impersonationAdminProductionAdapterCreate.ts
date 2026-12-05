@@ -1,6 +1,7 @@
 import type { Result } from "#result"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
+import { productionBootstrapHandoff } from "../../../ui/production/productionBootstrapHandoff.js"
 import type { DirectoryUser } from "../../directory/public/directoryUserSchema.js"
 import { sessionCsrfTokenGet } from "../../sessions/client/sessionCsrfTokenGet.js"
 import type { Session } from "../../sessions/public/sessionSchema.js"
@@ -53,6 +54,13 @@ export function impersonationAdminProductionAdapterCreate(options: {
     return run(apiCreate(csrf.data))
   }
 
+  /** The bootstrap session of this page load when it applies; otherwise the network read. */
+  const sessionCurrentGet = async (realmId: string) => {
+    const handed = productionBootstrapHandoff.take("session", { realmId })
+    if (handed !== undefined) return resultCreate(handed)
+    return api().sessions.sessionCurrent(realmId)
+  }
+
   const userLabelResolve = async (userId: string): Promise<string> => {
     const result = await api().users.userTenantGet(realm(), userId)
     if (!result.success) return userId
@@ -81,7 +89,7 @@ export function impersonationAdminProductionAdapterCreate(options: {
     activeGet: async () => {
       const realmId = realm()
       if (realmId.length === 0) return missingRealm("impersonationAdminActiveGet")
-      const current = await api().sessions.sessionCurrent(realmId)
+      const current = await sessionCurrentGet(realmId)
       if (!current.success) return current
       if (current.data.session.impersonatorId === undefined) return resultCreate(null)
       return resultCreate(await sessionMap(current.data.session))
@@ -89,7 +97,7 @@ export function impersonationAdminProductionAdapterCreate(options: {
     eligibilityGet: async () => {
       const realmId = realm()
       if (realmId.length === 0) return missingRealm("impersonationAdminEligibilityGet")
-      const current = await api().sessions.sessionCurrent(realmId)
+      const current = await sessionCurrentGet(realmId)
       if (!current.success) return current
       const session = current.data.session
       const nested = session.impersonatorId !== undefined

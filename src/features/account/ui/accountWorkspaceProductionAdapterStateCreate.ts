@@ -1,6 +1,7 @@
 import { productionSessionContextGet } from "../../../ui/production/productionSessionContextGet.js"
 import { userApiClientCreate } from "../../users/client/userApiClientCreate.js"
 import { accountProductionAdapterStateCreate } from "./accountProductionAdapterStateCreate.js"
+import { accountUserMeHandoffCreate } from "./accountUserMeHandoffCreate.js"
 import { accountSecurityProductionStateCreate } from "./accountSecurityProductionStateCreate.js"
 import { accountSecurityProgressStateCreate } from "./accountSecurityProgressStateCreate.js"
 import { accountUserMeGetShareCreate } from "./accountUserMeGetShareCreate.js"
@@ -9,7 +10,9 @@ import { accountWorkspaceAdministrationHrefGet } from "./accountWorkspaceAdminis
 export function accountWorkspaceProductionAdapterStateCreate(realmId: () => string) {
   const session = productionSessionContextGet()
   // Profile and security mount together and both read `/me`; one pending read serves both.
-  const userMeGet = accountUserMeGetShareCreate(userApiClientCreate({ baseUrl: window.location.origin }).userMeGet)
+  const userMeGet = accountUserMeGetShareCreate(
+    accountUserMeHandoffCreate(userApiClientCreate({ baseUrl: window.location.origin }).userMeGet, session),
+  )
   const profile = accountProductionAdapterStateCreate(() => "overview", {
     get realmId() {
       return realmId()

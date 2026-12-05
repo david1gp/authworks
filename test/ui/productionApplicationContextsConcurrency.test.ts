@@ -252,10 +252,10 @@ describe("production application contexts concurrency", () => {
     const requested = installFetch(responsesCreate({ realmAdministrator: false }))
 
     await productionApplicationContextsCreate()
-    expect(requested.filter((path) => path === `/realms/${realmId}/sessions/current`)).toHaveLength(1)
+    expect(requested.filter((path) => path === `/realms/${realmId}`)).toHaveLength(1)
 
-    // The same request shape the production HTTP client sends for a session read.
-    const response = await productionApiFetch(`${origin}/realms/${realmId}/sessions/current`, {
+    // Session and /me reads are handed off separately; lookup reads like the realm are reused by the fetch layer.
+    const response = await productionApiFetch(`${origin}/realms/${realmId}`, {
       credentials: "include",
       headers: { accept: "application/json" },
       method: "GET",

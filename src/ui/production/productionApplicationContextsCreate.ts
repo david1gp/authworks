@@ -15,6 +15,7 @@ import { httpApiClientRequest } from "../../platform/http/httpApiClientRequest.j
 import { organizationBrandingIconUrlSelect } from "./organizationBrandingIconUrlSelect.js"
 import type { ProductionApiContextValue } from "./productionApiContextValue.js"
 import { productionApiFetch } from "./productionApiFetch.js"
+import { productionBootstrapHandoff } from "./productionBootstrapHandoff.js"
 import { productionDiscoveryPrime } from "./productionDiscoveryPrime.js"
 import type { ProductionRouteGuardContext } from "./productionRouteGuardContext.js"
 import type { ProductionSessionContextValue } from "./productionSessionContextValue.js"
@@ -196,6 +197,14 @@ export async function productionApplicationContextsCreate(): Promise<{
       }
     }
   }
+
+  // The first page reads of this load reuse what the bootstrap just resolved instead of requesting it again.
+  // It is primed after the URL organization switch, so the switch cannot leave the handed-off session stale.
+  productionBootstrapHandoff.prime({
+    realmId,
+    userId: session.userId ?? session.subjectId,
+    values: { memberships, session: current, user },
+  })
 
   const membershipsByOrganization = new Map(
     (memberships?.items ?? []).map((item) => [item.organization.id, [...item.membership.roles]] as const),
