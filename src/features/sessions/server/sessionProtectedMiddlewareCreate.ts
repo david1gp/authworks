@@ -1,4 +1,5 @@
 import type { Context, MiddlewareHandler, Next } from "hono"
+import type { Result } from "#result"
 import { httpErrorResponseCreate } from "../../../platform/http/httpErrorResponseCreate.js"
 import { httpErrorStatusGet } from "../../../platform/http/httpErrorStatusGet.js"
 import type { StorageDatabase } from "../../../platform/storage/storageDatabaseOpen.js"
@@ -73,17 +74,24 @@ export function sessionProtectedMiddlewareCreate(
       return sessionMiddlewareErrorResponseCreate(context, authenticated.errorMessage, "unauthorized")
     }
     const requestedOrganizationId = options.organizationId ?? context.req.param("organizationId")
+    // Looked up at most once per request; both checks below use the same actor and realm.
+    let administratorLookup: Result<boolean> | undefined
+    const realmAdministratorLookup = (): Result<boolean> => {
+      if (administratorLookup === undefined)
+        administratorLookup = realmAdministratorIs({
+          database: options.database,
+          realmId,
+          userId: authenticated.data.actor.actorId,
+        })
+      return administratorLookup
+    }
     let realmAdministratorResourceAccess = false
     if (
       options.realmAdministratorResourceAccess === true &&
       requestedOrganizationId !== undefined &&
       authenticated.data.actor.kind === "user"
     ) {
-      const administrator = realmAdministratorIs({
-        database: options.database,
-        realmId,
-        userId: authenticated.data.actor.actorId,
-      })
+      const administrator = realmAdministratorLookup()
       if (!administrator.success)
         return sessionMiddlewareErrorResponseCreate(context, "Session authorization is invalid.", "unauthorized")
       realmAdministratorResourceAccess = administrator.data
@@ -111,11 +119,7 @@ export function sessionProtectedMiddlewareCreate(
       organizationId !== undefined &&
       authenticated.data.actor.kind === "user"
     ) {
-      const administrator = realmAdministratorIs({
-        database: options.database,
-        realmId,
-        userId: authenticated.data.actor.actorId,
-      })
+      const administrator = realmAdministratorLookup()
       if (!administrator.success)
         return sessionMiddlewareErrorResponseCreate(context, "Session authorization is invalid.", "unauthorized")
       if (!administrator.data) {

@@ -17,6 +17,8 @@ import { sessionRepositoryCreate } from "../persistence/sessionRepositoryCreate.
 import type { Session } from "../public/sessionSchema.js"
 import { sessionSubjectTypeSchema } from "../public/sessionSubjectTypeSchema.js"
 
+const sessionLastUsedWriteIntervalMilliseconds = 60_000
+
 type SessionAuthenticateOptions = {
   readonly database: StorageDatabase
   readonly realmId: string
@@ -125,12 +127,11 @@ export function sessionAuthenticate(options: SessionAuthenticateOptions): Result
     if ((impersonator === undefined || impersonator.state !== "active") && bootstrap === undefined)
       return resultErrorCreate(op, "Session authorization is invalid.", "sessions.invalid")
   }
-  const used = repository.sessionLastUsedUpdate(
-    options.realmId,
-    found.data.id,
-    sessionCredentialHashCreate(options.token),
-    now,
-  )
+  // lastUsedAt is only used for listing order and display, never for expiry, so a
+  // write per request is unnecessary; refresh it at most once per interval.
+  const used = sessionLastUsedWriteIsDue(found.data.lastUsedAt, now)
+    ? repository.sessionLastUsedUpdate(options.realmId, found.data.id, sessionCredentialHashCreate(options.token), now)
+    : resultCreate(found.data)
   if (!used.success || used.data === null)
     return resultErrorCreate(op, "Session authorization is invalid.", "sessions.invalid")
   const actor = authorizationActorContextCreate({
@@ -147,6 +148,11 @@ export function sessionAuthenticate(options: SessionAuthenticateOptions): Result
       : { organizationId: found.data.impersonationOrganizationId }),
   })
   return resultCreate({ actor, session: sessionPublicViewCreate(used.data, true) })
+}
+
+function sessionLastUsedWriteIsDue(lastUsedAt: number, now: number): boolean {
+  // A timestamp in the future (clock moved backwards) is treated as stale.
+  return now < lastUsedAt || now - lastUsedAt >= sessionLastUsedWriteIntervalMilliseconds
 }
 
 function sessionImpersonationPermissionsParse(value: string): Result<string[]> {

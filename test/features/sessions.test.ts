@@ -1346,3 +1346,29 @@ test("realm session search filters server-side across the whole realm before pag
     )
   })
 })
+
+test("session authentication refreshes lastUsedAt at most once per minute", async () => {
+  await withDatabase(async (database, testkit) => {
+    const alpha = await createVerifiedUser(database, "sessions-throttle.example.com")
+    const issued = issueTestSession(database, testkit.runtime, alpha.realm.id, alpha.userId)
+    const storedLastUsedAt = () =>
+      (
+        database.sqlite.query("SELECT last_used_at FROM sessions WHERE id = ?").get(issued.session.id) as {
+          last_used_at: number
+        }
+      ).last_used_at
+    const issuedLastUsedAt = storedLastUsedAt()
+
+    testkit.advance(30_000)
+    const early = sessionAuthenticate({ database, realmId: alpha.realm.id, token: issued.token })
+    expect(early.success).toBe(true)
+    expect(storedLastUsedAt()).toBe(issuedLastUsedAt)
+    if (early.success) expect(early.data.session.lastUsedAt).toBe(issuedLastUsedAt)
+
+    testkit.advance(30_000)
+    const due = sessionAuthenticate({ database, realmId: alpha.realm.id, token: issued.token })
+    expect(due.success).toBe(true)
+    expect(storedLastUsedAt()).toBe(issuedLastUsedAt + 60_000)
+    if (due.success) expect(due.data.session.lastUsedAt).toBe(issuedLastUsedAt + 60_000)
+  })
+})
