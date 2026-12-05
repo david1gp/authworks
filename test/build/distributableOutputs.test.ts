@@ -198,10 +198,12 @@ test("built library, server, and CLI outputs are executable", async () => {
     expect(loginResponse.status).toBe(200)
     expect(await loginResponse.text()).toContain('<div id="app">')
 
-    const assetName = uiAssets.find((fileName) => fileName.endsWith(".js"))
-    expect(assetName).toBeDefined()
-    if (assetName === undefined) return
-    const assetResponse = await fetch(`${serverUrl}/assets/${assetName}`)
+    // The entry chunk is the module script index.html loads; route chunks are lazy and their readdir order varies.
+    const entryAssetPath = uiHtml.match(/<script type="module"[^>]*src="(\/assets\/[^"]+\.js)"/)?.[1]
+    expect(entryAssetPath).toBeDefined()
+    if (entryAssetPath === undefined) return
+    expect(uiAssets).toContain(entryAssetPath.slice("/assets/".length))
+    const assetResponse = await fetch(`${serverUrl}${entryAssetPath}`)
     expect(assetResponse.status).toBe(200)
     expect(assetResponse.headers.get("cache-control")).toBe("public, max-age=31536000, immutable")
     expect(assetResponse.headers.get("content-type")).toContain("text/javascript")
