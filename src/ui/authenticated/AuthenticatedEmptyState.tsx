@@ -25,7 +25,7 @@ export function AuthenticatedEmptyState(props: {
       </span>
       <p class="text-sm font-semibold">{props.title}</p>
       <Show when={props.description}>
-        {(description) => <p class="max-w-md text-[0.8125rem] text-muted-foreground">{description()}</p>}
+        {(description) => <p class="max-w-md text-sm text-muted-foreground">{description()}</p>}
       </Show>
       <Show when={actions.toArray().length > 0}>
         <div class="mt-1 compact:mt-0 flex flex-wrap items-center justify-center gap-2">{actions()}</div>

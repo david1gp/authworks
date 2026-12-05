@@ -478,7 +478,7 @@ function AccessTab(props: { readonly state: DirectoryUserProfileViewState }) {
             >
               <For each={["owner", "admin", "member", "guest"] as const}>
                 {(role) => (
-                  <label class="flex cursor-pointer items-center gap-2 rounded-control border border-line px-3 py-2 text-[13px] hover:bg-surface-hover has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60">
+                  <label class="flex cursor-pointer items-center gap-2 rounded-control border border-line px-3 py-2 text-sm hover:bg-surface-hover has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60">
                     <input
                       type="radio"
                       name="organization-role"
@@ -1038,7 +1038,7 @@ function ProfileField(props: {
 }) {
   return (
     <div class="grid gap-1.5">
-      <Label class="text-[0.8125rem] font-medium" for={props.id}>
+      <Label class="text-sm font-medium" for={props.id}>
         {props.label}
       </Label>
       <AuthenticatedInput
@@ -1073,7 +1073,7 @@ function SetPasswordDialog(props: { readonly state: DirectoryUserProfileViewStat
         }}
       >
         <div class="grid gap-1.5">
-          <Label class="text-[0.8125rem] font-medium" for="user-profile-password">
+          <Label class="text-sm font-medium" for="user-profile-password">
             {messageTranslate("admin.userProfile.passwordNew")}
           </Label>
           <AuthenticatedInput
@@ -1085,7 +1085,7 @@ function SetPasswordDialog(props: { readonly state: DirectoryUserProfileViewStat
           />
         </div>
         <div class="grid gap-1.5">
-          <Label class="text-[0.8125rem] font-medium" for="user-profile-password-confirm">
+          <Label class="text-sm font-medium" for="user-profile-password-confirm">
             {messageTranslate("admin.userProfile.passwordConfirm")}
           </Label>
           <AuthenticatedInput
@@ -1161,7 +1161,7 @@ function DeleteUserBody(props: { readonly close: () => void; readonly state: Dir
             {messageTranslate("admin.userProfile.deleteConfirmType", { userName: current().userName })}
           </p>
           <div class="grid gap-1.5">
-            <Label class="text-[0.8125rem] font-medium" for="user-profile-delete-confirm">
+            <Label class="text-sm font-medium" for="user-profile-delete-confirm">
               {messageTranslate("admin.userProfile.username")}
             </Label>
             <AuthenticatedInput
@@ -1237,7 +1237,7 @@ function PurgeUserBody(props: { readonly close: () => void; readonly state: Dire
             {messageTranslate("admin.userProfile.purgeConfirmType", { userName: current().userName })}
           </p>
           <div class="grid gap-1.5">
-            <Label class="text-[0.8125rem] font-medium" for="user-profile-purge-confirm">
+            <Label class="text-sm font-medium" for="user-profile-purge-confirm">
               {messageTranslate("admin.userProfile.username")}
             </Label>
             <AuthenticatedInput
@@ -1349,7 +1349,7 @@ function AssignRolesDialog(props: { readonly state: DirectoryUserProfileViewStat
             </div>
           </div>
           <div class="grid content-start gap-2">
-            <p class="text-[0.8125rem] font-medium">{messageTranslate("admin.userProfile.assignRolesRoles")}</p>
+            <p class="text-sm font-medium">{messageTranslate("admin.userProfile.assignRolesRoles")}</p>
             <AuthenticatedSelect
               getOptions={() =>
                 page()

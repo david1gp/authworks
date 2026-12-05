@@ -34,7 +34,7 @@ export function AuthenticatedSection(props: {
           <div class="min-w-0">
             <Show when={props.title}>
               {(title) => (
-                <h2 class="flex min-w-0 items-center gap-2 text-[0.9375rem] compact:text-sm font-semibold tracking-tight">
+                <h2 class="flex min-w-0 items-center gap-2 text-sm font-semibold tracking-tight">
                   <Show when={props.icon}>
                     {(icon) => (
                       <span class="grid size-7 shrink-0 place-items-center rounded-control bg-accent-soft text-accent">
@@ -50,7 +50,7 @@ export function AuthenticatedSection(props: {
               {(description) => (
                 <p
                   class={classMerge(
-                    "text-[0.8125rem] compact:text-xs text-muted-foreground",
+                    "text-sm compact:text-xs text-muted-foreground",
                     props.title ? "mt-0.5" : undefined,
                   )}
                 >

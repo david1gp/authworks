@@ -45,7 +45,7 @@ export function AuthenticatedDetailHeader(props: {
               {(fact) => (
                 <div class="min-w-0">
                   <dt class="text-xs text-muted-foreground">{fact.label}</dt>
-                  <dd class="min-w-0 break-words text-[13px]">{fact.value}</dd>
+                  <dd class="min-w-0 break-words text-sm">{fact.value}</dd>
                 </div>
               )}
             </For>

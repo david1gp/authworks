@@ -60,7 +60,7 @@ export function MachineAdminListView(props: { readonly state: ReturnType<typeof 
             variant="filledBlue"
           >
             <form
-              class="grid max-w-3xl gap-4 [&_label]:text-[0.8125rem] [&_label]:font-medium [&_div.grid]:gap-y-1.5"
+              class="grid max-w-3xl gap-4 [&_label]:text-sm [&_label]:font-medium [&_div.grid]:gap-y-1.5"
               onSubmit={state.createSubmit}
             >
               <div class="grid items-start gap-3 sm:grid-cols-2">

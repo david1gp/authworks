@@ -29,7 +29,7 @@ export function ProductionFocusShell(props: { readonly children: JSX.Element; re
           </header>
           <div class="px-6 py-6 sm:px-7">{props.children}</div>
         </div>
-        <p class="mt-3 text-center text-2xs text-muted-foreground">{messageTranslate("app.tagline")}</p>
+        <p class="mt-3 text-center text-xs text-muted-foreground">{messageTranslate("app.tagline")}</p>
       </main>
     </div>
   )

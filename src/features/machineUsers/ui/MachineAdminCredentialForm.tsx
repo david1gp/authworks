@@ -16,7 +16,7 @@ export function MachineAdminCredentialForm(props: {
   const state = props.state
   return (
     <form
-      class="grid max-w-3xl gap-4 [&_label]:text-[0.8125rem] [&_label]:font-medium [&_div.grid]:gap-y-1.5"
+      class="grid max-w-3xl gap-4 [&_label]:text-sm [&_label]:font-medium [&_div.grid]:gap-y-1.5"
       onSubmit={state.submit}
     >
       <div class="grid items-start gap-3 sm:grid-cols-2">

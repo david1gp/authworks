@@ -94,7 +94,7 @@ export function OidcAdminClientDetailView(props: {
 
               <div class="grid min-w-0 items-start gap-3 xl:grid-cols-[minmax(0,1fr)_320px]">
                 <AuthenticatedSection title={messageTranslate("admin.oidc.clients.settingsTitle")}>
-                  <form class="grid gap-3 px-4 py-3 [&_label.text-sm]:text-[13px]" onSubmit={state.settingsSubmit}>
+                  <form class="grid gap-3 px-4 py-3 [&_label.text-sm]:text-sm" onSubmit={state.settingsSubmit}>
                     <OidcAdminClientFormFields
                       accessTokenLifetimeSeconds={state.accessTokenLifetimeSeconds}
                       accessTokenRoleAssertion={state.accessTokenRoleAssertion}
@@ -166,6 +166,7 @@ export function OidcAdminClientDetailView(props: {
                           </p>
                           <div class="flex shrink-0 flex-wrap gap-2">
                             <AuthenticatedButton
+                              class="gap-1 px-2"
                               disabled={state.page.pendingId() !== undefined}
                               icon={mdiAutorenew}
                               onClick={() => void state.page.clientSecretRotate(client().id)}
@@ -174,6 +175,7 @@ export function OidcAdminClientDetailView(props: {
                               {messageTranslate("admin.oidc.secret.rotate")}
                             </AuthenticatedButton>
                             <AuthenticatedButton
+                              class="gap-1 px-2"
                               disabled={state.page.pendingId() !== undefined}
                               icon={mdiCancel}
                               onClick={() => void state.page.clientSecretRevoke(client().id)}

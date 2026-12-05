@@ -15,7 +15,7 @@ export function OrganizationAdminRoleChooser(props: {
 }) {
   return (
     <fieldset class="grid min-w-0 gap-1.5">
-      <legend class={props.legendHidden ? "sr-only" : "text-[0.8125rem] font-medium"}>{props.legend}</legend>
+      <legend class={props.legendHidden ? "sr-only" : "text-sm font-medium"}>{props.legend}</legend>
       <div class="flex flex-wrap gap-3">
         <For each={props.roles}>
           {(role) => {

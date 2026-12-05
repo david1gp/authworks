@@ -107,7 +107,7 @@ export function ProjectDetailApplicationsTab(props: {
             >
               <form class="grid gap-4" onSubmit={(event) => void state.createSubmit(event)}>
                 <div class="grid gap-1.5">
-                  <Label class="text-[0.8125rem] font-medium" for="application-name">
+                  <Label class="text-sm font-medium" for="application-name">
                     {messageTranslate("admin.projects.applications.name")}
                   </Label>
                   <AuthenticatedInput
@@ -117,7 +117,7 @@ export function ProjectDetailApplicationsTab(props: {
                   />
                 </div>
                 <div class="grid gap-1.5">
-                  <Label class="text-[0.8125rem] font-medium" for="application-type">
+                  <Label class="text-sm font-medium" for="application-type">
                     {messageTranslate("admin.projects.applications.type")}
                   </Label>
                   <AuthenticatedSelect

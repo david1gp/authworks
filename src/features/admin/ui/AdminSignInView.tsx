@@ -80,7 +80,7 @@ export function AdminSignInView(props: { readonly state: ReturnType<typeof admin
         >
           <form class="grid gap-3 px-4 py-3" onSubmit={props.state.adminSignInSubmit}>
             <div class="grid gap-1.5">
-              <Label class="text-[0.8125rem] font-medium" for="admin-bootstrap-secret">
+              <Label class="text-sm font-medium" for="admin-bootstrap-secret">
                 {messageTranslate("admin.signIn.credential")}
               </Label>
               <AuthenticatedInput

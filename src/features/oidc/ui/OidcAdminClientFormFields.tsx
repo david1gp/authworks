@@ -48,7 +48,7 @@ export function OidcAdminClientFormFields(props: {
   readonly scopesSupported: readonly string[]
   readonly trusted: SignalObject<boolean>
 }) {
-  const textareaClass = `${authenticatedControlClasses.textarea} min-h-[4rem] [field-sizing:content] break-all font-mono text-[0.8125rem] leading-5`
+  const textareaClass = `${authenticatedControlClasses.textarea} min-h-[4rem] [field-sizing:content] break-all font-mono text-sm leading-5`
   const projectName = (projectId: string) =>
     projectId === ""
       ? messageTranslate("admin.oidc.clients.projectNone")

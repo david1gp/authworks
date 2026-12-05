@@ -19,13 +19,13 @@ export function AccountDemoScreen(props: { state: ReturnType<typeof accountDemoA
           </div>
           <div class="flex min-w-0 items-center gap-2">
             <a
-              class="hidden text-[0.8125rem] font-medium text-muted-foreground hover:text-foreground md:inline"
+              class="hidden text-sm font-medium text-muted-foreground hover:text-foreground md:inline"
               href="/demo/login"
             >
               {messageTranslate("demo.nav.login")}
             </a>
             <a
-              class="hidden text-[0.8125rem] font-medium text-muted-foreground hover:text-foreground md:inline"
+              class="hidden text-sm font-medium text-muted-foreground hover:text-foreground md:inline"
               href="/demo/admin"
             >
               {messageTranslate("demo.nav.admin")}

@@ -122,10 +122,8 @@ export function OrganizationConfigurationGeneralSection(props: {
                       aria-hidden="true"
                       class="hidden grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2 px-3 sm:grid"
                     >
-                      <p class="text-[0.8125rem] font-medium">{messageTranslate("admin.organizations.metadata.key")}</p>
-                      <p class="text-[0.8125rem] font-medium">
-                        {messageTranslate("admin.organizations.metadata.value")}
-                      </p>
+                      <p class="text-sm font-medium">{messageTranslate("admin.organizations.metadata.key")}</p>
+                      <p class="text-sm font-medium">{messageTranslate("admin.organizations.metadata.value")}</p>
                       <span />
                     </div>
                     <For each={props.page.metadata()}>
@@ -141,7 +139,7 @@ export function OrganizationConfigurationGeneralSection(props: {
                               props.screen.metadataEditSubmit(entry.key, entry.value)
                             }}
                           >
-                            <p class="min-w-0 truncate font-mono text-[0.8125rem] font-medium" title={entry.key}>
+                            <p class="min-w-0 truncate font-mono text-sm font-medium" title={entry.key}>
                               {entry.key}
                             </p>
                             <AuthenticatedInput
@@ -186,7 +184,7 @@ export function OrganizationConfigurationGeneralSection(props: {
                     onSubmit={props.screen.metadataSubmit}
                   >
                     <div class="grid min-w-0 gap-1.5">
-                      <Label class="text-[0.8125rem] font-medium" for="configuration-metadata-key">
+                      <Label class="text-sm font-medium" for="configuration-metadata-key">
                         {messageTranslate("admin.organizations.metadata.key")}
                       </Label>
                       <AuthenticatedInput
@@ -196,7 +194,7 @@ export function OrganizationConfigurationGeneralSection(props: {
                       />
                     </div>
                     <div class="grid min-w-0 gap-1.5">
-                      <Label class="text-[0.8125rem] font-medium" for="configuration-metadata-value">
+                      <Label class="text-sm font-medium" for="configuration-metadata-value">
                         {messageTranslate("admin.organizations.metadata.value")}
                       </Label>
                       <AuthenticatedInput

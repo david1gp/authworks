@@ -64,7 +64,7 @@ export function OrganizationAdminListView(props: {
           >
             <form class="grid gap-3" onSubmit={props.onCreateSubmit}>
               <div class="grid gap-1.5">
-                <Label class="text-[0.8125rem] font-medium" for="organization-name">
+                <Label class="text-sm font-medium" for="organization-name">
                   {messageTranslate("admin.organizations.list.name")}
                 </Label>
                 <AuthenticatedInput

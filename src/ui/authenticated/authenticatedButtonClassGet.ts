@@ -22,11 +22,11 @@ export function authenticatedButtonClassGet(
     "inline-flex cursor-pointer items-center justify-center gap-2 rounded-control font-medium whitespace-nowrap transition-colors active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
     size === "sm"
       ? iconOnly
-        ? "size-7 p-0 text-[0.8125rem]"
-        : "h-7 px-3 text-[0.8125rem]"
+        ? "size-7 p-0 text-sm"
+        : "h-7 px-3 text-sm"
       : iconOnly
-        ? "size-9 compact:size-8 compact:text-[13px] p-0 text-sm"
-        : "h-9 compact:h-8 compact:text-[13px] px-3.5 text-sm",
+        ? "size-9 compact:size-8 p-0 text-sm"
+        : "h-9 compact:h-8 px-3.5 text-sm",
     variants[variant],
     ...customClasses,
   )

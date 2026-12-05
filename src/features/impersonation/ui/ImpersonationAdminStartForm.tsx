@@ -20,7 +20,7 @@ export function ImpersonationAdminStartForm(props: { readonly state: Impersonati
   const state = props.state
   return (
     <form
-      class="grid gap-3 [&_label]:text-[0.8125rem] [&_label]:font-medium"
+      class="grid gap-3 [&_label]:text-sm [&_label]:font-medium"
       onSubmit={(event) => {
         event.preventDefault()
         void state.impersonationStart()

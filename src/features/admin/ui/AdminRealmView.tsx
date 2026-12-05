@@ -255,7 +255,7 @@ export function AdminRealmView(props: {
                   >
                     <form class="grid gap-4" onSubmit={props.state.realmSave}>
                       <div class="grid gap-1.5">
-                        <Label class="text-[0.8125rem] font-medium" for="admin-realm-name">
+                        <Label class="text-sm font-medium" for="admin-realm-name">
                           {messageTranslate("admin.realm.name")}
                         </Label>
                         <AuthenticatedInput
@@ -266,7 +266,7 @@ export function AdminRealmView(props: {
                         />
                       </div>
                       <div class="grid gap-1.5">
-                        <Label class="text-[0.8125rem] font-medium" for="admin-realm-status">
+                        <Label class="text-sm font-medium" for="admin-realm-status">
                           {messageTranslate("admin.realm.status")}
                         </Label>
                         <AuthenticatedSelect
@@ -281,7 +281,7 @@ export function AdminRealmView(props: {
                         />
                       </div>
                       <div class="grid gap-1.5">
-                        <Label class="text-[0.8125rem] font-medium" for="admin-realm-domains">
+                        <Label class="text-sm font-medium" for="admin-realm-domains">
                           {messageTranslate("admin.realm.domains")}
                         </Label>
                         <AuthenticatedInput

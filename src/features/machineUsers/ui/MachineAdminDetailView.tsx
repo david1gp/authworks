@@ -189,7 +189,7 @@ function MachineAdminEditDialog(props: { readonly state: ReturnType<typeof machi
       title={messageTranslate("admin.machine.users.editTitle")}
     >
       <form
-        class="grid max-w-3xl gap-4 [&_label]:text-[0.8125rem] [&_label]:font-medium [&_div.grid]:gap-y-1.5"
+        class="grid max-w-3xl gap-4 [&_label]:text-sm [&_label]:font-medium [&_div.grid]:gap-y-1.5"
         onSubmit={state.editForm.submit}
       >
         <div class="grid min-w-0 gap-1">

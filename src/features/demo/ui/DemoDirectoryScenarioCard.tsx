@@ -21,13 +21,13 @@ export function DemoDirectoryScenarioCard(props: { scenario: DemoFixtureScenario
         />
         {/* A flex item defaults to `min-width: auto`, so the un-wrapping path would widen the whole page. */}
         <span
-          class="min-w-0 truncate font-mono text-[0.8125rem] text-muted-foreground"
+          class="min-w-0 truncate font-mono text-sm text-muted-foreground"
           title={props.scenario.path.replace(/^\/demo\//, "/")}
         >
           {props.scenario.path.replace(/^\/demo\//, "/")}
         </span>
       </div>
-      <h3 class="mt-3 text-[0.9375rem] font-semibold tracking-tight">
+      <h3 class="mt-3 text-sm font-semibold tracking-tight">
         <a class="hover:text-accent" href={props.scenario.path}>
           {ttc(props.scenario.title)}
         </a>
@@ -44,7 +44,7 @@ export function DemoDirectoryScenarioCard(props: { scenario: DemoFixtureScenario
         </div>
       </div>
       <a
-        class="mt-4 inline-flex items-center gap-1.5 text-[0.8125rem] font-medium text-accent hover:text-accent-hover"
+        class="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:text-accent-hover"
         href={props.scenario.path}
       >
         {props.scenario.availability === "available"

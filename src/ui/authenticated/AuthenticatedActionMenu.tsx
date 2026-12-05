@@ -46,7 +46,7 @@ export function AuthenticatedActionMenu(props: {
                   aria-disabled={item.disabled === undefined ? undefined : item.disabled ? "true" : "false"}
                   aria-label={item.label}
                   class={classMerge(
-                    "flex w-full items-center gap-2 rounded-sm px-2.5 py-2 text-start text-[0.8125rem] font-medium transition-colors",
+                    "flex w-full items-center gap-2 rounded-sm px-2.5 py-2 text-start text-sm font-medium transition-colors",
                     item.disabled
                       ? "cursor-not-allowed opacity-50"
                       : item.tone === "danger"
