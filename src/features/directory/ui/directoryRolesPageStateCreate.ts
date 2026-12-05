@@ -90,18 +90,17 @@ export function directoryRolesPageStateCreate(options: {
     if (!summaryResult.success) return fail(summaryResult)
     if (!roleResult.success) return fail(roleResult)
     if (!projectResult.success) return fail(projectResult)
-    const roleLists =
-      projectResult.data.length === 0
-        ? { success: true as const, data: [] }
-        : await options.adapter.projectRoleListMany(projectResult.data.map((project) => project.id))
-    if (!attempt.isCurrent()) return
-    if (!roleLists.success) return fail(roleLists)
-    const rolesByProject = new Map(roleLists.data.map((list) => [list.projectId, list.items]))
-    const loaded: DirectoryRolesProjectEntry[] = projectResult.data.map((project) => ({
-      owned: project.organizationId === organizationId(),
-      project,
-      roles: rolesByProject.get(project.id) ?? [],
-    }))
+    // Roles arrive with their projects in the one list request. A project whose roles the actor may not read
+    // carries none; that denial fails the whole page, as the former separate bulk role read did.
+    if (projectResult.data.some((project) => project.roles === undefined))
+      return fail({ code: "projects.forbidden", errorMessage: messageTranslate("admin.common.permission") })
+    const loaded: DirectoryRolesProjectEntry[] = projectResult.data.map(
+      ({ roles, rolesNextPageToken: _rolesNextPageToken, ...project }) => ({
+        owned: project.organizationId === organizationId(),
+        project,
+        roles: [...(roles ?? [])],
+      }),
+    )
     summary.set(summaryResult.data)
     organizationRoles.set([...roleResult.data])
     const snapshot: DirectoryRolesCache = {

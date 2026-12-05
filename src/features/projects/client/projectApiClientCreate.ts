@@ -926,6 +926,7 @@ function projectListPath(path: string, query: ListQuery | ProjectListQuery | und
   if ("grantedToOrganizationId" in query && query.grantedToOrganizationId !== undefined)
     params.set("grantedToOrganizationId", query.grantedToOrganizationId)
   if ("status" in query && query.status !== undefined) params.set("status", query.status)
+  if ("include" in query && query.include !== undefined) params.set("include", query.include)
   if (query.sortBy !== undefined) params.set("sortBy", query.sortBy)
   if (query.sortDirection !== undefined) params.set("sortDirection", query.sortDirection)
   const encoded = params.toString()

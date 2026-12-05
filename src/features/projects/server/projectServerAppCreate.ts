@@ -121,6 +121,7 @@ function projectRoutesRegister(app: Hono<ProjectServerEnv>, prefix: string, auth
         ? {}
         : { grantedToOrganizationId: searchParams.get("grantedToOrganizationId") }),
       ...(searchParams.get("status") === null ? {} : { status: searchParams.get("status") }),
+      ...(searchParams.get("include") === null ? {} : { include: searchParams.get("include") }),
     })
     if (!filter.success)
       return projectErrorResponseCreate(context, {

@@ -1,5 +1,4 @@
 import { type Result } from "#result"
-import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
 import type { ListQuery } from "../../../platform/http/listQuerySchema.js"
 import { listRowsPage } from "../../../platform/http/listRowsPage.js"
@@ -9,6 +8,7 @@ import type { RealmSystemContext } from "../../realms/domain/realmSystemContext.
 import type { RealmTenantContext } from "../../realms/domain/realmTenantContext.js"
 import { projectRolePublicViewCreate } from "../domain/projectRolePublicViewCreate.js"
 import { projectRepositoryCreate } from "../persistence/projectRepositoryCreate.js"
+import type { ProjectRoleRow } from "../persistence/projectRoleTable.js"
 import type { ProjectRole } from "../public/projectRoleSchema.js"
 import { projectContextAuthorize } from "./projectContextAuthorize.js"
 
@@ -39,12 +39,20 @@ export function projectRoleList(
   if (!authorized.success) return authorized
   const rows = repository.projectRoleList(options.projectId)
   if (!rows.success) return rows
-  const sortBy = listSortByResolve(options.query?.sortBy, ["createdAt", "id"], "createdAt")
+  return projectRolePageCreate(rows.data, options.query)
+}
+
+/** One page of already-authorized project role rows; shared by the single read and the project list include. */
+export function projectRolePageCreate(
+  rows: readonly ProjectRoleRow[],
+  query?: ListQuery,
+): Result<{ items: ProjectRole[]; nextPageToken?: string }> {
+  const sortBy = listSortByResolve(query?.sortBy, ["createdAt", "id"], "createdAt")
   if (!sortBy.success) return sortBy
-  const roles = rows.data.map(projectRolePublicViewCreate)
+  const roles = rows.map(projectRolePublicViewCreate)
   return listRowsPage({
     idGet: (role) => role.id,
-    query: options.query,
+    query,
     rows: roles,
     sortValueGet: (role) => (sortBy.data === "id" ? role.id : role.createdAt),
   })

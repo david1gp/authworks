@@ -55,6 +55,7 @@ export function directoryRolesProductionAdapterCreate(options: {
     },
     projectList: async () => {
       const result = await readClients().projects.projectTenantList(realm(), {
+        include: "roles",
         organizationId: organization(),
         pageSize,
       })
@@ -73,11 +74,6 @@ export function directoryRolesProductionAdapterCreate(options: {
         if (!result.success) return result
         return resultCreate({ deleted: true as const })
       }, "directoryRolesProductionRoleDelete"),
-    projectRoleListMany: async (projectIds) => {
-      const result = await readClients().projects.projectTenantRoleListMany(realm(), projectIds, { pageSize })
-      if (!result.success) return result
-      return resultCreate(result.data.items)
-    },
     projectRoleUpdate: (projectId, roleId, input: ProjectRoleUpdateRequest) =>
       mutate(async (client) => {
         const result = await client.projects.projectTenantRoleUpdate(realm(), projectId, roleId, input)
