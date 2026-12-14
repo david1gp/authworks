@@ -25,13 +25,13 @@ const localSuites: readonly E2eSuite[] = [
     ],
     kind: "local",
     name: "login",
-    targets: ["production", "dev"],
+    targets: ["production", "local"],
   },
   {
     files: ["e2e/accountDemo.spec.ts", "e2e/accountProfilePages.spec.ts", "e2e/accountAccessProduction.spec.ts"],
     kind: "local",
     name: "account",
-    targets: ["production", "dev"],
+    targets: ["production", "local"],
   },
   {
     files: [
@@ -45,7 +45,7 @@ const localSuites: readonly E2eSuite[] = [
     ],
     kind: "local",
     name: "admin-local",
-    targets: ["production", "dev"],
+    targets: ["production", "local"],
   },
   {
     files: [
@@ -56,7 +56,7 @@ const localSuites: readonly E2eSuite[] = [
     ],
     kind: "local",
     name: "task17-advanced",
-    targets: ["production", "dev"],
+    targets: ["production", "local"],
   },
   {
     files: [
@@ -67,7 +67,7 @@ const localSuites: readonly E2eSuite[] = [
     ],
     kind: "local",
     name: "accessibility",
-    targets: ["production", "dev"],
+    targets: ["production", "local"],
   },
 ]
 
@@ -76,13 +76,13 @@ const liveSuites: readonly E2eSuite[] = [
     files: ["e2e/productionAuthentication.spec.ts"],
     kind: "live",
     name: "productionAuthentication",
-    targets: ["production", "dev"],
+    targets: ["production", "local"],
   },
   {
     files: ["e2e/productionAccountRegression.spec.ts"],
     kind: "live",
     name: "productionAccountRegression",
-    targets: ["production", "dev"],
+    targets: ["production", "local"],
   },
 ]
 
@@ -92,11 +92,11 @@ type E2eWorkflowSuite = {
 }
 
 const workflowSuites: readonly E2eWorkflowSuite[] = [
-  { name: "adminOrgOwner", targets: ["production", "dev"] },
-  { name: "adminMemberDenied", targets: ["production", "dev"] },
-  { name: "adminOrgAdminLimits", targets: ["production", "dev"] },
-  { name: "adminRealmAdministrator", targets: ["production", "dev"] },
-  { name: "adminInvitations", targets: ["dev"] },
+  { name: "adminOrgOwner", targets: ["production", "local"] },
+  { name: "adminMemberDenied", targets: ["production", "local"] },
+  { name: "adminOrgAdminLimits", targets: ["production", "local"] },
+  { name: "adminRealmAdministrator", targets: ["production", "local"] },
+  { name: "adminInvitations", targets: ["local"] },
 ]
 
 function e2eWorkflowDirectoryExists(workflowName: string): boolean {

@@ -20,7 +20,7 @@ export function e2eCleanupStaleStateRemove(
   now: Date,
   options?: E2eCleanupStaleStateRemoveOptions,
 ): void {
-  for (const target of ["dev", "production"] as const) {
+  for (const target of ["dev", "local", "production"] as const) {
     if (target === "dev" && options?.devServerRunning === true) continue
     const targetDir = join(stateDir, target)
     if (!existsSync(targetDir)) continue

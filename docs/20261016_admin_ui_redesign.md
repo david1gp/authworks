@@ -127,7 +127,7 @@ System font stack. Page title 24px semibold (20px below `sm`); section title 15p
 - Checks per change: `bun run typecheck`, `bunx biome check --write <files>`, `bun run check:no-literal-ui-text`,
   single unit files with `bun --conditions=browser test --timeout=30000 --isolate --max-concurrency=1 --dots
   --bail=1 <file>`; e2e only for named specs:
-  `AUTHWORKS_E2E_BASE_URL=http://127.0.0.1:5180 bunx playwright test e2e/<spec>.spec.ts`.
+  `AUTHWORKS_E2E_BASE_URL=http://127.0.0.1:5180 bun run test:e2e -- --only <suite>` (the runner also provisions the local harness).
 
 ## Tasks
 

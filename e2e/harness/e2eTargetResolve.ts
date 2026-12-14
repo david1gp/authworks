@@ -14,18 +14,14 @@ const e2eProductionHostname = "authworks.contentoren.de"
 // Canonical dev origin (see e2eDevEnvironmentHost/e2eDevEnvironmentPort in e2eDevEnvironmentEnsure.ts).
 const devBaseUrlDefault = "http://login.localhost:5190"
 
-const missingTargetError =
-  'AUTHWORKS_E2E_TARGET is not set. Expected "production" or "dev". There is no default environment.'
-
 export function e2eTargetResolve(environment: E2eTargetEnvironment = process.env): Result<E2eTargetResolved> {
   const op = "e2eTargetResolve"
-  const rawTarget = environment.AUTHWORKS_E2E_TARGET
-  if (rawTarget === undefined || rawTarget === "") return createResultError(op, missingTargetError)
+  const rawTarget = environment.AUTHWORKS_E2E_TARGET ?? "local"
   const parsed = v.safeParse(e2eTargetSchema, rawTarget)
   if (!parsed.success)
     return createResultError(
       op,
-      `Invalid AUTHWORKS_E2E_TARGET: ${v.summarize(parsed.issues)}. Expected "production" or "dev".`,
+      `Invalid AUTHWORKS_E2E_TARGET: ${v.summarize(parsed.issues)}. Expected "production" or "local".`,
     )
   const override = environment.AUTHWORKS_E2E_BASE_URL
   const baseUrl =
@@ -52,15 +48,15 @@ export function e2eTargetBaseUrlAssert(target: E2eTarget, baseUrl: string): stri
   } catch {
     return `Invalid AUTHWORKS_E2E_BASE_URL "${baseUrl}" for target "${target}": not a valid URL.`
   }
-  if (target === "dev" && hostname === e2eProductionHostname)
+  if (target === "local" && hostname === e2eProductionHostname)
     return (
-      `Refusing target "dev" with production AUTHWORKS_E2E_BASE_URL "${baseUrl}". ` +
+      `Refusing target "local" with production AUTHWORKS_E2E_BASE_URL "${baseUrl}". ` +
       `Set AUTHWORKS_E2E_TARGET="production" for production runs.`
     )
   if (target === "production" && e2eTargetHostnameIsLocal(hostname))
     return (
       `Refusing target "production" with local AUTHWORKS_E2E_BASE_URL "${baseUrl}". ` +
-      `Set AUTHWORKS_E2E_TARGET="dev" for local runs.`
+      `Set AUTHWORKS_E2E_TARGET="local" for local runs.`
     )
   return undefined
 }

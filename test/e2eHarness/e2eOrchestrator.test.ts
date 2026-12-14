@@ -56,7 +56,7 @@ test("e2e orchestrator resumes only for the same target, base URL, and a fresh c
   expect(
     e2eRunResumeDecide({
       baseUrl: productionBaseUrl,
-      checkpoint: e2eOrchestratorCheckpointCreate({ target: "dev" }),
+      checkpoint: e2eOrchestratorCheckpointCreate({ target: "local" }),
       now,
       target: "production",
     }),
@@ -71,14 +71,14 @@ test("e2e orchestrator resumes only for the same target, base URL, and a fresh c
   ).toBe("stale")
 })
 
-test("e2e target base URL requires an explicit target and prefers the orchestrator override", () => {
+test("e2e target base URL defaults to local and prefers the orchestrator override", () => {
   expect(e2eTargetBaseUrlGet({ AUTHWORKS_E2E_TARGET: "production" })).toBe(productionBaseUrl)
   expect(e2eTargetBaseUrlGet({ AUTHWORKS_E2E_BASE_URL: "", AUTHWORKS_E2E_TARGET: "production" })).toBe(
     productionBaseUrl,
   )
-  expect(e2eTargetBaseUrlGet({ AUTHWORKS_E2E_BASE_URL: devBaseUrl, AUTHWORKS_E2E_TARGET: "dev" })).toBe(devBaseUrl)
-  expect(() => e2eTargetBaseUrlGet({})).toThrow("There is no default environment.")
-  expect(() => e2eTargetBaseUrlGet({ AUTHWORKS_E2E_TARGET: "" })).toThrow("There is no default environment.")
+  expect(e2eTargetBaseUrlGet({ AUTHWORKS_E2E_BASE_URL: devBaseUrl, AUTHWORKS_E2E_TARGET: "local" })).toBe(devBaseUrl)
+  expect(e2eTargetBaseUrlGet({})).toBe(devBaseUrl)
+  expect(() => e2eTargetBaseUrlGet({ AUTHWORKS_E2E_TARGET: "" })).toThrow("Invalid AUTHWORKS_E2E_TARGET")
 })
 
 test("e2e suite registry orders local suites before live specs on both targets", () => {
@@ -87,7 +87,7 @@ test("e2e suite registry orders local suites before live specs on both targets",
   const firstLive = kinds.indexOf("live")
   expect(firstLive).toBeGreaterThan(0)
   expect(kinds.slice(firstLive)).toEqual(kinds.slice(firstLive).filter((kind) => kind === "live"))
-  for (const target of ["production", "dev"] as const) {
+  for (const target of ["production", "local"] as const) {
     const filtered = e2eSuiteRegistryTargetFilter(registry, target)
     expect(filtered.map((suite) => suite.name)).toEqual(registry.map((suite) => suite.name))
   }
@@ -108,11 +108,13 @@ test("e2e suite registry excludes live workflow suites whose folder is missing",
   expect(present.some((suite) => suite.name === "adminInvitations")).toBe(false)
   const invitations = e2eSuiteRegistryList({ workflowExists: () => true })
   const devOnly = invitations.find((suite) => suite.name === "adminInvitations")
-  expect(devOnly?.targets).toEqual(["dev"])
+  expect(devOnly?.targets).toEqual(["local"])
   expect(
     e2eSuiteRegistryTargetFilter(invitations, "production").some((suite) => suite.name === "adminInvitations"),
   ).toBe(false)
-  expect(e2eSuiteRegistryTargetFilter(invitations, "dev").some((suite) => suite.name === "adminInvitations")).toBe(true)
+  expect(e2eSuiteRegistryTargetFilter(invitations, "local").some((suite) => suite.name === "adminInvitations")).toBe(
+    true,
+  )
 })
 
 test("e2e suite resume skips completed suites in registry order", () => {
@@ -176,7 +178,7 @@ test("e2e production environment merge fills service keys from dotenv files with
     )
     expect(explicit.AUTHWORKS_E2E_SERVICE_USERNAME).toBe("explicit-service")
     expect(explicit.AUTHWORKS_E2E_SERVICE_PASSWORD).toBe("explicit-secret")
-    expect(() => e2eProductionEnvironmentMerged({}, "dev")).toThrow("production")
+    expect(() => e2eProductionEnvironmentMerged({}, "local")).toThrow("production")
   } finally {
     process.chdir(cwd)
   }
@@ -199,7 +201,7 @@ test("e2e credentials resolve dev members and the service user from the dev env 
     `${directory}/dev/env.json`,
     JSON.stringify({ memberPassword: "member-secret", servicePassword: "service-secret", systemSecret: "system" }),
   )
-  const resolved = e2eCredentialsResolve({ stateDir: directory, target: "dev" })
+  const resolved = e2eCredentialsResolve({ stateDir: directory, target: "local" })
   expect(resolved.success).toBe(true)
   if (resolved.success) {
     expect(resolved.data.memberUsername).toBe("e2e-dev-member")
@@ -207,8 +209,8 @@ test("e2e credentials resolve dev members and the service user from the dev env 
     expect(resolved.data.serviceUsername).toBe("authworks-e2e-service")
     expect(resolved.data.servicePassword).toBe("service-secret")
   }
-  expect(e2eCredentialsResolve({ stateDir: `${directory}/missing`, target: "dev" }).success).toBe(false)
-  expect(e2eCredentialsResolve({ target: "dev" }).success).toBe(false)
+  expect(e2eCredentialsResolve({ stateDir: `${directory}/missing`, target: "local" }).success).toBe(false)
+  expect(e2eCredentialsResolve({ target: "local" }).success).toBe(false)
 })
 
 test("e2e cleanup hook requires service credentials on production", async () => {

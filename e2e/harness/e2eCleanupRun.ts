@@ -319,7 +319,7 @@ function e2eCleanupServiceCredentialsResolve(
   environment: Readonly<Record<string, string | undefined>> = process.env,
 ): Result<{ readonly password: string; readonly username: string }> {
   const op = "e2eCleanupRun"
-  if (target === "dev") {
+  if (target === "local") {
     let raw: { servicePassword?: unknown }
     try {
       raw = JSON.parse(readFileSync(join(stateDir, "dev", "env.json"), "utf8")) as {

@@ -48,15 +48,10 @@ test("e2e test emails derive from the test name", () => {
   expect(e2eTestEmailCreate("e2e-aw-202603040506-abcdef-owner")).toBe("e2e-aw-202603040506-abcdef-owner@example.com")
 })
 
-test("e2e targets fail closed without an explicit target and resolve dev from the environment", () => {
-  for (const environment of [{}, { AUTHWORKS_E2E_TARGET: "" }]) {
-    const missing = e2eTargetResolve(environment)
-    expect(missing.success).toBe(false)
-    if (!missing.success) {
-      expect(missing.errorMessage).toContain("AUTHWORKS_E2E_TARGET")
-      expect(missing.errorMessage).toContain("There is no default environment.")
-    }
-  }
+test("e2e targets default to local and reject invalid targets", () => {
+  expect(e2eTargetRequire({})).toEqual({ target: "local", baseUrl: "http://login.localhost:5190" })
+  expect(e2eTargetResolve({ AUTHWORKS_E2E_TARGET: "" }).success).toBe(false)
+  expect(e2eTargetResolve({ AUTHWORKS_E2E_TARGET: "dev" }).success).toBe(false)
   const production = e2eTargetResolve({ AUTHWORKS_E2E_TARGET: "production" })
   if (production.success) {
     expect(production.data.target).toBe("production")
@@ -65,30 +60,30 @@ test("e2e targets fail closed without an explicit target and resolve dev from th
   const unknown = e2eTargetResolve({ AUTHWORKS_E2E_TARGET: "staging" })
   expect(unknown.success).toBe(false)
   if (!unknown.success) expect(unknown.errorMessage).toContain("AUTHWORKS_E2E_TARGET")
-  const dev = e2eTargetResolve({ AUTHWORKS_E2E_TARGET: "dev" })
+  const dev = e2eTargetResolve({ AUTHWORKS_E2E_TARGET: "local" })
   if (dev.success) {
-    expect(dev.data.target).toBe("dev")
+    expect(dev.data.target).toBe("local")
     expect(dev.data.baseUrl).toBe("http://login.localhost:5190")
   } else expect.unreachable("dev target must resolve")
-  const devCustom = e2eTargetResolve({ AUTHWORKS_E2E_BASE_URL: "http://127.0.0.1:6001", AUTHWORKS_E2E_TARGET: "dev" })
+  const devCustom = e2eTargetResolve({ AUTHWORKS_E2E_BASE_URL: "http://127.0.0.1:6001", AUTHWORKS_E2E_TARGET: "local" })
   if (devCustom.success) expect(devCustom.data.baseUrl).toBe("http://127.0.0.1:6001")
   else expect.unreachable("dev override must resolve")
   expect(v.safeParse(e2eTargetSchema, "production").success).toBe(true)
 })
 
-test("e2e target require throws fail-closed for unset, empty, and unknown targets", () => {
-  for (const environment of [{}, { AUTHWORKS_E2E_TARGET: "" }, { AUTHWORKS_E2E_TARGET: "staging" }]) {
+test("e2e target require throws fail-closed for empty and unknown targets", () => {
+  for (const environment of [{ AUTHWORKS_E2E_TARGET: "" }, { AUTHWORKS_E2E_TARGET: "staging" }]) {
     expect(() => e2eTargetRequire(environment)).toThrow("AUTHWORKS_E2E_TARGET")
   }
-  expect(() => e2eTargetRequire({})).toThrow("There is no default environment.")
-  expect(e2eTargetRequire({ AUTHWORKS_E2E_TARGET: "dev" }).target).toBe("dev")
+  expect(e2eTargetRequire({}).target).toBe("local")
+  expect(e2eTargetRequire({ AUTHWORKS_E2E_TARGET: "local" }).target).toBe("local")
   expect(e2eTargetBaseUrlGet({ AUTHWORKS_E2E_TARGET: "production" })).toBe("https://authworks.contentoren.de")
-  expect(() => e2eTargetBaseUrlGet({})).toThrow("There is no default environment.")
+  expect(e2eTargetBaseUrlGet({})).toBe("http://login.localhost:5190")
 })
 
 test("e2e targets refuse a base URL pointing at the other target", () => {
   expect(
-    e2eTargetResolve({ AUTHWORKS_E2E_BASE_URL: "https://authworks.contentoren.de", AUTHWORKS_E2E_TARGET: "dev" })
+    e2eTargetResolve({ AUTHWORKS_E2E_BASE_URL: "https://authworks.contentoren.de", AUTHWORKS_E2E_TARGET: "local" })
       .success,
   ).toBe(false)
   expect(
@@ -103,7 +98,7 @@ test("e2e state dir prefers an override, then the shared dir, then a user fallba
 })
 
 test("e2e checkpoint paths nest under the state dir per target", () => {
-  expect(e2eCheckpointPathGet("/tmp/state", "dev")).toBe("/tmp/state/dev/checkpoint.json")
+  expect(e2eCheckpointPathGet("/tmp/state", "local")).toBe("/tmp/state/local/checkpoint.json")
   expect(e2eCheckpointActivePathGet({})).toBe(undefined)
   expect(e2eCheckpointActivePathGet({ AUTHWORKS_E2E_CHECKPOINT_PATH: "/tmp/state/dev/checkpoint.json" })).toBe(
     "/tmp/state/dev/checkpoint.json",
@@ -112,7 +107,7 @@ test("e2e checkpoint paths nest under the state dir per target", () => {
 
 test("e2e checkpoints round-trip through atomic writes and validate on read", async () => {
   const directory = await e2eTestTemporaryDirCreate()
-  const path = e2eCheckpointPathGet(directory, "dev")
+  const path = e2eCheckpointPathGet(directory, "local")
   const checkpoint = {
     baseUrl: "http://127.0.0.1:5190",
     completedSteps: ["setup"],
@@ -122,7 +117,7 @@ test("e2e checkpoints round-trip through atomic writes and validate on read", as
     ],
     runId: "202603040506-abcdef",
     startedAt: "2026-03-04T05:06:00.000Z",
-    target: "dev" as const,
+    target: "local" as const,
     values: { ownerId: "user-1" },
     version: 1 as const,
   }
@@ -163,7 +158,7 @@ test("e2e checkpoints go stale after 24 hours", () => {
 
 test("e2e entity records append and dedupe by kind and id", async () => {
   const directory = await e2eTestTemporaryDirCreate()
-  const path = e2eCheckpointPathGet(directory, "dev")
+  const path = e2eCheckpointPathGet(directory, "local")
   const checkpoint = {
     baseUrl: "http://127.0.0.1:5190",
     completedSteps: [],
@@ -171,7 +166,7 @@ test("e2e entity records append and dedupe by kind and id", async () => {
     entities: [],
     runId: "202603040506-abcdef",
     startedAt: "2026-03-04T05:06:00.000Z",
-    target: "dev" as const,
+    target: "local" as const,
     values: {},
     version: 1 as const,
   }
@@ -188,7 +183,7 @@ test("e2e entity records append and dedupe by kind and id", async () => {
 
 test("e2e step runs skip completed steps and persist progress after each run", async () => {
   const directory = await e2eTestTemporaryDirCreate()
-  const path = e2eCheckpointPathGet(directory, "dev")
+  const path = e2eCheckpointPathGet(directory, "local")
   const startedAt = "2026-03-04T05:06:00.000Z"
   const checkpoint = {
     baseUrl: "http://127.0.0.1:5190",
@@ -197,7 +192,7 @@ test("e2e step runs skip completed steps and persist progress after each run", a
     entities: [],
     runId: "202603040506-abcdef",
     startedAt,
-    target: "dev" as const,
+    target: "local" as const,
     values: {},
     version: 1 as const,
   }
@@ -235,7 +230,7 @@ test("e2e step runs skip completed steps and persist progress after each run", a
 
 test("e2e step runs persist before injected failures so resume skips the step", async () => {
   const directory = await e2eTestTemporaryDirCreate()
-  const path = e2eCheckpointPathGet(directory, "dev")
+  const path = e2eCheckpointPathGet(directory, "local")
   const checkpoint = {
     baseUrl: "http://127.0.0.1:5190",
     completedSteps: [],
@@ -243,7 +238,7 @@ test("e2e step runs persist before injected failures so resume skips the step", 
     entities: [],
     runId: "202603040506-abcdef",
     startedAt: "2026-03-04T05:06:00.000Z",
-    target: "dev" as const,
+    target: "local" as const,
     values: {},
     version: 1 as const,
   }

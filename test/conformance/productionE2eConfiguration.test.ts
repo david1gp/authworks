@@ -9,9 +9,9 @@ test("target base URL requires an explicit production target and prefers the orc
   expect(
     e2eTargetBaseUrlGet({
       AUTHWORKS_E2E_BASE_URL: "http://login.localhost:5190",
-      AUTHWORKS_E2E_TARGET: "dev",
+      AUTHWORKS_E2E_TARGET: "local",
     }),
   ).toBe("http://login.localhost:5190")
-  expect(() => e2eTargetBaseUrlGet({})).toThrow("There is no default environment.")
-  expect(() => e2eTargetBaseUrlGet({ AUTHWORKS_E2E_TARGET: "" })).toThrow("There is no default environment.")
+  expect(e2eTargetBaseUrlGet({})).toBe("http://login.localhost:5190")
+  expect(() => e2eTargetBaseUrlGet({ AUTHWORKS_E2E_TARGET: "" })).toThrow("Invalid AUTHWORKS_E2E_TARGET")
 })

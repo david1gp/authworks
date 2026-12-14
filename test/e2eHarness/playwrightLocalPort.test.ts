@@ -2,7 +2,7 @@ import { expect, test } from "bun:test"
 import { spawnSync } from "node:child_process"
 
 function configRead(port?: string) {
-  const env: NodeJS.ProcessEnv = { ...process.env, AUTHWORKS_E2E_SUITE_KIND: "local", AUTHWORKS_E2E_TARGET: "dev" }
+  const env: NodeJS.ProcessEnv = { ...process.env, AUTHWORKS_E2E_SUITE_KIND: "local", AUTHWORKS_E2E_TARGET: "local" }
   delete env.AUTHWORKS_E2E_LOCAL_PORT
   if (port !== undefined) env.AUTHWORKS_E2E_LOCAL_PORT = port
   return spawnSync("bun", ["-e", 'import config from "./playwright.config.ts"; console.log(JSON.stringify(config))'], {
@@ -39,7 +39,7 @@ test("local Playwright rejects invalid port overrides", () => {
   }
 })
 
-test("local Playwright config fails closed without an explicit target", () => {
+test("local Playwright config defaults to a local target", () => {
   const env: NodeJS.ProcessEnv = { ...process.env, AUTHWORKS_E2E_SUITE_KIND: "local" }
   delete env.AUTHWORKS_E2E_TARGET
   const result = spawnSync(
@@ -47,6 +47,6 @@ test("local Playwright config fails closed without an explicit target", () => {
     ["-e", 'import config from "./playwright.config.ts"; console.log(JSON.stringify(config))'],
     { encoding: "utf8", env },
   )
-  expect(result.status).not.toBe(0)
-  expect(result.stderr).toContain("There is no default environment.")
+  expect(result.status).toBe(0)
+  expect(JSON.parse(result.stdout).use.baseURL).toBe("http://127.0.0.1:5174")
 })

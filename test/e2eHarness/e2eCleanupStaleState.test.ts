@@ -17,7 +17,7 @@ const now = new Date("2026-10-26T00:00:00.000Z")
 async function staleStateDirCreate(): Promise<string> {
   const directory = mkdtempSync(join(tmpdir(), "authworks-e2e-stale-state-"))
   directories.push(directory)
-  for (const target of ["dev", "production"] as const) {
+  for (const target of ["dev", "local", "production"] as const) {
     await mkdir(join(directory, target, "artifacts"), { recursive: true })
     await writeFile(join(directory, target, "checkpoint.json"), "{}")
     await writeFile(join(directory, target, "env.json"), "{}")
@@ -37,6 +37,8 @@ test("stale state removal deletes old files but keeps checkpoints and fresh file
 
   expect(existsSync(join(directory, "dev", "env.json"))).toBe(false)
   expect(existsSync(join(directory, "production", "env.json"))).toBe(false)
+  expect(existsSync(join(directory, "local", "env.json"))).toBe(false)
+  expect(existsSync(join(directory, "local", "checkpoint.json"))).toBe(true)
   expect(existsSync(join(directory, "dev", "artifacts", "old-trace.zip"))).toBe(false)
   expect(existsSync(join(directory, "dev", "checkpoint.json"))).toBe(true)
   expect(existsSync(join(directory, "dev", "server.log"))).toBe(true)

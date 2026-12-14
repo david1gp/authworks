@@ -54,6 +54,12 @@ bun run deploy:cli # roll out only the CLI to configured targets
 `bun run check` runs formatting, UI-literal, type, test, build, and build-output
 checks. Its test commands pass `--max-concurrency=1`.
 
+### End-to-end tests
+
+`bun run test:e2e` provisions the isolated local harness at `http://login.localhost:5190` and runs its suites. `bun run test:e2e:production` explicitly targets production and mutates test-owned data there. The runner defaults to `local`; only `local` and `production` are valid targets. It refuses known local/production URL mismatches.
+
+To direct live suites to an already-running server, set `AUTHWORKS_E2E_BASE_URL` when invoking the local runner, for example `AUTHWORKS_E2E_BASE_URL=http://127.0.0.1:5180 bun run test:e2e`. The runner still provisions the local harness and its credentials; the target server must accept those credentials. Use `-- --only <suite>` to select a suite.
+
 ## Deploying the CLI
 
 The `authworks` CLI can be installed per user or once per machine. Targets come

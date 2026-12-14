@@ -9,7 +9,7 @@ import { e2eWorkflowValueSet } from "../../e2e/workflows/shared/e2eWorkflowConte
 
 test("e2e step runs keep the entities and values the step body recorded", async () => {
   const directory = await e2eStepRunTemporaryDirCreate()
-  const path = e2eCheckpointPathGet(directory, "dev")
+  const path = e2eCheckpointPathGet(directory, "local")
   expect(e2eCheckpointWrite(path, e2eStepRunCheckpointCreate()).success).toBe(true)
   const runner = e2eStepRunCreate(path, e2eStepRunPassThrough, {})
   await runner.run("setup", async () => {
@@ -28,7 +28,7 @@ test("e2e step runs keep the entities and values the step body recorded", async 
 
 test("e2e step runs persist the step and its body writes before the injected failure", async () => {
   const directory = await e2eStepRunTemporaryDirCreate()
-  const path = e2eCheckpointPathGet(directory, "dev")
+  const path = e2eCheckpointPathGet(directory, "local")
   expect(e2eCheckpointWrite(path, e2eStepRunCheckpointCreate()).success).toBe(true)
   const runner = e2eStepRunCreate(path, e2eStepRunPassThrough, { AUTHWORKS_E2E_FAIL_AFTER_STEP: "setup" })
   await expect(
@@ -60,7 +60,7 @@ function e2eStepRunCheckpointCreate(): E2eCheckpoint {
     entities: [],
     runId: "202603040506-abcdef",
     startedAt: "2026-03-04T05:06:00.000Z",
-    target: "dev",
+    target: "local",
     values: {},
     version: 1,
   }
@@ -81,7 +81,7 @@ async function e2eStepRunPassThrough(_title: string, body: () => Promise<void>):
 
 test("e2e step runs namespace shared step names per workflow", async () => {
   const directory = await e2eStepRunTemporaryDirCreate()
-  const path = e2eCheckpointPathGet(directory, "dev")
+  const path = e2eCheckpointPathGet(directory, "local")
   expect(e2eCheckpointWrite(path, e2eStepRunCheckpointCreate()).success).toBe(true)
   let ownerRuns = 0
   const owner = e2eStepRunCreate(path, e2eStepRunPassThrough, {}, "adminOrgOwner")
@@ -107,7 +107,7 @@ test("e2e step runs namespace shared step names per workflow", async () => {
 
 test("e2e step runs inject the failure on the bare step name inside a namespace", async () => {
   const directory = await e2eStepRunTemporaryDirCreate()
-  const path = e2eCheckpointPathGet(directory, "dev")
+  const path = e2eCheckpointPathGet(directory, "local")
   expect(e2eCheckpointWrite(path, e2eStepRunCheckpointCreate()).success).toBe(true)
   const runner = e2eStepRunCreate(
     path,

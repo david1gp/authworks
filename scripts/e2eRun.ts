@@ -24,7 +24,7 @@ type E2eRunOptions = {
   readonly target: E2eTarget
 }
 
-const usage = "Usage: bun scripts/e2eRun.ts --target production|dev [--fresh] [--only <suite>] [--rebuild]"
+const usage = "Usage: bun scripts/e2eRun.ts [--target local|production] [--fresh] [--only <suite>] [--rebuild]"
 
 async function e2eRunScriptMain(): Promise<number> {
   const parsed = e2eRunOptionsParse(process.argv.slice(2))
@@ -119,7 +119,7 @@ async function e2eRunScriptMain(): Promise<number> {
   }
   process.stdout.write(`E2E run lock acquired for ${target} (pid ${lock.data.pid}).\n`)
   try {
-    if (target === "dev") {
+    if (target === "local") {
       const ensured = await e2eDevEnvironmentEnsure({ rebuild: rebuildUi, stateDir: stateDir.data })
       if (!ensured.success) {
         process.stderr.write(`${ensured.errorMessage}\n`)
@@ -153,7 +153,7 @@ async function e2eRunScriptMain(): Promise<number> {
           allPassed = false
           break
         }
-        if (target === "dev" && suite.kind === "live") {
+        if (target === "local" && suite.kind === "live") {
           const reensured = await e2eDevEnvironmentEnsure({ rebuild: rebuildUi, stateDir: stateDir.data })
           if (!reensured.success) {
             process.stderr.write(
@@ -229,7 +229,7 @@ async function e2eRunScriptMain(): Promise<number> {
     if (devStop !== undefined) {
       await devStop()
       process.stdout.write("Dev server stopped (started by this run; state kept).\n")
-    } else if (target === "dev") {
+    } else if (target === "local") {
       process.stdout.write("Dev server left running (it was already running before this run).\n")
     }
     e2eRunLockRelease(lockPath)
@@ -316,7 +316,7 @@ function e2eRunOptionsParse(argv: readonly string[]): {
   readonly errorMessage?: string
   readonly success: boolean
 } {
-  let target: string | undefined
+  let target: string | undefined = "local"
   let only: string | undefined
   let fresh = false
   let rebuildUi = false
@@ -336,8 +336,8 @@ function e2eRunOptionsParse(argv: readonly string[]): {
       return { errorMessage: `Unknown flag "${flag}".`, success: false }
     }
   }
-  if (target !== "production" && target !== "dev")
-    return { errorMessage: "A target is required: --target production|dev.", success: false }
+  if (target !== "production" && target !== "local")
+    return { errorMessage: "Invalid target: expected --target local|production.", success: false }
   if (only !== undefined && only.length === 0) return { errorMessage: "--only requires a suite name.", success: false }
   return { data: { fresh, only, rebuildUi, target }, success: true }
 }

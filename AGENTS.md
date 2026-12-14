@@ -6,6 +6,7 @@
 - Run `bun run check` before completing a change. It formats-checks, typechecks, tests, and builds all outputs.
 - Use Biome for formatting and linting. Follow the `code-style` skill for TypeScript.
 - Run tests with a maximum concurrency of 1.
+- `bun run test:e2e` uses the isolated local harness; `bun run test:e2e:production` explicitly targets production.
 - After a failure, run only the failing file/test name.
 
 ## Architecture and import boundaries
