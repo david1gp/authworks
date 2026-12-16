@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { serverApplicationCreate } from "../../src/compositions/serverApplicationCreate.js"
+import { mailDevelopmentConfigurationCreate } from "../../src/features/email/server/mailDevelopmentConfigurationCreate.js"
 
 test("the composed server serves UI assets and known browser routes", async () => {
   const directory = await mkdtemp(join(tmpdir(), "authworks-server-ui-"))
@@ -70,6 +71,7 @@ test("the composed server serves UI assets and known browser routes", async () =
       databasePath: join(directory, "production.sqlite"),
       production: true,
       uiDirectory,
+      ...mailDevelopmentConfigurationCreate("https://ui.example"),
     })
     expect(production.success).toBe(true)
     if (!production.success) return
