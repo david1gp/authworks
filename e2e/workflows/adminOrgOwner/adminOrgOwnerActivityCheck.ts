@@ -14,8 +14,14 @@ export async function adminOrgOwnerActivityCheck(setup: AdminOrgOwnerSetup): Pro
   await activity.click()
   await expect(page).toHaveURL(/\/orgs\/[^/]+\/activity(?:[?#].*)?$/)
   await expect(page.getByRole("heading", { name: /^(Activity|Recent activity)$/i }).first()).toBeVisible()
-  await expect(page.getByText(`Organization · ${setup.organizationName}`, { exact: true })).toBeVisible()
+  // The page header names its scope: an "Organization" eyebrow above the title and the organization name below.
+  const main = page.getByRole("main")
+  await expect(main.getByText("Organization", { exact: true }).first()).toBeVisible()
+  await expect(main.getByText(setup.organizationName, { exact: true })).toBeVisible()
   await expect(
-    page.getByRole("heading", { name: "Organization membership updated", exact: true }).first(),
+    page
+      .getByRole("table", { name: "Activity" })
+      .getByRole("cell", { name: "Organization membership updated" })
+      .first(),
   ).toBeVisible()
 }

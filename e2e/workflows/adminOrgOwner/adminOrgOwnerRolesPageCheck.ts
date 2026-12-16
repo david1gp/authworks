@@ -3,8 +3,8 @@ import { adminOrgOwnerSessionEnsure } from "./adminOrgOwnerSessionEnsure.js"
 import type { AdminOrgOwnerSetup } from "./adminOrgOwnerSetupCreate.js"
 
 /**
- * Checks the roles page: the member is counted on the Member card, the owner on the Owner
- * card, the project group lists both project roles, and the Member card links to the
+ * Checks the roles page: the member is counted on the Member row, the owner on the Owner
+ * row, the project group lists both project roles, and the Member row links to the
  * filtered users list.
  */
 export async function adminOrgOwnerRolesPageCheck(setup: AdminOrgOwnerSetup): Promise<void> {
@@ -13,14 +13,18 @@ export async function adminOrgOwnerRolesPageCheck(setup: AdminOrgOwnerSetup): Pr
   await page.goto("/admin/roles")
   await expect(page.getByRole("heading", { name: "Roles", exact: true })).toBeVisible()
 
-  await expect(page.getByRole("link", { name: /Organization owner · 1 member/ })).toBeVisible()
-  await expect(page.getByRole("link", { name: /Organization member · 1 member/ })).toBeVisible()
+  // Each organization role row links to the filtered users list and counts its members.
+  const organizationRoles = page.getByRole("table", { name: "Organization roles" })
+  const roleRow = (role: string) =>
+    organizationRoles.getByRole("row").filter({ has: page.getByRole("cell", { name: role, exact: true }) })
+  await expect(roleRow("Organization owner").getByRole("cell").last()).toHaveText("1")
+  await expect(roleRow("Organization member").getByRole("cell").last()).toHaveText("1")
 
   const projectGroup = page.getByRole("region", { name: setup.projectName })
   await expect(projectGroup.getByRole("cell", { name: setup.roleKeyA })).toBeVisible()
   await expect(projectGroup.getByRole("cell", { name: setup.roleKeyB })).toBeVisible()
 
-  await page.getByRole("link", { name: /Organization member · 1 member/ }).click()
+  await roleRow("Organization member").getByRole("link", { name: "Organization member", exact: true }).click()
   await page.waitForURL(/\/orgs\/[^/]+\/users\?role=member/, { timeout: 30_000 })
   await expect(page.getByText(setup.memberUserName).first()).toBeVisible()
 }

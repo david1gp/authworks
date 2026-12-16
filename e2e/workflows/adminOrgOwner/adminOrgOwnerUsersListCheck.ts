@@ -15,7 +15,11 @@ export async function adminOrgOwnerUsersListCheck(setup: AdminOrgOwnerSetup): Pr
   await expect(page.getByText(setup.memberUserName).first()).toBeVisible()
   await expect(page.getByText(setup.ownerUserName).first()).toBeVisible()
 
-  const rows = page.getByRole("list", { name: "People" }).getByRole("listitem")
+  // Data rows of the people table (the header row holds column headers, not cells).
+  const rows = page
+    .getByRole("table", { name: "People" })
+    .getByRole("row")
+    .filter({ has: page.getByRole("cell") })
   await expect(rows.first()).toContainText(setup.ownerUserName)
 
   const memberRow = rows.filter({ hasText: setup.memberUserName })

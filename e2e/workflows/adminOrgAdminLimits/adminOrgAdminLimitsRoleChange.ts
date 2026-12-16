@@ -33,7 +33,8 @@ export async function adminOrgAdminLimitsRoleChange(setup: AdminOrgAdminLimitsSe
 
   const adminCard = page.getByRole("radio", { name: "Admin" })
   await expect(adminCard).toBeVisible()
-  await adminCard.click()
+  // The radio is visually hidden inside its role card; pick the card like a user does.
+  await page.locator("label").filter({ has: adminCard }).click()
   await expect(page.getByText("The organization role was updated.")).toBeVisible()
   await expect(adminCard).toBeChecked()
 
@@ -42,7 +43,8 @@ export async function adminOrgAdminLimitsRoleChange(setup: AdminOrgAdminLimitsSe
   await expect(page.getByRole("radio", { name: "Admin" })).toBeChecked()
 
   const guestCard = page.getByRole("radio", { name: "Guest" })
-  await guestCard.click()
+  // The radio is visually hidden inside its role card; pick the card like a user does.
+  await page.locator("label").filter({ has: guestCard }).click()
   await expect(page.getByText("The organization role was updated.")).toBeVisible()
   await expect(guestCard).toBeChecked()
 
@@ -51,7 +53,8 @@ export async function adminOrgAdminLimitsRoleChange(setup: AdminOrgAdminLimitsSe
   await expect(page.getByRole("radio", { name: "Guest" })).toBeChecked()
 
   const memberCard = page.getByRole("radio", { name: "Member" })
-  await memberCard.click()
+  // The radio is visually hidden inside its role card; pick the card like a user does.
+  await page.locator("label").filter({ has: memberCard }).click()
   await expect(page.getByText("The organization role was updated.")).toBeVisible()
   await expect(memberCard).toBeChecked()
 

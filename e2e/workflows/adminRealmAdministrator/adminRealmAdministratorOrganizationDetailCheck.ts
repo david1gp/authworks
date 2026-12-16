@@ -41,7 +41,9 @@ export async function adminRealmAdministratorOrganizationDetailCheck(
   await page.goto(`/orgs/${encodeURIComponent(organizationSlugSuggest(name))}`)
   await expect(page.getByRole("heading", { name, exact: true })).toBeVisible({ timeout: 30_000 })
   await expect(page.getByLabel("Organization name")).toHaveValue(name)
-  await expect(page.getByRole("link", { name: "Members and roles" })).toBeVisible()
+  // Memberships live on the "Members and roles" tab of the organization detail.
+  await page.getByRole("link", { name: "Members and roles" }).click()
+  await expect(page).toHaveURL(/[?&]tab=members/)
   await expect(page.getByText("This organization has no members yet.")).toBeVisible()
   await expect(page.getByRole("heading", { name: "Access unavailable" })).toBeHidden()
 }

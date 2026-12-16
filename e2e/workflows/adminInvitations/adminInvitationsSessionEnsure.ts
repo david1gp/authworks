@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test"
-import { expect } from "../../harness/e2eExpect.js"
 import { organizationSlugSuggest } from "../../../src/features/organizations/domain/organizationSlugSuggest.js"
+import { expect } from "../../harness/e2eExpect.js"
 import type { AdminInvitationsSetup } from "./adminInvitationsSetupCreate.js"
 import { adminInvitationsSignIn } from "./adminInvitationsSignIn.js"
 

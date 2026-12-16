@@ -41,7 +41,11 @@ export async function adminRealmAdministratorScopeCheck(setup: AdminRealmAdminis
   // full org name) out of the match; reload once the URL carries `q`, then assert.
   const candidateTail = "realm-administrator-member"
   const candidateRow = () =>
-    page.getByRole("list", { name: "People" }).getByRole("listitem").filter({ hasText: candidateTail })
+    page
+      .getByRole("table", { name: "People" })
+      .getByRole("row")
+      .filter({ has: page.getByRole("cell") })
+      .filter({ hasText: candidateTail })
   const search = page.getByRole("searchbox", { name: "Search" })
   await search.fill(candidateTail)
   await expect(page).toHaveURL(/[?&]q=/, { timeout: 30_000 })
