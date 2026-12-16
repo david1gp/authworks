@@ -83,6 +83,7 @@ export function OrganizationAdminScreenView(props: { readonly state: Organizatio
             onProviderCreateSubmit={state.providerCreateSubmit}
             onProviderCreateTypeInput={state.providerCreateTypeSet}
             onProviderDisable={state.page.providerDisable}
+            onProviderEditBegin={state.providerEditBegin}
             onProviderEditInput={state.providerEditInput}
             onProviderEditReset={state.providerEditReset}
             onProviderEditSubmit={state.providerEditSubmit}

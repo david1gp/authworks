@@ -3,7 +3,7 @@ import { mdiArrowUp } from "@adaptive-ds/mdi/mdiArrowUp.js"
 import { mdiChevronDown } from "@adaptive-ds/mdi/mdiChevronDown.js"
 import { For, Show } from "solid-js"
 import { Icon } from "#ui/static/icon/Icon.jsx"
-import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
+import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
 import { AuthenticatedSettingsList } from "../../../ui/authenticated/AuthenticatedSettingsList.js"
@@ -182,39 +182,31 @@ export function OrganizationAdminSecurityPolicyView(props: {
             {inheritanceControl("preferredFactorOrder")}
             <ol
               aria-label={messageTranslate("admin.organizations.policy.preferredOrder")}
-              class="flex flex-wrap gap-1.5"
+              class="grid w-full max-w-sm gap-1.5"
             >
               <For each={props.order}>
                 {(factor, index) => (
-                  <li class="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-control border border-line-subtle px-2 py-1.5">
-                    <span class="min-w-0 truncate text-xs font-medium tabular-nums">
+                  <li class="flex min-w-0 items-center justify-between gap-2 rounded-control border border-line-subtle py-1 ps-3 pe-1.5">
+                    <span class="min-w-0 truncate text-sm font-medium tabular-nums">
                       {index() + 1}. {messageTranslate(factorLabelKeys[factor])}
                     </span>
-                    <div class="flex items-center gap-1.5">
-                      <AuthenticatedButton
-                        aria-label={messageTranslate("admin.organizations.policy.moveUp", {
-                          factor: messageTranslate(factorLabelKeys[factor]),
-                        })}
+                    <div class="flex shrink-0 items-center gap-0.5">
+                      <AuthenticatedIconButton
                         disabled={props.fieldInherited("preferredFactorOrder") || index() === 0}
                         icon={mdiArrowUp}
-                        onClick={() => props.onPreferredFactorMove(factor, -1)}
-                        type="button"
-                        variant="outline"
-                      >
-                        {messageTranslate("admin.organizations.policy.up")}
-                      </AuthenticatedButton>
-                      <AuthenticatedButton
-                        aria-label={messageTranslate("admin.organizations.policy.moveDown", {
+                        label={messageTranslate("admin.organizations.policy.moveUp", {
                           factor: messageTranslate(factorLabelKeys[factor]),
                         })}
+                        onClick={() => props.onPreferredFactorMove(factor, -1)}
+                      />
+                      <AuthenticatedIconButton
                         disabled={props.fieldInherited("preferredFactorOrder") || index() === props.order.length - 1}
                         icon={mdiArrowDown}
+                        label={messageTranslate("admin.organizations.policy.moveDown", {
+                          factor: messageTranslate(factorLabelKeys[factor]),
+                        })}
                         onClick={() => props.onPreferredFactorMove(factor, 1)}
-                        type="button"
-                        variant="outline"
-                      >
-                        {messageTranslate("admin.organizations.policy.down")}
-                      </AuthenticatedButton>
+                      />
                     </div>
                   </li>
                 )}
