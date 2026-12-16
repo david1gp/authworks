@@ -37,7 +37,7 @@ export function OrganizationAdminPasswordPolicyView(props: {
       title={messageTranslate("admin.organizations.passwordPolicy.title")}
     >
       <form class="grid gap-3 px-4 py-3" onSubmit={props.onSubmit}>
-        <div class="grid gap-3 sm:grid-cols-3">
+        <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-3">
           <div class="grid min-w-0 gap-1.5">
             <Label class="text-sm font-medium" for="password-policy-minimum-length">
               {messageTranslate("admin.organizations.passwordPolicy.minimumLength")}

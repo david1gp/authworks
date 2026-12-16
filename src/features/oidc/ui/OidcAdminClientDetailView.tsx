@@ -9,6 +9,7 @@ import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButt
 import { AuthenticatedCopyableId } from "../../../ui/authenticated/AuthenticatedCopyableId.js"
 import { AuthenticatedCopyReveal } from "../../../ui/authenticated/AuthenticatedCopyReveal.js"
 import { AuthenticatedFieldList } from "../../../ui/authenticated/AuthenticatedFieldList.js"
+import { AuthenticatedFormFooter } from "../../../ui/authenticated/AuthenticatedFormFooter.js"
 import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { AuthenticatedRelativeTime } from "../../../ui/authenticated/AuthenticatedRelativeTime.js"
@@ -180,7 +181,7 @@ export function OidcAdminClientDetailView(props: {
               />
 
               <Show when={tab() === "settings"}>
-                <form class="grid min-w-0 gap-3 [&_label.text-sm]:text-sm" onSubmit={state.settingsSubmit}>
+                <form class="grid min-w-0 gap-3" onSubmit={state.settingsSubmit}>
                   <h2 class="sr-only">{messageTranslate("admin.oidc.clients.settingsTitle")}</h2>
                   <OidcAdminClientFormFields
                     accessTokenLifetimeSeconds={state.accessTokenLifetimeSeconds}
@@ -217,11 +218,11 @@ export function OidcAdminClientDetailView(props: {
                   <Show when={state.formError()}>
                     {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
                   </Show>
-                  <div class="sticky bottom-0 z-10 flex flex-wrap justify-end gap-2 border-t border-border-subtle bg-background py-2">
+                  <AuthenticatedFormFooter>
                     <AuthenticatedButton disabled={busy()} icon={mdiContentSave} type="submit" variant="filledBlue">
                       {messageTranslate("common.save")}
                     </AuthenticatedButton>
-                  </div>
+                  </AuthenticatedFormFooter>
                 </form>
               </Show>
 

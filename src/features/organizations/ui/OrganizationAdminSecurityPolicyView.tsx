@@ -140,6 +140,7 @@ export function OrganizationAdminSecurityPolicyView(props: {
         </AuthenticatedSettingsRow>
 
         <AuthenticatedSettingsRow
+          description={messageTranslate("admin.organizations.policy.allowedFactorsDescription")}
           label={messageTranslate("admin.organizations.policy.allowedFactors")}
           badge={
             props.fieldInherited("allowedFactors") ? (
@@ -148,9 +149,6 @@ export function OrganizationAdminSecurityPolicyView(props: {
           }
         >
           <div class="flex flex-wrap items-center gap-3">
-            <p class="mt-1 text-xs text-muted-foreground">
-              {messageTranslate("admin.organizations.policy.allowedFactorsDescription")}
-            </p>
             {inheritanceControl("allowedFactors")}
             <div class="flex flex-wrap gap-1.5">
               <For each={factors}>
@@ -172,6 +170,7 @@ export function OrganizationAdminSecurityPolicyView(props: {
         </AuthenticatedSettingsRow>
 
         <AuthenticatedSettingsRow
+          description={messageTranslate("admin.organizations.policy.preferredOrderDescription")}
           label={messageTranslate("admin.organizations.policy.preferredOrder")}
           badge={
             props.fieldInherited("preferredFactorOrder") ? (
@@ -180,9 +179,6 @@ export function OrganizationAdminSecurityPolicyView(props: {
           }
         >
           <div class="flex flex-wrap items-center gap-3">
-            <p class="mt-1 text-xs text-muted-foreground">
-              {messageTranslate("admin.organizations.policy.preferredOrderDescription")}
-            </p>
             {inheritanceControl("preferredFactorOrder")}
             <ol
               aria-label={messageTranslate("admin.organizations.policy.preferredOrder")}

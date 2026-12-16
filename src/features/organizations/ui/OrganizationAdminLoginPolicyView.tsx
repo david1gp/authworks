@@ -13,6 +13,7 @@ import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { AuthenticatedPageHeader } from "../../../ui/authenticated/AuthenticatedPageHeader.js"
 import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
+import { AuthenticatedSettingsGrid } from "../../../ui/authenticated/AuthenticatedSettingsGrid.js"
 import { AuthenticatedSettingsList } from "../../../ui/authenticated/AuthenticatedSettingsList.js"
 import { AuthenticatedSettingsRow } from "../../../ui/authenticated/AuthenticatedSettingsRow.js"
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
@@ -187,7 +188,7 @@ export function OrganizationAdminLoginPolicyView(props: {
         reloading={props.reloading}
         status={props.status}
       >
-        <div class="grid min-w-0 gap-3 [&>*]:min-w-0 [&_label]:text-sm">
+        <AuthenticatedSettingsGrid class="items-start [&_label]:text-sm">
           <AuthenticatedSection
             description={messageTranslate("admin.organizations.policy.description")}
             title={messageTranslate("admin.organizations.policy.title")}
@@ -195,7 +196,7 @@ export function OrganizationAdminLoginPolicyView(props: {
             <form class="grid gap-3 px-4 py-3" onSubmit={props.onPolicySubmit}>
               <AuthenticatedSettingsList>
                 <AuthenticatedSettingsRow label={messageTranslate("admin.redesign.signInMethods")}>
-                  <div class="grid grid-cols-1 items-start gap-x-3 gap-y-1 sm:grid-cols-2 xl:grid-cols-3">
+                  <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] items-start gap-x-3 gap-y-1">
                     <For each={policyFields}>
                       {(field) => (
                         <label
@@ -224,7 +225,7 @@ export function OrganizationAdminLoginPolicyView(props: {
                   label={messageTranslate("admin.redesign.lifetimes")}
                   description={messageTranslate("admin.organizations.policy.lifetimeUnsetHint")}
                 >
-                  <div class="grid min-w-0 gap-x-3 gap-y-2 sm:grid-cols-2">
+                  <div class="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,12rem),1fr))] gap-x-3 gap-y-2">
                     <div class="grid min-w-0 content-start gap-1">
                       <Label class="whitespace-normal text-sm font-medium" for="policy-session-lifetime">
                         {messageTranslate("admin.organizations.policy.sessionLifetime")}{" "}
@@ -407,6 +408,7 @@ export function OrganizationAdminLoginPolicyView(props: {
                 {messageTranslate("admin.organizations.providers.create")}
               </AuthenticatedButton>
             }
+            class="col-span-full"
             description={messageTranslate("admin.organizations.providers.description")}
             title={messageTranslate("admin.organizations.providers.title")}
           >
@@ -780,7 +782,7 @@ export function OrganizationAdminLoginPolicyView(props: {
               </form>
             </details>
           </AuthenticatedSection>
-        </div>
+        </AuthenticatedSettingsGrid>
       </OrganizationAdminState>
     </div>
   )

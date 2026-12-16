@@ -5,6 +5,7 @@ import { Icon } from "#ui/static/icon/Icon.jsx"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
 import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
+import { AuthenticatedSettingsGrid } from "../../../ui/authenticated/AuthenticatedSettingsGrid.js"
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
 import { authenticatedControlClasses } from "../../../ui/authenticated/authenticatedControlClasses.js"
 import type { MessageKey } from "../../../ui/i18n/model/messageKeySchema.js"
@@ -73,7 +74,7 @@ export function OrganizationConfigurationSignInSection(props: {
       status={props.page.status()}
     >
       <OrganizationAdminNotice notice={props.page.notice()} />
-      <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
+      <AuthenticatedSettingsGrid class="items-start">
         <AuthenticatedSection
           description={messageTranslate("admin.configuration.loginDescription")}
           padded
@@ -87,7 +88,7 @@ export function OrganizationConfigurationSignInSection(props: {
               void props.screen.policySubmit(event)
             }}
           >
-            <div class="-mx-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-x-3 gap-y-0.5">
+            <div class="-mx-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-x-3 gap-y-0.5">
               <For each={policyFields}>
                 {(field) => (
                   <label class={optionClass} for={`configuration-policy-${field.key}`}>
@@ -165,7 +166,7 @@ export function OrganizationConfigurationSignInSection(props: {
                 <p class="m-0 text-xs text-muted-foreground">
                   {messageTranslate("admin.organizations.policy.providerAllowlistDescription")}
                 </p>
-                <div class="-mx-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-x-3 gap-y-0.5">
+                <div class="-mx-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-x-3 gap-y-0.5">
                   <For each={props.page.providers()}>
                     {(provider) => (
                       <label
@@ -266,7 +267,7 @@ export function OrganizationConfigurationSignInSection(props: {
           scope={props.screen.policyScope()}
           validationMessage={props.screen.policyValidationMessage()}
         />
-      </div>
+      </AuthenticatedSettingsGrid>
     </OrganizationAdminState>
   )
 }

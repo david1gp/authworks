@@ -13,7 +13,7 @@ export function OrganizationConfigurationField(props: {
 }) {
   return (
     <div class={classMerge("grid min-w-0 content-start gap-1", props.class)}>
-      <Label class="text-sm font-medium" for={props.for}>
+      <Label class="whitespace-normal text-sm font-medium" for={props.for}>
         {props.label}
       </Label>
       {props.children}
