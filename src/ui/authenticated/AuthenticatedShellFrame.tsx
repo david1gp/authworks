@@ -26,10 +26,7 @@ export function AuthenticatedShellFrame(props: {
 }) {
   const shell = props.shell
   return (
-    <div
-      class="authenticated-canvas flex min-h-dvh bg-background text-foreground"
-      onKeyDown={shell.drawer.keyDown}
-    >
+    <div class="authenticated-canvas flex min-h-dvh bg-background text-foreground" onKeyDown={shell.drawer.keyDown}>
       <a
         class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-background focus:p-2"
         href={`#${authenticatedShellMainId}`}

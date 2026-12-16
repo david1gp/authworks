@@ -70,10 +70,7 @@ export function AccountPanel(props: {
                 <span class="inline-flex shrink-0" title={status()}>
                   <Icon
                     aria-hidden="true"
-                    class={classMerge(
-                      "size-4",
-                      props.statusTone === "success" ? "text-success" : "text-warning",
-                    )}
+                    class={classMerge("size-4", props.statusTone === "success" ? "text-success" : "text-warning")}
                     path={props.statusTone === "success" ? mdiCheckCircleOutline : mdiAlertCircleOutline}
                   />
                   <span class="sr-only">{status()}</span>

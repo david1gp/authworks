@@ -43,7 +43,11 @@ function DirectoryPeopleRow(props: {
           <Show when={user().state !== "active"}>
             <AuthenticatedStatus
               label={messageTranslate(`admin.users.lifecycle.${user().state}`)}
-              tone={directoryAdminUserStatusTone(user().state) === "neutral" ? "neutral" : directoryAdminUserStatusTone(user().state)}
+              tone={
+                directoryAdminUserStatusTone(user().state) === "neutral"
+                  ? "neutral"
+                  : directoryAdminUserStatusTone(user().state)
+              }
             />
           </Show>
         </span>
@@ -78,7 +82,9 @@ function DirectoryPeopleRow(props: {
           value={user().phoneNumber}
         />
       </TableCell>
-      <TableCell class={`${authenticatedTableClasses.cell} hidden whitespace-nowrap text-muted-foreground lg:table-cell`}>
+      <TableCell
+        class={`${authenticatedTableClasses.cell} hidden whitespace-nowrap text-muted-foreground lg:table-cell`}
+      >
         {props.entry.team?.name ?? messageTranslate("admin.users.directoryTeamUnassigned")}
       </TableCell>
       <TableCell class={authenticatedTableClasses.cell}>
@@ -102,13 +108,17 @@ function DirectoryPeopleRow(props: {
           </span>
         </Show>
       </TableCell>
-      <TableCell class={`${authenticatedTableClasses.cell} hidden whitespace-nowrap text-muted-foreground md:table-cell`}>
+      <TableCell
+        class={`${authenticatedTableClasses.cell} hidden whitespace-nowrap text-muted-foreground md:table-cell`}
+      >
         <AuthenticatedRelativeTime
           fallback={<span>{messageTranslate("admin.users.directoryNever")}</span>}
           value={user().lastSignInAt}
         />
       </TableCell>
-      <TableCell class={`${authenticatedTableClasses.cell} hidden whitespace-nowrap text-muted-foreground xl:table-cell`}>
+      <TableCell
+        class={`${authenticatedTableClasses.cell} hidden whitespace-nowrap text-muted-foreground xl:table-cell`}
+      >
         <AuthenticatedRelativeTime value={user().createdAt} />
       </TableCell>
       <TableCell class={authenticatedTableClasses.action}>
@@ -146,7 +156,9 @@ export function DirectoryPeopleTable(props: {
               sort={props.sort}
               sortKey="userName"
             />
-            <TableHead class={authenticatedTableClasses.head}>{messageTranslate("admin.userProfile.username")}</TableHead>
+            <TableHead class={authenticatedTableClasses.head}>
+              {messageTranslate("admin.userProfile.username")}
+            </TableHead>
             <TableHead class={authenticatedTableClasses.head}>{messageTranslate("admin.users.email")}</TableHead>
             <TableHead class={`${authenticatedTableClasses.head} hidden 2xl:table-cell`}>
               {messageTranslate("admin.userProfile.phone")}
@@ -154,7 +166,9 @@ export function DirectoryPeopleTable(props: {
             <TableHead class={`${authenticatedTableClasses.head} hidden lg:table-cell`}>
               {messageTranslate("admin.users.directoryTeamColumn")}
             </TableHead>
-            <TableHead class={authenticatedTableClasses.head}>{messageTranslate("admin.users.directoryRole")}</TableHead>
+            <TableHead class={authenticatedTableClasses.head}>
+              {messageTranslate("admin.users.directoryRole")}
+            </TableHead>
             <DirectorySortHeader
               label={messageTranslate("admin.users.directoryLastSignIn")}
               onSortChange={props.onSortChange}

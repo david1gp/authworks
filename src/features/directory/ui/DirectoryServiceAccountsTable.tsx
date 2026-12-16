@@ -43,7 +43,9 @@ function DirectoryServiceAccountRow(props: { readonly account: MachineUser; read
           tone={machineUserStatusTone(props.account.status)}
         />
       </TableCell>
-      <TableCell class={`${authenticatedTableClasses.cell} hidden whitespace-nowrap text-muted-foreground md:table-cell`}>
+      <TableCell
+        class={`${authenticatedTableClasses.cell} hidden whitespace-nowrap text-muted-foreground md:table-cell`}
+      >
         <AuthenticatedRelativeTime value={props.account.createdAt} />
       </TableCell>
       <TableCell class={authenticatedTableClasses.action}>

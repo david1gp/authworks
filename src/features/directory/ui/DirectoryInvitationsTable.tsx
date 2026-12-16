@@ -23,7 +23,10 @@ export function DirectoryInvitationsTable(props: {
 }) {
   return (
     <div class={authenticatedTableClasses.frame}>
-      <Table aria-label={messageTranslate("admin.organizations.invitations.title")} class={authenticatedTableClasses.table}>
+      <Table
+        aria-label={messageTranslate("admin.organizations.invitations.title")}
+        class={authenticatedTableClasses.table}
+      >
         <caption class="sr-only">{messageTranslate("admin.organizations.invitations.title")}</caption>
         <TableHeader class={authenticatedTableClasses.header}>
           <TableRow class="border-b">
@@ -39,7 +42,9 @@ export function DirectoryInvitationsTable(props: {
             <TableHead class={`${authenticatedTableClasses.head} hidden lg:table-cell`}>
               {messageTranslate("admin.organizations.invitations.invitedBy")}
             </TableHead>
-            <TableHead class={authenticatedTableClasses.head}>{messageTranslate("admin.organizations.status")}</TableHead>
+            <TableHead class={authenticatedTableClasses.head}>
+              {messageTranslate("admin.organizations.status")}
+            </TableHead>
             <TableHead class={`${authenticatedTableClasses.head} hidden xl:table-cell`}>
               {messageTranslate("admin.users.directoryUserInvited")}
             </TableHead>

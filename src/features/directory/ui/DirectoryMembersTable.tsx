@@ -47,7 +47,12 @@ export function DirectoryMembersTable(props: {
               <TableRow class={`${authenticatedTableClasses.row} group/row border-b`}>
                 <TableCell class={authenticatedTableClasses.cell}>
                   <span class="flex min-w-0 items-center gap-2">
-                    <AuthenticatedAvatar class="size-6" name={memberName(entry)} size="sm" src={entry.user.pictureUrl} />
+                    <AuthenticatedAvatar
+                      class="size-6"
+                      name={memberName(entry)}
+                      size="sm"
+                      src={entry.user.pictureUrl}
+                    />
                     <a
                       class="min-w-0 truncate font-medium hover:underline"
                       href={`${props.basePath}/users/${entry.user.id}`}

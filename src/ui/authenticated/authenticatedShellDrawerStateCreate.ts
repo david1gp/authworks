@@ -34,7 +34,10 @@ export function authenticatedShellDrawerStateCreate() {
     dismiss,
     keyDown: (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented || !open.get()) return
-      if (event.target instanceof Element && event.target.closest(`[role=dialog]:not([${authenticatedShellDrawerAttribute}])`))
+      if (
+        event.target instanceof Element &&
+        event.target.closest(`[role=dialog]:not([${authenticatedShellDrawerAttribute}])`)
+      )
         return
       event.preventDefault()
       dismiss()

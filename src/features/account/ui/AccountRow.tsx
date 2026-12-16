@@ -34,9 +34,7 @@ export function AccountRow(props: {
         </Show>
         {props.children}
       </div>
-      <Show when={props.actions}>
-        {(actions) => <div class="flex shrink-0 items-center gap-0.5">{actions()}</div>}
-      </Show>
+      <Show when={props.actions}>{(actions) => <div class="flex shrink-0 items-center gap-0.5">{actions()}</div>}</Show>
     </li>
   )
 }

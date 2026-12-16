@@ -62,4 +62,4 @@ Redesign the whole authworks web UI (admin console, account, invitations, hosted
 
 ## Status / context
 
-- Recovery in progress: restored a partial 192-file stash snapshot and replayed some logged writes; later shell mutations, mismatches and validation remain incomplete.
+- Recovery remains incomplete: thread activity and shell heredocs were extracted; later shell mutations and nine failed patches need reconciliation, and typecheck, formatting, and unit tests currently fail.

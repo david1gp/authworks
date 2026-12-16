@@ -3,7 +3,11 @@ import { For, Show } from "solid-js"
 export type DemoLink = { readonly detail?: string; readonly href: string; readonly label: string }
 
 /** A small section label over an auto-fill grid of compact link cards. */
-export function DemoLinkSection(props: { readonly id: string; readonly links: readonly DemoLink[]; readonly title: string }) {
+export function DemoLinkSection(props: {
+  readonly id: string
+  readonly links: readonly DemoLink[]
+  readonly title: string
+}) {
   return (
     <section aria-labelledby={props.id} class="min-w-0">
       <h2 class="mb-2 text-xs font-semibold tracking-wide text-muted-foreground" id={props.id}>

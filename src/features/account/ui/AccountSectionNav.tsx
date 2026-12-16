@@ -16,14 +16,8 @@ export function AccountSectionNav() {
   // The router handles hash links without a `hashchange` event, so follow its location instead.
   const nav = accountSectionNavStateCreate(() => location.hash)
   return (
-    <div
-      class="authenticated-page-bleed z-[9] border-b bg-background sm:sticky sm:top-11"
-      data-account-section-nav
-    >
-      <nav
-        aria-label={messageTranslate("account.nav.label")}
-        class="flex gap-1 overflow-x-auto [scrollbar-width:none]"
-      >
+    <div class="authenticated-page-bleed z-[9] border-b bg-background sm:sticky sm:top-11" data-account-section-nav>
+      <nav aria-label={messageTranslate("account.nav.label")} class="flex gap-1 overflow-x-auto [scrollbar-width:none]">
         <For each={nav.items()}>
           {(item) => (
             <a

@@ -91,10 +91,7 @@ export function DirectoryUserProfileAccessTab(props: { readonly state: Directory
             when={uuidPattern.test(assignment.projectName)}
             fallback={<span class="truncate font-medium">{assignment.projectName}</span>}
           >
-            <DirectoryHoverCopyId
-              label={messageTranslate("admin.redesign.projectId")}
-              value={assignment.projectName}
-            />
+            <DirectoryHoverCopyId label={messageTranslate("admin.redesign.projectId")} value={assignment.projectName} />
           </Show>
         </span>
       ),
@@ -174,7 +171,9 @@ export function DirectoryUserProfileAccessTab(props: { readonly state: Directory
   const invitedByField = () => (
     <Show
       when={invitedBy() ?? undefined}
-      fallback={<span class="font-normal text-muted-foreground">{messageTranslate("admin.userProfile.invitedByUnknown")}</span>}
+      fallback={
+        <span class="font-normal text-muted-foreground">{messageTranslate("admin.userProfile.invitedByUnknown")}</span>
+      }
     >
       {(inviter) => (
         <span class="font-normal">

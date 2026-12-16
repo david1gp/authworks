@@ -48,9 +48,7 @@ type PolicyKey = keyof Omit<
 >
 
 type PolicyMfaLifetimeKey =
-  | "mfaInitSkipLifetimeSeconds"
-  | "secondFactorCheckLifetimeSeconds"
-  | "multiFactorCheckLifetimeSeconds"
+  "mfaInitSkipLifetimeSeconds" | "secondFactorCheckLifetimeSeconds" | "multiFactorCheckLifetimeSeconds"
 
 const policyFields: readonly { key: PolicyKey; labelKey: MessageKey }[] = [
   { key: "allowPassword", labelKey: "admin.organizations.policy.password" },
