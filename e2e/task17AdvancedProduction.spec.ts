@@ -232,10 +232,9 @@ test("task 17 composed production account increment consumes captured links and 
     const accountPassword = "E2E Account Password 456!"
     await page.goto("/account#security")
     await page.reload()
-    // The password form lives inside a collapsed card; expand it before opening the dialog.
-    await page.locator("#security-password summary").click()
-    const securitySection = page.locator("#security-password")
-    await securitySection.getByRole("button", { name: "Change password", exact: true }).first().click()
+    // The password tile's action opens the change-password dialog.
+    const securitySection = page.locator("#security").getByRole("region", { name: "Password", exact: true })
+    await securitySection.getByRole("button", { name: "Change password", exact: true }).click()
     const passwordDialog = page.getByRole("dialog", { name: "Change password" })
     await passwordDialog.getByLabel("Current password", { exact: true }).fill(recoveryPassword)
     await passwordDialog.getByLabel("New password", { exact: true }).fill(accountPassword)
@@ -254,8 +253,8 @@ test("task 17 composed production account increment consumes captured links and 
 
     await page.goto("/account#access")
     await page.reload()
-    // The organization list lives inside a collapsed card; expand it first.
-    await page.locator("#access").getByText("Organizations", { exact: true }).click()
+    // The organization list lives inside the collapsed Organizations tile; expand it first.
+    await page.locator("#access").getByRole("button", { name: "Manage: Organizations", exact: true }).click()
     // With two memberships the picker renders as a tablist (selection is view-only).
     const organizationsTablist = page.getByRole("tablist", { name: "Organization to view", exact: true })
     await expect(organizationsTablist).toBeVisible()
@@ -267,29 +266,31 @@ test("task 17 composed production account increment consumes captured links and 
     // Viewing an organization never changes the session context: the active-org badge is absent.
     await expect(secondaryOrganizationPanel.getByText("Active organization", { exact: true })).toHaveCount(0)
     await page.reload()
-    await page.locator("#access").getByText("Organizations", { exact: true }).click()
+    await page.locator("#access").getByRole("button", { name: "Manage: Organizations", exact: true }).click()
     // The default view shows the viewed membership's org details.
     await expect(page.getByRole("tabpanel")).toBeVisible()
 
     await page.goto("/account#devices-applications")
     await page.reload()
-    // Sessions live inside a collapsed card; each row opens a detail dialog with direct revoke.
-    await page.locator("#devices-applications").getByText("Sessions and devices", { exact: true }).click()
-    const sessionTrigger = page
+    // Sessions live inside the collapsed "Sessions and devices" tile; other sessions carry an inline revoke.
+    await page
       .locator("#devices-applications")
-      .getByRole("button", { name: /Last used/ })
-      .filter({ hasNotText: "Current session" })
-      .first()
-    await expect(sessionTrigger).toBeVisible()
-    await sessionTrigger.click()
-    const revokeDialog = page.getByRole("dialog")
-    await expect(revokeDialog.getByRole("button", { name: "Revoke session", exact: true })).toBeVisible()
-    await revokeDialog.getByRole("button", { name: "Revoke session", exact: true }).click()
+      .getByRole("button", { name: "Manage: Sessions and devices", exact: true })
+      .click()
+    const sessionRows = page.getByRole("list", { name: "Sessions and devices" }).getByRole("listitem")
+    const otherSession = sessionRows.filter({ hasNotText: "Current session" }).filter({ hasText: "Last used" })
+    await expect(otherSession.first()).toBeVisible()
+    const otherSessionCount = await otherSession.count()
+    // The current session can never be revoked from its own row.
+    await expect(
+      sessionRows.filter({ hasText: "Current session" }).getByRole("button", { name: "Revoke session" }),
+    ).toHaveCount(0)
+    await otherSession.first().getByRole("button", { name: "Revoke session", exact: true }).click()
     // Revoking asks for a shared confirmation before the request is sent.
     const revokeConfirmation = page.getByRole("alertdialog")
     await expect(revokeConfirmation).toBeVisible()
-    await revokeConfirmation.getByRole("button", { name: "Continue", exact: true }).click()
-    await expect(sessionTrigger).toHaveCount(0)
+    await revokeConfirmation.getByRole("button", { name: "Revoke session", exact: true }).click()
+    await expect(otherSession).toHaveCount(otherSessionCount - 1)
 
     // The users surface is member-open (scoped server-side), so the removed /admin prefix
     // redirects members to their default organization's users page instead of denying them.

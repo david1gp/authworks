@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn } from "node:child_process"
 import { createHmac } from "node:crypto"
-import { type BrowserContext, expect, type Page } from "@playwright/test"
+import { type BrowserContext, expect, type Locator, type Page } from "@playwright/test"
 import { e2eBrowserConsoleTest as test } from "./harness/e2eBrowserConsoleTest.js"
 
 type E2eServerMetadata = {
@@ -62,37 +62,31 @@ test("task 17 composed production ceremonies complete passkeys and TOTP without 
     await expect(page).toHaveURL(/\/account$/)
 
     await page.goto(`${browserOrigin}/account#security`)
-    // The authenticator and passkey lists live inside collapsed cards; expand them first.
-    await page.locator("#security-factors summary").click()
-    const securitySection = page.locator("#security-factors")
-    // With one enrolled authenticator the remove trigger opens a rename dialog holding the remove button.
-    // The dialog content portals outside the section, so scope it to the page.
-    await expect(securitySection.getByRole("button", { name: /Authenticator app/ })).toBeVisible()
-    await securitySection.getByRole("button", { name: /Authenticator app/ }).click()
-    const totpRenameDialog = page.getByRole("dialog", { name: "Authenticator app" })
-    const totpRemoveButton = totpRenameDialog.getByRole("button", { name: "Remove authenticator", exact: true })
-    await expect(totpRemoveButton).toBeVisible()
+    // The authenticator and passkey lists live inside collapsed tiles; expand them first.
+    const securitySection = page.locator("#security").getByRole("region", { name: "Authenticator", exact: true })
+    const authenticators = securitySection.getByRole("list", { name: "Authenticators", exact: true })
+    const authenticatorApp = authenticators.getByRole("listitem").filter({ hasText: "Authenticator app" })
+    await accountPanelOpen(securitySection, "Manage: Authenticator")
+    // Each enrolled authenticator row carries its own remove action.
+    await expect(authenticatorApp).toBeVisible()
     const totpRemovePromise = page.waitForResponse(
       (response) => response.request().method() === "DELETE" && new URL(response.url()).pathname.endsWith("/mfa/totp"),
     )
-    await totpRemoveButton.evaluate((element) => (element as HTMLElement).click())
+    await authenticatorApp.getByRole("button", { name: "Remove authenticator", exact: true }).click()
     // Removal asks for the shared confirmation before the request is sent.
     const totpRemoveConfirmation = page.getByRole("alertdialog")
     await expect(totpRemoveConfirmation).toBeVisible()
-    await totpRemoveConfirmation.getByRole("button", { name: "Continue", exact: true }).click()
+    await totpRemoveConfirmation.getByRole("button", { name: "Remove authenticator", exact: true }).click()
     expect((await totpRemovePromise).status()).toBe(200)
     await expect(totpRemoveConfirmation).toHaveCount(0)
-    // Dismiss any stuck dialog overlay before touching the card again.
-    await page.keyboard.press("Escape")
-    // Reload to clear any wedged dialog/focus state before starting enrollment.
     await page.reload()
-    await page.locator("#security-factors summary").click()
+    await accountPanelOpen(securitySection, "Manage: Authenticator")
+    await expect(authenticatorApp).toHaveCount(0)
     await expect(securitySection.getByRole("button", { name: "Add authenticator", exact: true })).toBeVisible()
 
     const enrollmentResponsePromise = page.waitForResponse((response) =>
       new URL(response.url()).pathname.endsWith("/mfa/totp/enroll"),
     )
-    // The add trigger opens the enroll dialog the same shifting way as the rename dialog.
     await securitySection.getByRole("button", { name: "Add authenticator", exact: true }).click()
     const enrollmentResponse = await enrollmentResponsePromise
     const enrollmentBody = (await enrollmentResponse.json()) as { readonly secret: string }
@@ -114,13 +108,13 @@ test("task 17 composed production ceremonies complete passkeys and TOTP without 
     expect(enrollmentConfirm.status()).toBe(200)
     // The setup dialog closes itself on success; wait for it to disappear.
     await expect(page.getByRole("dialog", { name: "Finish authenticator setup" })).toHaveCount(0)
-    // The confirm reload remounts the collapsed card; expand it again to see the new enrollment.
-    await page.locator("#security-factors summary").click()
-    await expect(securitySection.getByRole("button", { name: /Authenticator app/ })).toBeVisible()
+    // The confirm reload may remount the tile; expand it again to see the new enrollment.
+    await accountPanelOpen(securitySection, "Manage: Authenticator")
+    await expect(authenticatorApp).toBeVisible()
     collectSafeResponses = true
     await page.reload()
-    await page.locator("#security-factors summary").click()
-    await expect(page.locator("#security-factors").getByRole("button", { name: /Authenticator app/ })).toBeVisible()
+    await accountPanelOpen(securitySection, "Manage: Authenticator")
+    await expect(authenticatorApp).toBeVisible()
     await expect(page.locator("body")).not.toContainText(enrollmentBody.secret)
     await browserSecretAssert(page, context, enrollmentBody.secret, safeResponseBodies, requestUrls)
     await totpStepAdvanceWait()
@@ -159,8 +153,12 @@ test("task 17 composed production ceremonies complete passkeys and TOTP without 
     await expect(page.locator("#profile")).toContainText("E2E Member")
 
     await page.goto(`${browserOrigin}/account#security`)
-    await page.locator("#security-passkeys summary").click()
-    const securityPasskeysSection = page.locator("#security-passkeys")
+    const securityPasskeysSection = page.locator("#security").getByRole("region", { name: "Passkeys", exact: true })
+    const deviceBoundPasskey = securityPasskeysSection
+      .getByRole("list", { name: "Passkeys", exact: true })
+      .getByRole("listitem")
+      .filter({ hasText: "Device-bound passkey" })
+    await accountPanelOpen(securityPasskeysSection, "Manage: Passkeys")
     const registrationStartPromise = page.waitForResponse((response) =>
       new URL(response.url()).pathname.endsWith("/passkeys/registration/start"),
     )
@@ -185,12 +183,12 @@ test("task 17 composed production ceremonies complete passkeys and TOTP without 
     expect(registrationComplete.status(), await registrationComplete.text()).toBe(200)
     // The add dialog closes itself once the ceremony completes.
     await expect(page.getByRole("dialog", { name: "Add passkey" })).toHaveCount(0)
-    // Registration remounts the collapsed card; expand it again to see the new passkey.
-    await page.locator("#security-passkeys summary").click()
-    await expect(securityPasskeysSection.getByText("Device-bound passkey", { exact: true })).toBeVisible()
+    // Registration may remount the tile; expand it again to see the new passkey.
+    await accountPanelOpen(securityPasskeysSection, "Manage: Passkeys")
+    await expect(deviceBoundPasskey).toBeVisible()
     await page.reload()
-    await page.locator("#security-passkeys summary").click()
-    await expect(page.locator("#security-passkeys").getByText("Device-bound passkey", { exact: true })).toBeVisible()
+    await accountPanelOpen(securityPasskeysSection, "Manage: Passkeys")
+    await expect(deviceBoundPasskey).toBeVisible()
 
     await page.goto(`${browserOrigin}/login/logout`)
     await page.getByRole("button", { name: "Sign out", exact: true }).click()
@@ -239,6 +237,14 @@ test("task 17 composed production ceremonies complete passkeys and TOTP without 
     await e2eServerStop(server.process)
   }
 })
+
+/** Expands a tile's management area unless it is already open (a reload after a mutation remounts it). */
+async function accountPanelOpen(region: Locator, buttonName: string): Promise<void> {
+  const button = region.getByRole("button", { name: buttonName, exact: true })
+  await expect(button).toBeVisible()
+  if ((await button.getAttribute("aria-expanded")) !== "true") await button.click()
+  await expect(button).toHaveAttribute("aria-expanded", "true")
+}
 
 function totpCodeCreate(secret: string, counter: number): string {
   const key = totpBase32Decode(secret)

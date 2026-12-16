@@ -48,10 +48,11 @@ test("task 17 composed production scenario keeps browser sessions and tenants is
 
     await loginResponsePromise
     await expect(page).toHaveURL(/\/account#profile$/)
-    // The profile values are read-only inside a collapsed card; expand it, then edit
-    // through the dialog behind the "Edit profile" trigger.
-    await page.locator("#profile").getByText("Personal information", { exact: true }).click()
-    const profileEditor = page.getByRole("button", { name: "Edit profile", exact: true })
+    // The profile values are read-only on the "Personal information" tile; its edit action opens
+    // the "Edit profile" dialog.
+    const profileEditor = page
+      .locator("#profile")
+      .getByRole("button", { name: "Edit: Personal information", exact: true })
     await expect(profileEditor).toBeVisible()
     await profileEditor.click()
     await expect(page.getByRole("dialog", { name: "Edit profile" })).toBeVisible()
@@ -61,8 +62,7 @@ test("task 17 composed production scenario keeps browser sessions and tenants is
     expect(await page.locator("body").textContent()).not.toContain(fixture.member.password)
 
     await page.reload()
-    await page.locator("#profile").getByText("Personal information", { exact: true }).click()
-    await page.getByRole("button", { name: "Edit profile", exact: true }).click()
+    await page.locator("#profile").getByRole("button", { name: "Edit: Personal information", exact: true }).click()
     await expect(page.getByLabel("Display name", { exact: true })).toHaveValue("E2E Member")
     await page.getByLabel("Display name", { exact: true }).fill("E2E Member Updated")
     await page.getByRole("button", { name: "Save changes", exact: true }).click()
@@ -72,8 +72,7 @@ test("task 17 composed production scenario keeps browser sessions and tenants is
     await page.reload()
     await expect(page.locator("#profile")).toContainText("E2E Member Updated")
     // Reopen the dialog to assert the persisted value round-trips through the form.
-    await page.locator("#profile").getByText("Personal information", { exact: true }).click()
-    await page.getByRole("button", { name: "Edit profile", exact: true }).click()
+    await page.locator("#profile").getByRole("button", { name: "Edit: Personal information", exact: true }).click()
     await expect(page.getByLabel("Display name", { exact: true })).toHaveValue("E2E Member Updated")
 
     const tenantDenied = await page.evaluate(async (realmId) => {
@@ -457,13 +456,17 @@ test("task 17 composed production scenario displays and revokes machine secrets,
     await expect(page.getByRole("heading", { name: fixture.organization.name, exact: true })).toBeVisible()
     await page.reload({ waitUntil: "commit" })
     await expect(page.getByRole("heading", { name: fixture.organization.name, exact: true })).toBeVisible()
-    await page.getByRole("button", { name: "Continue", exact: true }).click()
+    await page.getByRole("button", { name: "Accept invitation", exact: true }).click()
     await expect(page.getByRole("heading", { name: "Invitation accepted", exact: true })).toBeVisible()
     await page.getByRole("link", { name: "Organizations", exact: true }).click()
-    await page.locator("#access summary").filter({ hasText: "Organizations" }).click()
-    const membership = page.locator("section[aria-label]").filter({ hasText: "Membership roles" }).last()
+    await page.getByRole("button", { name: "Manage: Organizations", exact: true }).click()
+    const organizationTab = page
+      .getByRole("tablist", { name: "Organization to view", exact: true })
+      .getByRole("tab", { name: new RegExp(`^${fixture.organization.name}`) })
+    await organizationTab.click()
+    await expect(organizationTab).toHaveAttribute("aria-selected", "true")
+    const membership = page.getByRole("tabpanel", { name: fixture.organization.name, exact: true })
     await expect(membership).toBeVisible()
-    await expect(membership).toHaveAttribute("aria-label", fixture.organization.name)
     await expect(membership).toContainText("Membership roles")
     await expect(membership).toContainText(/member/i)
 
