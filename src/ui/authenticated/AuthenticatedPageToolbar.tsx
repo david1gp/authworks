@@ -8,7 +8,7 @@ export function AuthenticatedPageToolbar(props: { readonly children: JSX.Element
   return (
     <div
       aria-label={props.label}
-      class="authenticated-page-bleed flex flex-wrap items-center gap-2 border-b py-2 [&_input[type=search]]:w-full sm:[&_input[type=search]]:w-auto"
+      class="authenticated-page-bleed flex flex-wrap items-center gap-2 border-b py-2 [&_input[type=search]]:w-full"
       role="toolbar"
     >
       {props.children}

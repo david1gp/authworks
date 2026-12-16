@@ -306,9 +306,10 @@ export function DirectoryUserProfileView(props: { readonly state: DirectoryUserP
                         },
                         {
                           label: messageTranslate("admin.userProfile.email"),
+                          wide: true,
                           value: (
                             <span class="inline-flex min-w-0 max-w-full items-center gap-1">
-                              <span class="min-w-0 break-all">{current().email}</span>
+                              <span class="min-w-0 [overflow-wrap:anywhere]">{current().email}</span>
                               <Show when={current().emailVerified}>
                                 <span
                                   aria-label={messageTranslate("admin.userProfile.emailVerified")}

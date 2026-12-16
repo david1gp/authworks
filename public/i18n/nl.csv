@@ -2202,3 +2202,7 @@ account.facts.thisDevice,{device} (dit apparaat)
 account.facts.applicationCount,{count} toepassingen
 account.facts.applicationCountOne,{count} toepassing
 account.facts.organizationActive,{name} (actief)
+demo.login.scenario.password_expired.title,Wachtwoord verlopen
+demo.login.scenario.passkey_permission_denied.title,Toestemming voor passkey geweigerd
+demo.login.scenario.passkey_authentication_failed.title,Passkey-authenticatie mislukt
+demo.login.scenario.external_registration_failed.title,Externe registratie mislukt

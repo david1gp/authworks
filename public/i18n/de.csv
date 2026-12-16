@@ -2202,3 +2202,7 @@ account.facts.thisDevice,{device} (dieses Gerät)
 account.facts.applicationCount,{count} Anwendungen
 account.facts.applicationCountOne,{count} Anwendung
 account.facts.organizationActive,{name} (aktiv)
+demo.login.scenario.password_expired.title,Passwort abgelaufen
+demo.login.scenario.passkey_permission_denied.title,Passkey-Berechtigung verweigert
+demo.login.scenario.passkey_authentication_failed.title,Passkey-Anmeldung fehlgeschlagen
+demo.login.scenario.external_registration_failed.title,Externe Registrierung fehlgeschlagen

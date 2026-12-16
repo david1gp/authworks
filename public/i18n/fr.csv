@@ -2202,3 +2202,7 @@ account.facts.thisDevice,{device} (cet appareil)
 account.facts.applicationCount,{count} applications actives
 account.facts.applicationCountOne,{count} application active
 account.facts.organizationActive,{name} (actuelle)
+demo.login.scenario.password_expired.title,Mot de passe expiré
+demo.login.scenario.passkey_permission_denied.title,Autorisation de clé refusée
+demo.login.scenario.passkey_authentication_failed.title,Échec de l’authentification par clé
+demo.login.scenario.external_registration_failed.title,Échec de l’inscription externe

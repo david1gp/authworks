@@ -2202,3 +2202,7 @@ account.facts.thisDevice,{device} (هذا الجهاز)
 account.facts.applicationCount,التطبيقات: {count}
 account.facts.applicationCountOne,{count} تطبيق
 account.facts.organizationActive,{name} (نشطة)
+demo.login.scenario.password_expired.title,انتهت صلاحية كلمة المرور
+demo.login.scenario.passkey_permission_denied.title,رُفض إذن مفتاح المرور
+demo.login.scenario.passkey_authentication_failed.title,فشلت المصادقة بمفتاح المرور
+demo.login.scenario.external_registration_failed.title,فشل التسجيل الخارجي

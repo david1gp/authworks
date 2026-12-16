@@ -1,8 +1,8 @@
 import { mdiAccountGroupOutline } from "@adaptive-ds/mdi/mdiAccountGroupOutline.js"
 import { mdiApplicationOutline } from "@adaptive-ds/mdi/mdiApplicationOutline.js"
+import { mdiCheckDecagramOutline } from "@adaptive-ds/mdi/mdiCheckDecagramOutline.js"
 import { mdiContentSave } from "@adaptive-ds/mdi/mdiContentSave.js"
 import { mdiDomain } from "@adaptive-ds/mdi/mdiDomain.js"
-import { mdiCheckDecagramOutline } from "@adaptive-ds/mdi/mdiCheckDecagramOutline.js"
 import { mdiFileDocumentOutline } from "@adaptive-ds/mdi/mdiFileDocumentOutline.js"
 import { mdiKeyChain } from "@adaptive-ds/mdi/mdiKeyChain.js"
 import { mdiPencilOutline } from "@adaptive-ds/mdi/mdiPencilOutline.js"
@@ -151,7 +151,11 @@ export function AdminRealmView(props: {
 
                 <Show when={props.state.realmSummary()}>
                   {(summary) => (
-                    <AuthenticatedCardGrid label={messageTranslate("admin.realm.identityTitle")} size="stat">
+                    <AuthenticatedCardGrid
+                      class="grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]"
+                      label={messageTranslate("admin.realm.identityTitle")}
+                      size="stat"
+                    >
                       <AuthenticatedStatTile
                         label={messageTranslate("shell.nav.organizations")}
                         value={summary().organizations}
@@ -191,7 +195,10 @@ export function AdminRealmView(props: {
                   )}
                 </Show>
 
-                <AuthenticatedCardGrid label={messageTranslate("admin.realm.exploreTitle")}>
+                <AuthenticatedCardGrid
+                  class="items-stretch [&>a]:h-full"
+                  label={messageTranslate("admin.realm.exploreTitle")}
+                >
                   <AuthenticatedLinkCard
                     description={messageTranslate("admin.realm.explore.organizationsDescription")}
                     href={`${props.basePath}/organizations`}

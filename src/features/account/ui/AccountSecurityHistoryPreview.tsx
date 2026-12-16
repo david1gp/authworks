@@ -11,8 +11,10 @@ export function AccountSecurityHistoryPreview(props: { readonly items: readonly 
     <ul class="m-0 grid min-w-0 list-none gap-0.5 p-0 text-sm" data-security-history-preview>
       <For each={props.items}>
         {(item) => (
-          <li class="flex min-w-0 items-baseline justify-between gap-3">
-            <span class="min-w-0 truncate">{messageTranslate(accountSecurityHistoryMessageKeyGet(item).display)}</span>
+          <li class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3">
+            <span class="min-w-0 flex-1 basis-40">
+              {messageTranslate(accountSecurityHistoryMessageKeyGet(item).display)}
+            </span>
             <time
               class="shrink-0 text-xs tabular-nums text-muted-foreground"
               datetime={authenticatedIsoDateTimeGet(item.occurredAt)}

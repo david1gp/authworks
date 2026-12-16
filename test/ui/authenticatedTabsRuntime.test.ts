@@ -31,7 +31,11 @@ test("section navigation exposes ordinary links and identifies the current page"
     sourcePath.pathname,
   )
   const code = typeof transformed === "string" ? transformed : transformed.code
-  await Bun.write(compiledPath, new Bun.Transpiler({ loader: "ts" }).transformSync(code))
+  const resolvedCode = code.replace(
+    "./authenticatedTabsStateCreate.js",
+    new URL("../../src/ui/authenticated/authenticatedTabsStateCreate.ts", import.meta.url).href,
+  )
+  await Bun.write(compiledPath, new Bun.Transpiler({ loader: "ts" }).transformSync(resolvedCode))
 
   const browser = new Window()
   const globals = globalThis as unknown as Record<string, unknown>

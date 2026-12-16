@@ -2202,3 +2202,7 @@ account.facts.thisDevice,{device} (цей пристрій)
 account.facts.applicationCount,Застосунків: {count}
 account.facts.applicationCountOne,{count} застосунок
 account.facts.organizationActive,{name} (активна)
+demo.login.scenario.password_expired.title,Термін дії пароля минув
+demo.login.scenario.passkey_permission_denied.title,Доступ до ключа входу відхилено
+demo.login.scenario.passkey_authentication_failed.title,Помилка автентифікації ключем входу
+demo.login.scenario.external_registration_failed.title,Помилка зовнішньої реєстрації

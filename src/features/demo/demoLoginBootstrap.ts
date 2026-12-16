@@ -18,7 +18,7 @@ export const demoLoginBootstrap = {
       backgroundColor: "#ffffff",
       fontColor: "#37352f",
       logoUrl: "/favicon.svg?v=c36289c5",
-      primaryColor: "#2383e2",
+      primaryColor: "#1b6ec2",
       warnColor: "#e03e3e",
     },
     themeMode: "system",

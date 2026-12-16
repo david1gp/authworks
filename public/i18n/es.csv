@@ -2202,3 +2202,7 @@ account.facts.thisDevice,{device} (este dispositivo)
 account.facts.applicationCount,{count} aplicaciones
 account.facts.applicationCountOne,{count} aplicación
 account.facts.organizationActive,{name} (activa)
+demo.login.scenario.password_expired.title,Contraseña caducada
+demo.login.scenario.passkey_permission_denied.title,Permiso de clave de acceso denegado
+demo.login.scenario.passkey_authentication_failed.title,Falló la autenticación con clave de acceso
+demo.login.scenario.external_registration_failed.title,Falló el registro externo

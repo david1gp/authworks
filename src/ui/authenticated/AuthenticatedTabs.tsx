@@ -2,6 +2,7 @@ import { For, Show } from "solid-js"
 import { Icon } from "#ui/static/icon/Icon.jsx"
 import { classMerge } from "#ui/utils/classMerge.js"
 import type { AuthenticatedTabItem } from "./authenticatedTabItem.js"
+import { authenticatedTabsStateCreate } from "./authenticatedTabsStateCreate.js"
 
 /**
  * Underline section navigation whose selection follows the `active` value; every item is a
@@ -14,10 +15,15 @@ export function AuthenticatedTabs(props: {
   readonly items: readonly AuthenticatedTabItem[]
   readonly label: string
 }) {
+  const state = authenticatedTabsStateCreate(() => props.active)
   return (
     <nav
+      ref={state.navSet}
       aria-label={props.label}
-      class={classMerge("flex gap-1 overflow-x-auto border-b [scrollbar-width:none]", props.class)}
+      class={classMerge(
+        "flex justify-start gap-1 overflow-x-auto border-b [scrollbar-width:thin] max-sm:[mask-image:linear-gradient(to_right,black_calc(100%-24px),transparent)]",
+        props.class,
+      )}
     >
       <For each={props.items}>
         {(item) => (

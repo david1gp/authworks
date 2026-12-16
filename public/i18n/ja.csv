@@ -2202,3 +2202,7 @@ account.facts.thisDevice,{device}（このデバイス）
 account.facts.applicationCount,アプリケーション {count} 件
 account.facts.applicationCountOne,アプリケーション {count} 件
 account.facts.organizationActive,{name}（アクティブ）
+demo.login.scenario.password_expired.title,パスワードの有効期限切れ
+demo.login.scenario.passkey_permission_denied.title,パスキーの権限が拒否されました
+demo.login.scenario.passkey_authentication_failed.title,パスキー認証に失敗しました
+demo.login.scenario.external_registration_failed.title,外部登録に失敗しました

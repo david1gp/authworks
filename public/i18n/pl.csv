@@ -2202,3 +2202,7 @@ account.facts.thisDevice,{device} (to urządzenie)
 account.facts.applicationCount,Aplikacje: {count}
 account.facts.applicationCountOne,{count} aplikacja
 account.facts.organizationActive,{name} (aktywna)
+demo.login.scenario.password_expired.title,Hasło wygasło
+demo.login.scenario.passkey_permission_denied.title,Odmówiono dostępu do klucza
+demo.login.scenario.passkey_authentication_failed.title,Uwierzytelnianie kluczem nie powiodło się
+demo.login.scenario.external_registration_failed.title,Rejestracja zewnętrzna nie powiodła się

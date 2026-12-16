@@ -2202,3 +2202,7 @@ account.facts.thisDevice,{device}（此设备）
 account.facts.applicationCount,{count} 个应用
 account.facts.applicationCountOne,{count} 个应用
 account.facts.organizationActive,{name}（当前）
+demo.login.scenario.password_expired.title,密码已过期
+demo.login.scenario.passkey_permission_denied.title,通行密钥权限被拒绝
+demo.login.scenario.passkey_authentication_failed.title,通行密钥验证失败
+demo.login.scenario.external_registration_failed.title,外部注册失败

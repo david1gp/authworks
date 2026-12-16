@@ -2202,3 +2202,7 @@ account.facts.thisDevice,{device} (bu cihaz)
 account.facts.applicationCount,{count} uygulama
 account.facts.applicationCountOne,{count} uygulama
 account.facts.organizationActive,{name} (etkin)
+demo.login.scenario.password_expired.title,Parolanın süresi doldu
+demo.login.scenario.passkey_permission_denied.title,Geçiş anahtarı izni reddedildi
+demo.login.scenario.passkey_authentication_failed.title,Geçiş anahtarıyla kimlik doğrulama başarısız
+demo.login.scenario.external_registration_failed.title,Harici kayıt başarısız

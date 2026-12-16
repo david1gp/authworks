@@ -2202,3 +2202,7 @@ account.facts.thisDevice,{device} (ez az eszköz)
 account.facts.applicationCount,{count} alkalmazás
 account.facts.applicationCountOne,{count} alkalmazás
 account.facts.organizationActive,{name} (aktív)
+demo.login.scenario.password_expired.title,A jelszó lejárt
+demo.login.scenario.passkey_permission_denied.title,A belépési kulcs engedélye megtagadva
+demo.login.scenario.passkey_authentication_failed.title,A belépési kulcsos hitelesítés sikertelen
+demo.login.scenario.external_registration_failed.title,A külső regisztráció sikertelen
