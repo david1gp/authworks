@@ -35,7 +35,9 @@ type PolicyKey = keyof Omit<
 >
 
 type PolicyMfaLifetimeKey =
-  "mfaInitSkipLifetimeSeconds" | "secondFactorCheckLifetimeSeconds" | "multiFactorCheckLifetimeSeconds"
+  | "mfaInitSkipLifetimeSeconds"
+  | "secondFactorCheckLifetimeSeconds"
+  | "multiFactorCheckLifetimeSeconds"
 
 type ThemeKey = "dark" | "light"
 type ThemeColorKey = "backgroundColor" | "fontColor" | "primaryColor" | "warnColor"

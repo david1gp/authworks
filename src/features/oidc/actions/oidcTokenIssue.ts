@@ -90,7 +90,8 @@ type OidcTokenSigningKey = {
 }
 
 type OidcTokenTransactionResult =
-  { readonly kind: "issued"; readonly response: OidcTokenResponse } | { readonly kind: "replay" }
+  | { readonly kind: "issued"; readonly response: OidcTokenResponse }
+  | { readonly kind: "replay" }
 
 export function oidcTokenIssue(options: OidcTokenIssueOptions): Result<OidcTokenResponse> {
   const op = "oidcTokenIssue"

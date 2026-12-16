@@ -48,7 +48,8 @@ const wahaRecipientInputSchema = v.object({
 })
 
 type LiveTestResult<T> =
-  { readonly data: T; readonly success: true } | { readonly errorMessage: string; readonly success: false }
+  | { readonly data: T; readonly success: true }
+  | { readonly errorMessage: string; readonly success: false }
 type LiveTestAccount = {
   readonly email: string
   readonly password: string

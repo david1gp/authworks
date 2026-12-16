@@ -3,4 +3,5 @@ import type { accountSecurityProductionStateCreate } from "./accountSecurityProd
 
 /** The demo and production security states share one accessor surface, so the sections accept both. */
 export type AccountSecurityViewState =
-  ReturnType<typeof accountSecurityProductionStateCreate> | ReturnType<typeof accountSecurityDemoStateCreate>
+  | ReturnType<typeof accountSecurityProductionStateCreate>
+  | ReturnType<typeof accountSecurityDemoStateCreate>

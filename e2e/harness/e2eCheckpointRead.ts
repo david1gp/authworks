@@ -4,7 +4,8 @@ import { createResult, createResultError, type Result } from "#result"
 import { type E2eCheckpoint, e2eCheckpointSchema } from "./e2eCheckpointSchema.js"
 
 export type E2eCheckpointRead =
-  { readonly checkpoint: E2eCheckpoint } | { readonly absent: true; readonly reason: string }
+  | { readonly checkpoint: E2eCheckpoint }
+  | { readonly absent: true; readonly reason: string }
 
 export function e2eCheckpointRead(path: string): Result<E2eCheckpointRead> {
   const op = "e2eCheckpointRead"
