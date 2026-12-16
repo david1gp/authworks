@@ -2,8 +2,8 @@ import { mdiCheck } from "@adaptive-ds/mdi/mdiCheck.js"
 import { mdiClose } from "@adaptive-ds/mdi/mdiClose.js"
 import { Show } from "solid-js"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
+import { AuthenticatedAvatar } from "../../../ui/authenticated/AuthenticatedAvatar.js"
 import { AuthenticatedFieldList } from "../../../ui/authenticated/AuthenticatedFieldList.js"
-import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
 import { localeDateFormat } from "../../../ui/i18n/model/localeDateFormat.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
@@ -29,7 +29,7 @@ export function AccountInvitationView(props: {
     status: () => props.status,
   })
   return (
-    <div class="grid min-w-0 gap-3">
+    <div class="mx-auto grid w-full min-w-0 max-w-lg gap-3 pt-2 sm:pt-6">
       <Show
         when={props.status !== "accepted" && props.status !== "declined"}
         fallback={
@@ -45,8 +45,6 @@ export function AccountInvitationView(props: {
         }
       >
         <section aria-label={messageTranslate("shell.nav.invitations")} class="grid min-w-0 gap-3 [&>*]:min-w-0">
-          <p class="text-sm text-muted-foreground">{messageTranslate("account.access.invitationDescription")}</p>
-
           <AccountStateBoundary
             detail={state.boundary().detail}
             onRetry={props.onRetry}
@@ -57,50 +55,61 @@ export function AccountInvitationView(props: {
           >
             <Show when={props.invitation}>
               {(invitation) => (
-                <AuthenticatedSection padded title={invitation().organizationName ?? invitation().organizationId}>
-                  <AuthenticatedFieldList
-                    columns={3}
-                    fields={[
-                      { label: messageTranslate("account.access.email"), value: invitation().email },
-                      {
-                        label: messageTranslate("account.access.membership"),
-                        value: <AccountRoleList values={invitation().roles} />,
-                      },
-                      {
-                        label: messageTranslate("admin.organizations.invitations.expires"),
-                        value: localeDateFormat(invitation().expiresAt, { dateStyle: "long", timeStyle: "short" }),
-                      },
-                    ]}
-                  />
-                  <div class="mt-3 flex flex-wrap gap-2">
+                <div class="overflow-hidden rounded-panel border border-border-subtle bg-background">
+                  <div class="flex min-w-0 items-center gap-3 border-b border-border-subtle px-4 py-3">
+                    <AuthenticatedAvatar
+                      name={invitation().organizationName ?? invitation().organizationId}
+                      size="lg"
+                    />
+                    <div class="min-w-0">
+                      <h2 class="m-0 truncate text-base font-semibold">
+                        {invitation().organizationName ?? invitation().organizationId}
+                      </h2>
+                      <p class="m-0 text-sm text-muted-foreground">
+                        {messageTranslate("account.access.invitationDescription")}
+                      </p>
+                    </div>
+                  </div>
+                  <div class="px-4 py-3">
+                    <AuthenticatedFieldList
+                      fields={[
+                        { label: messageTranslate("account.access.email"), value: invitation().email, wide: true },
+                        {
+                          label: messageTranslate("account.access.membership"),
+                          value: <AccountRoleList values={invitation().roles} />,
+                        },
+                        {
+                          label: messageTranslate("admin.organizations.invitations.expires"),
+                          value: localeDateFormat(invitation().expiresAt, { dateStyle: "long", timeStyle: "short" }),
+                        },
+                      ]}
+                    />
+                  </div>
+                  <div class="flex flex-wrap items-center justify-end gap-2 border-t border-border-subtle bg-surface px-4 py-3">
+                    <AuthenticatedButton
+                      disabled={props.pendingId !== undefined}
+                      icon={mdiClose}
+                      onClick={props.onDecline}
+                      variant="outline"
+                    >
+                      {messageTranslate("common.decline")}
+                    </AuthenticatedButton>
                     <AuthenticatedButton
                       disabled={props.pendingId !== undefined}
                       icon={mdiCheck}
                       onClick={props.onAccept}
                     >
-                      {messageTranslate("common.continue")}
-                    </AuthenticatedButton>
-                    <AuthenticatedButton
-                      class="shadow-xs"
-                      disabled={props.pendingId !== undefined}
-                      icon={mdiClose}
-                      onClick={props.onDecline}
-                      variant="outlineRed"
-                    >
-                      {messageTranslate("common.decline")}
+                      {messageTranslate("account.access.invitationAccept")}
                     </AuthenticatedButton>
                   </div>
-                </AuthenticatedSection>
+                </div>
               )}
             </Show>
           </AccountStateBoundary>
         </section>
       </Show>
       <Show when={state.continuationVisible()}>
-        <a
-          class="w-fit rounded-control px-3 py-2 text-sm text-accent hover:bg-surface-hover"
-          href={state.continuationHref()}
-        >
+        <a class="w-fit rounded-control px-3 py-2 text-sm text-accent hover:bg-hover" href={state.continuationHref()}>
           {messageTranslate("shell.nav.organizations")}
         </a>
       </Show>

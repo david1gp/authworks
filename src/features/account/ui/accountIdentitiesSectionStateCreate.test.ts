@@ -111,6 +111,7 @@ test("linked identity summary updates its count, status, and alert tone without 
   createRoot((dispose) => {
     const fixture = fixtureCreate()
     expect(fixture.state.summaryValue()).toBe("2 linked identities")
+    expect(fixture.state.summaryFacts()[0]).toBe("2 linked identities")
     expect(fixture.state.summaryStatus()).toBe("Configured")
     expect(fixture.state.summaryTone()).toBe("success")
     return () => {
@@ -118,6 +119,7 @@ test("linked identity summary updates its count, status, and alert tone without 
       fixture.identities.set([])
       flush()
       expect(fixture.state.summaryValue()).toBe("0 linked identities")
+      expect(fixture.state.summaryFacts()).toEqual(["No linked identities"])
       expect(fixture.state.summaryStatus()).toBe("Not configured")
       expect(fixture.state.summaryTone()).toBe("danger")
       expect(fixture.linkConfirm).not.toHaveBeenCalled()
@@ -300,7 +302,7 @@ test("explicit link confirmation retains failures, blocks duplicate pending cont
   })
 })
 
-test("linked identity rows are labelled dialogs, help stays in the collapsed card body, and every mutation is dialog-only", async () => {
+test("linked identities are one security tile; Manage reveals the rows and every mutation stays behind explicit buttons", async () => {
   const source = await Bun.file(new URL("./AccountIdentitiesSection.tsx", import.meta.url)).text()
   const tree = ts.createSourceFile(
     "AccountIdentitiesSection.tsx",
@@ -310,55 +312,29 @@ test("linked identity rows are labelled dialogs, help stays in the collapsed car
     ts.ScriptKind.TSX,
   )
   const elements: ts.JsxElement[] = []
-  const actions: ts.JsxAttribute[] = []
   const visit = (node: ts.Node) => {
     if (ts.isJsxElement(node)) elements.push(node)
-    if (ts.isJsxAttribute(node) && node.name.getText(tree) === "onClick") actions.push(node)
     ts.forEachChild(node, visit)
   }
   visit(tree)
   const name = (element: ts.JsxElement) => element.openingElement.tagName.getText(tree)
-  const ancestor = (node: ts.Node, tag: string): ts.JsxElement | undefined => {
-    for (let parent = node.parent; parent; parent = parent.parent) {
-      if (ts.isJsxElement(parent) && name(parent) === tag) return parent
-    }
-    return undefined
-  }
-  const card = elements.find((element) => name(element) === "AccountDisclosure")
+  const panel = elements.find((element) => name(element) === "AccountPanel")
   flush()
-  expect(card).toBeDefined()
-  expect(card?.openingElement.getText(tree)).toContain('summary={messageTranslate("shell.nav.linkedIdentities")}')
-  expect(card?.openingElement.getText(tree)).toContain("status={state.summaryStatus()}")
-  expect(card?.openingElement.getText(tree)).toContain("value={state.summaryValue()}")
-  expect(card?.openingElement.getText(tree)).not.toContain("account.identities.description")
-  expect(card?.getText(tree)).toContain('messageTranslate("account.identities.description")')
-  const dialogs = elements.filter((element) => name(element) === "AuthenticatedDialog")
-  flush()
-  expect(dialogs).toHaveLength(3)
-  expect(dialogs[0]?.openingElement.getText(tree)).toContain("title={state.identityTitle(identity)}")
-  expect(dialogs[0]?.openingElement.getText(tree)).toContain("open={state.dialogOpen(identity.id)}")
-  expect(dialogs[1]?.openingElement.getText(tree)).toContain(
-    'triggerLabel={messageTranslate("account.identities.linkTitle")}',
-  )
-  expect(ancestor(dialogs[1]!, "ul")).toBeDefined()
-  expect(ancestor(dialogs[1]!, "Show")?.openingElement.getText(tree)).toContain("when={state.linkAvailable()}")
-  const list = ancestor(dialogs[1]!, "ul")!
-  const rows = list.children.filter((child) => ts.isJsxElement(child))
-  flush()
-  expect(rows.at(-1)).toBe(ancestor(dialogs[1]!, "Show"))
-  expect(actions.map((action) => action.initializer?.getText(tree))).toEqual([
-    "{() => props.state.identityUnlink(identity.providerId, identity.externalSubject)}",
-    "{signInAgain}",
-    "{() => props.state.identityLinkStart(provider.id)}",
-    "{state.linkConfirm}",
-    "{state.linkCancel}",
-    "{signInAgain}",
-    "{props.state.identityStepUpCancel}",
-  ])
-  for (const action of actions) {
-    if (action.initializer?.getText(tree) === "{signInAgain}") continue
-    expect(ancestor(action, "AuthenticatedDialog")).toBeDefined()
-  }
+  expect(panel).toBeDefined()
+  const opening = panel?.openingElement.getText(tree) ?? ""
+  expect(opening).toContain("facts={state.summaryFacts()}")
+  expect(opening).toContain("id={accountSecuritySectionIds.identities}")
+  expect(opening).toContain('manageLabel={messageTranslate("account.tile.manage")}')
+  expect(opening).toContain("status={state.summaryStatus()}")
+  expect(opening).toContain("statusTone={state.summaryTone()}")
+  expect(opening).toContain('description={messageTranslate("account.identities.description")}')
+  // Linking runs through one dialog opened from the area header; unlinking goes through the shared confirmation.
+  expect(source).toContain("onClick={() => state.linkDialogOpenChange(true)}")
+  expect(source).toContain("onClick={() => props.state.identityUnlink(identity.providerId, identity.externalSubject)}")
+  expect(source).toContain("onClick={() => props.state.identityLinkStart(provider.id)}")
+  expect(source).toContain("onClick={state.linkConfirm}")
+  expect(source).toContain("onClick={state.linkCancel}")
+  expect(elements.filter((element) => name(element) === "AuthenticatedDialog")).toHaveLength(2)
 })
 
 test("linked identity dialog copy exists in every supported locale with intact account and provider placeholders", async () => {

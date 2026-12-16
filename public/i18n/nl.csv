@@ -120,6 +120,7 @@ account.access.invitationEmpty,Er zijn geen openstaande uitnodigingen voor dit a
 account.access.invitationFor,Uitnodiging voor {email}
 account.access.invitationMissing,Open de volledige uitnodigingslink om door te gaan.
 account.access.invitationOpen,Uitnodiging openen
+account.access.invitationAccept,Uitnodiging accepteren
 account.access.invitationReplay,Deze uitnodiging is al gebruikt of niet meer beschikbaar.
 account.access.loadMore,Meer toegang laden
 account.access.loadMore,Meer toegang laden
@@ -403,6 +404,8 @@ account.status.notConfigured,Niet geconfigureerd
 account.status.unavailable,Niet beschikbaar
 account.workspace.devicesTitle,Apparaten en toepassingen
 admin.common.confirmTitle,Deze actie bevestigen
+admin.common.deactivateConfirmDescription,Het werkt niet meer totdat je het opnieuw activeert.
+admin.common.deactivateConfirmTitle,{name} deactiveren?
 admin.common.permission,U hebt geen toestemming om deze beheergegevens te bekijken.
 admin.configuration.brandingDescription,"Lichte en donkere kleuren, logo en juridische links met een live preview."
 admin.configuration.brandingFormDescription,"Kleuren, logo- en pictogram-URL's, standaardthema en juridische links."
@@ -452,6 +455,7 @@ admin.configuration.reactivate,Organisatie opnieuw activeren
 admin.configuration.readOnly,Alleen organisatie-eigenaren kunnen deze instellingen wijzigen.
 admin.configuration.remove,Organisatie verwijderen
 admin.configuration.removeConfirm,Het domein {domain} verwijderen? De organisatieontdekking ervoor stopt onmiddellijk.
+admin.configuration.verificationHeader,DNS-verificatie
 admin.configuration.removeTitle,Domein verwijderen
 admin.configuration.signInDescription,Formulieren voor organisatieaanmelding en beveiligingsbeleid.
 admin.configuration.signInTitle,Aanmelding en beveiliging
@@ -529,6 +533,7 @@ admin.machine.assuranceRequired,"Het beheren van machinegebruikers en hun refere
 admin.machine.assuranceRequiredTitle,Sterkere aanmelding vereist
 admin.machine.created,Aangemaakt
 admin.machine.credentials.apiKeyCreated,De API-sleutel is uitgegeven.
+admin.machine.credentials.count,{count} inloggegevens
 admin.machine.credentials.description,"Referenties die een machinegebruiker toont om een toegangstoken te krijgen. Alleen de metagegevens worden opgeslagen, nooit de waarde."
 admin.machine.credentials.empty,Deze machinegebruiker heeft nog geen referenties.
 admin.machine.credentials.expires,Verloopt
@@ -977,6 +982,7 @@ admin.projects.lifecycle.removeConfirm,Dit project verwijderen?
 admin.projects.lifecycle.removeConfirmAccept,Project intrekken
 admin.projects.lifecycle.removeConfirmTitle,Dit project intrekken
 admin.projects.list.applications,Applicaties
+admin.projects.list.count,{count} projecten
 admin.projects.list.create,Project aanmaken
 admin.projects.list.description,"Projecten groeperen de applicaties, rollen en toekenningen van een organisatie."
 admin.projects.list.empty,Er bestaan nog geen projecten in dit realm.
@@ -1063,6 +1069,7 @@ admin.realmAdministrators.tableAdded,Toegevoegd
 admin.realmAdministrators.tableAddedBy,Toegevoegd door
 admin.realmAdministrators.tableUser,Beheerder
 admin.realmAdministrators.title,Realmbeheerders
+admin.roles.column.description,Beschrijving
 admin.roles.delete,Verwijderen
 admin.roles.description,Twee soorten rollen: organisatierollen bepalen wat mensen in dit beheer mogen doen; projectrollen zijn wat je applicaties in tokens zien.
 admin.roles.dialog.displayName,Weergavenaam
@@ -1163,6 +1170,7 @@ admin.userProfile.membershipEmpty,Deze gebruiker is geen lid van een organisatie
 admin.userProfile.membershipOrganization,Organisatie
 admin.userProfile.membershipRoles,Rollen
 admin.userProfile.membershipsTitle,Organisatielidmaatschappen
+admin.userProfile.methodDetails,Details
 admin.userProfile.missingId,Deze gebruiker kon niet uit het adres worden afgeleid.
 admin.userProfile.never,Nooit
 admin.userProfile.notMember,Deze gebruiker is geen lid van de actieve organisatie.
@@ -1686,6 +1694,7 @@ demo.nav.account,Account
 demo.nav.admin,Beheer
 demo.nav.compact,Compact
 demo.nav.emails,E-mails
+demo.nav.fixtureBadge,Fixture-demo · geen live aanroepen
 demo.nav.hub,Home
 demo.nav.label,Demo
 demo.nav.login,Inloggen
@@ -2155,3 +2164,45 @@ admin.whatsapp.windowLabel,Venster voor recente activiteit
 demo.admin.scenario.whatsapp_usage.description,Bekijk quota per afzender en aantallen aanvragen en recente verzendingen.
 demo.admin.scenario.whatsapp_usage.title,WhatsApp-gebruik
 shell.nav.whatsapp,WhatsApp
+shell.nav.apps,Applicaties
+shell.nav.collapseSidebar,Zijbalk invouwen
+shell.nav.expandSidebar,Zijbalk uitvouwen
+shell.nav.openNavigation,Navigatie openen
+shell.nav.skipToContent,Naar inhoud springen
+shell.nav.userMenu,Gebruikersmenu
+ui.authenticated.demo.confirmTitle,Bevestigingsdialoog
+ui.authenticated.demo.confirmDescription,"Destructieve acties openen een gedeelde bevestiging met wacht- en foutstatus. De eerste poging mislukt, de tweede slaagt."
+ui.authenticated.demo.confirmPrompt,Dit record verwijderen?
+ui.authenticated.demo.confirmBody,Deze actie kan niet ongedaan worden gemaakt.
+ui.authenticated.demo.confirmAction,Verwijderen
+ui.authenticated.demo.confirmFailed,Verwijderen mislukt. Probeer het opnieuw.
+admin.oidc.clients.deactivateConfirm,Deze OIDC-client deactiveren? Toepassingen die deze gebruiken kunnen niemand meer aanmelden totdat u hem opnieuw activeert.
+account.tile.actionFor,{action}: {title}
+account.tile.manage,Beheren
+account.tile.edit,Bewerken
+account.tile.add,Toevoegen
+account.tile.viewAll,Alles weergeven
+account.tile.deleteAccount,Account verwijderen
+account.security.methodsShow,Methoden tonen
+account.security.methodsHide,Methoden verbergen
+account.facts.nickName,Bijnaam: {nickName}
+account.facts.emailPrimary,{email} (primair)
+account.facts.emailMore,{count} meer
+account.facts.emailPending,{count} in behandeling
+account.facts.phoneNone,Geen telefoonnummer
+account.facts.passkeysNone,Geen passkeys
+account.facts.passkeyCount,{count} geregistreerde passkeys
+account.facts.passkeyCountOne,{count} geregistreerde passkey
+account.facts.authenticatorNone,Geen authenticatie-app
+account.facts.authenticatorCountOne,{count} authenticatie-app
+account.facts.identitiesNone,Geen gekoppelde identiteiten
+account.facts.identityCountOne,{count} gekoppelde identiteit
+account.facts.backupCodeCountOne,{count} resterende back-upcode
+account.facts.thisDevice,{device} (dit apparaat)
+account.facts.applicationCount,{count} toepassingen
+account.facts.applicationCountOne,{count} toepassing
+account.facts.organizationActive,{name} (actief)
+demo.login.scenario.password_expired.title,Wachtwoord verlopen
+demo.login.scenario.passkey_permission_denied.title,Toestemming voor passkey geweigerd
+demo.login.scenario.passkey_authentication_failed.title,Passkey-authenticatie mislukt
+demo.login.scenario.external_registration_failed.title,Externe registratie mislukt

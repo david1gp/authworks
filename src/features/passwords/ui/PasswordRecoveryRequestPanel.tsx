@@ -35,7 +35,7 @@ export function PasswordRecoveryRequestPanel(props: PasswordRecoveryRequestPanel
     <section aria-labelledby="login-recovery-title">
       <Switch>
         <Match when={props.step === "loading"}>
-          <div class="grid justify-items-center gap-4 py-10" role="status">
+          <div class="grid justify-items-center gap-3 py-6" role="status">
             <LoaderShuffle4Dots />
             <h1 class="text-base font-medium" id="login-recovery-title" ref={state.headingRegister} tabindex="-1">
               {messageTranslate("login.recovery.loading")}
@@ -68,8 +68,8 @@ export function PasswordRecoveryRequestPanel(props: PasswordRecoveryRequestPanel
             headingRegister={state.headingRegister}
             title={messageTranslate("login.recovery.title")}
           />
-          <form class="mt-6 grid gap-4" novalidate onSubmit={state.submit}>
-            <div class="grid gap-2">
+          <form class="mt-4 grid gap-3" novalidate onSubmit={state.submit}>
+            <div class="grid gap-1.5">
               <Label for="login-recovery-email">{messageTranslate("login.register.email")}</Label>
               <Input
                 autocomplete="username"

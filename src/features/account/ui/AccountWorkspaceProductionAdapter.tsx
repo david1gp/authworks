@@ -3,9 +3,8 @@ import { AccountExportCard } from "./AccountExportCard.js"
 import { AccountOrganizationAccessProductionAdapter } from "./AccountOrganizationAccessProductionAdapter.js"
 import { AccountProductionAdapter } from "./AccountProductionAdapter.js"
 import { AccountSecurityProductionAdapter } from "./AccountSecurityProductionAdapter.js"
+import { AccountTileGrid } from "./AccountTileGrid.js"
 import { AccountWorkspace } from "./AccountWorkspace.js"
-import { AccountWorkspaceAccess } from "./AccountWorkspaceAccess.js"
-import { AccountWorkspaceDevicesApplications } from "./AccountWorkspaceDevicesApplications.js"
 import { AccountWorkspaceToolbar } from "./AccountWorkspaceToolbar.js"
 import { accountWorkspaceProductionAdapterStateCreate } from "./accountWorkspaceProductionAdapterStateCreate.js"
 
@@ -13,31 +12,26 @@ export function AccountWorkspaceProductionAdapter(props: { readonly realmId: str
   const state = accountWorkspaceProductionAdapterStateCreate(() => props.realmId)
   return (
     <AccountWorkspace
-      profileActions={
-        <AccountWorkspaceToolbar administrationHref={state.administrationHref()} userLabel={state.userLabel()} />
-      }
+      headerActions={<AccountWorkspaceToolbar administrationHref={state.administrationHref()} />}
+      userLabel={state.userLabel()}
       access={
-        <AccountWorkspaceAccess>
+        <AccountTileGrid layout="halves">
           <AccountOrganizationAccessProductionAdapter />
           <AccountAccessProductionAdapter screen="consents" />
-        </AccountWorkspaceAccess>
+        </AccountTileGrid>
       }
       dangerZone={
-        <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
+        <AccountTileGrid layout="halves">
           <AccountExportCard
             exportErrorMessage={state.profile.exportError.get()}
             exportPending={state.profile.exportPending.get()}
             onExportDownload={() => void state.profile.exportDownload()}
           />
           <AccountProductionAdapter kind="delete" />
-        </div>
+        </AccountTileGrid>
       }
       devicesApplications={
-        <AccountWorkspaceDevicesApplications
-          activity={<AccountSecurityProductionAdapter realmId={props.realmId} screen="security-history" />}
-          sessions={<AccountSecurityProductionAdapter realmId={props.realmId} screen="sessions" />}
-          applications={<AccountSecurityProductionAdapter realmId={props.realmId} screen="refresh-tokens" />}
-        />
+        <AccountSecurityProductionAdapter realmId={props.realmId} screen="devices" state={state.devices} />
       }
       profile={
         <AccountProductionAdapter kind="overview" securityProgress={state.securityProgress} state={state.profile} />

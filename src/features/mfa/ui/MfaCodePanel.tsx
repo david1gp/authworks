@@ -26,8 +26,8 @@ export function MfaCodePanel(props: MfaCodePanelProps) {
   return (
     <section>
       <LoginPanelHeader description={messageTranslate(state.description())} title={messageTranslate(state.title())} />
-      <form class="mt-6 grid gap-4" novalidate onSubmit={props.onSubmit}>
-        <div class="grid gap-2">
+      <form class="mt-4 grid gap-3" novalidate onSubmit={props.onSubmit}>
+        <div class="grid gap-1.5">
           <Label for="mfa-code">{messageTranslate(state.label())}</Label>
           <Input
             autocomplete={props.kind === "totp" ? "one-time-code" : "off"}

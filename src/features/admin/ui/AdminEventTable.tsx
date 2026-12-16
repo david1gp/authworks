@@ -2,17 +2,22 @@ import { mdiChevronDown } from "@adaptive-ds/mdi/mdiChevronDown.js"
 import { mdiChevronUp } from "@adaptive-ds/mdi/mdiChevronUp.js"
 import { For, Show } from "solid-js"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "#ui/table/Table.jsx"
-import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
 import { AuthenticatedCopyableId } from "../../../ui/authenticated/AuthenticatedCopyableId.js"
+import { AuthenticatedCopyReveal } from "../../../ui/authenticated/AuthenticatedCopyReveal.js"
+import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
 import { AuthenticatedRelativeTime } from "../../../ui/authenticated/AuthenticatedRelativeTime.js"
 import { authenticatedTableClasses } from "../../../ui/authenticated/authenticatedTableClasses.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { adminEventPayloadDisplay } from "./adminEventPayloadDisplay.js"
 import type { adminPageStateCreate } from "./adminPageStateCreate.js"
 
-export function AdminEventTable(props: { readonly state: ReturnType<typeof adminPageStateCreate> }) {
+/** Dense audit event table with an expandable payload row; `bare` drops the frame inside a bordered section. */
+export function AdminEventTable(props: {
+  readonly bare?: boolean
+  readonly state: ReturnType<typeof adminPageStateCreate>
+}) {
   return (
-    <>
+    <div class={props.bare ? "overflow-x-auto" : authenticatedTableClasses.frame}>
       <p class="px-3 py-1 text-xs text-muted-foreground md:hidden">
         {messageTranslate("admin.redesign.scrollHorizontallyToSeeAllEventDetails")}
       </p>
@@ -52,10 +57,12 @@ export function AdminEventTable(props: { readonly state: ReturnType<typeof admin
                       >
                         {item.aggregateType}
                       </span>
-                      <AuthenticatedCopyableId
-                        label={messageTranslate("admin.events.aggregateId")}
-                        value={item.aggregateId}
-                      />
+                      <AuthenticatedCopyReveal>
+                        <AuthenticatedCopyableId
+                          label={messageTranslate("admin.events.aggregateId")}
+                          value={item.aggregateId}
+                        />
+                      </AuthenticatedCopyReveal>
                     </span>
                   </TableCell>
                   <TableCell
@@ -67,7 +74,9 @@ export function AdminEventTable(props: { readonly state: ReturnType<typeof admin
                       fallback={
                         <Show when={item.actorId} fallback={messageTranslate("admin.events.systemActor")}>
                           {(id) => (
-                            <AuthenticatedCopyableId label={messageTranslate("admin.events.actor")} value={id()} />
+                            <AuthenticatedCopyReveal>
+                              <AuthenticatedCopyableId label={messageTranslate("admin.events.actor")} value={id()} />
+                            </AuthenticatedCopyReveal>
                           )}
                         </Show>
                       }
@@ -76,21 +85,15 @@ export function AdminEventTable(props: { readonly state: ReturnType<typeof admin
                     </Show>
                   </TableCell>
                   <TableCell class={authenticatedTableClasses.action}>
-                    <AuthenticatedButton
+                    <AuthenticatedIconButton
+                      expanded={props.state.expandedEventId() === item.id}
                       icon={props.state.expandedEventId() === item.id ? mdiChevronUp : mdiChevronDown}
-                      aria-label={
+                      label={
                         props.state.expandedEventId() === item.id
                           ? messageTranslate("admin.events.hide")
                           : messageTranslate("admin.events.show")
                       }
-                      title={
-                        props.state.expandedEventId() === item.id
-                          ? messageTranslate("admin.events.hide")
-                          : messageTranslate("admin.events.show")
-                      }
-                      aria-expanded={props.state.expandedEventId() === item.id ? "true" : "false"}
                       onClick={() => props.state.eventExpandToggle(item.id)}
-                      variant="outline"
                     />
                   </TableCell>
                 </TableRow>
@@ -111,6 +114,6 @@ export function AdminEventTable(props: { readonly state: ReturnType<typeof admin
           </For>
         </TableBody>
       </Table>
-    </>
+    </div>
   )
 }

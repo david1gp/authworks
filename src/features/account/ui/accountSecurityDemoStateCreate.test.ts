@@ -36,3 +36,20 @@ test("demo connected applications paginate and only revoke after confirmation, i
     }
   })()
 })
+
+test("demo add passkey registers one more fixture passkey, alternating synced and device-bound ones", () => {
+  createRoot((dispose) => {
+    const state = accountSecurityDemoStateCreate(() => "overview")
+    expect(state.passkeys()).toHaveLength(2)
+    return () => {
+      flush()
+      state.passkeyAdd()
+      flush()
+      expect(state.passkeys()).toHaveLength(3)
+      expect(state.methods().passkeys.credentials).toHaveLength(3)
+      expect(state.passkeys()[2]?.backedUp).toBe(true)
+      expect(new Set(state.passkeys().map((credential) => credential.id)).size).toBe(3)
+      dispose()
+    }
+  })()
+})

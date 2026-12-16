@@ -32,7 +32,7 @@ export function AccountStateBoundary(props: {
           }
         >
           <div
-            class="grid min-h-40 place-items-center rounded-panel border border-line bg-surface px-4 py-8 text-center"
+            class="grid min-h-24 place-items-center px-4 py-6 text-center"
             data-content-state="loading"
             role="status"
           >

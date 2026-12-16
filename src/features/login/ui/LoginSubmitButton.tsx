@@ -1,6 +1,7 @@
 import { ButtonIcon } from "#ui/interactive/button/ButtonIcon.jsx"
 import type { ButtonVariant } from "#ui/interactive/button/buttonCva.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { loginPrimaryButtonClass } from "./loginPrimaryButtonClass.js"
 
 export function LoginSubmitButton(props: {
   readonly label: string
@@ -16,12 +17,12 @@ export function LoginSubmitButton(props: {
   return (
     <ButtonIcon
       aria-busy={props.pending ? "true" : undefined}
-      class={props.buttonClass ?? "w-full bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500"}
+      class={props.buttonClass ?? loginPrimaryButtonClass}
       disabled={props.pending || props.disabled === true}
       icon={props.icon}
       onClick={props.onClick}
       type={props.type ?? "submit"}
-      variant={props.buttonVariant ?? "filledBlue"}
+      variant={props.buttonVariant ?? "none"}
     >
       {props.pending ? (props.pendingLabel ?? messageTranslate("login.common.working")) : props.label}
     </ButtonIcon>

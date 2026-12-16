@@ -1,133 +1,68 @@
 import { For } from "solid-js"
-import { BlueBulletPoint } from "#ui/static/lists/BlueBulletPoint.jsx"
-import { PageWrapper } from "#ui/static/page/PageWrapper.jsx"
-import { ThemeButton } from "#ui/interactive/theme/ThemeButton.jsx"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { ttc } from "../../../ui/i18n/model/ttc.js"
-import { LanguageSelector } from "../../../ui/i18n/ui/LanguageSelector.js"
+import { emailPreviewFixtures } from "../../email/fixtures/emailPreviewFixtures.js"
 import { demoAdminScenarioGroups } from "../demoAdminScenarioGroups.js"
 import { demoConsentScenarioGroups } from "../demoConsentScenarioGroups.js"
 import { demoLoginScenarioGroups } from "../demoLoginScenarioGroups.js"
-import { emailPreviewFixtures } from "../../email/fixtures/emailPreviewFixtures.js"
+import { type DemoLink, DemoLinkSection } from "./DemoLinkSection.js"
+import { DemoPageFrame } from "./DemoPageFrame.js"
 
-type DemoHubLink = { href: string; label: () => string }
-type DemoHubSection = { header: () => string; links: readonly DemoHubLink[] }
+type DemoHubSection = { id: string; header: () => string; links: () => readonly DemoLink[] }
 
 const demoHubSections: readonly DemoHubSection[] = [
   {
+    id: "login",
     header: () => messageTranslate("demo.nav.login"),
-    links: demoLoginScenarioGroups.flatMap((group) =>
-      group.scenarios.map((scenario) => ({ href: scenario.path, label: () => ttc(scenario.title) })),
-    ),
+    links: () =>
+      demoLoginScenarioGroups.flatMap((group) =>
+        group.scenarios.map((scenario) => ({ href: scenario.path, label: ttc(scenario.title) })),
+      ),
   },
   {
+    id: "account",
     header: () => messageTranslate("demo.nav.account"),
-    links: [
-      { href: "/demo/account", label: () => messageTranslate("shell.nav.account") },
-      { href: "/demo/invitations", label: () => messageTranslate("demo.account.scenario.invitations.title") },
-      { href: "/demo/invitations/accept", label: () => messageTranslate("demo.account.scenario.invitation.title") },
+    links: () => [
+      { href: "/demo/account", label: messageTranslate("shell.nav.account") },
+      { href: "/demo/invitations", label: messageTranslate("demo.account.scenario.invitations.title") },
+      { href: "/demo/invitations/accept", label: messageTranslate("demo.account.scenario.invitation.title") },
     ],
   },
   {
+    id: "admin",
     header: () => messageTranslate("demo.nav.admin"),
-    links: demoAdminScenarioGroups.flatMap((group) =>
-      group.scenarios.map((scenario) => ({ href: scenario.path, label: () => ttc(scenario.title) })),
-    ),
+    links: () =>
+      demoAdminScenarioGroups.flatMap((group) =>
+        group.scenarios.map((scenario) => ({ href: scenario.path, label: ttc(scenario.title) })),
+      ),
   },
   {
+    id: "consent",
     header: () => messageTranslate("shell.nav.applicationConsent"),
-    links: demoConsentScenarioGroups.flatMap((group) =>
-      group.scenarios.map((scenario) => ({ href: scenario.path, label: () => ttc(scenario.title) })),
-    ),
+    links: () =>
+      demoConsentScenarioGroups.flatMap((group) =>
+        group.scenarios.map((scenario) => ({ href: scenario.path, label: ttc(scenario.title) })),
+      ),
   },
   {
+    id: "emails",
     header: () => messageTranslate("email.directory.title"),
-    links: emailPreviewFixtures.map((fixture) => ({
-      href: `/demo/emails/${fixture.id}`,
-      label: () => messageTranslate(fixture.titleKey),
-    })),
+    links: () =>
+      emailPreviewFixtures.map((fixture) => ({
+        href: `/demo/emails/${fixture.id}`,
+        label: messageTranslate(fixture.titleKey),
+      })),
   },
 ]
 
-function DemoHubSectionLinks(props: { links: readonly DemoHubLink[] }) {
-  return (
-    <div class="flex flex-col">
-      <For each={props.links}>
-        {(link) => (
-          <div class="flex flex-row flex-nowrap content-center">
-            <BlueBulletPoint />
-            <a class="break-all no-underline hover:underline" href={link.href}>
-              {link.label()}
-            </a>
-          </div>
-        )}
-      </For>
-    </div>
-  )
-}
-
 export function DemoHub() {
   return (
-    <div class="min-h-dvh bg-background">
-      <header class="border-b border-line bg-surface/90 backdrop-blur">
-        <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div class="flex min-w-0 items-center gap-4">
-            <a class="font-semibold tracking-tight" href="/demo">
-              {messageTranslate("app.name")}
-            </a>
-            <span class="hidden h-5 w-px bg-line sm:block" />
-            <span class="hidden text-sm text-muted-foreground sm:block">{messageTranslate("demo.nav.hub")}</span>
-          </div>
-          <div class="flex min-w-0 items-center gap-2 sm:gap-3">
-            <a
-              class="hidden text-sm font-medium text-muted-foreground hover:text-foreground md:inline"
-              href="/demo/login"
-            >
-              {messageTranslate("demo.nav.login")}
-            </a>
-            <a
-              class="hidden text-sm font-medium text-muted-foreground hover:text-foreground md:inline"
-              href="/demo/account"
-            >
-              {messageTranslate("demo.nav.account")}
-            </a>
-            <a
-              class="hidden text-sm font-medium text-muted-foreground hover:text-foreground md:inline"
-              href="/demo/invitations"
-            >
-              {messageTranslate("shell.nav.invitations")}
-            </a>
-            <a
-              class="hidden text-sm font-medium text-muted-foreground hover:text-foreground md:inline"
-              href="/demo/consent"
-            >
-              {messageTranslate("shell.nav.applicationConsent")}
-            </a>
-            <a
-              class="hidden text-sm font-medium text-muted-foreground hover:text-foreground md:inline"
-              href="/demo/admin/users"
-            >
-              {messageTranslate("demo.nav.admin")}
-            </a>
-            <LanguageSelector />
-            <ThemeButton />
-          </div>
-        </div>
-      </header>
-      <PageWrapper innerClass="py-12 sm:py-16">
-        <div class="mx-auto max-w-7xl">
-          <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            <For each={demoHubSections}>
-              {(section) => (
-                <section>
-                  <h2 class="text-xl font-semibold">{section.header()}</h2>
-                  <DemoHubSectionLinks links={section.links} />
-                </section>
-              )}
-            </For>
-          </div>
-        </div>
-      </PageWrapper>
-    </div>
+    <DemoPageFrame>
+      <For each={demoHubSections}>
+        {(section) => (
+          <DemoLinkSection id={`demo-hub-${section.id}`} links={section.links()} title={section.header()} />
+        )}
+      </For>
+    </DemoPageFrame>
   )
 }

@@ -3,157 +3,103 @@ import { mdiKeyChain } from "@adaptive-ds/mdi/mdiKeyChain.js"
 import { mdiKeyRemove } from "@adaptive-ds/mdi/mdiKeyRemove.js"
 import { For, Show } from "solid-js"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
-import { AuthenticatedDialog } from "../../../ui/authenticated/AuthenticatedDialog.js"
-import { AuthenticatedFieldList } from "../../../ui/authenticated/AuthenticatedFieldList.js"
+import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
 import { localeDateFormat } from "../../../ui/i18n/model/localeDateFormat.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
-import { AccountDisclosure } from "./AccountDisclosure.js"
-import { AccountRoleList } from "./AccountRoleList.js"
+import { AccountAreaButton } from "./AccountAreaButton.js"
+import { AccountPanel } from "./AccountPanel.js"
+import { AccountRow } from "./AccountRow.js"
 import { accountRefreshTokenStatusLabelGet } from "./accountRefreshTokenStatusLabelGet.js"
 import { accountRefreshTokensSectionStateCreate } from "./accountRefreshTokensSectionStateCreate.js"
 import type { AccountSecurityViewState } from "./accountSecurityViewState.js"
 
+/** Applications with refresh-token access as dense rows; revoke one or all through icon buttons + confirmation. */
 export function AccountRefreshTokensSection(props: { readonly state: AccountSecurityViewState }) {
   const state = accountRefreshTokensSectionStateCreate(
     () => props.state.refreshTokens(),
     () => props.state.refreshTokensNextPageToken(),
   )
   return (
-    <AccountDisclosure
-      class="h-full"
-      icon={mdiKeyChain}
-      status={state.summaryStatus()}
-      statusTone={state.summaryTone()}
-      summary={messageTranslate("shell.nav.applications")}
-      value={state.summaryValue()}
-      variant="card"
-    >
-      <div class="grid gap-3">
-        <p class="text-xs text-muted-foreground">{messageTranslate("account.refreshTokens.description")}</p>
-        <Show
-          when={props.state.refreshTokens().length > 0}
-          fallback={
-            <p class="px-2 py-2.5 text-sm text-muted-foreground">{messageTranslate("account.refreshTokens.empty")}</p>
-          }
-        >
-          <ul aria-label={messageTranslate("account.refreshTokens.title")} class="divide-y divide-line-subtle">
-            <For each={props.state.refreshTokens()}>
-              {(token) => (
-                <li class="min-w-0">
-                  <AuthenticatedDialog
-                    class="!flex !h-auto w-full min-w-0 !justify-start !rounded-none !px-2 !py-2.5 text-left hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-accent"
-                    description={messageTranslate("account.refreshTokens.description")}
-                    onOpenChange={(open) => state.dialogOpenChange(token.familyId, open)}
-                    open={state.dialogOpen(token.familyId)}
-                    title={messageTranslate("account.refreshTokens.manage", { application: token.clientName })}
-                    triggerLabel={
-                      <span class="grid min-w-0 gap-0.5">
-                        <span class="flex min-w-0 flex-wrap items-center gap-2">
-                          <span class="min-w-0 break-words text-sm font-medium">{token.clientName}</span>
-                          <AuthenticatedStatus
-                            label={messageTranslate(accountRefreshTokenStatusLabelGet(token.status).key)}
-                            tone={accountRefreshTokenStatusLabelGet(token.status).tone}
-                          />
-                        </span>
-                        <span class="min-w-0 break-all font-mono text-xs text-muted-foreground">{token.clientId}</span>
-                        <span class="text-xs text-muted-foreground">
-                          {messageTranslate("account.refreshTokens.scopeCount", { count: token.scope.length })}
-                        </span>
-                        <span class="text-xs text-muted-foreground">
-                          {messageTranslate("account.refreshTokens.lastUsed", {
-                            date:
-                              token.lastUsedAt === null
-                                ? messageTranslate("account.refreshTokens.neverUsed")
-                                : localeDateFormat(token.lastUsedAt, { dateStyle: "medium", timeStyle: "short" }),
-                          })}
-                        </span>
-                      </span>
-                    }
-                    variant="ghost"
-                  >
-                    <div class="grid gap-3">
-                      <AccountRoleList values={token.scope} />
-                      <AuthenticatedFieldList
-                        columns={3}
-                        fields={[
-                          {
-                            label: messageTranslate("admin.users.sessions.lastUsed"),
-                            value:
-                              token.lastUsedAt === null
-                                ? messageTranslate("account.refreshTokens.neverUsed")
-                                : localeDateFormat(token.lastUsedAt, { dateStyle: "medium", timeStyle: "short" }),
-                          },
-                          {
-                            label: messageTranslate("admin.users.sessions.expires"),
-                            value: localeDateFormat(token.expiresAt, { dateStyle: "medium", timeStyle: "short" }),
-                          },
-                          {
-                            label: messageTranslate("account.refreshTokens.revoked"),
-                            value:
-                              token.revokedAt === null
-                                ? ""
-                                : localeDateFormat(token.revokedAt, { dateStyle: "medium", timeStyle: "short" }),
-                          },
-                        ]}
-                      />
-                      <Show when={token.status === "active"}>
-                        <div>
-                          <AuthenticatedButton
-                            class="shadow-xs"
-                            disabled={props.state.pendingId() !== undefined || !state.dialogOpen(token.familyId)}
-                            icon={mdiKeyRemove}
-                            onClick={() => state.tokenRevoke(token.familyId, props.state.refreshTokenRevoke)}
-                            type="button"
-                            variant="outlineRed"
-                          >
-                            {messageTranslate("account.refreshTokens.revoke")}
-                          </AuthenticatedButton>
-                        </div>
-                      </Show>
-                    </div>
-                  </AuthenticatedDialog>
-                </li>
-              )}
-            </For>
-          </ul>
-        </Show>
-        <Show when={props.state.refreshTokensNextPageToken()}>
-          <div>
-            <AuthenticatedButton
-              disabled={props.state.pendingId() !== undefined}
-              icon={mdiChevronDown}
-              onClick={props.state.refreshTokensLoadMore}
-              variant="outline"
-            >
-              {messageTranslate("account.refreshTokens.loadMore")}
-            </AuthenticatedButton>
-          </div>
-        </Show>
+    <AccountPanel
+      actions={
         <Show when={state.canRevokeAll()}>
-          <div>
-            <AuthenticatedDialog
-              description={messageTranslate("account.refreshTokens.revokeAllConfirm")}
-              onOpenChange={state.allDialogOpenChange}
-              open={state.allDialogOpen()}
-              title={messageTranslate("account.refreshTokens.revokeAll")}
-              triggerIcon={mdiKeyRemove}
-              triggerLabel={messageTranslate("account.refreshTokens.revokeAll")}
-              variant="outline"
-            >
-              <AuthenticatedButton
-                disabled={props.state.pendingId() !== undefined || !state.allDialogOpen()}
-                icon={mdiKeyRemove}
-                onClick={() => state.tokensRevokeAll(props.state.refreshTokensRevokeAll)}
-                type="button"
-                variant="filledRed"
-              >
-                {messageTranslate("account.refreshTokens.revokeAll")}
-              </AuthenticatedButton>
-            </AuthenticatedDialog>
-          </div>
+          <AccountAreaButton
+            disabled={props.state.pendingId() !== undefined}
+            icon={mdiKeyRemove}
+            label={messageTranslate("account.refreshTokens.revokeAll")}
+            onClick={() => void props.state.refreshTokensRevokeAll()}
+            tone="danger"
+          />
         </Show>
-      </div>
-    </AccountDisclosure>
+      }
+      description={messageTranslate("account.refreshTokens.description")}
+      facts={state.summaryFacts()}
+      icon={mdiKeyChain}
+      manageLabel={messageTranslate("account.tile.manage")}
+      title={messageTranslate("shell.nav.applications")}
+    >
+      <Show
+        when={props.state.refreshTokens().length > 0}
+        fallback={
+          <p class="m-0 px-3 py-3 text-sm text-muted-foreground">{messageTranslate("account.refreshTokens.empty")}</p>
+        }
+      >
+        <ul
+          aria-label={messageTranslate("account.refreshTokens.title")}
+          class="m-0 mt-1 list-none divide-y divide-border-subtle p-0"
+        >
+          <For each={props.state.refreshTokens()}>
+            {(token) => (
+              <AccountRow
+                actions={
+                  <Show when={token.status === "active"}>
+                    <AuthenticatedIconButton
+                      disabled={props.state.pendingId() !== undefined}
+                      icon={mdiKeyRemove}
+                      label={messageTranslate("account.refreshTokens.revoke")}
+                      onClick={() => void props.state.refreshTokenRevoke(token.familyId)}
+                      tone="danger"
+                    />
+                  </Show>
+                }
+                badges={
+                  <AuthenticatedStatus
+                    label={messageTranslate(accountRefreshTokenStatusLabelGet(token.status).key)}
+                    tone={accountRefreshTokenStatusLabelGet(token.status).tone}
+                  />
+                }
+                icon={mdiKeyChain}
+                subtitle={
+                  <span class="tabular-nums">
+                    {messageTranslate("account.refreshTokens.scopeCount", { count: token.scope.length })}
+                    {" · "}
+                    {messageTranslate("account.refreshTokens.lastUsed", {
+                      date:
+                        token.lastUsedAt === null
+                          ? messageTranslate("account.refreshTokens.neverUsed")
+                          : localeDateFormat(token.lastUsedAt, { dateStyle: "medium", timeStyle: "short" }),
+                    })}
+                  </span>
+                }
+                title={token.clientName}
+              />
+            )}
+          </For>
+        </ul>
+      </Show>
+      <Show when={props.state.refreshTokensNextPageToken()}>
+        <div class="border-t border-border-subtle px-3 py-2">
+          <AuthenticatedButton
+            disabled={props.state.pendingId() !== undefined}
+            icon={mdiChevronDown}
+            onClick={props.state.refreshTokensLoadMore}
+            variant="outline"
+          >
+            {messageTranslate("account.refreshTokens.loadMore")}
+          </AuthenticatedButton>
+        </div>
+      </Show>
+    </AccountPanel>
   )
 }

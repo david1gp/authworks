@@ -6,7 +6,7 @@ import { impersonationAdminDemoStateCreate } from "./impersonationAdminDemoState
 export function ImpersonationAdminDemoAdapter() {
   const state = impersonationAdminDemoStateCreate()
   return (
-    <div class="grid min-w-0 gap-4 [&>*]:min-w-0">
+    <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
       <h1 class="sr-only">{messageTranslate("admin.impersonation.title")}</h1>
       <ImpersonationAdminView basePath="/demo/admin" state={state} />
       <ConfirmDialog state={state.confirmState} titleKey="admin.common.confirmTitle" />

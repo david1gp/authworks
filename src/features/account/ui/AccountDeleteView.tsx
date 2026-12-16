@@ -7,8 +7,9 @@ import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
-import { AccountDisclosure } from "./AccountDisclosure.js"
+import { AccountPanel } from "./AccountPanel.js"
 import { AccountStateBoundary } from "./AccountStateBoundary.js"
+import { AccountTileAction } from "./AccountTileAction.js"
 import { accountDeleteViewStateCreate } from "./accountDeleteViewStateCreate.js"
 import type { AccountViewStatus } from "./accountViewStatusSchema.js"
 
@@ -45,59 +46,57 @@ export function AccountDeleteView(props: AccountDeleteViewProps) {
           />
         }
       >
-        <AccountDisclosure
-          class="border-danger/35"
+        <AccountPanel
           icon={mdiAccountRemoveOutline}
-          iconTone="danger"
-          status={messageTranslate("account.delete.dangerZone")}
-          statusTone="danger"
-          summary={messageTranslate("account.delete.title")}
-          variant="card"
+          tileAction={
+            <AccountTileAction
+              disabled={props.pending}
+              icon={mdiAccountRemoveOutline}
+              label={messageTranslate("account.tile.deleteAccount")}
+              onClick={() => props.onDialogOpenChange(true)}
+              title={messageTranslate("account.delete.title")}
+              tone="danger"
+            />
+          }
+          title={messageTranslate("account.delete.title")}
+          tone="danger"
         >
-          <div class="grid gap-3">
-            <p class="text-xs text-muted-foreground">{messageTranslate("account.delete.warning")}</p>
-            <div>
-              <AuthenticatedDialog
-                description={messageTranslate("account.delete.warning")}
-                onOpenChange={props.onDialogOpenChange}
-                open={props.dialogOpen}
-                title={messageTranslate("account.delete.title")}
-                triggerIcon={mdiAccountRemoveOutline}
-                triggerLabel={messageTranslate("account.delete.dangerZoneToggle")}
-                variant="outline"
-              >
-                <form class="grid gap-3" onSubmit={props.onDelete}>
-                  <div class="grid min-w-0 gap-1">
-                    <Label for="account-delete-confirmation">
-                      {messageTranslate("account.delete.confirmLabel", { email: props.email })}
-                    </Label>
-                    <AuthenticatedInput
-                      autocomplete="off"
-                      disabled={props.pending}
-                      id="account-delete-confirmation"
-                      onInput={(event) => props.onConfirmationInput(event.currentTarget.value)}
-                      required
-                      value={props.confirmation}
-                    />
-                  </div>
-                  <Show when={props.validationMessage}>
-                    {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
-                  </Show>
-                  <div>
-                    <AuthenticatedButton
-                      disabled={props.pending}
-                      icon={mdiAccountRemoveOutline}
-                      type="submit"
-                      variant="filledRed"
-                    >
-                      {messageTranslate("account.delete.submit")}
-                    </AuthenticatedButton>
-                  </div>
-                </form>
-              </AuthenticatedDialog>
-            </div>
-          </div>
-        </AccountDisclosure>
+          <AuthenticatedDialog
+            description={messageTranslate("account.delete.warning")}
+            onOpenChange={props.onDialogOpenChange}
+            open={props.dialogOpen}
+            title={messageTranslate("account.delete.title")}
+          >
+            <form class="grid gap-3" onSubmit={props.onDelete}>
+              <div class="grid min-w-0 gap-1">
+                <Label for="account-delete-confirmation">
+                  {messageTranslate("account.delete.confirmLabel", { email: props.email })}
+                </Label>
+                <AuthenticatedInput
+                  autocomplete="off"
+                  disabled={props.pending}
+                  id="account-delete-confirmation"
+                  onInput={(event) => props.onConfirmationInput(event.currentTarget.value)}
+                  required
+                  value={props.confirmation}
+                />
+              </div>
+              <Show when={props.validationMessage}>
+                {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
+              </Show>
+              <div>
+                <AuthenticatedButton
+                  disabled={props.pending || !state.confirmationMatches()}
+                  icon={mdiAccountRemoveOutline}
+                  type="submit"
+                  variant="filledRed"
+                >
+                  {messageTranslate("account.delete.submit")}
+                </AuthenticatedButton>
+              </div>
+            </form>
+          </AuthenticatedDialog>
+        </AccountPanel>
       </Show>
     </AccountStateBoundary>
   )

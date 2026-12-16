@@ -11,8 +11,7 @@ test("OIDC client search with no matches renders an empty state instead of a hea
   expect(source).toContain("state.filteredClients().length > 0")
   const showStart = source.indexOf("state.filteredClients().length > 0")
   expect(showStart).toBeGreaterThan(-1)
-  expect(source.indexOf("<AuthenticatedRecordList", showStart)).toBeGreaterThan(showStart)
-  expect(source.indexOf("</Table>", showStart)).toBeGreaterThan(showStart)
+  expect(source.indexOf("<AuthenticatedDataTable", showStart)).toBeGreaterThan(showStart)
 })
 
 test("audit event search with no matches renders an empty state instead of a header-only table", async () => {

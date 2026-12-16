@@ -14,7 +14,7 @@ export function LoginMessages(props: { readonly errorMessage?: string; readonly 
       <Show when={props.errorMessage}>
         {(message) => (
           <p
-            class="rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger"
+            class="rounded-control border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger"
             data-login-error="request"
             role="alert"
           >

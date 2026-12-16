@@ -3,12 +3,12 @@ import type { AuthenticatedButtonSize } from "./authenticatedButtonSize.js"
 import type { AuthenticatedButtonVariant } from "./authenticatedButtonVariant.js"
 
 const variants: Record<AuthenticatedButtonVariant, string> = {
-  filledBlue: "bg-accent text-accent-contrast hover:bg-accent-hover shadow-xs",
-  outline: "border border-line-strong/70 bg-surface text-foreground hover:bg-surface-hover shadow-xs",
+  filledBlue: "bg-accent text-accent-contrast hover:bg-accent-hover",
+  outline: "border border-line-strong bg-background text-foreground hover:bg-surface-hover",
   ghost: "text-foreground hover:bg-surface-hover",
-  filledRed: "bg-danger text-white hover:bg-danger/90 shadow-xs dark:text-[var(--background)]",
+  filledRed: "bg-danger text-white hover:bg-danger/90 dark:text-[var(--background)]",
   // The vendored `outlineRed` paints `text-red-500`, which fails contrast on the light surface.
-  outlineRed: "border border-danger/40 bg-surface text-danger hover:bg-danger-soft",
+  outlineRed: "border border-danger/40 bg-background text-danger hover:bg-danger-soft",
 }
 
 /** Complete native control classes, also usable by non-button dialog triggers. */

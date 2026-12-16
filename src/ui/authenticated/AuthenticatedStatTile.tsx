@@ -4,7 +4,7 @@ import { classMerge } from "#ui/utils/classMerge.js"
 
 /**
  * Compact KPI tile: label, prominent value, optional hint, and an optional link target that
- * wraps the tile without nesting interactive children.
+ * wraps the tile without nesting interactive children. Lay tiles out with `AuthenticatedCardGrid size="stat"`.
  */
 export function AuthenticatedStatTile(props: {
   readonly class?: string
@@ -15,10 +15,10 @@ export function AuthenticatedStatTile(props: {
 }) {
   const body = (
     <>
-      <p class="truncate text-xs font-medium tracking-wide text-muted-foreground uppercase">{props.label}</p>
-      <p class="mt-1 truncate text-2xl compact:text-lg font-semibold tracking-tight tabular-nums">{props.value}</p>
+      <p class="m-0 truncate text-xs text-muted-foreground">{props.label}</p>
+      <p class="m-0 mt-1 truncate text-xl font-semibold tabular-nums">{props.value}</p>
       <Show when={props.hint}>
-        {(hint) => <p class="mt-1 line-clamp-2 text-sm leading-5 text-muted-foreground">{hint()}</p>}
+        {(hint) => <p class="m-0 mt-0.5 line-clamp-2 text-xs text-muted-foreground">{hint()}</p>}
       </Show>
     </>
   )
@@ -26,20 +26,13 @@ export function AuthenticatedStatTile(props: {
     <Show
       when={props.href}
       fallback={
-        <div
-          class={classMerge(
-            "rounded-panel border border-line bg-surface p-4 compact:p-3 compact:rounded-lg shadow-panel",
-            props.class,
-          )}
-        >
-          {body}
-        </div>
+        <div class={classMerge("min-w-0 rounded-panel border border-line bg-background p-3", props.class)}>{body}</div>
       }
     >
       {(href) => (
         <a
           class={classMerge(
-            "block rounded-panel border border-line bg-surface p-4 compact:p-3 compact:rounded-lg shadow-panel transition-colors hover:border-line-strong hover:bg-surface-hover",
+            "block min-w-0 rounded-panel border border-line bg-background p-3 transition-colors hover:border-line-strong hover:bg-surface",
             props.class,
           )}
           href={href()}

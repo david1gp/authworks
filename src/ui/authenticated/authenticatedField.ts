@@ -6,6 +6,6 @@ export type AuthenticatedField = {
   readonly identifier?: boolean
   readonly label: string
   readonly value: JSX.Element
-  /** Spans the full field-list width instead of a single column. */
+  /** Spans two columns (the full row when only one fits) instead of a single column. */
   readonly wide?: boolean
 }

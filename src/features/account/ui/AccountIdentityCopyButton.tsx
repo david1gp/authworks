@@ -13,7 +13,7 @@ export function AccountIdentityCopyButton(props: { readonly label: string; reado
         class={`!size-6 !p-0 rounded-control grid place-items-center shrink-0 focus-visible:ring-2 focus-visible:ring-accent transition-opacity ${
           state.feedback() === "copied"
             ? "text-success opacity-100"
-            : "text-accent hover:bg-surface-hover hover:text-accent-hover opacity-60 hover:opacity-100 focus-visible:opacity-100"
+            : "text-muted-foreground opacity-0 hover:bg-hover hover:text-foreground focus-visible:opacity-100 group-hover/identity:opacity-100 group-focus-within/identity:opacity-100 max-md:opacity-100"
         }`}
         icon={state.feedback() === "copied" ? mdiCheck : mdiContentCopy}
         iconClass="size-3.5 fill-current"

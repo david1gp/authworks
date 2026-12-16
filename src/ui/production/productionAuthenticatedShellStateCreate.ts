@@ -1,8 +1,7 @@
 import { useLocation, useNavigate } from "@solidjs/router"
-import { createSidebarState } from "#ui/interactive/sidebar/createSidebarState.jsx"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
-import { authenticatedNavigationClasses } from "../authenticated/authenticatedNavigationClasses.js"
-import { authenticatedSidebarDestinationSelect } from "../authenticated/authenticatedSidebarDestinationSelect.js"
+import type { AuthenticatedSidebarSection } from "../authenticated/authenticatedSidebarSection.js"
+import { authenticatedShellStateCreate } from "../authenticated/authenticatedShellStateCreate.js"
 import type { MessageKey } from "../i18n/model/messageKeySchema.js"
 import { messageTranslate } from "../i18n/model/messageTranslate.js"
 import { productionNavigationActiveHrefSelect } from "./productionNavigationActiveHrefSelect.js"
@@ -28,7 +27,7 @@ export function productionAuthenticatedShellStateCreate(
   const location = useLocation()
   const navigate = useNavigate()
   const session = productionSessionContextGet()
-  const sidebar = createSidebarState()
+  const shell = authenticatedShellStateCreate()
   const organizationError = createSignalObject<string | undefined>(undefined)
   const organizationPending = createSignalObject(false)
 
@@ -104,11 +103,15 @@ export function productionAuthenticatedShellStateCreate(
   }
 
   const groups = () => {
-    const scopeFiltered =
+    const candidates =
       kind() === "admin"
-        ? navigationGroups().admin.filter((group) => group.scope === adminScope())
+        ? navigationGroups().admin.filter((group) =>
+            canAccessRealm()
+              ? group.scope !== "organization" || organizationSlug().length > 0
+              : group.scope === "organization",
+          )
         : navigationGroups()[kind()]
-    const visible: ProductionNavigationGroup[] = scopeFiltered
+    const visible: ProductionNavigationGroup[] = candidates
       .map((group) => ({ ...group, items: groupItemsVisible(group) }))
       .filter((group) => group.items.length > 0)
     // Members without admin access only see the member-open destinations (the users
@@ -126,16 +129,31 @@ export function productionAuthenticatedShellStateCreate(
       location.pathname,
     )
 
+  /** Sidebar sections: visible groups with their active row resolved from the URL. */
+  const sections = (): readonly AuthenticatedSidebarSection[] =>
+    groups().map((group, index) => ({
+      items: group.items.map((item) => ({
+        current: activeHref() === item.href,
+        href: item.href,
+        icon: item.icon,
+        label: messageTranslate(item.label),
+      })),
+      key: `${group.scope}-${index}`,
+      label: group.label === null ? undefined : messageTranslate(group.label),
+    }))
+
+  /** Suite apps are shown to realm and organization administrators only. */
+  const suiteAppsVisible = () =>
+    kind() === "admin" &&
+    session.guard.access !== "loading" &&
+    productionShellAccessPermits("organization-admin", session.guard.access)
+
   return {
     adminScope,
     adminScopeSelect: adminScopeSelectNavigate,
     canAccessRealm,
-    contentClass: () =>
-      kind() !== "account" && sidebar.openDesktop.get() ? authenticatedNavigationClasses.contentOffset : "",
-    destinationSelect: () => authenticatedSidebarDestinationSelect(sidebar),
+    destinationSelect: shell.navigationClose,
     groups,
-    /** The rail's own collapse control is only meaningful on desktop; mobile uses the top bar. */
-    collapseVisible: () => !sidebar.isMobile.get(),
     homeHref: () => {
       if (kind() !== "admin") return "/account"
       if (organizationSlug().length > 0) return organizationHomeHref()
@@ -178,11 +196,11 @@ export function productionAuthenticatedShellStateCreate(
     organizationSwitchable: () => kind() !== "account" && (session.organizations.length > 1 || canAccessRealm()),
     showAccountNavigation: () =>
       productionShellNavigationLinkVisible({ guard: session.guard, kind: kind(), target: "account" }),
+    sections,
     session,
-    sidebar,
+    shell,
     signOutHref: "/login/logout",
-    /** Slim top bar carrying the sidebar toggle; hidden while the desktop rail is open. */
-    topBarVisible: () => sidebar.isMobile.get() || !sidebar.openDesktop.get(),
+    suiteAppsVisible,
     title: () => messageTranslate("shell.nav.navigationTitle", { title: messageTranslate(title()) }),
   }
 }

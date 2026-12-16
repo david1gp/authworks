@@ -120,6 +120,7 @@ account.access.invitationEmpty,Dla tego konta nie ma oczekujących zaproszeń.
 account.access.invitationFor,Zaproszenie dla {email}
 account.access.invitationMissing,"Otwórz pełny link zaproszenia, aby kontynuować."
 account.access.invitationOpen,Otwórz zaproszenie
+account.access.invitationAccept,Zaakceptuj zaproszenie
 account.access.invitationReplay,To zaproszenie zostało już wykorzystane lub nie jest już dostępne.
 account.access.loadMore,Załaduj więcej
 account.access.loadMore,Załaduj więcej
@@ -403,6 +404,8 @@ account.status.notConfigured,Nieskonfigurowany
 account.status.unavailable,Niedostępny
 account.workspace.devicesTitle,Urządzenia i aplikacje
 admin.common.confirmTitle,Potwierdź tę czynność
+admin.common.deactivateConfirmDescription,"Przestanie działać, dopóki nie aktywujesz go ponownie."
+admin.common.deactivateConfirmTitle,Dezaktywować {name}?
 admin.common.permission,Nie masz uprawnień do wyświetlania tych danych administracyjnych.
 admin.configuration.brandingDescription,"Jasne i ciemne kolory, logo oraz linki prawne z podglądem na żywo."
 admin.configuration.brandingFormDescription,"Kolory, adresy URL logo i ikony, domyślny motyw oraz linki prawne."
@@ -452,6 +455,7 @@ admin.configuration.reactivate,Reaktywuj organizację
 admin.configuration.readOnly,Tylko właściciele organizacji mogą zmieniać te ustawienia.
 admin.configuration.remove,Usuń organizację
 admin.configuration.removeConfirm,Usunąć domenę {domain}? Wykrywanie organizacji dla niej natychmiast się zatrzyma.
+admin.configuration.verificationHeader,Weryfikacja DNS
 admin.configuration.removeTitle,Usuń domenę
 admin.configuration.signInDescription,Formularze zasad logowania i bezpieczeństwa organizacji.
 admin.configuration.signInTitle,Logowanie i bezpieczeństwo
@@ -529,6 +533,7 @@ admin.machine.assuranceRequired,"Zarządzanie użytkownikami maszynowymi i ich p
 admin.machine.assuranceRequiredTitle,Wymagane silniejsze logowanie
 admin.machine.created,Utworzono
 admin.machine.credentials.apiKeyCreated,Klucz API został wydany.
+admin.machine.credentials.count,Poświadczenia: {count}
 admin.machine.credentials.description,"Poświadczenia, które użytkownik maszynowy przedstawia, aby uzyskać token dostępu. Przechowywane są wyłącznie ich metadane, nigdy wartość."
 admin.machine.credentials.empty,Ten użytkownik maszynowy nie ma jeszcze poświadczeń.
 admin.machine.credentials.expires,Wygasa
@@ -977,6 +982,7 @@ admin.projects.lifecycle.removeConfirm,Usunąć ten projekt?
 admin.projects.lifecycle.removeConfirmAccept,Wycofaj projekt
 admin.projects.lifecycle.removeConfirmTitle,Wycofaj ten projekt
 admin.projects.list.applications,Aplikacje
+admin.projects.list.count,Projekty: {count}
 admin.projects.list.create,Utwórz projekt
 admin.projects.list.description,"Projekty grupują aplikacje, role i przydziały organizacji."
 admin.projects.list.empty,W tym realmie nie istnieją jeszcze żadne projekty.
@@ -1063,6 +1069,7 @@ admin.realmAdministrators.tableAdded,Dodano
 admin.realmAdministrators.tableAddedBy,Dodane przez
 admin.realmAdministrators.tableUser,Administrator realmu
 admin.realmAdministrators.title,Administratorzy realmu
+admin.roles.column.description,Opis
 admin.roles.delete,Usuń
 admin.roles.description,"Dwa rodzaje ról: role organizacji określają, co użytkownicy mogą robić w tym panelu; role projektu to to, co Twoje aplikacje widzą w tokenach."
 admin.roles.dialog.displayName,Nazwa wyświetlana
@@ -1163,6 +1170,7 @@ admin.userProfile.membershipEmpty,Ten użytkownik nie jest członkiem żadnej or
 admin.userProfile.membershipOrganization,Organizacja
 admin.userProfile.membershipRoles,Role
 admin.userProfile.membershipsTitle,Członkostwa w organizacjach
+admin.userProfile.methodDetails,Szczegóły
 admin.userProfile.missingId,Nie można ustalić tego użytkownika na podstawie adresu.
 admin.userProfile.never,Nigdy
 admin.userProfile.notMember,Ten użytkownik nie jest członkiem aktywnej organizacji.
@@ -1686,6 +1694,7 @@ demo.nav.account,Konto
 demo.nav.admin,Administracja
 demo.nav.compact,Kompaktowy
 demo.nav.emails,E-maile
+demo.nav.fixtureBadge,Demo na danych testowych · bez wywołań na żywo
 demo.nav.hub,Główna
 demo.nav.label,Demo
 demo.nav.login,Logowanie
@@ -2155,3 +2164,45 @@ admin.whatsapp.windowLabel,Okno ostatniej aktywności
 demo.admin.scenario.whatsapp_usage.description,Przeglądaj limity nadawców oraz liczbę żądań i ostatnich wysyłek.
 demo.admin.scenario.whatsapp_usage.title,Użycie WhatsApp
 shell.nav.whatsapp,WhatsApp
+shell.nav.apps,Aplikacje
+shell.nav.collapseSidebar,Zwiń panel boczny
+shell.nav.expandSidebar,Rozwiń panel boczny
+shell.nav.openNavigation,Otwórz nawigację
+shell.nav.skipToContent,Przejdź do treści
+shell.nav.userMenu,Menu użytkownika
+ui.authenticated.demo.confirmTitle,Okno potwierdzenia
+ui.authenticated.demo.confirmDescription,"Działania destrukcyjne otwierają wspólne potwierdzenie ze stanami oczekiwania i błędu. Pierwsza próba kończy się niepowodzeniem, druga się udaje."
+ui.authenticated.demo.confirmPrompt,Usunąć ten rekord?
+ui.authenticated.demo.confirmBody,Tej czynności nie można cofnąć.
+ui.authenticated.demo.confirmAction,Usuń
+ui.authenticated.demo.confirmFailed,Usuwanie nie powiodło się. Spróbuj ponownie.
+admin.oidc.clients.deactivateConfirm,"Dezaktywować tego klienta OIDC? Aplikacje, które go używają, nie będą mogły logować osób, dopóki go ponownie nie aktywujesz."
+account.tile.actionFor,{action}: {title}
+account.tile.manage,Zarządzaj
+account.tile.edit,Edytuj
+account.tile.add,Dodaj
+account.tile.viewAll,Pokaż wszystko
+account.tile.deleteAccount,Usuń konto
+account.security.methodsShow,Pokaż metody
+account.security.methodsHide,Ukryj metody
+account.facts.nickName,Pseudonim: {nickName}
+account.facts.emailPrimary,{email} (podstawowy)
+account.facts.emailMore,jeszcze {count}
+account.facts.emailPending,Oczekujące: {count}
+account.facts.phoneNone,Brak numeru telefonu
+account.facts.passkeysNone,Brak kluczy dostępu
+account.facts.passkeyCount,Klucze dostępu: {count}
+account.facts.passkeyCountOne,{count} klucz dostępu
+account.facts.authenticatorNone,Brak aplikacji uwierzytelniającej
+account.facts.authenticatorCountOne,{count} aplikacja uwierzytelniająca
+account.facts.identitiesNone,Brak połączonych tożsamości
+account.facts.identityCountOne,{count} połączona tożsamość
+account.facts.backupCodeCountOne,Pozostał {count} kod zapasowy
+account.facts.thisDevice,{device} (to urządzenie)
+account.facts.applicationCount,Aplikacje: {count}
+account.facts.applicationCountOne,{count} aplikacja
+account.facts.organizationActive,{name} (aktywna)
+demo.login.scenario.password_expired.title,Hasło wygasło
+demo.login.scenario.passkey_permission_denied.title,Odmówiono dostępu do klucza
+demo.login.scenario.passkey_authentication_failed.title,Uwierzytelnianie kluczem nie powiodło się
+demo.login.scenario.external_registration_failed.title,Rejestracja zewnętrzna nie powiodła się

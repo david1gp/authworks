@@ -337,6 +337,13 @@ productionAuthTest(
       await productionAuth.signIn(page)
       diagnostics.accountPhaseMark()
       await expect(page).toHaveURL(`${targetOrigin}/account`)
+      // Sign-in lands on /account through a full navigation whose bootstrap requests are still in flight when the
+      // login response resolves. Let it settle first: navigating again would abort those requests and record them
+      // as request failures that belong to the spec, not to the app.
+      await expect(page.locator("#security").getByRole("heading", { name: "Security", exact: true })).toBeVisible()
+      await expect(page.locator('[data-content-state="loading"]')).toHaveCount(0)
+      await page.waitForLoadState("networkidle")
+      await diagnostics.flush()
       const accountLoadSequenceBefore = diagnostics.responseSequenceMark()
       await page.goto(`${targetOrigin}/account`)
       await expect(page).toHaveURL(`${targetOrigin}/account`)

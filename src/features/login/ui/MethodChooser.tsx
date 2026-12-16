@@ -4,6 +4,7 @@ import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { RecentAccountChooser } from "../../sessions/ui/RecentAccountChooser.js"
 import type { LoginPrimaryMethod } from "../model/loginPrimaryMethodsGet.js"
 import type { LoginRecentAccount } from "../model/loginRecentAccountSchema.js"
+import { loginLinkButtonClass } from "./loginLinkButtonClass.js"
 import { LoginPanelHeader } from "./LoginPanelHeader.js"
 import type { LoginDiscovery } from "./loginAdapter.js"
 import { MethodChoiceButton } from "./MethodChoiceButton.js"
@@ -36,7 +37,7 @@ export function MethodChooser(props: MethodChooserProps) {
         }
       />
       <Show when={state.hasRecentAccounts()}>
-        <div class="mt-6">
+        <div class="mt-4">
           <RecentAccountChooser
             accounts={props.recentAccounts}
             embedded
@@ -44,7 +45,7 @@ export function MethodChooser(props: MethodChooserProps) {
             pending={props.pending}
           />
         </div>
-        <p class="mb-3 mt-[18px] text-xs font-bold uppercase tracking-[0.05em] text-muted-foreground">
+        <p class="mb-2 mt-3 text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
           {messageTranslate("login.chooser.orChooseMethod")}
         </p>
       </Show>
@@ -92,9 +93,15 @@ export function MethodChooser(props: MethodChooserProps) {
           </ul>
         </Show>
       </div>
-      <div class="mt-5 grid gap-1">
+      <div class="mt-3 grid gap-1">
         <Show when={props.discovery.policy.allowRegistration}>
-          <Button disabled={props.pending} onClick={props.onRegister} type="button" variant="link">
+          <Button
+            class={loginLinkButtonClass}
+            disabled={props.pending}
+            onClick={props.onRegister}
+            type="button"
+            variant="link"
+          >
             {messageTranslate("login.chooser.register")}
           </Button>
         </Show>

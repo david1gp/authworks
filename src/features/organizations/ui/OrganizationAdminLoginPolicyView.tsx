@@ -1,23 +1,20 @@
-import { mdiAutorenew } from "@adaptive-ds/mdi/mdiAutorenew.js"
 import { mdiCancel } from "@adaptive-ds/mdi/mdiCancel.js"
 import { mdiChevronDown } from "@adaptive-ds/mdi/mdiChevronDown.js"
 import { mdiContentSave } from "@adaptive-ds/mdi/mdiContentSave.js"
 import { mdiPlus } from "@adaptive-ds/mdi/mdiPlus.js"
-import { mdiToggleSwitch } from "@adaptive-ds/mdi/mdiToggleSwitch.js"
 import { For, Show } from "solid-js"
 import { Label } from "#ui/input/label/Label.jsx"
 import { Icon } from "#ui/static/icon/Icon.jsx"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
-import { AuthenticatedPageBody } from "../../../ui/authenticated/AuthenticatedPageBody.js"
 import { AuthenticatedPageHeader } from "../../../ui/authenticated/AuthenticatedPageHeader.js"
 import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
+import { AuthenticatedSettingsGrid } from "../../../ui/authenticated/AuthenticatedSettingsGrid.js"
 import { AuthenticatedSettingsList } from "../../../ui/authenticated/AuthenticatedSettingsList.js"
 import { AuthenticatedSettingsRow } from "../../../ui/authenticated/AuthenticatedSettingsRow.js"
-import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
+import { AuthenticatedTabs } from "../../../ui/authenticated/AuthenticatedTabs.js"
 import { authenticatedControlClasses } from "../../../ui/authenticated/authenticatedControlClasses.js"
-import { authenticatedNavigationLinkClassGet } from "../../../ui/authenticated/authenticatedNavigationLinkClassGet.js"
 import type { MessageKey } from "../../../ui/i18n/model/messageKeySchema.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
@@ -28,6 +25,7 @@ import type { OrganizationLoginPolicyOverride } from "../public/organizationLogi
 import type { OrganizationLoginPolicy } from "../public/organizationLoginPolicySchema.js"
 import { OrganizationAdminNotice } from "./OrganizationAdminNotice.js"
 import { OrganizationAdminPasswordPolicyView } from "./OrganizationAdminPasswordPolicyView.js"
+import { OrganizationAdminProviderCard } from "./OrganizationAdminProviderCard.js"
 import { OrganizationAdminSecurityPolicyView } from "./OrganizationAdminSecurityPolicyView.js"
 import { OrganizationAdminState } from "./OrganizationAdminState.js"
 import type { OrganizationAdminProviderEditDraft } from "./organizationAdminProviderEditRequestBuild.js"
@@ -115,6 +113,7 @@ export function OrganizationAdminLoginPolicyView(props: {
   readonly onProviderCreateTypeInput: (value: ExternalIdentityProviderType) => void
   readonly onProviderAccountCreationToggle: () => void
   readonly onProviderDisable: (providerId: string, displayName: string) => void
+  readonly onProviderEditBegin: (provider: ExternalIdentityProvider) => void
   readonly onProviderEditInput: (
     provider: ExternalIdentityProvider,
     key: "appleKeyId" | "appleTeamId" | "clientId" | "displayName" | "issuer" | "redirectUri" | "scopesText",
@@ -156,30 +155,27 @@ export function OrganizationAdminLoginPolicyView(props: {
   readonly validationMessage?: string
 }) {
   return (
-    <AuthenticatedPageBody>
+    <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
       <AuthenticatedPageHeader
         title={messageTranslate("admin.configuration.loginTitle")}
         description={messageTranslate("admin.redesign.manageRealmDefaultsAndOrganizationSignInOverrides")}
       />
-      <nav
-        aria-label={messageTranslate("admin.organizations.policy.scopeLabel")}
-        class="flex w-fit flex-wrap gap-0 rounded-control border border-line p-0.5"
-      >
-        <a
-          aria-current={props.policyScope === "realm" ? "page" : undefined}
-          class={`${authenticatedNavigationLinkClassGet(props.policyScope === "realm")}`}
-          href="?scope=realm"
-        >
-          {messageTranslate("admin.organizations.policy.realmDefaults")}
-        </a>
-        <a
-          aria-current={props.policyScope === "organization" ? "page" : undefined}
-          class={`${authenticatedNavigationLinkClassGet(props.policyScope === "organization")}`}
-          href="?scope=organization"
-        >
-          {messageTranslate("admin.organizations.policy.organizationOverrides")}
-        </a>
-      </nav>
+      <AuthenticatedTabs
+        active={props.policyScope}
+        items={[
+          {
+            href: "?scope=realm",
+            label: messageTranslate("admin.organizations.policy.realmDefaults"),
+            value: "realm",
+          },
+          {
+            href: "?scope=organization",
+            label: messageTranslate("admin.organizations.policy.organizationOverrides"),
+            value: "organization",
+          },
+        ]}
+        label={messageTranslate("admin.organizations.policy.scopeLabel")}
+      />
 
       <OrganizationAdminNotice notice={props.notice} />
 
@@ -190,7 +186,7 @@ export function OrganizationAdminLoginPolicyView(props: {
         reloading={props.reloading}
         status={props.status}
       >
-        <div class="grid min-w-0 gap-3 [&>*]:min-w-0 [&_label]:text-sm">
+        <AuthenticatedSettingsGrid class="items-start [&_label]:text-sm">
           <AuthenticatedSection
             description={messageTranslate("admin.organizations.policy.description")}
             title={messageTranslate("admin.organizations.policy.title")}
@@ -198,7 +194,7 @@ export function OrganizationAdminLoginPolicyView(props: {
             <form class="grid gap-3 px-4 py-3" onSubmit={props.onPolicySubmit}>
               <AuthenticatedSettingsList>
                 <AuthenticatedSettingsRow label={messageTranslate("admin.redesign.signInMethods")}>
-                  <div class="grid grid-cols-1 items-start gap-x-3 gap-y-1 sm:grid-cols-2 xl:grid-cols-3">
+                  <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] items-start gap-x-3 gap-y-1">
                     <For each={policyFields}>
                       {(field) => (
                         <label
@@ -227,7 +223,7 @@ export function OrganizationAdminLoginPolicyView(props: {
                   label={messageTranslate("admin.redesign.lifetimes")}
                   description={messageTranslate("admin.organizations.policy.lifetimeUnsetHint")}
                 >
-                  <div class="grid min-w-0 gap-x-3 gap-y-2 sm:grid-cols-2">
+                  <div class="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,12rem),1fr))] gap-x-3 gap-y-2">
                     <div class="grid min-w-0 content-start gap-1">
                       <Label class="whitespace-normal text-sm font-medium" for="policy-session-lifetime">
                         {messageTranslate("admin.organizations.policy.sessionLifetime")}{" "}
@@ -410,6 +406,7 @@ export function OrganizationAdminLoginPolicyView(props: {
                 {messageTranslate("admin.organizations.providers.create")}
               </AuthenticatedButton>
             }
+            class={props.policyScope === "realm" ? "@[80rem]:col-span-full" : "col-span-full @[80rem]:col-span-1"}
             description={messageTranslate("admin.organizations.providers.description")}
             title={messageTranslate("admin.organizations.providers.title")}
           >
@@ -425,212 +422,30 @@ export function OrganizationAdminLoginPolicyView(props: {
             >
               <ul
                 aria-label={messageTranslate("admin.organizations.providers.title")}
-                class="divide-y divide-line-subtle"
+                class="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] items-stretch gap-3 p-4"
               >
                 <For each={props.providers}>
                   {(provider) => (
-                    <li class="grid min-w-0 gap-3 px-4 py-3">
-                      <div class="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-                        <div class="flex min-w-0 flex-wrap items-center gap-2">
-                          <h3 class="min-w-0 truncate text-sm font-medium" title={provider.displayName}>
-                            {provider.displayName}
-                          </h3>
-                          <AuthenticatedStatus label={provider.type} tone="neutral" />
-                          <AuthenticatedStatus
-                            label={
-                              provider.enabled
-                                ? messageTranslate("common.enabled")
-                                : messageTranslate("common.disabled")
-                            }
-                            tone={provider.enabled ? "success" : "warning"}
-                          />
-                        </div>
-                        <div class="flex flex-wrap items-center gap-1.5">
-                          <AuthenticatedButton
-                            disabled={props.pendingId === `provider:${provider.id}`}
-                            icon={mdiToggleSwitch}
-                            onClick={() => props.onProviderEnabledToggle(provider)}
-                            variant="outline"
-                          >
-                            {provider.enabled ? messageTranslate("common.disable") : messageTranslate("common.enable")}
-                          </AuthenticatedButton>
-                          <Show when={provider.enabled}>
-                            <AuthenticatedButton
-                              aria-label={messageTranslate("admin.organizations.providers.disable")}
-                              title={messageTranslate("admin.organizations.providers.disable")}
-                              disabled={props.pendingId === `provider:${provider.id}`}
-                              icon={mdiCancel}
-                              onClick={() => props.onProviderDisable(provider.id, provider.displayName)}
-                              variant="outlineRed"
-                            />
-                          </Show>
-                        </div>
-                      </div>
-
-                      <details>
-                        <summary class="cursor-pointer text-xs font-medium text-accent">
-                          {messageTranslate("admin.roles.edit")}
-                        </summary>
-                        <div class="grid gap-3 sm:grid-cols-2">
-                          <div class="grid min-w-0 gap-1">
-                            <Label for={`provider-${provider.id}-display-name`}>
-                              {messageTranslate("admin.organizations.providers.displayName")}
-                            </Label>
-                            <AuthenticatedInput
-                              id={`provider-${provider.id}-display-name`}
-                              onInput={(event) =>
-                                props.onProviderEditInput(provider, "displayName", event.currentTarget.value)
-                              }
-                              value={props.providerEdits[provider.id]?.displayName ?? provider.displayName}
-                            />
-                          </div>
-                          <div class="grid min-w-0 gap-1">
-                            <Label for={`provider-${provider.id}-client-id`}>
-                              {messageTranslate("admin.organizations.providers.clientId")}
-                            </Label>
-                            <AuthenticatedInput
-                              id={`provider-${provider.id}-client-id`}
-                              onInput={(event) =>
-                                props.onProviderEditInput(provider, "clientId", event.currentTarget.value)
-                              }
-                              value={props.providerEdits[provider.id]?.clientId ?? provider.clientId}
-                            />
-                          </div>
-                          <div class="grid min-w-0 gap-1 sm:col-span-2">
-                            <Label for={`provider-${provider.id}-redirect-uri`}>
-                              {messageTranslate("admin.organizations.providers.redirectUri")}
-                            </Label>
-                            <AuthenticatedInput
-                              id={`provider-${provider.id}-redirect-uri`}
-                              onInput={(event) =>
-                                props.onProviderEditInput(provider, "redirectUri", event.currentTarget.value)
-                              }
-                              placeholder={messageTranslate("common.urlPlaceholder")}
-                              value={props.providerEdits[provider.id]?.redirectUri ?? provider.redirectUri}
-                            />
-                          </div>
-                          <Show when={provider.type === "oidc"}>
-                            <div class="grid min-w-0 gap-1 sm:col-span-2">
-                              <Label for={`provider-${provider.id}-issuer`}>
-                                {messageTranslate("admin.organizations.providers.issuer")}
-                              </Label>
-                              <AuthenticatedInput
-                                id={`provider-${provider.id}-issuer`}
-                                onInput={(event) =>
-                                  props.onProviderEditInput(provider, "issuer", event.currentTarget.value)
-                                }
-                                placeholder={messageTranslate("common.urlPlaceholder")}
-                                value={props.providerEdits[provider.id]?.issuer ?? provider.issuer ?? ""}
-                              />
-                              <p class="text-xs text-muted-foreground">
-                                {messageTranslate("admin.organizations.providers.issuerHint")}
-                              </p>
-                            </div>
-                          </Show>
-                          <Show when={provider.type === "apple"}>
-                            <div class="grid min-w-0 gap-1">
-                              <Label for={`provider-${provider.id}-apple-team-id`}>
-                                {messageTranslate("admin.organizations.providers.appleTeamId")}
-                              </Label>
-                              <AuthenticatedInput
-                                autocomplete="off"
-                                id={`provider-${provider.id}-apple-team-id`}
-                                onInput={(event) =>
-                                  props.onProviderEditInput(provider, "appleTeamId", event.currentTarget.value)
-                                }
-                                value={props.providerEdits[provider.id]?.appleTeamId ?? provider.appleTeamId ?? ""}
-                              />
-                              <p class="text-xs text-muted-foreground">
-                                {messageTranslate("admin.organizations.providers.appleTeamIdHint")}
-                              </p>
-                            </div>
-                            <div class="grid min-w-0 gap-1">
-                              <Label for={`provider-${provider.id}-apple-key-id`}>
-                                {messageTranslate("admin.organizations.providers.appleKeyId")}
-                              </Label>
-                              <AuthenticatedInput
-                                autocomplete="off"
-                                id={`provider-${provider.id}-apple-key-id`}
-                                onInput={(event) =>
-                                  props.onProviderEditInput(provider, "appleKeyId", event.currentTarget.value)
-                                }
-                                value={props.providerEdits[provider.id]?.appleKeyId ?? provider.appleKeyId ?? ""}
-                              />
-                              <p class="text-xs text-muted-foreground">
-                                {messageTranslate("admin.organizations.providers.appleKeyIdHint")}
-                              </p>
-                            </div>
-                          </Show>
-                          <div class="grid min-w-0 gap-1 sm:col-span-2">
-                            <Label for={`provider-${provider.id}-scopes`}>
-                              {messageTranslate("admin.organizations.providers.scopes")}
-                            </Label>
-                            <AuthenticatedInput
-                              id={`provider-${provider.id}-scopes`}
-                              onInput={(event) =>
-                                props.onProviderEditInput(provider, "scopesText", event.currentTarget.value)
-                              }
-                              value={props.providerEdits[provider.id]?.scopesText ?? provider.scopes.join(", ")}
-                            />
-                            <p class="text-xs text-muted-foreground">
-                              {messageTranslate("admin.organizations.providers.scopesHint")}
-                            </p>
-                          </div>
-                        </div>
-                        <Show when={props.providerEdits[provider.id] !== undefined}>
-                          <div class="flex flex-wrap justify-end gap-2">
-                            <AuthenticatedButton
-                              onClick={() => props.onProviderEditReset(provider.id)}
-                              variant="outline"
-                            >
-                              {messageTranslate("common.cancel")}
-                            </AuthenticatedButton>
-                            <AuthenticatedButton
-                              disabled={props.pendingId === `provider:${provider.id}`}
-                              icon={mdiContentSave}
-                              onClick={() => props.onProviderEditSubmit(provider)}
-                              variant="filledBlue"
-                            >
-                              {messageTranslate("admin.organizations.providers.save")}
-                            </AuthenticatedButton>
-                          </div>
-                        </Show>
-
-                        <div class="grid items-end gap-2 border-t border-line-subtle pt-2 sm:grid-cols-[minmax(0,1fr)_auto]">
-                          <div class="grid min-w-0 gap-1">
-                            <Label for={`provider-secret-${provider.id}`}>
-                              {messageTranslate("admin.organizations.providers.clientSecret")}
-                            </Label>
-                            <AuthenticatedInput
-                              autocomplete="off"
-                              id={`provider-secret-${provider.id}`}
-                              onInput={(event) => props.onProviderSecretInput(provider.id, event.currentTarget.value)}
-                              type="password"
-                              value={props.providerSecrets[provider.id] ?? ""}
-                            />
-                            <p class="text-xs text-muted-foreground">
-                              {messageTranslate("admin.organizations.providers.secretWriteOnly")}
-                            </p>
-                          </div>
-                          <AuthenticatedButton
-                            disabled={
-                              props.pendingId === `provider:${provider.id}` ||
-                              (props.providerSecrets[provider.id] ?? "").length === 0
-                            }
-                            icon={mdiAutorenew}
-                            onClick={() => props.onProviderSecretRotate(provider.id)}
-                            variant="outline"
-                          >
-                            {messageTranslate("admin.organizations.providers.rotateSecret")}
-                          </AuthenticatedButton>
-                        </div>
-                      </details>
-                    </li>
+                    <OrganizationAdminProviderCard
+                      edit={props.providerEdits[provider.id]}
+                      onDisable={props.onProviderDisable}
+                      onEditBegin={props.onProviderEditBegin}
+                      onEditInput={props.onProviderEditInput}
+                      onEditReset={props.onProviderEditReset}
+                      onEditSubmit={props.onProviderEditSubmit}
+                      onEnabledToggle={props.onProviderEnabledToggle}
+                      onSecretInput={props.onProviderSecretInput}
+                      onSecretRotate={props.onProviderSecretRotate}
+                      pending={props.pendingId === `provider:${provider.id}`}
+                      provider={provider}
+                      secret={props.providerSecrets[provider.id] ?? ""}
+                      validationMessage={props.validationMessage}
+                    />
                   )}
                 </For>
               </ul>
             </Show>
-            <details id="provider-create" class="border-t border-line-subtle px-4 py-2">
+            <details id="provider-create" class="border-t border-line-subtle px-4 py-2 not-open:hidden">
               <summary class="sr-only">{messageTranslate("admin.organizations.providers.create")}</summary>
               <form class="grid gap-3 px-4 py-3" onSubmit={props.onProviderCreateSubmit}>
                 <div class="grid gap-3 sm:grid-cols-2">
@@ -784,8 +599,8 @@ export function OrganizationAdminLoginPolicyView(props: {
               </form>
             </details>
           </AuthenticatedSection>
-        </div>
+        </AuthenticatedSettingsGrid>
       </OrganizationAdminState>
-    </AuthenticatedPageBody>
+    </div>
   )
 }

@@ -4,17 +4,17 @@ export function loginUnavailableFrameStateCreate() {
   return loginFrameStateCreate(() => ({
     branding: {
       dark: {
-        backgroundColor: "#17191c",
-        fontColor: "#f4f5f5",
-        primaryColor: "#d7f06c",
-        warnColor: "#ff756f",
+        backgroundColor: "#191919",
+        fontColor: "#d4d4d4",
+        primaryColor: "#529de9",
+        warnColor: "#f06a6a",
       },
       disableWatermark: true,
       light: {
-        backgroundColor: "#f5f3ed",
-        fontColor: "#15201d",
-        primaryColor: "#1d5c4b",
-        warnColor: "#a9362b",
+        backgroundColor: "#ffffff",
+        fontColor: "#37352f",
+        primaryColor: "#2383e2",
+        warnColor: "#e03e3e",
       },
       themeMode: "system" as const,
     },

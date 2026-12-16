@@ -120,6 +120,7 @@ account.access.invitationEmpty,Ehhez a fiókhoz nincsenek függőben lévő megh
 account.access.invitationFor,Meghívó {email} számára
 account.access.invitationMissing,A folytatáshoz nyissa meg a teljes meghívóhivatkozást.
 account.access.invitationOpen,Meghívó megnyitása
+account.access.invitationAccept,Meghívó elfogadása
 account.access.invitationReplay,"Ezt a meghívót már felhasználták, vagy már nem érhető el."
 account.access.loadMore,További hozzáférések betöltése
 account.access.loadMore,További hozzáférések betöltése
@@ -403,6 +404,8 @@ account.status.notConfigured,Nincs beállítva
 account.status.unavailable,Nem érhető el
 account.workspace.devicesTitle,Eszközök és alkalmazások
 admin.common.confirmTitle,Erősítse meg ezt a műveletet
+admin.common.deactivateConfirmDescription,Újraaktiválásig nem fog működni.
+admin.common.deactivateConfirmTitle,Deaktiválja: {name}?
 admin.common.permission,Nincs jogosultsága megtekinteni ezeket az adminisztrációs adatokat.
 admin.configuration.brandingDescription,"Világos és sötét színek, logó és jogi linkek élő előnézettel."
 admin.configuration.brandingFormDescription,"Színek, logó- és ikon-URL-ek, alapértelmezett téma és jogi linkek."
@@ -452,6 +455,7 @@ admin.configuration.reactivate,Szervezet újraaktiválása
 admin.configuration.readOnly,Ezeket a beállításokat csak a szervezet tulajdonosai módosíthatják.
 admin.configuration.remove,Szervezet eltávolítása
 admin.configuration.removeConfirm,Eltávolítja a(z) {domain} tartományt? A szervezetfelismerés azonnal leáll.
+admin.configuration.verificationHeader,DNS-ellenőrzés
 admin.configuration.removeTitle,Tartomány eltávolítása
 admin.configuration.signInDescription,Szervezeti bejelentkezési és biztonsági szabályzat űrlapjai.
 admin.configuration.signInTitle,Bejelentkezés és biztonság
@@ -529,6 +533,7 @@ admin.machine.assuranceRequired,"A gépi felhasználók és hitelesítő adataik
 admin.machine.assuranceRequiredTitle,Erősebb bejelentkezés szükséges
 admin.machine.created,Létrehozva
 admin.machine.credentials.apiKeyCreated,Az API-kulcs kiadásra került.
+admin.machine.credentials.count,{count} hitelesítő adat
 admin.machine.credentials.description,"Hitelesítő adatok, amelyeket egy gépi felhasználó bemutat hozzáférési token megszerzéséhez. Csak a metaadataik kerülnek tárolásra, az érték soha."
 admin.machine.credentials.empty,Ennek a gépi felhasználónak még nincsenek hitelesítő adatai.
 admin.machine.credentials.expires,Lejár
@@ -977,6 +982,7 @@ admin.projects.lifecycle.removeConfirm,Eltávolítja ezt a projektet?
 admin.projects.lifecycle.removeConfirmAccept,Projekt eltávolítása
 admin.projects.lifecycle.removeConfirmTitle,A projekt eltávolítása
 admin.projects.list.applications,Alkalmazások
+admin.projects.list.count,{count} projekt
 admin.projects.list.create,Projekt létrehozása
 admin.projects.list.description,"A projektek csoportosítják egy szervezet alkalmazásait, szerepköreit és hozzáféréseit."
 admin.projects.list.empty,Ebben a realmben még nincs projekt.
@@ -1063,6 +1069,7 @@ admin.realmAdministrators.tableAdded,Hozzáadva
 admin.realmAdministrators.tableAddedBy,Hozzáadta
 admin.realmAdministrators.tableUser,Adminisztrátor
 admin.realmAdministrators.title,Realm-adminisztrátorok
+admin.roles.column.description,Leírás
 admin.roles.delete,Törlés
 admin.roles.description,"Kétféle szerepkör létezik: a szervezeti szerepkörök szabályozzák, hogy ki mit tehet ebben az adminisztrációban; a projektszerepkörök azok, amelyeket az alkalmazásai tokenekben látnak."
 admin.roles.dialog.displayName,Megjelenítendő név
@@ -1163,6 +1170,7 @@ admin.userProfile.membershipEmpty,Ez a felhasználó egyetlen szervezetnek sem t
 admin.userProfile.membershipOrganization,Szervezet
 admin.userProfile.membershipRoles,Szerepek
 admin.userProfile.membershipsTitle,Szervezeti tagságok
+admin.userProfile.methodDetails,Részletek
 admin.userProfile.missingId,Ez a felhasználó nem oldható fel a cím alapján.
 admin.userProfile.never,Soha
 admin.userProfile.notMember,Ez a felhasználó nem tagja az aktív szervezetnek.
@@ -1686,6 +1694,7 @@ demo.nav.account,Fiók
 demo.nav.admin,Adminisztráció
 demo.nav.compact,Kompakt
 demo.nav.emails,E-mailek
+demo.nav.fixtureBadge,Fixture demó · nincs élő hívás
 demo.nav.hub,Kezdőlap
 demo.nav.label,Bemutató
 demo.nav.login,Bejelentkezés
@@ -2155,3 +2164,45 @@ admin.whatsapp.windowLabel,Legutóbbi tevékenységek időablaka
 demo.admin.scenario.whatsapp_usage.description,Tekintse át a feladónkénti kvótákat és a kérések és küldések számát.
 demo.admin.scenario.whatsapp_usage.title,WhatsApp-használat
 shell.nav.whatsapp,WhatsApp
+shell.nav.apps,Alkalmazások
+shell.nav.collapseSidebar,Oldalsáv összecsukása
+shell.nav.expandSidebar,Oldalsáv kibontása
+shell.nav.openNavigation,Navigáció megnyitása
+shell.nav.skipToContent,Ugrás a tartalomhoz
+shell.nav.userMenu,Felhasználói menü
+ui.authenticated.demo.confirmTitle,Megerősítő párbeszédpanel
+ui.authenticated.demo.confirmDescription,"A romboló műveletek közös megerősítést nyitnak függő és hibás állapottal. Az első próbálkozás sikertelen, a második sikeres."
+ui.authenticated.demo.confirmPrompt,Törli ezt a rekordot?
+ui.authenticated.demo.confirmBody,Ez a művelet nem vonható vissza.
+ui.authenticated.demo.confirmAction,Törlés
+ui.authenticated.demo.confirmFailed,A törlés sikertelen. Próbálja újra.
+admin.oidc.clients.deactivateConfirm,"Deaktiválja ezt az OIDC-ügyfelet? Az azt használó alkalmazások nem tudnak bejelentkeztetni, amíg újra nem aktiválja."
+account.tile.actionFor,{action}: {title}
+account.tile.manage,Kezelés
+account.tile.edit,Szerkesztés
+account.tile.add,Hozzáadás
+account.tile.viewAll,Összes megtekintése
+account.tile.deleteAccount,Fiók törlése
+account.security.methodsShow,Módszerek megjelenítése
+account.security.methodsHide,Módszerek elrejtése
+account.facts.nickName,Becenév: {nickName}
+account.facts.emailPrimary,{email} (elsődleges)
+account.facts.emailMore,{count} további
+account.facts.emailPending,{count} függőben
+account.facts.phoneNone,Nincs telefonszám
+account.facts.passkeysNone,Nincsenek passkey-k
+account.facts.passkeyCount,{count} passkey
+account.facts.passkeyCountOne,{count} regisztrált passkey
+account.facts.authenticatorNone,Nincs hitelesítő alkalmazás
+account.facts.authenticatorCountOne,{count} hitelesítő alkalmazás
+account.facts.identitiesNone,Nincsenek kapcsolt identitások
+account.facts.identityCountOne,{count} kapcsolt identitás
+account.facts.backupCodeCountOne,{count} megmaradt tartalékkód
+account.facts.thisDevice,{device} (ez az eszköz)
+account.facts.applicationCount,{count} alkalmazás
+account.facts.applicationCountOne,{count} alkalmazás
+account.facts.organizationActive,{name} (aktív)
+demo.login.scenario.password_expired.title,A jelszó lejárt
+demo.login.scenario.passkey_permission_denied.title,A belépési kulcs engedélye megtagadva
+demo.login.scenario.passkey_authentication_failed.title,A belépési kulcsos hitelesítés sikertelen
+demo.login.scenario.external_registration_failed.title,A külső regisztráció sikertelen

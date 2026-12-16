@@ -40,7 +40,7 @@ export function PasswordResetPanel(props: PasswordResetPanelProps) {
     <section aria-labelledby="login-reset-title">
       <Switch>
         <Match when={props.step === "loading"}>
-          <div class="grid justify-items-center gap-4 py-10" role="status">
+          <div class="grid justify-items-center gap-3 py-6" role="status">
             <LoaderShuffle4Dots />
             <h1 class="text-base font-medium" id="login-reset-title" ref={state.headingRegister} tabindex="-1">
               {messageTranslate("login.recovery.checkingLink")}
@@ -71,8 +71,8 @@ export function PasswordResetPanel(props: PasswordResetPanelProps) {
             headingRegister={state.headingRegister}
             title={messageTranslate("login.recovery.choosePasswordTitle")}
           />
-          <form class="mt-6 grid gap-4" novalidate onSubmit={state.submit}>
-            <div class="grid gap-2">
+          <form class="mt-4 grid gap-3" novalidate onSubmit={state.submit}>
+            <div class="grid gap-1.5">
               <Label for="login-reset-password">{messageTranslate("login.password.new")}</Label>
               <div class="relative">
                 <Input
@@ -100,7 +100,7 @@ export function PasswordResetPanel(props: PasswordResetPanelProps) {
                 </Button>
               </div>
             </div>
-            <div class="grid gap-2">
+            <div class="grid gap-1.5">
               <Label for="login-reset-confirm">{messageTranslate("account.password.confirm")}</Label>
               <Input
                 autocomplete="new-password"

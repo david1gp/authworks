@@ -1,11 +1,8 @@
 import { mdiBriefcaseAccountOutline } from "@adaptive-ds/mdi/mdiBriefcaseAccountOutline.js"
 import { mdiChevronDown } from "@adaptive-ds/mdi/mdiChevronDown.js"
-import { mdiOfficeBuildingOutline } from "@adaptive-ds/mdi/mdiOfficeBuildingOutline.js"
-import { mdiShieldKeyOutline } from "@adaptive-ds/mdi/mdiShieldKeyOutline.js"
 import { For, Show } from "solid-js"
-import { Icon } from "#ui/static/icon/Icon.jsx"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
-import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
+import { AuthenticatedFieldList } from "../../../ui/authenticated/AuthenticatedFieldList.js"
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { OrganizationMe } from "../../organizations/public/organizationMeSchema.js"
@@ -13,14 +10,16 @@ import type { AccountEffectiveAccessGroup } from "../public/accountEffectiveAcce
 import { AccountDisclosure } from "./AccountDisclosure.js"
 import { AccountOrganizationBrandMark } from "./AccountOrganizationBrandMark.js"
 import { AccountRoleList } from "./AccountRoleList.js"
+import { AccountRow } from "./AccountRow.js"
 import { AccountStateBoundary } from "./AccountStateBoundary.js"
 import { accountAccessBoundaryStateGet } from "./accountAccessBoundaryStateGet.js"
 import { accountEffectiveAccessSourceGet } from "./accountEffectiveAccessSourceGet.js"
 import { accountOrganizationPanelStateCreate } from "./accountOrganizationPanelStateCreate.js"
 
 /**
- * Detail panel of the organization selected in the Access section. It shows only member-visible,
- * organization-scoped data. Viewing an organization never changes the session context.
+ * Detail of the organization selected in the Access panel: a compact identity row, a facts grid for the
+ * membership and organization permissions, and the effective project access as dense rows. It shows only
+ * member-visible, organization-scoped data; viewing an organization never changes the session context.
  */
 export function AccountOrganizationPanel(props: {
   readonly active: boolean
@@ -42,167 +41,134 @@ export function AccountOrganizationPanel(props: {
     // biome-ignore lint/a11y/useAriaPropsSupportedByRole: Both conditional roles support aria-labelledby.
     <div
       aria-labelledby={`${props.id}-membership-title`}
-      class="grid min-w-0 gap-5 [&>*]:min-w-0"
+      class="grid min-w-0 [&>*]:min-w-0"
       id={props.id}
       role={props.tabPanel ? "tabpanel" : "region"}
     >
-      <section class="grid min-w-0 gap-2" aria-labelledby={`${props.id}-membership-title`}>
-        <div class="flex min-w-0 items-center gap-3">
-          <AccountOrganizationBrandMark branding={props.membership.branding} class="size-11" />
-          <div class="min-w-0">
-            <h3 class="truncate text-base font-semibold tracking-tight" id={`${props.id}-membership-title`}>
-              {props.membership.organization.name}
-            </h3>
-            <p class="min-w-0 truncate font-mono text-xs text-muted-foreground">{props.membership.organization.id}</p>
-          </div>
+      <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5">
+        <AccountOrganizationBrandMark branding={props.membership.branding} class="size-9" />
+        <div class="min-w-0 flex-1">
+          <h4 class="m-0 truncate text-sm font-semibold" id={`${props.id}-membership-title`}>
+            {props.membership.organization.name}
+          </h4>
+          <p class="m-0 min-w-0 truncate font-mono text-xs text-muted-foreground">{props.membership.organization.id}</p>
         </div>
+        <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+          <AuthenticatedStatus
+            label={messageTranslate(`admin.organizations.statusValue.${props.membership.organization.status}`)}
+            tone={props.membership.organization.status === "active" ? "success" : "neutral"}
+          />
+          <Show when={props.active}>
+            <AuthenticatedStatus label={messageTranslate("account.access.active")} tone="accent" />
+          </Show>
+        </div>
+      </div>
 
-        <AuthenticatedSection label={props.membership.organization.name} padded>
-          <div class="flex min-w-0 flex-wrap items-center gap-1.5">
-            <AuthenticatedStatus
-              label={messageTranslate(`admin.organizations.statusValue.${props.membership.organization.status}`)}
-              tone={props.membership.organization.status === "active" ? "success" : "neutral"}
-            />
-            <Show when={props.active}>
-              <AuthenticatedStatus label={messageTranslate("account.access.active")} tone="accent" />
-            </Show>
-          </div>
-
-          <div class="mt-2.5 grid gap-1">
-            <p class="text-xs font-medium text-muted-foreground">{messageTranslate("account.access.membership")}</p>
-            <AccountRoleList values={props.membership.membership.roles} />
-          </div>
-        </AuthenticatedSection>
-      </section>
+      <div class="border-t border-border-subtle px-3 py-3">
+        <AuthenticatedFieldList
+          fields={[
+            {
+              label: messageTranslate("account.access.membership"),
+              value: <AccountRoleList values={props.membership.membership.roles} />,
+            },
+            {
+              label: messageTranslate("account.access.organizationAccess"),
+              value:
+                state.organizationPermissions().length > 0 ? (
+                  <span class="font-normal text-muted-foreground">
+                    {messageTranslate("account.access.effectivePermissions", {
+                      permissions: state.organizationPermissions().join(", "),
+                    })}
+                  </span>
+                ) : (
+                  <span class="font-normal text-muted-foreground">
+                    {messageTranslate("account.access.organizationPermissionsEmpty")}
+                  </span>
+                ),
+              wide: true,
+            },
+          ]}
+        />
+      </div>
 
       <AccountStateBoundary
         detail={props.effectiveAccessBoundary.detail}
         onRetry={props.onEffectiveAccessRetry}
         state={props.effectiveAccessBoundary.state}
       >
-        <div class="grid min-w-0 gap-5 [&>*]:min-w-0">
-          <section class="grid min-w-0 gap-2" aria-labelledby={`${props.id}-organization-access-title`}>
-            <div>
-              <h3
-                class="flex items-center gap-2 text-base font-semibold tracking-tight"
-                id={`${props.id}-organization-access-title`}
-              >
-                <Icon class="size-5 text-accent" path={mdiOfficeBuildingOutline} />
-                {messageTranslate("account.access.organizationAccess")}
-              </h3>
-              <p class="mt-0.5 text-sm text-muted-foreground">
-                {messageTranslate("account.access.effectiveMembership", {
-                  roles: props.membership.membership.roles.join(", "),
-                })}
+        <div
+          class="border-t border-border-subtle"
+          role="group"
+          aria-label={messageTranslate("account.access.effectiveTitle")}
+        >
+          <h4 class="m-0 px-3 pt-2.5 text-xs font-semibold text-muted-foreground">
+            {messageTranslate("account.access.effectiveTitle")}
+          </h4>
+          <Show
+            when={state.projectEntries().length > 0}
+            fallback={
+              <p class="m-0 px-3 py-2.5 text-sm text-muted-foreground">
+                {messageTranslate("account.access.effectiveEmpty")}
               </p>
-            </div>
-            <AuthenticatedSection label={messageTranslate("account.access.organizationAccess")} padded>
-              <Show
-                when={state.organizationPermissions().length > 0}
-                fallback={
-                  <p class="text-xs text-muted-foreground">
-                    {messageTranslate("account.access.organizationPermissionsEmpty")}
-                  </p>
-                }
-              >
-                <p class="min-w-0 text-xs text-muted-foreground">
-                  {messageTranslate("account.access.effectivePermissions", {
-                    permissions: state.organizationPermissions().join(", "),
-                  })}
-                </p>
-              </Show>
-            </AuthenticatedSection>
-          </section>
-
-          <section class="grid min-w-0 gap-2" aria-labelledby={`${props.id}-effective-access-title`}>
-            <div>
-              <h3
-                class="flex items-center gap-2 text-base font-semibold tracking-tight"
-                id={`${props.id}-effective-access-title`}
-              >
-                <Icon class="size-5 text-accent" path={mdiShieldKeyOutline} />
-                {messageTranslate("account.access.effectiveTitle")}
-              </h3>
-              <p class="mt-0.5 text-sm text-muted-foreground">
-                {messageTranslate("account.access.effectiveDescription")}
-              </p>
-            </div>
-            <Show
-              when={state.projectEntries().length > 0}
-              fallback={
-                <AuthenticatedSection label={messageTranslate("account.access.effectiveTitle")} padded>
-                  <p class="text-xs text-muted-foreground">{messageTranslate("account.access.effectiveEmpty")}</p>
-                </AuthenticatedSection>
-              }
-            >
-              {/* Two project cards fit a desktop row while a phone keeps one readable column. */}
-              <ul class="grid min-w-0 gap-3 lg:grid-cols-2 [&>*]:min-w-0">
-                <For each={state.projectEntries()}>
-                  {(entry) => {
-                    const source = () => accountEffectiveAccessSourceGet(entry)
-                    return (
-                      <li class="min-w-0">
-                        <AuthenticatedSection class="h-full" padded>
-                          <div class="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-                            <h3 class="flex min-w-0 items-center gap-2 truncate text-sm font-semibold tracking-tight">
-                              <Icon class="size-4 text-accent" path={mdiBriefcaseAccountOutline} />
-                              <span class="truncate">{entry.project?.name}</span>
-                            </h3>
-                            <Show when={entry.project?.status}>
-                              {(status) => (
-                                <AuthenticatedStatus
-                                  label={messageTranslate(`admin.projects.statusValue.${status()}`)}
-                                  tone={status() === "active" ? "success" : "neutral"}
-                                />
-                              )}
-                            </Show>
-                          </div>
-                          <p class="mt-1 min-w-0 text-xs text-muted-foreground">
-                            {messageTranslate("account.access.roles", { roles: entry.roleKeys.join(", ") })}
-                          </p>
-                          <p class="mt-0.5 min-w-0 truncate font-mono text-xs text-muted-foreground">
+            }
+          >
+            <ul class="m-0 mt-1 list-none divide-y divide-border-subtle p-0">
+              <For each={state.projectEntries()}>
+                {(entry) => {
+                  const source = () => accountEffectiveAccessSourceGet(entry)
+                  return (
+                    <AccountRow
+                      badges={
+                        <Show when={entry.project?.status}>
+                          {(status) => (
+                            <AuthenticatedStatus
+                              label={messageTranslate(`admin.projects.statusValue.${status()}`)}
+                              tone={status() === "active" ? "success" : "neutral"}
+                            />
+                          )}
+                        </Show>
+                      }
+                      class="items-start py-2"
+                      icon={mdiBriefcaseAccountOutline}
+                      subtitle={
+                        <span class="grid gap-0.5">
+                          <span>{messageTranslate("account.access.roles", { roles: entry.roleKeys.join(", ") })}</span>
+                          <span class="truncate font-mono">
                             {messageTranslate("account.access.effectiveSource", { source: source() })}
-                          </p>
+                          </span>
                           <Show when={entry.grant}>
                             {(grant) => (
-                              <div class="mt-1.5 grid gap-1">
-                                <p class="text-xs font-medium text-muted-foreground">
-                                  {messageTranslate("admin.projects.grants.grantedOrganization")}
-                                </p>
-                                <p class="min-w-0 truncate font-mono text-xs text-muted-foreground">
-                                  {grant().grantedOrganizationId}
-                                </p>
-                                <p class="text-xs font-medium text-muted-foreground">
-                                  {messageTranslate("admin.projects.grants.roleKeys")}
-                                </p>
+                              <span class="flex min-w-0 flex-wrap items-center gap-1">
+                                <span class="truncate font-mono">{grant().grantedOrganizationId}</span>
                                 <AccountRoleList values={grant().roleKeys} />
-                              </div>
+                              </span>
                             )}
                           </Show>
-                          <AccountDisclosure
-                            class="mt-2.5"
-                            summary={messageTranslate("account.access.permissionsToggle", {
-                              count: String(entry.permissions.length),
-                              source: source(),
-                            })}
-                          >
-                            <p class="min-w-0 text-xs text-muted-foreground">
-                              {messageTranslate("account.access.effectivePermissions", {
-                                permissions: entry.permissions.join(", "),
-                              })}
-                            </p>
-                          </AccountDisclosure>
-                        </AuthenticatedSection>
-                      </li>
-                    )
-                  }}
-                </For>
-              </ul>
-            </Show>
-          </section>
-
+                        </span>
+                      }
+                      title={<h5 class="m-0 truncate text-sm font-medium">{entry.project?.name}</h5>}
+                    >
+                      <AccountDisclosure
+                        class="mt-1.5"
+                        summary={messageTranslate("account.access.permissionsToggle", {
+                          count: String(entry.permissions.length),
+                          source: source(),
+                        })}
+                      >
+                        <p class="m-0 min-w-0 text-xs text-muted-foreground">
+                          {messageTranslate("account.access.effectivePermissions", {
+                            permissions: entry.permissions.join(", "),
+                          })}
+                        </p>
+                      </AccountDisclosure>
+                    </AccountRow>
+                  )
+                }}
+              </For>
+            </ul>
+          </Show>
           <Show when={props.effectiveAccessNextPageToken}>
-            <div>
+            <div class="border-t border-border-subtle px-3 py-2">
               <AuthenticatedButton
                 disabled={props.effectiveAccessPending}
                 icon={mdiChevronDown}

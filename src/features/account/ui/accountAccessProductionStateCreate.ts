@@ -185,7 +185,13 @@ export function accountAccessProductionStateCreate(
   return {
     activeOrganizationId,
     consentRevoke: async (clientId: string) => {
-      if (!(await confirmation.confirm(messageTranslate("account.access.consentRevokeConfirm", { clientId })))) return
+      if (
+        !(await confirmation.confirm({
+          acceptLabel: messageTranslate("common.revoke"),
+          message: messageTranslate("account.access.consentRevokeConfirm", { clientId }),
+        }))
+      )
+        return
       const succeeded = await mutate(`consent:${clientId}`, () => api.consentRevoke(realmId(), clientId))
       if (!succeeded) return
       const remaining = consents.get().filter((item) => item.clientId !== clientId)
@@ -219,7 +225,13 @@ export function accountAccessProductionStateCreate(
       if (succeeded) status.set("accepted")
     },
     invitationDecline: async () => {
-      if (!(await confirmation.confirm(messageTranslate("account.access.invitationDeclineConfirm")))) return
+      if (
+        !(await confirmation.confirm({
+          acceptLabel: messageTranslate("common.decline"),
+          message: messageTranslate("account.access.invitationDeclineConfirm"),
+        }))
+      )
+        return
       const succeeded = await mutate("invitation:decline", () => api.invitationDecline(realmId(), token()), true)
       if (succeeded) status.set("declined")
     },

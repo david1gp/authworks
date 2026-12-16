@@ -11,7 +11,7 @@ export function LoginPanelHeader(props: {
     <>
       <h1
         class={[
-          "text-balance text-2xl font-semibold tracking-tight",
+          "text-balance text-xl font-semibold tracking-tight",
           { "outline-none": (props.headingTabIndex ?? -1) === -1 },
         ]}
         id={props.headingId}
@@ -21,7 +21,7 @@ export function LoginPanelHeader(props: {
         {props.title}
       </h1>
       <Show when={props.description}>
-        {(description) => <p class="mt-2 text-pretty leading-6 text-muted-foreground">{description()}</p>}
+        {(description) => <p class="mt-1 text-pretty text-sm text-muted-foreground">{description()}</p>}
       </Show>
     </>
   )

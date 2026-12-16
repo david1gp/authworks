@@ -12,8 +12,8 @@ import type { ProductionContextOption } from "./productionContextOption.js"
 import { productionOrganizationSwitcherStateCreate } from "./productionOrganizationSwitcherStateCreate.js"
 
 /**
- * Sidebar administration context switcher: a workspace-style card that opens a
- * width-matched listbox with a Realm entry (realm administrators only) followed
+ * Sidebar scope selector: a compact initials-plus-name row (initials only in the icon rail) that
+ * opens a listbox with a Realm entry (realm administrators only) followed
  * by organizations. Selecting the realm shows realm administration entries in
  * the sidebar; selecting an organization shows organization entries. There is no
  * collapsible Realm group.
@@ -22,6 +22,8 @@ export function ProductionOrganizationSwitcher(props: {
   readonly activeOrganizationId: string
   readonly activeScope: "organization" | "realm"
   readonly canAccessRealm: boolean
+  /** Icon rail: only the initials tile is shown. */
+  readonly collapsed?: boolean
   readonly error: string | undefined
   readonly onOrganizationSelect: (organizationId: string) => void
   readonly onRealmSelect: () => void
@@ -63,23 +65,11 @@ export function ProductionOrganizationSwitcher(props: {
         label={activeLabel()}
         tileClass={classMerge(authenticatedNavigationClasses.organizationTile, state.activeTone())}
       />
-      <span class="grid min-w-0 flex-1 text-start leading-tight">
-        <Show
-          fallback={
-            <span class={authenticatedNavigationClasses.organizationCaption}>
-              {messageTranslate("shell.nav.realmGroup")}
-            </span>
-          }
-          when={props.activeScope === "organization" && props.realmLabel.length > 0}
-        >
-          <span class={authenticatedNavigationClasses.organizationCaption} title={props.realmLabel}>
-            {props.realmLabel}
-          </span>
-        </Show>
+      <Show when={!props.collapsed}>
         <span class={authenticatedNavigationClasses.organizationName} title={activeLabel()}>
           {activeLabel()}
         </span>
-      </span>
+      </Show>
     </>
   )
 
@@ -87,10 +77,20 @@ export function ProductionOrganizationSwitcher(props: {
     <div class={authenticatedNavigationClasses.organizationSwitcher}>
       <Show
         when={props.switchable}
-        fallback={<div class={authenticatedNavigationClasses.organizationCard}>{identity()}</div>}
+        fallback={
+          <div
+            class={classMerge(
+              authenticatedNavigationClasses.organizationCard,
+              props.collapsed && "justify-center px-0",
+            )}
+            title={props.collapsed ? activeLabel() : undefined}
+          >
+            {identity()}
+          </div>
+        }
       >
         <Popover
-          floatingOptions={{ flip: true, offset: 6, shift: true, size: { fitViewPort: true, matchSize: true } }}
+          floatingOptions={{ flip: true, offset: 6, shift: true, size: { fitViewPort: true } }}
           onOpenChange={state.openChange}
           open={state.open()}
           placement="bottom-start"
@@ -101,13 +101,22 @@ export function ProductionOrganizationSwitcher(props: {
             class={classMerge(
               authenticatedNavigationClasses.organizationCard,
               authenticatedNavigationClasses.organizationTrigger,
+              props.collapsed && "size-8 justify-center px-0",
             )}
             data-admin-context-switcher=""
             disabled={props.pending}
+            title={props.collapsed ? activeLabel() : undefined}
           >
-            <span class="sr-only">{messageTranslate("shell.nav.organizationSwitcher")}: </span>
+            <span class="sr-only">
+              {messageTranslate(
+                props.activeScope === "realm" ? "shell.nav.realmGroup" : "shell.nav.organizationSwitcher",
+              )}
+              :{" "}
+            </span>
             {identity()}
-            <Icon aria-hidden="true" class="size-4 shrink-0 text-muted-foreground" path={mdiUnfoldMoreHorizontal} />
+            <Show when={!props.collapsed}>
+              <Icon aria-hidden="true" class="size-4 shrink-0 text-muted-foreground" path={mdiUnfoldMoreHorizontal} />
+            </Show>
           </Popover.Trigger>
           <Popover.Portal>
             <Popover.Content class={authenticatedNavigationClasses.organizationMenu} data-organization-switcher-menu="">
@@ -131,7 +140,7 @@ export function ProductionOrganizationSwitcher(props: {
                 role="listbox"
               >
                 <Show when={realmVisible()}>
-                  <p class="px-2.5 pt-1.5 pb-0.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <p class="px-2 pt-1.5 pb-0.5 text-xs font-semibold text-muted-foreground">
                     {messageTranslate("shell.nav.realmGroup")}
                   </p>
                   <button
@@ -161,7 +170,7 @@ export function ProductionOrganizationSwitcher(props: {
                   </button>
                 </Show>
                 <Show when={props.canAccessRealm}>
-                  <p class="px-2.5 pt-1.5 pb-0.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <p class="px-2 pt-1.5 pb-0.5 text-xs font-semibold text-muted-foreground">
                     {messageTranslate("shell.nav.organizations")}
                   </p>
                 </Show>
@@ -170,7 +179,7 @@ export function ProductionOrganizationSwitcher(props: {
                   fallback={
                     <Show
                       fallback={
-                        <p class="px-2.5 py-2 text-sm text-muted-foreground">
+                        <p class="px-2 py-2 text-sm text-muted-foreground">
                           {messageTranslate("shell.nav.organizationSwitcherEmpty")}
                         </p>
                       }

@@ -98,6 +98,7 @@ export function machineAdminScreenStateCreate(options: {
     list: machineAdminListViewStateCreate({
       createOpen: () => dialogOpen("machine-user"),
       createOpenSet: dialogOpenSet("machine-user"),
+      machineUserHref: (id) => `${basePath()}/machine-users/${id}`,
       machineUserOpen: (id) => navigate(`${basePath()}/machine-users/${id}`),
       page,
       search,

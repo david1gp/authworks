@@ -37,6 +37,18 @@ export function accountRefreshTokensSectionStateCreate(
     void revoke()
   }
 
+  /** `1 application · Acme Dashboard` for the applications with active access, or `No active applications`. */
+  const summaryFacts = () => {
+    const active = tokens().filter((token) => token.status === "active")
+    if (active.length === 0) return [messageTranslate("account.refreshTokens.noneActive")]
+    return [
+      messageTranslate(active.length === 1 ? "account.facts.applicationCountOne" : "account.facts.applicationCount", {
+        count: active.length,
+      }),
+      [...new Set(active.map((token) => token.clientName))].join(", "),
+    ]
+  }
+
   return {
     activeCount,
     allDialogOpen,
@@ -44,6 +56,7 @@ export function accountRefreshTokensSectionStateCreate(
     canRevokeAll,
     dialogOpen,
     dialogOpenChange,
+    summaryFacts,
     summaryStatus: () =>
       messageTranslate(
         activeCount() > 0

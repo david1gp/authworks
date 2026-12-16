@@ -1,83 +1,93 @@
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { AccountPageHeader } from "./AccountPageHeader.js"
 import { AccountSectionAnchorHeading } from "./AccountSectionAnchorHeading.js"
 import { accountWorkspaceSectionIds } from "./accountWorkspaceSectionIds.js"
 import { type JSX } from "@solidjs/web"
 
+const sectionClass = "grid min-w-0 scroll-mt-14 gap-2 [&>*]:min-w-0"
+
+/**
+ * Full-width account workspace: a compact sticky page header (title, user, language/theme/sign-out) and five
+ * anchored sections, each a small heading over a responsive grid of summary tiles.
+ */
 export function AccountWorkspace(props: {
   readonly access: JSX.Element
   readonly dangerZone: JSX.Element
   readonly devicesApplications: JSX.Element
+  readonly headerActions?: JSX.Element
   readonly profile: JSX.Element
-  readonly profileActions?: JSX.Element
   readonly security: JSX.Element
+  readonly userLabel?: string
 }) {
   return (
-    <div
-      class="mx-auto grid w-full max-w-7xl min-w-0 gap-6 pb-8 sm:gap-8 sm:pb-12 [&>*]:min-w-0"
-      data-account-workspace
-    >
-      <section
-        aria-labelledby="account-workspace-profile-title"
-        class="grid min-w-0 scroll-mt-24 gap-3 sm:gap-4 [&>*]:min-w-0"
-        id={accountWorkspaceSectionIds.profile}
-      >
-        <div class="flex min-w-0 flex-wrap items-center justify-between gap-2">
+    <div class="-mt-4 grid min-w-0 gap-0 pb-8 md:-mt-6 [&>*]:min-w-0" data-account-workspace>
+      <AccountPageHeader
+        actions={props.headerActions}
+        meta={props.userLabel}
+        title={messageTranslate("shell.nav.account")}
+      />
+
+      <div class="grid min-w-0 gap-5 pt-4 [&>*]:min-w-0">
+        <section
+          aria-labelledby="account-workspace-profile-title"
+          class={sectionClass}
+          id={accountWorkspaceSectionIds.profile}
+        >
           <AccountSectionAnchorHeading
             id={accountWorkspaceSectionIds.profile}
             title={messageTranslate("shell.nav.profile")}
           />
-          {props.profileActions}
-        </div>
-        {props.profile}
-      </section>
+          {props.profile}
+        </section>
 
-      <section
-        aria-labelledby="account-workspace-security-title"
-        class="grid min-w-0 scroll-mt-24 gap-3 sm:gap-4 [&>*]:min-w-0"
-        id={accountWorkspaceSectionIds.security}
-      >
-        <AccountSectionAnchorHeading
+        <section
+          aria-labelledby="account-workspace-security-title"
+          class={sectionClass}
           id={accountWorkspaceSectionIds.security}
-          title={messageTranslate("shell.nav.security")}
-        />
-        {props.security}
-      </section>
+        >
+          <AccountSectionAnchorHeading
+            id={accountWorkspaceSectionIds.security}
+            title={messageTranslate("shell.nav.security")}
+          />
+          {props.security}
+        </section>
 
-      <section
-        aria-labelledby="account-workspace-devices-applications-title"
-        class="grid min-w-0 scroll-mt-24 gap-3 sm:gap-4 [&>*]:min-w-0"
-        id={accountWorkspaceSectionIds.devicesApplications}
-      >
-        <AccountSectionAnchorHeading
+        <section
+          aria-labelledby="account-workspace-devices-applications-title"
+          class={sectionClass}
           id={accountWorkspaceSectionIds.devicesApplications}
-          title={messageTranslate("account.workspace.devicesTitle")}
-        />
-        {props.devicesApplications}
-      </section>
+        >
+          <AccountSectionAnchorHeading
+            id={accountWorkspaceSectionIds.devicesApplications}
+            title={messageTranslate("account.workspace.devicesTitle")}
+          />
+          {props.devicesApplications}
+        </section>
 
-      <section
-        aria-labelledby="account-workspace-access-title"
-        class="grid min-w-0 scroll-mt-24 gap-3 sm:gap-4 [&>*]:min-w-0"
-        id={accountWorkspaceSectionIds.access}
-      >
-        <AccountSectionAnchorHeading
+        <section
+          aria-labelledby="account-workspace-access-title"
+          class={sectionClass}
           id={accountWorkspaceSectionIds.access}
-          title={messageTranslate("shell.nav.access")}
-        />
-        {props.access}
-      </section>
+        >
+          <AccountSectionAnchorHeading
+            id={accountWorkspaceSectionIds.access}
+            title={messageTranslate("shell.nav.access")}
+          />
+          {props.access}
+        </section>
 
-      <section
-        aria-labelledby="account-workspace-danger-zone-title"
-        class="grid min-w-0 scroll-mt-24 gap-3 sm:gap-4 [&>*]:min-w-0"
-        id={accountWorkspaceSectionIds.dangerZone}
-      >
-        <AccountSectionAnchorHeading
+        <section
+          aria-labelledby="account-workspace-danger-zone-title"
+          class={sectionClass}
           id={accountWorkspaceSectionIds.dangerZone}
-          title={messageTranslate("account.delete.dangerZone")}
-        />
-        {props.dangerZone}
-      </section>
+        >
+          <AccountSectionAnchorHeading
+            id={accountWorkspaceSectionIds.dangerZone}
+            title={messageTranslate("account.delete.dangerZone")}
+          />
+          {props.dangerZone}
+        </section>
+      </div>
     </div>
   )
 }

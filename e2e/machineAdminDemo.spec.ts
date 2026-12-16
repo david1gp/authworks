@@ -222,6 +222,9 @@ test("machine user lifecycle changes are reflected immediately", async ({ page }
   await page.goto(detailBase)
 
   await page.getByRole("button", { name: "Deactivate", exact: true }).click()
+  const deactivation = page.getByRole("alertdialog")
+  await expect(deactivation).toContainText("Deactivate Billing Sync Service?")
+  await deactivation.getByRole("button", { name: "Deactivate", exact: true }).click()
   await expect(page.getByRole("status")).toContainText("status was changed")
   await expect(page.getByRole("button", { name: "Activate", exact: true })).toBeVisible()
 

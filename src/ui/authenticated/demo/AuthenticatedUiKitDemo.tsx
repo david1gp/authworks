@@ -18,7 +18,10 @@ import { messageTranslate } from "../../i18n/model/messageTranslate.js"
 import { AuthenticatedActionMenu } from "../AuthenticatedActionMenu.js"
 import { AuthenticatedAvatar } from "../AuthenticatedAvatar.js"
 import { AuthenticatedButton } from "../AuthenticatedButton.js"
+import { AuthenticatedCardGrid } from "../AuthenticatedCardGrid.js"
 import { AuthenticatedCardList } from "../AuthenticatedCardList.js"
+import { AuthenticatedConfirmDialog } from "../AuthenticatedConfirmDialog.js"
+import { AuthenticatedIconButton } from "../AuthenticatedIconButton.js"
 import { AuthenticatedCopyField } from "../AuthenticatedCopyField.js"
 import { AuthenticatedEntityCard } from "../AuthenticatedEntityCard.js"
 import { AuthenticatedChip } from "../AuthenticatedChip.js"
@@ -166,6 +169,7 @@ export function AuthenticatedUiKitDemo() {
       >
         <AuthenticatedDataTable
           activeSort={state.activeSort()}
+          bare
           caption={messageTranslate("ui.authenticated.demo.sortCaption")}
           columns={columns}
           empty={() => (
@@ -181,6 +185,30 @@ export function AuthenticatedUiKitDemo() {
           rowKey={(row) => row.id}
           rows={state.rows()}
         />
+      </AuthenticatedSection>
+      <AuthenticatedSection
+        description={messageTranslate("ui.authenticated.demo.confirmDescription")}
+        title={messageTranslate("ui.authenticated.demo.confirmTitle")}
+      >
+        <div class="flex flex-wrap items-center gap-3 px-4 py-3">
+          <AuthenticatedIconButton
+            icon={mdiDeleteOutline}
+            label={messageTranslate("ui.authenticated.demo.rowDelete")}
+            onClick={state.confirmOpenSet}
+            tone="danger"
+          />
+          <AuthenticatedConfirmDialog
+            confirmLabel={messageTranslate("ui.authenticated.demo.confirmAction")}
+            description={messageTranslate("ui.authenticated.demo.confirmBody")}
+            destructive
+            errorMessage={state.confirmError()}
+            onConfirm={state.confirmRun}
+            onOpenChange={state.confirmOpenChange}
+            open={state.confirmOpen()}
+            pending={state.confirmPending()}
+            title={messageTranslate("ui.authenticated.demo.confirmPrompt")}
+          />
+        </div>
       </AuthenticatedSection>
       <AuthenticatedSection title={messageTranslate("ui.authenticated.demo.cardsTitle")}>
         <AuthenticatedCardList class="p-2" label={messageTranslate("ui.authenticated.demo.cardsTitle")}>
@@ -465,7 +493,7 @@ export function AuthenticatedUiKitDemo() {
           },
         ]}
       />
-      <div class="grid gap-5 sm:grid-cols-3">
+      <AuthenticatedCardGrid size="stat">
         <AuthenticatedStatTile
           label={messageTranslate("admin.users.title")}
           value={state.rows().length}
@@ -487,7 +515,7 @@ export function AuthenticatedUiKitDemo() {
           }
           hint={messageTranslate("ui.authenticated.demo.timeDescription")}
         />
-      </div>
+      </AuthenticatedCardGrid>
       <AuthenticatedSection
         description={messageTranslate("ui.authenticated.demo.avatarDescription")}
         title={messageTranslate("ui.authenticated.demo.avatarTitle")}

@@ -3,31 +3,26 @@ import { AccountIdentitiesSection } from "./AccountIdentitiesSection.js"
 import { AccountPasswordSection } from "./AccountPasswordSection.js"
 import { AccountPasskeysSection } from "./AccountPasskeysSection.js"
 import { AccountRecoveryCodesSection } from "./AccountRecoveryCodesSection.js"
-import { accountSecuritySectionIds } from "./accountSecuritySectionIds.js"
+import { AccountTileGrid } from "./AccountTileGrid.js"
 import type { AccountSecurityViewState } from "./accountSecurityViewState.js"
 import { type JSX } from "@solidjs/web"
 
+/**
+ * Five security tiles in one responsive grid: two columns from `md`, and from `xl` three tiles in the first
+ * row and two wider ones in the second, so no cell stays empty. Each tile carries its stable anchor id
+ * (`#security-passkeys` and so on).
+ */
 export function AccountSecurityManagement(props: {
   readonly passwordAction?: JSX.Element
   readonly state: AccountSecurityViewState
 }) {
   return (
-    <div class="grid min-w-0 items-start gap-3 md:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0" data-account-security-grid>
-      <div class="min-w-0 scroll-mt-24" id={accountSecuritySectionIds.passkeys}>
-        <AccountPasskeysSection state={props.state} />
-      </div>
-      <div class="min-w-0 scroll-mt-24" id={accountSecuritySectionIds.factors}>
-        <AccountFactorsSection state={props.state} />
-      </div>
-      <div class="min-w-0 scroll-mt-24" id={accountSecuritySectionIds.identities}>
-        <AccountIdentitiesSection state={props.state} />
-      </div>
-      <div class="min-w-0 scroll-mt-24" id={accountSecuritySectionIds.password}>
-        <AccountPasswordSection action={props.passwordAction} state={props.state} />
-      </div>
-      <div class="min-w-0 scroll-mt-24 md:col-span-2 xl:col-span-1" id={accountSecuritySectionIds.recoveryCodes}>
-        <AccountRecoveryCodesSection state={props.state} />
-      </div>
-    </div>
+    <AccountTileGrid layout="five" securityGrid>
+      <AccountPasskeysSection state={props.state} />
+      <AccountFactorsSection state={props.state} />
+      <AccountIdentitiesSection state={props.state} />
+      <AccountPasswordSection action={props.passwordAction} state={props.state} />
+      <AccountRecoveryCodesSection state={props.state} />
+    </AccountTileGrid>
   )
 }

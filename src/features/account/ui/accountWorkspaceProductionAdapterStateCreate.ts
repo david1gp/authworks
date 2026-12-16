@@ -25,6 +25,10 @@ export function accountWorkspaceProductionAdapterStateCreate(realmId: () => stri
     screen: () => "overview",
     userMeGet,
   })
+  const devices = accountSecurityProductionStateCreate({
+    realmId,
+    screen: () => "devices",
+  })
   const securityProgress = accountSecurityProgressStateCreate({
     identitiesCount: () => security.identities().length,
     methods: security.methods,
@@ -33,6 +37,7 @@ export function accountWorkspaceProductionAdapterStateCreate(realmId: () => stri
   })
 
   return {
+    devices,
     administrationHref: () => accountWorkspaceAdministrationHrefGet(session.guard, session.organizations),
     profile,
     security,

@@ -13,7 +13,9 @@ export function LoginFatalPanel(props: {
         headingRegister={props.headingRegister}
         title={messageTranslate("login.status.fatalTitle")}
       />
-      <LoginMessages errorMessage={props.errorMessage} />
+      <div class="mt-3 grid gap-3">
+        <LoginMessages errorMessage={props.errorMessage} />
+      </div>
     </section>
   )
 }

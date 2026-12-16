@@ -27,19 +27,19 @@ test("activity summary counts loaded events and updates when another page arrive
   })()
 })
 
-test("activity card shows the loaded count and keeps read-only pagination inside the disclosure", async () => {
+test("activity is one summary tile that previews the latest events and keeps pagination in its View all area", async () => {
   const source = await Bun.file(new URL("./AccountSecurityHistorySection.tsx", import.meta.url)).text()
   flush()
-  expect(source).toContain("<AccountDisclosure")
+  expect(source).toContain("<AccountPanel")
   expect(source).toContain("icon={mdiHistory}")
-  expect(source).toContain("value={state.summaryValue()}")
-  expect(source.indexOf("<AccountDisclosure")).toBeLessThan(source.indexOf("account.securityHistory.description"))
-  expect(source.indexOf("<AccountDisclosure")).toBeLessThan(source.indexOf("data-security-history-list"))
+  expect(source).toContain('manageLabel={messageTranslate("account.tile.viewAll")}')
+  expect(source).toContain("manageIcon={mdiFormatListBulleted}")
+  expect(source).toContain("props.state.securityHistory().slice(0, 3)")
+  expect(source.indexOf("preview={")).toBeLessThan(source.indexOf("data-security-history-list"))
   expect(source.indexOf("data-security-history-list")).toBeLessThan(
     source.indexOf("onClick={props.state.securityHistoryLoadMore}"),
   )
   expect(source).not.toContain("AuthenticatedDialog")
   expect(source).toContain("sessionDeviceLocationGet(item)")
   expect(source).toContain("item.ipAddress")
-  expect(source.indexOf("data-security-history-list")).toBeLessThan(source.indexOf("sessionDeviceLocationGet(item)"))
 })

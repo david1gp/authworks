@@ -167,17 +167,14 @@ test("URL-held dialogs support demo slugs and production IDs but reject missing,
   })()
 })
 
-test("revocation requires an open consent dialog and blocks pending and duplicate confirmation requests", async () => {
+test("revocation is a direct row action that blocks pending, duplicate and unknown requests", async () => {
   await createRoot(async (dispose) => {
     const fixture = fixtureCreate()
-    flush()
-    await fixture.state.consentRevoke("analytics-dashboard")
-    flush()
-    fixture.state.dialogOpenChange("analytics-dashboard", true)
     flush()
     fixture.pendingId.set("consent:other")
     flush()
     await fixture.state.consentRevoke("analytics-dashboard")
+    expect(fixture.onRevoke).toHaveBeenCalledTimes(0)
     fixture.pendingId.set(undefined)
     let finish: () => void = () => {}
     fixture.onRevoke.mockImplementation(
@@ -187,9 +184,10 @@ test("revocation requires an open consent dialog and blocks pending and duplicat
         }),
     )
     flush()
+    await fixture.state.consentRevoke("missing")
+    expect(fixture.onRevoke).toHaveBeenCalledTimes(0)
     const revoke = fixture.state.consentRevoke("analytics-dashboard")
     await fixture.state.consentRevoke("analytics-dashboard")
-    flush()
     flush()
     await fixture.state.consentRevoke(productionId)
     expect(fixture.onRevoke).toHaveBeenCalledTimes(1)
@@ -197,7 +195,6 @@ test("revocation requires an open consent dialog and blocks pending and duplicat
     finish()
     await revoke
     flush()
-    expect(fixture.state.dialogOpen("analytics-dashboard")).toBe(true)
     expect(fixture.state.revokeDisabled("analytics-dashboard")).toBe(false)
     dispose()
   })

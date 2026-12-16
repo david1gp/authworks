@@ -1,6 +1,6 @@
 import { type JSX } from "@solidjs/web"
 
-/** Groups settings rows with dividers. */
+/** Stacks settings rows with even spacing inside a card or section. */
 export function AuthenticatedSettingsList(props: { readonly children: JSX.Element }) {
-  return <div class="divide-y divide-line-subtle">{props.children}</div>
+  return <div class="grid min-w-0 gap-4">{props.children}</div>
 }

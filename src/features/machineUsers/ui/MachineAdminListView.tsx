@@ -1,22 +1,21 @@
-import { mdiArrowRight } from "@adaptive-ds/mdi/mdiArrowRight.js"
-import { mdiContentSave } from "@adaptive-ds/mdi/mdiContentSave.js"
 import { mdiPlus } from "@adaptive-ds/mdi/mdiPlus.js"
-import { For, Show } from "solid-js"
+import { mdiContentSave } from "@adaptive-ds/mdi/mdiContentSave.js"
+import { Show } from "solid-js"
 import { Label } from "#ui/input/label/Label.jsx"
-import { Icon } from "#ui/static/icon/Icon.jsx"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "#ui/table/Table.jsx"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
+import { AuthenticatedDataTable } from "../../../ui/authenticated/AuthenticatedDataTable.js"
 import { AuthenticatedDialog } from "../../../ui/authenticated/AuthenticatedDialog.js"
+import { AuthenticatedEmptyState } from "../../../ui/authenticated/AuthenticatedEmptyState.js"
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
+import { AuthenticatedPageHeader } from "../../../ui/authenticated/AuthenticatedPageHeader.js"
+import { AuthenticatedPageToolbar } from "../../../ui/authenticated/AuthenticatedPageToolbar.js"
 import { AuthenticatedPagination } from "../../../ui/authenticated/AuthenticatedPagination.js"
-import { AuthenticatedRecordItem } from "../../../ui/authenticated/AuthenticatedRecordItem.js"
-import { AuthenticatedRecordList } from "../../../ui/authenticated/AuthenticatedRecordList.js"
 import { AuthenticatedRelativeTime } from "../../../ui/authenticated/AuthenticatedRelativeTime.js"
+import { AuthenticatedSearchField } from "../../../ui/authenticated/AuthenticatedSearchField.js"
 import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
-import { AuthenticatedToolbar } from "../../../ui/authenticated/AuthenticatedToolbar.js"
-import { authenticatedTableClasses } from "../../../ui/authenticated/authenticatedTableClasses.js"
+import type { AuthenticatedDataTableColumn } from "../../../ui/authenticated/authenticatedDataTableColumn.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { MachineUser } from "../public/machineUserSchema.js"
 import { MachineAdminNotice } from "./MachineAdminNotice.js"
@@ -26,37 +25,69 @@ import { MachineAdminStateBoundary } from "./MachineAdminStateBoundary.js"
 import type { machineAdminListViewStateCreate } from "./machineAdminListViewStateCreate.js"
 import { machineUserStatusTone } from "./machineUserStatusTone.js"
 
+/** Machine user directory: header with create dialog, one search toolbar, and a dense whole-row-link table. */
 export function MachineAdminListView(props: { readonly state: ReturnType<typeof machineAdminListViewStateCreate> }) {
   const state = props.state
-  const machineUserStatus = (machineUser: MachineUser) => (
-    <AuthenticatedStatus
-      label={messageTranslate(`admin.machine.statusValue.${machineUser.status}`)}
-      tone={machineUserStatusTone(machineUser.status)}
-    />
-  )
-  const machineUserOpenButton = (machineUser: MachineUser) => (
-    <button
-      class="text-left font-medium text-accent hover:underline"
-      onClick={() => state.machineUserOpen(machineUser.id)}
-      type="button"
-    >
-      {machineUser.displayName}
-      <Icon class="ml-1 inline size-4" path={mdiArrowRight} />
-    </button>
-  )
+  const columns: AuthenticatedDataTableColumn<MachineUser>[] = [
+    {
+      cell: (machineUser) => (
+        <span class="grid min-w-0">
+          <span class="truncate font-medium">{machineUser.displayName}</span>
+          {/* The user name doubles as the client ID, so the exact value stays inspectable. */}
+          <span class="truncate font-mono text-xs text-muted-foreground" title={machineUser.userName}>
+            {machineUser.userName}
+          </span>
+        </span>
+      ),
+      get header() {
+        return messageTranslate("admin.machine.users.displayName")
+      },
+      key: "name",
+    },
+    {
+      cell: (machineUser) => (
+        <MachineAdminScopeList empty={messageTranslate("admin.machine.users.noScopes")} scopes={machineUser.scopes} />
+      ),
+      class: "max-w-[24rem]",
+      get header() {
+        return messageTranslate("admin.machine.users.scopes")
+      },
+      key: "scopes",
+    },
+    {
+      cell: (machineUser) => (
+        <AuthenticatedStatus
+          label={messageTranslate(`admin.machine.statusValue.${machineUser.status}`)}
+          tone={machineUserStatusTone(machineUser.status)}
+        />
+      ),
+      get header() {
+        return messageTranslate("admin.machine.status")
+      },
+      key: "status",
+    },
+    {
+      align: "end",
+      cell: (machineUser) => <AuthenticatedRelativeTime value={machineUser.updatedAt} />,
+      class: "whitespace-nowrap tabular-nums",
+      get header() {
+        return messageTranslate("admin.machine.updated")
+      },
+      key: "updated",
+    },
+  ]
 
   return (
-    <section aria-label={messageTranslate("admin.machine.users.title")} class="grid min-w-0 gap-5 [&>*]:min-w-0">
-      <p class="text-sm text-muted-foreground">{messageTranslate("admin.machine.users.description")}</p>
-      <AuthenticatedToolbar
+    <section aria-label={messageTranslate("admin.machine.users.title")} class="grid min-w-0 gap-3 [&>*]:min-w-0">
+      <AuthenticatedPageHeader
         actions={
           <AuthenticatedDialog
             description={messageTranslate("admin.machine.users.createDescription")}
             onOpenChange={state.createOpenSet}
             open={state.createOpen()}
             title={messageTranslate("admin.machine.users.create")}
-            triggerLabel={messageTranslate("admin.machine.users.create")}
             triggerIcon={mdiPlus}
+            triggerLabel={messageTranslate("admin.machine.users.create")}
             variant="filledBlue"
           >
             <form
@@ -121,19 +152,18 @@ export function MachineAdminListView(props: { readonly state: ReturnType<typeof 
             </form>
           </AuthenticatedDialog>
         }
-        label={messageTranslate("admin.machine.users.title")}
-      >
-        <Label class="sr-only" for="machine-user-search">
-          {messageTranslate("admin.machine.users.search")}
-        </Label>
-        <AuthenticatedInput
-          class="w-full sm:max-w-xs"
-          id="machine-user-search"
-          onInput={(event) => state.searchSet(event.currentTarget.value)}
+        description={messageTranslate("admin.machine.users.description")}
+        title={messageTranslate("admin.machine.users.title")}
+      />
+      <AuthenticatedPageToolbar label={messageTranslate("admin.machine.users.title")}>
+        <AuthenticatedSearchField
+          class="w-full sm:w-72"
+          label={messageTranslate("admin.machine.users.search")}
+          onInput={state.searchSet}
           placeholder={messageTranslate("admin.machine.users.search")}
           value={state.search()}
         />
-      </AuthenticatedToolbar>
+      </AuthenticatedPageToolbar>
 
       <MachineAdminNotice notice={state.page.notice()} />
       <Show when={state.page.issuedSecret()}>
@@ -148,85 +178,20 @@ export function MachineAdminListView(props: { readonly state: ReturnType<typeof 
         reloading={state.page.reloading()}
       >
         <AuthenticatedSection>
-          <AuthenticatedRecordList label={messageTranslate("admin.machine.users.title")}>
-            <For each={state.filteredMachineUsers()}>
-              {(machineUser) => (
-                <AuthenticatedRecordItem
-                  fields={[
-                    {
-                      identifier: true,
-                      label: messageTranslate("admin.machine.users.userName"),
-                      value: machineUser.userName,
-                    },
-                    {
-                      label: messageTranslate("admin.machine.updated"),
-                      value: <AuthenticatedRelativeTime value={machineUser.updatedAt} />,
-                    },
-                    {
-                      label: messageTranslate("admin.machine.users.scopes"),
-                      value: (
-                        <MachineAdminScopeList
-                          empty={messageTranslate("admin.machine.users.noScopes")}
-                          scopes={machineUser.scopes}
-                        />
-                      ),
-                      wide: true,
-                    },
-                  ]}
-                  status={machineUserStatus(machineUser)}
-                  title={machineUserOpenButton(machineUser)}
-                />
-              )}
-            </For>
-          </AuthenticatedRecordList>
-
-          <Table
-            aria-label={messageTranslate("admin.machine.users.title")}
-            class={authenticatedTableClasses.tableWide}
-            tabindex={0}
-          >
-            <TableHeader class={authenticatedTableClasses.header}>
-              <TableRow>
-                <TableHead class={authenticatedTableClasses.head}>
-                  {messageTranslate("admin.machine.users.displayName")}
-                </TableHead>
-                <TableHead class={authenticatedTableClasses.head}>
-                  {messageTranslate("admin.machine.users.userName")}
-                </TableHead>
-                <TableHead class={authenticatedTableClasses.head}>
-                  {messageTranslate("admin.machine.users.scopes")}
-                </TableHead>
-                <TableHead class={authenticatedTableClasses.head}>{messageTranslate("admin.machine.status")}</TableHead>
-                <TableHead class={authenticatedTableClasses.head}>
-                  {messageTranslate("admin.machine.updated")}
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <For each={state.filteredMachineUsers()}>
-                {(machineUser) => (
-                  <TableRow class={authenticatedTableClasses.row}>
-                    <TableCell class={authenticatedTableClasses.cell}>{machineUserOpenButton(machineUser)}</TableCell>
-                    {/* The user name doubles as the client ID, so the exact value stays inspectable. */}
-                    <TableCell class={authenticatedTableClasses.identifier} title={machineUser.userName}>
-                      {machineUser.userName}
-                    </TableCell>
-                    <TableCell class={`${authenticatedTableClasses.cell} max-w-[20rem]`}>
-                      <MachineAdminScopeList
-                        empty={messageTranslate("admin.machine.users.noScopes")}
-                        scopes={machineUser.scopes}
-                      />
-                    </TableCell>
-                    <TableCell class={authenticatedTableClasses.cell}>{machineUserStatus(machineUser)}</TableCell>
-                    <TableCell class={`${authenticatedTableClasses.cell} whitespace-nowrap tabular-nums`}>
-                      <AuthenticatedRelativeTime value={machineUser.updatedAt} />
-                    </TableCell>
-                  </TableRow>
-                )}
-              </For>
-            </TableBody>
-          </Table>
-
+          <AuthenticatedDataTable
+            bare
+            caption={messageTranslate("admin.machine.users.title")}
+            columns={columns}
+            empty={() => (
+              <AuthenticatedEmptyState
+                description={messageTranslate("admin.machine.users.empty")}
+                title={messageTranslate("admin.machine.users.title")}
+              />
+            )}
+            rowHref={(machineUser) => state.machineUserHref(machineUser.id)}
+            rowKey={(machineUser) => machineUser.id}
+            rows={state.filteredMachineUsers()}
+          />
           <AuthenticatedPagination
             nextAvailable={state.page.hasNextPage()}
             onNext={state.page.pageNext}

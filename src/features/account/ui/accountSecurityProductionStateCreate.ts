@@ -114,6 +114,21 @@ export function accountSecurityProductionStateCreate(options: {
       identities.set(identitiesResult.data.items)
       identityProviders.set(providersResult.data.items)
     }
+    if (screen === "devices") {
+      const [sessionsResult, tokensResult, historyResult] = await Promise.all([
+        api.sessionsList(realmId),
+        api.refreshTokensList(realmId, { pageSize: 10 }),
+        api.securityHistoryList(realmId, { pageSize: 10 }),
+      ])
+      if (!sessionsResult.success) return failed(sessionsResult.errorMessage)
+      if (!tokensResult.success) return failed(tokensResult.errorMessage)
+      if (!historyResult.success) return failed(historyResult.errorMessage)
+      sessions.set(sessionsResult.data.items.filter((session) => session.revokedAt === null))
+      refreshTokens.set(tokensResult.data.items)
+      refreshTokensNextPageToken.set(tokensResult.data.nextPageToken)
+      securityHistory.set(historyResult.data.items)
+      securityHistoryNextPageToken.set(historyResult.data.nextPageToken)
+    }
     if (screen === "sessions") {
       const result = await api.sessionsList(realmId)
       if (!result.success) return failed(result.errorMessage)
@@ -301,7 +316,13 @@ export function accountSecurityProductionStateCreate(options: {
     return false
   }
   const totpRemove = async (enrollmentId?: string): Promise<boolean> => {
-    if (!(await confirmation.confirm(messageTranslate("account.factors.removeTotp")))) return false
+    if (
+      !(await confirmation.confirm({
+        acceptLabel: messageTranslate("account.factors.removeTotp"),
+        message: messageTranslate("account.factors.removeTotp"),
+      }))
+    )
+      return false
     return totpRemoveExecute(enrollmentId)
   }
   const totpRemoveStepUpComplete = async (input: {
@@ -540,7 +561,13 @@ export function accountSecurityProductionStateCreate(options: {
     },
     identityStepUpStart,
     identityUnlink: async (providerId: string, externalSubject: string) => {
-      if (!(await confirmation.confirm(messageTranslate("account.identities.unlinkConfirm")))) return
+      if (
+        !(await confirmation.confirm({
+          acceptLabel: messageTranslate("account.identities.unlink"),
+          message: messageTranslate("account.identities.unlinkConfirm"),
+        }))
+      )
+        return
       await identityUnlinkInner(providerId, externalSubject)
     },
     methods: methods.get,
@@ -562,7 +589,13 @@ export function accountSecurityProductionStateCreate(options: {
       await mutate("passkey:add", () => api.passkeyComplete(options.realmId(), registration.data))
     },
     passkeyRevoke: async (credentialId: string) => {
-      if (!(await confirmation.confirm(messageTranslate("account.passkeys.remove")))) return
+      if (
+        !(await confirmation.confirm({
+          acceptLabel: messageTranslate("account.passkeys.remove"),
+          message: messageTranslate("account.passkeys.remove"),
+        }))
+      )
+        return
       void mutate(`passkey:${credentialId}`, () => api.passkeyRevoke(options.realmId(), credentialId))
     },
     passkeys: passkeys.get,
@@ -578,7 +611,13 @@ export function accountSecurityProductionStateCreate(options: {
     },
     reload: () => void load(),
     refreshTokenRevoke: async (familyId: string) => {
-      if (!(await confirmation.confirm(messageTranslate("account.refreshTokens.revokeConfirm")))) return
+      if (
+        !(await confirmation.confirm({
+          acceptLabel: messageTranslate("account.refreshTokens.revoke"),
+          message: messageTranslate("account.refreshTokens.revokeConfirm"),
+        }))
+      )
+        return
       return mutate(`refresh-token:${familyId}`, () => api.refreshTokenRevoke(options.realmId(), familyId))
     },
     refreshTokens: refreshTokens.get,
@@ -594,7 +633,13 @@ export function accountSecurityProductionStateCreate(options: {
     },
     refreshTokensNextPageToken: refreshTokensNextPageToken.get,
     refreshTokensRevokeAll: async () => {
-      if (!(await confirmation.confirm(messageTranslate("account.refreshTokens.revokeAllConfirm")))) return
+      if (
+        !(await confirmation.confirm({
+          acceptLabel: messageTranslate("account.refreshTokens.revokeAll"),
+          message: messageTranslate("account.refreshTokens.revokeAllConfirm"),
+        }))
+      )
+        return
       void mutate("refresh-tokens:all", () => api.refreshTokensRevokeAll(options.realmId()))
     },
     securityHistory: securityHistory.get,
@@ -611,7 +656,13 @@ export function accountSecurityProductionStateCreate(options: {
     securityHistoryNextPageToken: securityHistoryNextPageToken.get,
     screen: options.screen,
     sessionRevoke: async (sessionId: string) => {
-      if (!(await confirmation.confirm(messageTranslate("account.sessions.revokeConfirm")))) return
+      if (
+        !(await confirmation.confirm({
+          acceptLabel: messageTranslate("account.sessions.revoke"),
+          message: messageTranslate("account.sessions.revokeConfirm"),
+        }))
+      )
+        return
       void mutate(`session:${sessionId}`, () => api.sessionRevoke(options.realmId(), sessionId))
     },
     sessions: sessions.get,

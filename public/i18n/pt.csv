@@ -120,6 +120,7 @@ account.access.invitationEmpty,Não existem convites pendentes para esta conta.
 account.access.invitationFor,Convite para {email}
 account.access.invitationMissing,Abra a ligação completa do convite para continuar.
 account.access.invitationOpen,Abrir convite
+account.access.invitationAccept,Aceitar convite
 account.access.invitationReplay,Este convite já foi utilizado ou já não está disponível.
 account.access.loadMore,Carregar mais acessos
 account.access.loadMore,Carregar mais acessos
@@ -403,6 +404,8 @@ account.status.notConfigured,Não configurado
 account.status.unavailable,Indisponível
 account.workspace.devicesTitle,Dispositivos e aplicativos
 admin.common.confirmTitle,Confirmar esta ação
+admin.common.deactivateConfirmDescription,Deixa de funcionar até você ativá-lo novamente.
+admin.common.deactivateConfirmTitle,Desativar {name}?
 admin.common.permission,Não tem permissão para ver estes dados de administração.
 admin.configuration.brandingDescription,"Cores claras e escuras, logótipo e ligações legais com pré-visualização ao vivo."
 admin.configuration.brandingFormDescription,"Cores, URL do logótipo e do ícone, tema predefinido e ligações legais."
@@ -452,6 +455,7 @@ admin.configuration.reactivate,Reativar organização
 admin.configuration.readOnly,Só os proprietários da organização podem alterar estas definições.
 admin.configuration.remove,Remover organização
 admin.configuration.removeConfirm,Remover o domínio {domain}? A descoberta da organização termina de imediato.
+admin.configuration.verificationHeader,Verificação DNS
 admin.configuration.removeTitle,Remover domínio
 admin.configuration.signInDescription,Formulários de início de sessão e política de segurança da organização.
 admin.configuration.signInTitle,Início de sessão e segurança
@@ -529,6 +533,7 @@ admin.machine.assuranceRequired,Gerir utilizadores de máquina e as suas credenc
 admin.machine.assuranceRequiredTitle,É necessário um início de sessão mais forte
 admin.machine.created,Criado
 admin.machine.credentials.apiKeyCreated,A chave de API foi emitida.
+admin.machine.credentials.count,{count} credenciais
 admin.machine.credentials.description,"Credenciais que um utilizador de máquina apresenta para obter um token de acesso. Apenas os metadados são armazenados, nunca o valor."
 admin.machine.credentials.empty,Este utilizador de máquina ainda não tem credenciais.
 admin.machine.credentials.expires,Expira
@@ -977,6 +982,7 @@ admin.projects.lifecycle.removeConfirm,Remover este projeto?
 admin.projects.lifecycle.removeConfirmAccept,Remover projeto
 admin.projects.lifecycle.removeConfirmTitle,Remover este projeto
 admin.projects.list.applications,Aplicações
+admin.projects.list.count,{count} projetos
 admin.projects.list.create,Criar projeto
 admin.projects.list.description,"Os projetos agrupam as aplicações, funções e concessões de uma organização."
 admin.projects.list.empty,Ainda não existe nenhum projeto neste realm.
@@ -1063,6 +1069,7 @@ admin.realmAdministrators.tableAdded,Adicionado
 admin.realmAdministrators.tableAddedBy,Adicionado por
 admin.realmAdministrators.tableUser,Administrador
 admin.realmAdministrators.title,Administradores do realm
+admin.roles.column.description,Descrição
 admin.roles.delete,Eliminar
 admin.roles.description,Dois tipos de funções: as funções de organização controlam o que as pessoas podem fazer nesta administração; as funções de projeto são o que as suas aplicações veem nos tokens.
 admin.roles.dialog.displayName,Nome de apresentação
@@ -1163,6 +1170,7 @@ admin.userProfile.membershipEmpty,Este utilizador não é membro de nenhuma orga
 admin.userProfile.membershipOrganization,Organização
 admin.userProfile.membershipRoles,Funções
 admin.userProfile.membershipsTitle,Pertenças às organizações
+admin.userProfile.methodDetails,Detalhes
 admin.userProfile.missingId,Este utilizador não pôde ser resolvido a partir do endereço.
 admin.userProfile.never,Nunca
 admin.userProfile.notMember,Este utilizador não é membro da organização ativa.
@@ -1686,6 +1694,7 @@ demo.nav.account,Conta
 demo.nav.admin,Administração
 demo.nav.compact,Compacto
 demo.nav.emails,E-mails
+demo.nav.fixtureBadge,Demo com dados de teste · sem chamadas reais
 demo.nav.hub,Início
 demo.nav.label,Demo
 demo.nav.login,Iniciar sessão
@@ -2155,3 +2164,45 @@ admin.whatsapp.windowLabel,Janela de atividade recente
 demo.admin.scenario.whatsapp_usage.description,Reveja as quotas por remetente e as contagens de pedidos e envios recentes.
 demo.admin.scenario.whatsapp_usage.title,Uso do WhatsApp
 shell.nav.whatsapp,WhatsApp
+shell.nav.apps,Aplicações
+shell.nav.collapseSidebar,Recolher barra lateral
+shell.nav.expandSidebar,Expandir barra lateral
+shell.nav.openNavigation,Abrir navegação
+shell.nav.skipToContent,Saltar para o conteúdo
+shell.nav.userMenu,Menu do utilizador
+ui.authenticated.demo.confirmTitle,Caixa de confirmação
+ui.authenticated.demo.confirmDescription,"As ações destrutivas abrem uma confirmação partilhada com estados de espera e de erro. A primeira tentativa falha, a segunda tem êxito."
+ui.authenticated.demo.confirmPrompt,Eliminar este registo?
+ui.authenticated.demo.confirmBody,Esta ação não pode ser anulada.
+ui.authenticated.demo.confirmAction,Eliminar
+ui.authenticated.demo.confirmFailed,Falha ao eliminar. Tente novamente.
+admin.oidc.clients.deactivateConfirm,Desativar este cliente OIDC? As aplicações que o utilizam deixam de poder iniciar sessão até o reativar.
+account.tile.actionFor,{action}: {title}
+account.tile.manage,Gerir
+account.tile.edit,Editar
+account.tile.add,Adicionar
+account.tile.viewAll,Ver tudo
+account.tile.deleteAccount,Eliminar conta
+account.security.methodsShow,Mostrar métodos
+account.security.methodsHide,Ocultar métodos
+account.facts.nickName,Alcunha: {nickName}
+account.facts.emailPrimary,{email} (principal)
+account.facts.emailMore,mais {count}
+account.facts.emailPending,Pendentes: {count}
+account.facts.phoneNone,Sem número de telefone
+account.facts.passkeysNone,Sem passkeys
+account.facts.passkeyCount,{count} passkeys registadas
+account.facts.passkeyCountOne,{count} passkey registada
+account.facts.authenticatorNone,Sem aplicação de autenticação
+account.facts.authenticatorCountOne,{count} aplicação de autenticação
+account.facts.identitiesNone,Sem identidades vinculadas
+account.facts.identityCountOne,{count} identidade vinculada
+account.facts.backupCodeCountOne,Resta {count} código de backup
+account.facts.thisDevice,{device} (este dispositivo)
+account.facts.applicationCount,{count} aplicações
+account.facts.applicationCountOne,{count} aplicação
+account.facts.organizationActive,{name} (ativa)
+demo.login.scenario.password_expired.title,Palavra-passe expirada
+demo.login.scenario.passkey_permission_denied.title,Permissão de chave de acesso negada
+demo.login.scenario.passkey_authentication_failed.title,Falha na autenticação por chave de acesso
+demo.login.scenario.external_registration_failed.title,Falha no registo externo

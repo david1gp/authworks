@@ -24,6 +24,7 @@ test("connected application summary counts only loaded families and keeps the ne
 
     expect(state.summaryValue()).toBe("1 application shown")
     expect(state.summaryStatus()).toBe("1 active shown")
+    expect(state.summaryFacts()).toEqual(["1 application", "Example application"])
     expect(state.canRevokeAll()).toBe(true)
     return () => {
       flush()
@@ -36,6 +37,7 @@ test("connected application summary counts only loaded families and keeps the ne
       flush()
       expect(state.summaryValue()).toBe("2 applications shown")
       expect(state.summaryStatus()).toBe("No active applications")
+      expect(state.summaryFacts()).toEqual(["No active applications"])
       expect(state.canRevokeAll()).toBe(false)
       dispose()
     }
@@ -115,23 +117,20 @@ test("revoke-all requires its own labelled dialog and closes when no eligible fa
   })()
 })
 
-test("application card nests metadata and explicit destructive controls inside accessible dialogs", async () => {
+test("applications are one summary tile; Manage reveals the rows and revocation runs through the shared confirmation", async () => {
   const source = await Bun.file(new URL("./AccountRefreshTokensSection.tsx", import.meta.url)).text()
   flush()
-  expect(source).toContain("<AccountDisclosure")
+  expect(source).toContain("<AccountPanel")
   expect(source).toContain("icon={mdiKeyChain}")
-  expect(source).toContain("value={state.summaryValue()}")
-  expect(source.indexOf("<AccountDisclosure")).toBeLessThan(source.indexOf("account.refreshTokens.description"))
-  expect(source).toContain("{token.clientId}")
+  expect(source).toContain("facts={state.summaryFacts()}")
+  expect(source).toContain('manageLabel={messageTranslate("account.tile.manage")}')
+  expect(source).toContain('description={messageTranslate("account.refreshTokens.description")}')
+  expect(source).toContain("title={token.clientName}")
   expect(source).toContain('messageTranslate("account.refreshTokens.scopeCount", { count: token.scope.length })')
-  expect(source).toContain('title={messageTranslate("account.refreshTokens.manage"')
-  expect(source).toContain("open={state.dialogOpen(token.familyId)}")
-  expect(source.indexOf("<AuthenticatedDialog")).toBeLessThan(source.indexOf("<AccountRoleList"))
-  expect(source.indexOf("<AccountRoleList")).toBeLessThan(source.indexOf("</AuthenticatedDialog>"))
   expect(source).toContain('when={token.status === "active"}')
-  expect(source).toContain("state.tokenRevoke(token.familyId, props.state.refreshTokenRevoke)")
-  expect(source).toContain('description={messageTranslate("account.refreshTokens.revokeAllConfirm")}')
-  expect(source).toContain("state.tokensRevokeAll(props.state.refreshTokensRevokeAll)")
+  expect(source).toContain("onClick={() => void props.state.refreshTokenRevoke(token.familyId)}")
+  expect(source).toContain("onClick={() => void props.state.refreshTokensRevokeAll()}")
   expect(source).toContain("onClick={props.state.refreshTokensLoadMore}")
+  expect(source).not.toContain("<AuthenticatedDialog")
   expect(source).not.toContain("AuthenticatedToolbar")
 })

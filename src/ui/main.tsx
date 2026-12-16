@@ -1,4 +1,5 @@
 import { render } from "@solidjs/web"
+import { themeInit } from "#ui/interactive/theme/themeSignal.js"
 import { languageInitialize } from "./i18n/model/languageInitialize.js"
 import { productionApplicationContextsCreate } from "./production/productionApplicationContextsCreate.js"
 import { productionApiFetchVisibilityClearInstall } from "./production/productionApiFetchVisibilityClearInstall.js"
@@ -11,6 +12,7 @@ import "./tailwind.css"
 const root = document.getElementById("app")
 
 if (root) {
+  themeInit()
   productionFetchMutationResetInstall(window)
   productionApiFetchVisibilityClearInstall(document)
   productionLegacyAdminCacheRemove(() => window.localStorage)

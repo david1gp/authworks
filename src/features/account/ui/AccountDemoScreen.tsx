@@ -1,52 +1,30 @@
 import { Show } from "solid-js"
-import { ThemeButton } from "#ui/interactive/theme/ThemeButton.jsx"
-import { AuthenticatedThemeToggle } from "../../../ui/authenticated/AuthenticatedThemeToggle.js"
+import { AuthenticatedPageHeader } from "../../../ui/authenticated/AuthenticatedPageHeader.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
-import { LanguageSelector } from "../../../ui/i18n/ui/LanguageSelector.js"
 import { AccountAccessDemoAdapter } from "./AccountAccessDemoAdapter.js"
 import { AccountWorkspaceDemoAdapter } from "./AccountWorkspaceDemoAdapter.js"
+import { AccountWorkspaceToolbar } from "./AccountWorkspaceToolbar.js"
 import type { accountDemoAppStateCreate } from "./accountDemoAppStateCreate.js"
 
+/**
+ * Stateless demo frame for the account workspace and the invitation screens. The workspace brings its
+ * own page header; the invitation screens get the same compact header above their content.
+ */
 export function AccountDemoScreen(props: { state: ReturnType<typeof accountDemoAppStateCreate> }) {
   return (
-    <div class="min-h-dvh bg-muted transition-colors">
-      <header class="sticky top-0 z-20 border-b border-line bg-surface/90 backdrop-blur">
-        <div class="mx-auto flex h-12 max-w-[1400px] items-center justify-between gap-3 px-4 sm:px-6">
-          <div class="flex min-w-0 items-center gap-3">
-            <a class="truncate text-sm font-semibold tracking-tight text-foreground" href="/demo">
-              {messageTranslate("app.name")}
-            </a>
-          </div>
-          <div class="flex min-w-0 items-center gap-2">
-            <a
-              class="hidden text-sm font-medium text-muted-foreground hover:text-foreground md:inline"
-              href="/demo/login"
-            >
-              {messageTranslate("demo.nav.login")}
-            </a>
-            <a
-              class="hidden text-sm font-medium text-muted-foreground hover:text-foreground md:inline"
-              href="/demo/admin"
-            >
-              {messageTranslate("demo.nav.admin")}
-            </a>
-            <Show when={!props.state.isWorkspace()}>
-              <LanguageSelector class="authenticated-language-selector" />
-              <AuthenticatedThemeToggle class="hidden sm:inline-flex" />
-              <ThemeButton class="size-8 shrink-0 p-0 sm:hidden" />
-            </Show>
-          </div>
-        </div>
-      </header>
-      <main class="mx-auto w-full max-w-[1760px] px-4 py-4 sm:px-6 sm:py-6">
+    <div class="authenticated-canvas min-h-dvh bg-background text-foreground">
+      <main class="authenticated-shell-main mx-auto w-full max-w-[1760px] px-4 py-4 md:px-6 md:py-6">
         <Show when={props.state.accessScreen()} fallback={<AccountWorkspaceDemoAdapter />}>
           {(screen) => (
-            <div class="mx-auto grid min-w-0 max-w-6xl gap-3 [&>*]:min-w-0">
-              <h1 class="sr-only">
-                {screen() === "invitation"
-                  ? messageTranslate("demo.account.scenario.invitation.title")
-                  : messageTranslate("demo.account.scenario.invitations.title")}
-              </h1>
+            <div class="-mt-4 grid min-w-0 gap-4 md:-mt-6 [&>*]:min-w-0">
+              <AuthenticatedPageHeader
+                actions={<AccountWorkspaceToolbar administrationHref="/demo/admin" />}
+                title={
+                  screen() === "invitation"
+                    ? messageTranslate("demo.account.scenario.invitation.title")
+                    : messageTranslate("shell.nav.invitations")
+                }
+              />
               <AccountAccessDemoAdapter screen={screen()} />
             </div>
           )}

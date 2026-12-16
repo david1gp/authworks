@@ -21,6 +21,7 @@ test("password card reflects configured and missing method state and alerts whil
     const state = accountPasswordSectionStateCreate(() => security)
 
     expect(state.summaryStatus()).toBe("Not configured")
+    expect(state.summaryFacts()).toEqual(["No password set"])
     expect(state.summaryValue()).toBe("No password set")
     expect(state.summaryTone()).toBe("danger")
     return () => {
@@ -54,18 +55,20 @@ test("recovery codes card alerts while no backup codes remain and confirms when 
 
     expect(state.summaryStatus()).toBe("Not configured")
     expect(state.summaryTone()).toBe("danger")
+    expect(state.summaryFacts()).toEqual(["0 backup codes remaining"])
     return () => {
       flush()
       remaining.set(3)
       flush()
       expect(state.summaryStatus()).toBe("Configured")
+      expect(state.summaryFacts()).toEqual(["3 backup codes remaining"])
       expect(state.summaryTone()).toBe("success")
       dispose()
     }
   })()
 })
 
-test("password and recovery codes are distinct collapsed cards with their own status", async () => {
+test("password and recovery codes are distinct security tiles whose one action opens an existing dialog", async () => {
   const files = await Promise.all(
     ["AccountSecurityManagement", "AccountPasswordSection", "AccountRecoveryCodesSection"].map((name) =>
       Bun.file(new URL(`./${name}.tsx`, import.meta.url)).text(),
@@ -75,13 +78,16 @@ test("password and recovery codes are distinct collapsed cards with their own st
   flush()
   expect(files[0]).toContain("<AccountPasswordSection action={props.passwordAction} state={props.state} />")
   expect(files[0]).toContain("<AccountRecoveryCodesSection state={props.state} />")
+  expect(files[0]).toContain("securityGrid")
   for (const source of files.slice(1)) {
-    expect(source).toContain("<AccountDisclosure")
-    expect(source).toContain('variant="card"')
-    expect(source).toContain("status={")
+    expect(source).toContain("<AccountPanel")
+    expect(source).toContain("facts={state.summaryFacts()}")
+    expect(source).toContain("status={state.summaryStatus()}")
+    expect(source).toContain("tileAction={")
+    expect(source).not.toContain("<AccountDisclosure")
   }
-  expect(files[1]).toContain("{props.action}")
-  expect(files[2]).toContain("value={state.summaryValue()}")
+  expect(files[1]).toContain("tileAction={props.action}")
+  expect(files[2]).toContain('triggerLabel={messageTranslate("account.recovery.generate")}')
 })
 
 test("generation and one-time acknowledgement remain inside the recovery dialog", async () => {

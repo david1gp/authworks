@@ -201,14 +201,15 @@ const renderView = async (
   return { dispose, root }
 }
 
-test("shows a collapsed organization count and read-only membership while effective access loads", async () => {
+test("shows a collapsed organization tile and read-only membership while effective access loads", async () => {
   const { dispose, root } = await renderView("loading")
 
-  const card = root.querySelector("details")
-  expect(card?.open).toBe(false)
-  expect(card?.querySelector("summary")?.textContent).toContain("2 organizations")
-  expect(card?.querySelector("summary")?.textContent).not.toContain("Beta Organization")
-  card?.setAttribute("open", "")
+  const tile = root.querySelector("[data-account-tile]")
+  expect(tile?.textContent).toContain("2 organizations")
+  expect(tile?.textContent).toContain("Alpha Organization (active)")
+  expect(tile?.textContent).not.toContain("Beta Organization")
+  expect(tile?.querySelector("button[aria-expanded]")?.getAttribute("aria-expanded")).toBe("false")
+  expect(root.querySelector("[data-account-panel-area]")?.hasAttribute("hidden")).toBe(true)
   const panel = root.querySelector('[role="tabpanel"]')
   expect(panel?.textContent).toContain("Beta Organization")
   expect(panel?.textContent).toContain("beta")
@@ -247,17 +248,18 @@ test("keeps selected organization membership and retry visible without session s
   domRestore()
 })
 
-test("summarizes the membership count without showing helper text until expanded", async () => {
+test("summarizes the membership count in the tile while helper text stays in the collapsed area", async () => {
   const { dispose, root } = await renderView("loading")
 
-  const card = root.querySelector("details")
-  expect(card?.querySelector("summary")?.textContent).toContain("2 organizations")
-  expect(card?.open).toBe(false)
-  expect(card?.querySelector("summary")?.textContent).not.toContain("Select an organization")
-  card?.setAttribute("open", "")
-  expect(card?.textContent).toContain("Select an organization to view its membership")
+  const tile = root.querySelector("[data-account-tile]")
+  const area = root.querySelector("[data-account-panel-area]")
+  expect(tile?.textContent).toContain("2 organizations")
+  expect(tile?.textContent).not.toContain("Select an organization")
+  expect(area?.hasAttribute("hidden")).toBe(true)
+  expect(area?.textContent).toContain("Select an organization to view its membership")
   expect(root.querySelectorAll('[role="tab"]')).toHaveLength(2)
-  expect(root.querySelectorAll("button")).toHaveLength(2)
+  // One Manage toggle plus the two organization tabs.
+  expect(root.querySelectorAll("button")).toHaveLength(3)
 
   dispose()
   domRestore()
@@ -290,7 +292,7 @@ test("organization panel is labelled by its heading for single, tab and select p
     const panel = root.querySelector('[role="tabpanel"], [role="region"]')
     const label = panel?.getAttribute("aria-labelledby")
     expect(label).toBeTruthy()
-    expect(root.querySelector(`#${label}`)?.tagName).toBe("H3")
+    expect(root.querySelector(`#${label}`)?.tagName).toBe("H4")
     expect(panel?.getAttribute("role")).toBe(count === 2 ? "tabpanel" : "region")
     dispose()
     domRestore()

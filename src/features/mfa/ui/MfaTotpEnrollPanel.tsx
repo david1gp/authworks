@@ -39,9 +39,9 @@ export function MfaTotpEnrollPanel(props: MfaTotpEnrollPanelProps) {
       <Show
         when={!props.setupUnavailable}
         fallback={
-          <div class="mt-6 grid gap-4">
+          <div class="mt-4 grid gap-3">
             <p
-              class="rounded-lg border border-line bg-surface-muted px-3 py-2 text-sm text-muted-foreground"
+              class="rounded-control border border-line bg-surface px-3 py-2 text-sm text-muted-foreground"
               role="status"
             >
               {messageTranslate("login.totpEnroll.unavailableDescription")}
@@ -53,7 +53,7 @@ export function MfaTotpEnrollPanel(props: MfaTotpEnrollPanelProps) {
         <Show
           when={props.secret}
           fallback={
-            <div class="mt-6 grid gap-4">
+            <div class="mt-4 grid gap-3">
               <LoginMessages errorMessage={props.errorMessage} validationMessage={props.validationMessage} />
               <LoginSubmitButton
                 icon={mdiCellphoneKey}
@@ -65,7 +65,7 @@ export function MfaTotpEnrollPanel(props: MfaTotpEnrollPanelProps) {
             </div>
           }
         >
-          <form class="mt-6 grid gap-5" novalidate onSubmit={props.onSubmit}>
+          <form class="mt-4 grid gap-3" novalidate onSubmit={props.onSubmit}>
             <p class="text-sm leading-6 text-muted-foreground">
               {messageTranslate("login.totpEnroll.scanDescription")}
             </p>
@@ -73,7 +73,7 @@ export function MfaTotpEnrollPanel(props: MfaTotpEnrollPanelProps) {
               {(qr) => (
                 <svg
                   aria-label={messageTranslate("login.totpEnroll.qrLabel")}
-                  class="mx-auto size-48 max-w-full rounded-lg bg-white p-3 sm:size-56"
+                  class="mx-auto size-48 max-w-full rounded-control bg-white p-3 sm:size-56"
                   role="img"
                   shape-rendering="crispEdges"
                   viewBox={`0 0 ${qr().viewBoxSize} ${qr().viewBoxSize}`}
@@ -83,7 +83,7 @@ export function MfaTotpEnrollPanel(props: MfaTotpEnrollPanelProps) {
                 </svg>
               )}
             </Show>
-            <div class="min-w-0 rounded-lg border border-line bg-surface-muted p-4" role="group">
+            <div class="min-w-0 rounded-control border border-line bg-surface p-4" role="group">
               <p class="text-sm font-semibold" id="totp-secret-label">
                 {messageTranslate("login.totpEnroll.setupKeyLabel")}
               </p>
@@ -113,7 +113,7 @@ export function MfaTotpEnrollPanel(props: MfaTotpEnrollPanelProps) {
                 </Button>
               </Show>
             </div>
-            <div class="grid gap-2">
+            <div class="grid gap-1.5">
               <Label for="totp-enroll-code">{messageTranslate("login.mfa.verificationCode")}</Label>
               <Input
                 autocomplete="one-time-code"

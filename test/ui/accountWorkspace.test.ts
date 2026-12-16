@@ -9,7 +9,6 @@ mock.module("@solidjs/router", () => ({
   useNavigate: () => () => undefined,
 }))
 
-import { accountSectionNavStateCreate } from "../../src/features/account/ui/accountSectionNavStateCreate.js"
 import { accountWorkspaceSectionIds } from "../../src/features/account/ui/accountWorkspaceSectionIds.js"
 
 const { productionAuthenticatedShellStateCreate } = await import(
@@ -28,82 +27,35 @@ describe("account workspace", () => {
     expect(new Set(Object.values(accountWorkspaceSectionIds)).size).toBe(5)
   })
 
-  test("offers an independent card summary with icon, value and status without changing workspace anchors", async () => {
-    const disclosure = await Bun.file(
-      new URL("../../src/features/account/ui/AccountDisclosure.tsx", import.meta.url),
-    ).text()
-    const workspace = await Bun.file(
-      new URL("../../src/features/account/ui/AccountWorkspace.tsx", import.meta.url),
-    ).text()
+  test("renders every area as one summary tile with a bare accent icon carrying one status badge and one action button", async () => {
+    const panel = await Bun.file(new URL("../../src/features/account/ui/AccountPanel.tsx", import.meta.url)).text()
+    const status = await Bun.file(new URL("../../src/features/account/ui/AccountPanelIcon.tsx", import.meta.url)).text()
+    const facts = await Bun.file(new URL("../../src/features/account/ui/AccountPanelFacts.tsx", import.meta.url)).text()
+    const grid = await Bun.file(new URL("../../src/features/account/ui/AccountTileGrid.tsx", import.meta.url)).text()
 
     flush()
-    expect(disclosure).toContain('readonly variant: "card"')
-    expect(disclosure).toContain("readonly icon: string")
-    expect(disclosure).toContain('readonly iconTone?: "accent" | "danger"')
-    expect(disclosure).toContain("readonly statusTone?:")
-    expect(disclosure).toContain("{props.summary}")
-    expect(disclosure).toContain("{value()}")
-    expect(disclosure).toContain("{status()}")
-    expect(disclosure).toContain("group-open:rotate-180")
-    expect(disclosure).toContain("group/summary")
-    // The summary carries only the named group; the plain `group` stays on the details element so
-    // the chevron rotation still reads the open state of its parent details.
-    expect(disclosure).not.toContain("group group/summary")
-    expect(disclosure).toContain("<AccountCardIcon")
-    expect(disclosure).toContain("rounded-full px-2 py-0.5 text-xs font-medium")
-    expect(disclosure).not.toContain("statusIcon")
-    // The subject icon is a bare large glyph; only the chevron keeps the small accent icon.
-    expect(disclosure).not.toContain('class="size-5 text-accent"')
-    expect(workspace).toContain("scroll-mt-24 gap-3 sm:gap-4")
-    expect(workspace).toContain("gap-6 pb-8 sm:gap-8")
-  })
-
-  test("renders the bare card icon with a status badge that overlaps its corner", async () => {
-    const cardIcon = await Bun.file(
-      new URL("../../src/features/account/ui/AccountCardIcon.tsx", import.meta.url),
-    ).text()
-
-    flush()
-    expect(cardIcon).toContain("relative inline-flex shrink-0")
-    expect(cardIcon).not.toContain("size-11")
-    expect(cardIcon).not.toContain("rounded-xl")
-    expect(cardIcon).not.toContain("bg-accent-soft")
-    expect(cardIcon).not.toContain("bg-danger-soft")
-    expect(cardIcon).toContain("text-accent")
-    expect(cardIcon).toContain("text-danger")
-    expect(cardIcon).toContain('class="size-8 sm:size-9"')
-    expect(cardIcon).toContain("absolute -right-1 -bottom-1")
-    expect(cardIcon).toContain('class="size-4.5 text-danger"')
-    expect(cardIcon).toContain('class="size-4.5 text-success"')
-    expect(cardIcon).toContain("ring-2 ring-surface")
-    // The badge cut-out follows the summary hover background through the named group.
-    expect(cardIcon).toContain("group-hover/summary:bg-surface-hover")
-    expect(cardIcon).toContain("mdiCheckCircle")
-    expect(cardIcon).toContain("mdiAlertCircle")
-  })
-
-  test("creates account section navigation items targeting workspace section anchors", () => {
-    const state = accountSectionNavStateCreate(() => "")
-    const items = state.items()
-    flush()
-    expect(items.map((item) => item.id)).toEqual([
-      accountWorkspaceSectionIds.profile,
-      accountWorkspaceSectionIds.security,
-      accountWorkspaceSectionIds.devicesApplications,
-      accountWorkspaceSectionIds.access,
-      accountWorkspaceSectionIds.dangerZone,
-    ])
-    expect(items.map((item) => item.href)).toEqual([
-      `#${accountWorkspaceSectionIds.profile}`,
-      `#${accountWorkspaceSectionIds.security}`,
-      `#${accountWorkspaceSectionIds.devicesApplications}`,
-      `#${accountWorkspaceSectionIds.access}`,
-      `#${accountWorkspaceSectionIds.dangerZone}`,
-    ])
-    for (const item of items) {
-      expect(item.icon.length).toBeGreaterThan(0)
-      expect(item.label.length).toBeGreaterThan(0)
-    }
+    // Bare 32px accent line icon without a tinted box; the danger tile is red.
+    expect(panel).not.toContain("bg-accent/10")
+    expect(status).toContain('"text-danger" : "text-accent"')
+    expect(status).toContain('class="size-8"')
+    // The status renders once, as a badge on the icon with screen reader text, never as a second badge.
+    expect(panel.match(/<AccountPanelIcon/g)).toHaveLength(1)
+    expect(panel).not.toContain("<AccountPanelStatus")
+    expect(status).toContain('class="sr-only"')
+    // One action button: Manage toggles the area (tune icon, chevron, aria-expanded/controls), anything else is a direct action.
+    expect(panel).toContain("mdiTune")
+    expect(panel).toContain("mdiChevronUp")
+    expect(panel).toContain("mdiChevronDown")
+    expect(panel).toContain("aria-controls={areaId}")
+    expect(panel).toContain('aria-expanded={open.get() ? "true" : "false"}')
+    expect(panel).toContain("hidden={!open.get()}")
+    expect(panel).toContain("{props.tileAction}")
+    expect(panel).toContain('class="contents"')
+    // The read-only facts line keeps every segment whole.
+    expect(facts).toContain("whitespace-nowrap")
+    expect(facts).toContain("data-account-facts")
+    expect(grid).toContain("md:grid-cols-2")
+    expect(grid).toContain("[grid-auto-flow:row_dense]")
   })
 
   test("renders every section heading as a clickable permalink to its stable anchor", async () => {
@@ -138,30 +90,26 @@ describe("account workspace", () => {
 
     flush()
     expect(shell).not.toContain("AccountSectionNav")
-    // The account shell renders no top bar; the language/theme/sign-out toolbar lives inline with
-    // the Profile header inside the workspace so it aligns with the content below.
-    expect(shell).toContain('when={props.kind !== "account" && state.topBarVisible()}')
+    // Only contextual shells render the suite frame (sidebar and mobile top bar); the account shell has no
+    // chrome, and the language/theme/sign-out toolbar lives in the compact account header.
+    expect(shell).toContain("when={state.isContextual()}")
     expect(shell).not.toContain("data-account-toolbar")
 
     const workspace = await Bun.file(
       new URL("../../src/features/account/ui/AccountWorkspace.tsx", import.meta.url),
     ).text()
     flush()
-    expect(workspace).toContain("profileActions")
-    expect(workspace).toContain("{props.profileActions}")
+    expect(workspace).toContain("<AccountPageHeader")
+    expect(workspace).toContain("actions={props.headerActions}")
 
     const toolbar = await Bun.file(
       new URL("../../src/features/account/ui/AccountWorkspaceToolbar.tsx", import.meta.url),
     ).text()
     flush()
     expect(toolbar).toContain("data-account-toolbar")
-    expect(toolbar).toContain("<LanguageSelector />")
+    expect(toolbar).toContain("<LanguageSelector")
     expect(toolbar).toContain("<ThemeButton />")
     expect(toolbar).toContain("/login/logout")
-
-    expect(
-      await Bun.file(new URL("../../src/features/account/ui/AccountSectionNav.tsx", import.meta.url)).exists(),
-    ).toBe(false)
   })
 
   test("shares profile and overview security state across the composed account page", async () => {
@@ -201,23 +149,22 @@ describe("account workspace", () => {
     flush()
     expect(screen).toContain("<AccountWorkspaceDemoAdapter />")
     expect(demoWorkspace).toContain("<AccountWorkspace")
-    expect(demoWorkspace).toContain('kind="overview"')
-    // The demo workspace mounts one profile adapter; the contact cards are part of it.
+    // The demo workspace mounts one profile adapter; the contact tiles are part of it.
     expect(demoWorkspace.match(/kind="overview"/g)).toHaveLength(1)
     expect(demoWorkspace).not.toContain('kind="email"')
     expect(demoWorkspace).not.toContain("renderConfirmation")
     expect(demoWorkspace).toContain('screen="overview"')
+    expect(demoWorkspace).toContain('screen="devices"')
     expect(demoWorkspace).toContain('screen="organizations"')
     expect(demoWorkspace).toContain('screen="consents"')
-    expect(demoWorkspace).toContain('screen="security-history"')
-    expect(demoWorkspace).toContain('screen="sessions"')
-    expect(demoWorkspace).toContain('screen="refresh-tokens"')
     expect(demoWorkspace).not.toContain("ProductionAdapter")
     expect(productionWorkspace).toContain("<AccountWorkspace")
-    expect(demoWorkspace).toContain("AccountWorkspaceDevicesApplications")
-    expect(productionWorkspace).toContain("AccountWorkspaceDevicesApplications")
-    expect(demoWorkspace).toContain("AccountWorkspaceAccess")
-    expect(productionWorkspace).toContain("AccountWorkspaceAccess")
+    expect(productionWorkspace).toContain('screen="devices"')
+    // Tiles of one section share one grid, so an opened area spans the whole row.
+    for (const source of [demoWorkspace, productionWorkspace]) {
+      expect(source).toContain('<AccountTileGrid layout="halves">')
+      expect(source).toContain("<AccountExportCard")
+    }
   })
 
   test("uses one organization selector and selected panel for the production and demo access compositions", async () => {
@@ -256,7 +203,8 @@ describe("account workspace", () => {
     const [view, panel, demo, production, destination, invitations] = files
 
     flush()
-    expect(view).toContain('variant="card"')
+    expect(view).toContain("<AccountPanel")
+    expect(view).toContain("facts={state.organizationFacts()}")
     expect(view).toContain("<AccountOrganizationSelector")
     expect(destination).toContain("<AccountOrganizationAccessProductionAdapter />")
     expect(invitations).toContain('messageTranslate("shell.nav.organizations")')
@@ -279,7 +227,7 @@ describe("account workspace", () => {
     expect(source).not.toContain("account.profile.signInDescription")
   })
 
-  test("keeps identity details always visible while personal details collapse into a dialog", async () => {
+  test("keeps identity details always visible while personal details are edited only in a dialog", async () => {
     const source = await Bun.file(
       new URL("../../src/features/account/ui/AccountProfileView.tsx", import.meta.url),
     ).text()
@@ -287,82 +235,47 @@ describe("account workspace", () => {
       new URL("../../src/features/account/ui/AccountProfileIdentityStrip.tsx", import.meta.url),
     ).text()
 
-    // Each summary carries a current value; details and edit controls stay inside the card body.
     flush()
-    expect(source).toContain("<AccountDisclosure")
-    expect(source).toContain('variant="card"')
-    expect(source).toContain('value={state.personalSummary() || messageTranslate("account.profile.notSet")}')
-    // The personal card spans the two-column overview row at lg and one of three at xl, so it
-    // never stretches its siblings open.
-    expect(source).toContain("lg:col-span-2 xl:col-span-1")
-    expect(source).not.toContain('class="h-full"')
-    expect(source.indexOf("<AccountDisclosure")).toBeLessThan(source.indexOf("account.profile.personalDescription"))
-    expect(source).toContain("sm:grid-cols-2 lg:grid-cols-3")
-    // The overview card spans two columns at lg and one of three at xl, so its field list
-    // uses three columns at lg and returns to two at xl. The standalone profile page keeps
-    // the full-width three-column field list.
-    expect(source).toContain('props.kind === "overview"')
-    expect(source).toContain("sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-2")
-    expect(source).toContain("<dl")
+    // Personal information is one summary tile whose Edit button opens the existing dialog.
+    expect(source).toContain("facts={state.personalFacts()}")
+    expect(source).toContain("<AccountTileAction")
+    expect(source).toContain('label={messageTranslate("account.tile.edit")}')
+    expect(source).toContain("onClick={() => props.onProfileDialogOpenChange(true)}")
+    expect(source).toContain("mdiAccountDetailsOutline")
+    expect(source).not.toContain("<AccountDisclosure")
+    expect(source).not.toContain("<AuthenticatedFieldList")
     expect(source.indexOf("<AuthenticatedDialog")).toBeLessThan(source.indexOf("<form"))
     expect(source).toContain("onOpenChange={props.onProfileDialogOpenChange}")
-    expect(source).not.toContain("lg:grid-cols-12")
-    expect(source).not.toContain('class="lg:col-span-8"')
-    expect(source).not.toContain("<AuthenticatedToolbar")
+    // Personal information, email and phone share one tile grid under the profile card.
+    expect(source).toContain("<AccountTileGrid>")
+    expect(source.match(/<AccountEmailAddressView/g)).toHaveLength(1)
+    expect(source.match(/<AccountProfilePhoneSection/g)).toHaveLength(1)
+    expect(source.indexOf("<AccountEmailAddressView")).toBeLessThan(source.indexOf("<AccountProfilePhoneSection"))
     expect(source).not.toContain("<AccountProfilePictureField")
-    const progress = await Bun.file(
-      new URL("../../src/features/account/ui/AccountSecurityProgress.tsx", import.meta.url),
-    ).text()
-    flush()
+    expect(source).not.toContain("nickNameHint")
+
+    // The profile card: identity left, bounded multi-factor block right behind a vertical divider
+    // that becomes a horizontal one below md.
     expect(overview).toContain("<AccountProfilePictureField")
     expect(overview).not.toContain("<AccountDisclosure")
     expect(overview).toContain("rounded-panel")
+    expect(overview).toContain("md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]")
+    expect(overview).toContain("md:border-s")
+    expect(overview).toContain("border-t")
+    expect(overview).toContain("md:border-t-0")
     expect(overview).not.toContain("account.profile.signInTitle")
     expect(overview).not.toContain("account.profile.signInDescription")
     expect(overview.match(/<AccountIdentityCopyButton/g)).toHaveLength(4)
     expect(overview).toContain("<AccountSecurityProgress state={props.securityProgress} />")
-    // Without a renderable picture (unset or failed to load) the placeholder stays
-    // hidden on mobile and returns as a circle from sm up; a loaded picture renders
-    // on every width.
+    expect(overview.indexOf("account.profile.displayName")).toBeLessThan(
+      overview.indexOf("<AccountSecurityProgress state={props.securityProgress} />"),
+    )
+    // Without a renderable picture (unset or failed to load) the placeholder icon stays; a loaded picture renders.
     const pictureField = await Bun.file(
       new URL("../../src/features/account/ui/AccountProfilePictureField.tsx", import.meta.url),
     ).text()
     flush()
     expect(pictureField).toContain("props.url && !state.pictureFailed()")
-    expect(pictureField).toContain('"hidden justify-items-center gap-2 sm:grid sm:justify-items-end"')
-    // The strip stacks on mobile with the picture first and switches to a two-column
-    // grid from sm up: name and contacts with the MFA overview tucked directly below
-    // them, and the picture using the full right-column height.
-    expect(overview).toContain("sm:grid-cols-[minmax(0,1fr)_auto]")
-    expect(overview).not.toContain("row-start-2")
-    expect(overview).not.toContain("border-t border-line-subtle")
-    expect(overview).toContain("order-first min-w-0 sm:order-none sm:col-start-2 sm:row-start-1")
-    expect(overview).not.toContain("lg:border-l")
-    expect(overview).not.toContain("xl:grid-cols-2")
-    expect(overview.indexOf("sm:col-start-1 sm:row-start-1")).toBeLessThan(
-      overview.indexOf("<AccountProfilePictureField"),
-    )
-    expect(overview.indexOf("account.profile.displayName")).toBeLessThan(
-      overview.indexOf("<AccountSecurityProgress state={props.securityProgress} />"),
-    )
-    expect(progress).toContain("href={item.href}")
-    expect(progress).toContain("mdiCheckCircleOutline")
-    expect(progress).toContain("mdiAlertCircleOutline")
-    expect(progress).toContain("mdiChevronRight")
-    expect(progress).toContain("props.state.items()")
-    expect(progress).toContain('messageTranslate("account.security.recoveryMfa")')
-    expect(progress).toContain("{props.state.text()}")
-    expect(progress).toContain('role="progressbar"')
-    // Below sm the summary wraps into label plus chevron on the first line, a full-width
-    // bar on the second, and the count on its own third line; from sm up it stays a
-    // single line.
-    expect(progress).toContain("flex-wrap")
-    expect(progress).toContain("sm:flex-nowrap")
-    expect(progress).toContain("max-sm:basis-full")
-
-    // The removed nickname helper copy must not come back.
-    expect(source).not.toContain("nickNameHint")
-    expect(source).toContain("mdiAccountDetailsOutline")
   })
 
   test("offers labeled icon-only identity copy controls with announced success and failure", async () => {
@@ -386,13 +299,13 @@ describe("account workspace", () => {
     flush()
     expect(shell).toContain("max-w-[1760px]")
     expect(shell).not.toContain("max-w-[1400px]")
-    expect(shell).toContain("px-4 py-4 sm:px-6")
+    expect(shell).toContain("px-4 py-4 md:px-6")
 
-    const workspace = await Bun.file(
-      new URL("../../src/features/account/ui/AccountWorkspace.tsx", import.meta.url),
+    const demoScreen = await Bun.file(
+      new URL("../../src/features/account/ui/AccountDemoScreen.tsx", import.meta.url),
     ).text()
     flush()
-    expect(workspace).toContain("max-w-7xl")
+    expect(demoScreen).toContain("max-w-[1760px]")
   })
 
   test("stages picture selection inside an accessible dialog before saving", async () => {
@@ -422,78 +335,49 @@ describe("account workspace", () => {
     expect(source).toContain('messageTranslate("account.profile.pictureRemove")')
   })
 
-  test("marks only the hash-targeted section as current", () => {
-    let hash = "#security"
-    const state = accountSectionNavStateCreate(() => hash)
-
-    flush()
-    expect(state.isActive(accountWorkspaceSectionIds.profile)).toBe(false)
-    expect(state.isActive(accountWorkspaceSectionIds.security)).toBe(true)
-
-    hash = "#danger-zone"
-    flush()
-    expect(state.isActive(accountWorkspaceSectionIds.security)).toBe(false)
-    expect(state.isActive(accountWorkspaceSectionIds.dangerZone)).toBe(true)
-  })
-
-  test("marks Profile current when the account page has no hash", () => {
-    const state = accountSectionNavStateCreate(() => "")
-
-    flush()
-    expect(state.isActive(accountWorkspaceSectionIds.profile)).toBe(true)
-    expect(state.isActive(accountWorkspaceSectionIds.security)).toBe(false)
-  })
-
-  test("renders no page-level heading since the shell header is removed", async () => {
+  test("renders the title once through the compact account header and no second heading", async () => {
     const source = await Bun.file(new URL("../../src/features/account/ui/AccountWorkspace.tsx", import.meta.url)).text()
+    const header = await Bun.file(
+      new URL("../../src/features/account/ui/AccountPageHeader.tsx", import.meta.url),
+    ).text()
 
     flush()
     expect(source).not.toContain("<h1")
-    expect(source).not.toContain('messageTranslate("shell.nav.account")')
+    expect(source).toContain('title={messageTranslate("shell.nav.account")}')
     expect(source).not.toContain("AuthenticatedPageHeader")
+    expect(header.match(/<h1/g)).toHaveLength(1)
   })
 
-  test("lists every authenticator enrollment as a dialog row and keeps add last", async () => {
+  test("lists every authenticator enrollment as a row of the Manage area and keeps add in its header", async () => {
     const source = await Bun.file(
       new URL("../../src/features/account/ui/AccountFactorsSection.tsx", import.meta.url),
     ).text()
 
     flush()
     expect(source).toContain("const state = accountFactorsSectionStateCreate(() => props.state)")
-    expect(source).toContain("<AccountDisclosure")
-    expect(source).toContain('summary={messageTranslate("account.factors.authenticator")}')
+    expect(source).toContain("<AccountPanel")
+    expect(source).toContain('title={messageTranslate("account.factors.authenticator")}')
     expect(source).toContain(
       'status={messageTranslate(state.enrolled() ? "account.status.configured" : "account.status.notConfigured")}',
     )
     expect(source).toContain('statusTone={state.enrolled() ? "success" : "danger"}')
-    expect(source).not.toContain("statusIcon")
-    expect(source).not.toContain("mdiCheckCircleOutline")
-    expect(source).not.toContain("mdiAlertCircleOutline")
-    expect(source).toContain('value={messageTranslate("account.factors.count", { count: state.enrollments().length })}')
-    expect(source.indexOf("<AccountDisclosure")).toBeLessThan(source.indexOf("account.factors.description"))
+    expect(source).toContain("facts={state.summaryFacts()}")
+    expect(source).toContain('manageLabel={messageTranslate("account.tile.manage")}')
+    expect(source).not.toContain("<AccountDisclosure")
+    expect(source.indexOf("description={messageTranslate(")).toBeLessThan(
+      source.indexOf("<For each={state.enrollments()}>"),
+    )
     expect(source).toContain("<For each={state.enrollments()}>")
-    expect(source).toContain("{enrollment.label}")
+    expect(source).toContain("title={enrollment.label}")
     expect(source).toContain('enrollment.status === "active"')
     expect(source).toContain("state.renameRemove(enrollment.id)")
-    expect(source).toContain("title={enrollment.label}")
-    expect(source.indexOf("<AuthenticatedDialog", source.indexOf("<For each={state.enrollments()}>"))).toBeLessThan(
-      source.indexOf("state.renameRemove(enrollment.id)"),
-    )
-    // Pending enrollments open a detail dialog exposing only removal: an unconfirmed setup
-    // is discarded without step-up, while the rename form stays exclusive to active authenticators.
+    // Pending enrollments expose only removal: an unconfirmed setup is discarded without step-up, while the
+    // rename form stays exclusive to active authenticators.
     expect(source).toContain('when={enrollment.status === "active"}')
-    expect(source.indexOf("state.renameRemove(enrollment.id)")).toBeLessThan(source.indexOf("<form"))
-    expect(source.lastIndexOf("state.renameRemove(enrollment.id)")).toBeGreaterThan(source.indexOf("<form"))
-    // The add flow stays reachable regardless of how many enrollments already exist, at the end of the list.
-    expect(source.indexOf('triggerLabel={messageTranslate("account.factors.addTotp")}')).toBeGreaterThan(
-      source.indexOf("</For>"),
-    )
-    expect(source.indexOf('triggerLabel={messageTranslate("account.factors.addTotp")}')).toBeLessThan(
-      source.indexOf("</ul>"),
-    )
-    expect(source.match(/triggerLabel=\{messageTranslate\("account\.factors\.addTotp"\)\}/g)).toHaveLength(1)
     expect(source).toContain("<Show when={props.state.totpSetup()}>")
     expect(source.match(/<AuthenticatedDialog/g)).toHaveLength(3)
+    // The add flow stays reachable regardless of how many enrollments already exist.
+    expect(source.match(/label=\{messageTranslate\("account\.factors\.addTotp"\)\}/g)).toHaveLength(1)
     const catalog = await Bun.file(new URL("../../src/ui/i18n/model/englishCatalog.ts", import.meta.url)).text()
     flush()
     expect(catalog).toContain('"account.factors.authenticator": "Authenticator"')
@@ -501,7 +385,7 @@ describe("account workspace", () => {
     expect(catalog).toContain('"account.status.notConfigured": "Not configured"')
   })
 
-  test("keeps security data and actions inside five management cards", async () => {
+  test("keeps security data and actions inside five summary tiles", async () => {
     const sources = [
       "AccountPasskeysSection",
       "AccountFactorsSection",
@@ -511,7 +395,8 @@ describe("account workspace", () => {
     ]
     for (const name of sources) {
       const source = await Bun.file(new URL(`../../src/features/account/ui/${name}.tsx`, import.meta.url)).text()
-      expect(source.match(/<AuthenticatedSection|<AccountDisclosure/g)).toHaveLength(1)
+      expect(source.match(/<AccountPanel/g)).toHaveLength(1)
+      expect(source).not.toContain("<AccountDisclosure")
       expect(source).not.toContain("AccountSplitColumns")
       expect(source).not.toContain("ProductionStatePanel")
     }
@@ -529,13 +414,13 @@ describe("account workspace", () => {
     expect(workspace).not.toContain('screen="identities"')
   })
 
-  test("keeps exactly one add control per security area without duplicating it across cards", async () => {
+  test("keeps exactly one add control per security area without duplicating it across tiles", async () => {
     const passkeys = await Bun.file(
       new URL("../../src/features/account/ui/AccountPasskeysSection.tsx", import.meta.url),
     ).text()
     flush()
-    expect(passkeys.match(/onClick=\{props\.state\.passkeyAdd\}/g)).toHaveLength(1)
-    // The add action lives in the cohesive card header and is not rendered twice.
+    expect(passkeys.match(/onClick=\{\(\) => void passkeyAdd\(\)\}/g)).toHaveLength(1)
+    // The add action lives in the opened area's header and is not rendered twice.
     expect(passkeys).not.toContain("AuthenticatedToolbar")
     expect(passkeys).toContain('messageTranslate("account.passkeys.empty")')
 
@@ -543,7 +428,7 @@ describe("account workspace", () => {
       new URL("../../src/features/account/ui/AccountFactorsSection.tsx", import.meta.url),
     ).text()
     flush()
-    expect(factors.match(/triggerLabel=\{messageTranslate\("account\.factors\.addTotp"\)\}/g)).toHaveLength(1)
+    expect(factors.match(/onClick=\{\(\) => props\.state\.totpDialogOpenSet\(true\)\}/g)).toHaveLength(1)
     expect(factors).toContain("state.renameRemove(enrollment.id)")
 
     const identities = await Bun.file(
@@ -585,40 +470,36 @@ describe("account workspace", () => {
     }
   })
 
-  test("renders contact methods as two list sections in one responsive grid with dialog-only add flows", async () => {
+  test("renders contact methods as two tiles in the profile grid with dialog-only add flows", async () => {
     const profile = await Bun.file(
       new URL("../../src/features/account/ui/AccountProfileView.tsx", import.meta.url),
     ).text()
 
-    // One parent grid: email addresses left, phone numbers right at desktop widths, stacked below lg.
     flush()
-    expect(profile).toContain("lg:grid-cols-2")
+    // Email addresses first, then phone numbers, each rendered exactly once.
+    expect(profile).toContain('<AccountTileGrid layout="halves">{contactCards()}</AccountTileGrid>')
     expect(profile.indexOf("<AccountEmailAddressView")).toBeLessThan(profile.indexOf("<AccountProfilePhoneSection"))
-    // The phone section is no longer a second, separately placed block further down the page.
     expect(profile.match(/<AccountProfilePhoneSection/g)).toHaveLength(1)
-    expect(profile).not.toContain("AccountSplitColumns")
-    // The workspace overview shares one row between personal information, email addresses, and
-    // phone numbers; the contact cards are rendered there exactly once. The personal card
-    // spans two columns at lg and one of three at xl, and no card stretches its siblings.
-    expect(profile).toContain("lg:grid-cols-2 lg:items-start xl:grid-cols-3")
     expect(profile.match(/<AccountEmailAddressView/g)).toHaveLength(1)
+    expect(profile).not.toContain("AccountSplitColumns")
 
     for (const name of ["AccountEmailAddressView", "AccountProfilePhoneSection"]) {
       const source = await Bun.file(new URL(`../../src/features/account/ui/${name}.tsx`, import.meta.url)).text()
 
-      // Exactly one add control per section, and it only opens an accessible dialog.
-      expect(source.match(/<AuthenticatedDialog/g)).toHaveLength(name === "AccountEmailAddressView" ? 2 : 1)
+      expect(source.match(/<AccountPanel/g)).toHaveLength(1)
+      expect(source.match(/<AuthenticatedDialog/g)).toHaveLength(1)
       expect(source).toContain("onOpenChange={props.onAddDialogOpenChange}")
       expect(source).toContain("open={props.addDialogOpen}")
-      // Each section presents its data as a clean list.
-      expect(source).toContain('class="divide-y divide-line-subtle"')
-      expect(source).toContain("aria-label={messageTranslate(")
       // No always-visible add form outside the dialog.
       expect(source.indexOf("<AuthenticatedDialog")).toBeLessThan(source.indexOf("<form"))
       expect(source).not.toContain("<ProductionStatePanel")
-      // Closed cards keep their natural height so opening one never stretches its siblings.
-      expect(source).not.toContain('class="h-full"')
     }
+    // Only the email tile has a management list; the phone tile's one action opens its dialog directly.
+    const email = await Bun.file(
+      new URL("../../src/features/account/ui/AccountEmailAddressView.tsx", import.meta.url),
+    ).text()
+    expect(email).toContain('class="m-0 list-none divide-y divide-border-subtle p-0"')
+    expect(email).toContain("aria-label={messageTranslate(")
   })
 
   test("loads the email address list for the page kinds that show the email card", async () => {
@@ -684,25 +565,22 @@ describe("account workspace", () => {
     expect(state).toContain('confirmPassword.set("")')
   })
 
-  test("places activity and sessions in equal desktop columns with applications below", async () => {
+  test("places sessions, applications and activity as three tiles in one grid", async () => {
     const source = await Bun.file(
       new URL("../../src/features/account/ui/AccountWorkspaceProductionAdapter.tsx", import.meta.url),
     ).text()
-    const groupedContent = await Bun.file(
-      new URL("../../src/features/account/ui/AccountWorkspaceDevicesApplications.tsx", import.meta.url),
+    const devices = await Bun.file(
+      new URL("../../src/features/account/ui/AccountDevicesManagement.tsx", import.meta.url),
     ).text()
 
     flush()
-    expect(groupedContent).toContain("lg:grid-cols-2")
-    expect(groupedContent).toContain('class="min-w-0 lg:col-span-2"')
-    expect(source).toContain(
-      'activity={<AccountSecurityProductionAdapter realmId={props.realmId} screen="security-history" />}',
+    expect(devices).toContain("<AccountTileGrid>")
+    expect(devices.indexOf("<AccountSessionsSection")).toBeLessThan(devices.indexOf("<AccountRefreshTokensSection"))
+    expect(devices.indexOf("<AccountRefreshTokensSection")).toBeLessThan(
+      devices.indexOf("<AccountSecurityHistorySection"),
     )
     expect(source).toContain(
-      'sessions={<AccountSecurityProductionAdapter realmId={props.realmId} screen="sessions" />}',
-    )
-    expect(source).toContain(
-      'applications={<AccountSecurityProductionAdapter realmId={props.realmId} screen="refresh-tokens" />}',
+      '<AccountSecurityProductionAdapter realmId={props.realmId} screen="devices" state={state.devices} />',
     )
     expect(source).toContain('<AccountAccessProductionAdapter screen="consents" />')
 
@@ -713,10 +591,7 @@ describe("account workspace", () => {
     expect(workspace).toContain('messageTranslate("account.workspace.devicesTitle")')
   })
 
-  test("keeps activity and sessions as independent sibling disclosures in both workspace adapters", async () => {
-    const group = await Bun.file(
-      new URL("../../src/features/account/ui/AccountWorkspaceDevicesApplications.tsx", import.meta.url),
-    ).text()
+  test("keeps sessions and activity as independent sibling tiles in both workspace adapters", async () => {
     const activity = await Bun.file(
       new URL("../../src/features/account/ui/AccountSecurityHistorySection.tsx", import.meta.url),
     ).text()
@@ -725,14 +600,11 @@ describe("account workspace", () => {
     ).text()
 
     flush()
-    expect(group.indexOf("{props.activity}")).toBeLessThan(group.indexOf("{props.sessions}"))
-    expect(group).not.toContain("<AccountDisclosure")
-    expect(activity.match(/<AccountDisclosure/g)).toHaveLength(1)
-    expect(sessions.match(/<AccountDisclosure/g)).toHaveLength(1)
+    expect(activity.match(/<AccountPanel/g)).toHaveLength(1)
+    expect(sessions.match(/<AccountPanel/g)).toHaveLength(1)
     for (const adapter of ["AccountWorkspaceDemoAdapter", "AccountWorkspaceProductionAdapter"]) {
       const source = await Bun.file(new URL(`../../src/features/account/ui/${adapter}.tsx`, import.meta.url)).text()
-      expect(source).toContain('screen="security-history"')
-      expect(source).toContain('screen="sessions"')
+      expect(source).toContain('screen="devices"')
     }
   })
 
@@ -747,63 +619,48 @@ describe("account workspace", () => {
       expect(source).not.toContain("window.confirm")
     }
 
-    expect(stateSources[0]).toContain('confirmation.confirm(messageTranslate("account.profile.pictureRemove"))')
-    expect(stateSources[0]).toContain('confirmation.confirm(messageTranslate("account.profile.emailRemove"))')
+    // Revocations and removals name their specific accept label; the rest use the generic confirmation text.
+    expect(stateSources[0]).toContain('acceptLabel: messageTranslate("account.profile.pictureRemove")')
+    expect(stateSources[0]).toContain('acceptLabel: messageTranslate("account.profile.emailRemove")')
     expect(stateSources[0]).toContain('confirmation.confirm(messageTranslate("account.profile.phoneChange"))')
     expect(stateSources[0]).toContain('confirmation.confirm(messageTranslate("account.delete.warning"))')
-    expect(stateSources[1]).toContain('confirmation.confirm(messageTranslate("account.passkeys.remove"))')
-    expect(stateSources[1]).toContain('confirmation.confirm(messageTranslate("account.factors.removeTotp"))')
-    expect(stateSources[1]).toContain('confirmation.confirm(messageTranslate("account.identities.unlinkConfirm"))')
-    expect(stateSources[1]).toContain('confirmation.confirm(messageTranslate("account.sessions.revokeConfirm"))')
-    expect(stateSources[1]).toContain('confirmation.confirm(messageTranslate("account.refreshTokens.revokeConfirm"))')
-    expect(stateSources[1]).toContain(
-      'confirmation.confirm(messageTranslate("account.refreshTokens.revokeAllConfirm"))',
-    )
-    expect(stateSources[2]).toContain('confirmation.confirm(messageTranslate("account.access.consentRevokeConfirm"')
+    expect(stateSources[1]).toContain('acceptLabel: messageTranslate("account.passkeys.remove")')
+    expect(stateSources[1]).toContain('acceptLabel: messageTranslate("account.factors.removeTotp")')
+    expect(stateSources[1]).toContain('message: messageTranslate("account.identities.unlinkConfirm")')
+    expect(stateSources[1]).toContain('acceptLabel: messageTranslate("account.sessions.revoke")')
+    expect(stateSources[1]).toContain('message: messageTranslate("account.refreshTokens.revokeConfirm")')
+    expect(stateSources[1]).toContain('message: messageTranslate("account.refreshTokens.revokeAllConfirm")')
+    expect(stateSources[2]).toContain('message: messageTranslate("account.access.consentRevokeConfirm"')
   })
 
-  test("keeps activity, session state, and applications in a readable source order", async () => {
-    const source = await Bun.file(
-      new URL("../../src/features/account/ui/AccountWorkspaceProductionAdapter.tsx", import.meta.url),
-    ).text()
-
-    const securityHistory = source.indexOf('screen="security-history"')
-    const sessions = source.indexOf('screen="sessions"')
-    const refreshTokens = source.indexOf('screen="refresh-tokens"')
-
-    flush()
-    expect(securityHistory).toBeGreaterThan(-1)
-    expect(sessions).toBeGreaterThan(securityHistory)
-    expect(refreshTokens).toBeGreaterThan(sessions)
-
+  test("keeps sessions, applications and activity as readable tiles with their management areas", async () => {
     const historySource = await Bun.file(
       new URL("../../src/features/account/ui/AccountSecurityHistorySection.tsx", import.meta.url),
     ).text()
     flush()
-    expect(historySource).toContain('summary={messageTranslate("shell.nav.securityHistory")}')
-    expect(historySource).toContain("<AccountDisclosure")
-    expect(historySource).toContain("sm:grid-cols-[auto_minmax(0,1fr)_auto]")
+    expect(historySource).toContain('title={messageTranslate("shell.nav.securityHistory")}')
+    expect(historySource).toContain("<AccountPanel")
     expect(historySource).toContain("onClick={props.state.securityHistoryLoadMore}")
     expect(historySource).toContain("account.securityHistory.description")
+    expect(historySource).toContain("data-security-history-list")
     expect(historySource).not.toContain("ProductionStatePanel")
 
     const sessionsSource = await Bun.file(
       new URL("../../src/features/account/ui/AccountSessionsSection.tsx", import.meta.url),
     ).text()
     flush()
-    expect(sessionsSource).toContain('summary={messageTranslate("shell.nav.sessionsDevices")}')
-    expect(sessionsSource).toContain("<AccountDisclosure")
-    expect(sessionsSource).toContain("<AuthenticatedDialog")
-    expect(sessionsSource).toContain("onClick={() => state.sessionRevoke(session.id, props.state.sessionRevoke)}")
+    expect(sessionsSource).toContain('title={messageTranslate("shell.nav.sessionsDevices")}')
+    expect(sessionsSource).toContain("<AccountPanel")
+    expect(sessionsSource).toContain("onClick={() => void props.state.sessionRevoke(session.id)}")
     expect(sessionsSource).not.toContain("ProductionStatePanel")
 
     const refreshTokensSource = await Bun.file(
       new URL("../../src/features/account/ui/AccountRefreshTokensSection.tsx", import.meta.url),
     ).text()
     flush()
-    expect(refreshTokensSource).toContain("state.tokensRevokeAll(props.state.refreshTokensRevokeAll)")
-    expect(refreshTokensSource).toContain("state.tokenRevoke(token.familyId, props.state.refreshTokenRevoke)")
-    expect(refreshTokensSource).toContain('summary={messageTranslate("shell.nav.applications")}')
+    expect(refreshTokensSource).toContain("onClick={() => void props.state.refreshTokensRevokeAll()}")
+    expect(refreshTokensSource).toContain("onClick={() => void props.state.refreshTokenRevoke(token.familyId)}")
+    expect(refreshTokensSource).toContain('title={messageTranslate("shell.nav.applications")}')
     expect(refreshTokensSource).not.toContain("ProductionStatePanel")
 
     const catalog = await Bun.file(new URL("../../src/ui/i18n/model/englishCatalog.ts", import.meta.url)).text()
@@ -845,20 +702,21 @@ describe("account workspace", () => {
     expect(disclosure).toContain("focus-visible:ring-2")
   })
 
-  test("keeps deletion in an initially collapsed danger card and a labelled dialog", async () => {
+  test("keeps deletion as a red danger tile whose action opens a labelled dialog with a guarded submit", async () => {
     const source = await Bun.file(
       new URL("../../src/features/account/ui/AccountDeleteView.tsx", import.meta.url),
     ).text()
+    const state = await Bun.file(
+      new URL("../../src/features/account/ui/accountDeleteViewStateCreate.ts", import.meta.url),
+    ).text()
 
     flush()
-    expect(source).toContain("<AccountDisclosure")
-    expect(source).toContain('variant="card"')
+    expect(source).toContain("<AccountPanel")
     expect(source).toContain("icon={mdiAccountRemoveOutline}")
-    expect(source).toContain('iconTone="danger"')
-    expect(source).toContain('statusTone="danger"')
-    expect(source.indexOf("<AccountDisclosure")).toBeLessThan(
-      source.indexOf('messageTranslate("account.delete.warning")'),
-    )
+    expect(source).toContain('tone="danger"')
+    expect(source).toContain('label={messageTranslate("account.tile.deleteAccount")}')
+    expect(source).toContain("onClick={() => props.onDialogOpenChange(true)}")
+    expect(source).not.toContain("<AccountDisclosure")
     expect(source).toContain("<AuthenticatedDialog")
     expect(source).toContain('title={messageTranslate("account.delete.title")}')
     expect(source).toContain("open={props.dialogOpen}")
@@ -868,45 +726,44 @@ describe("account workspace", () => {
     expect(source).toContain('id="account-delete-confirmation"')
     expect(source).toContain('messageTranslate("account.delete.submit")')
     expect(source).toContain('variant="filledRed"')
-    expect(source).toContain("disabled={props.pending}")
+    // The submit stays disabled until the typed text equals the email, the same rule the submit handler enforces.
+    expect(source).toContain("disabled={props.pending || !state.confirmationMatches()}")
+    expect(state).toContain("props.confirmation === props.email")
   })
 
-  test("uses shared overview headings, readable status rows and secondary account actions", async () => {
+  test("uses shared overview headings and one action per summary tile", async () => {
     const workspace = await Bun.file(
       new URL("../../src/features/account/ui/AccountWorkspace.tsx", import.meta.url),
     ).text()
     const organizations = await Bun.file(
       new URL("../../src/features/account/ui/AccountOrganizationAccessView.tsx", import.meta.url),
     ).text()
-    const status = await Bun.file(
-      new URL("../../src/features/account/ui/AccountSecurityStatus.tsx", import.meta.url),
-    ).text()
     const history = await Bun.file(
       new URL("../../src/features/account/ui/AccountSecurityHistorySection.tsx", import.meta.url),
     ).text()
-    const danger = await Bun.file(
-      new URL("../../src/features/account/ui/AccountDeleteView.tsx", import.meta.url),
+    const exportCard = await Bun.file(
+      new URL("../../src/features/account/ui/AccountExportCard.tsx", import.meta.url),
     ).text()
 
     flush()
     expect(workspace).toContain('title={messageTranslate("account.workspace.devicesTitle")}')
     expect(workspace).not.toContain('description={messageTranslate("account.workspace.dangerDescription")}')
-    expect(organizations).toContain('summary={messageTranslate("shell.nav.organizations")}')
-    expect(organizations).toContain("value={state.organizationSummary()}")
-    expect(status).toContain("sm:grid-cols-[auto_minmax(0,1fr)_auto]")
-    expect(status).toContain('class="break-words text-sm font-medium"')
-    expect(history).toContain('class="min-w-0 break-words text-sm font-medium"')
+    expect(organizations).toContain('title={messageTranslate("shell.nav.organizations")}')
+    expect(organizations).toContain("facts={state.organizationFacts()}")
     expect(history).toContain("onClick={props.state.securityHistoryLoadMore}")
-    expect(danger).toContain('class="border-danger/35"')
-    expect(danger).toContain('description={messageTranslate("account.delete.warning")}')
+    expect(history).toContain("AccountSecurityHistoryPreview")
+    expect(exportCard).toContain(
+      'label={messageTranslate(props.exportPending ? "account.export.downloading" : "account.export.download")}',
+    )
 
-    for (const [name, variant] of [
-      ["AccountPasskeysSection", "outlineRed"],
-      ["AccountRecoveryCodesSection", "outline"],
-    ] as const) {
-      const source = await Bun.file(new URL(`../../src/features/account/ui/${name}.tsx`, import.meta.url)).text()
-      expect(source).toContain(`variant="${variant}"`)
-    }
+    // Direct actions: Download export, Generate new codes and Change password; the password action is the
+    // existing dialog trigger.
+    const recovery = await Bun.file(
+      new URL("../../src/features/account/ui/AccountRecoveryCodesSection.tsx", import.meta.url),
+    ).text()
+    flush()
+    expect(recovery).toContain('variant="outline"')
+    expect(recovery).toContain('triggerLabel={messageTranslate("account.recovery.generate")}')
   })
 
   test("points invitation organization inspection to account access", async () => {

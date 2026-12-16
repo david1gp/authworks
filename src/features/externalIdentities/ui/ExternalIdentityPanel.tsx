@@ -27,7 +27,7 @@ export function ExternalIdentityPanel(props: ExternalIdentityPanelProps) {
   return (
     <section data-login-provider-status={props.status}>
       <div class="flex items-start gap-3">
-        <span class="mt-1 grid size-10 shrink-0 place-items-center rounded-xl bg-accent/10 text-accent">
+        <span class="mt-1 grid size-9 shrink-0 place-items-center rounded-control bg-accent/10 text-accent">
           <ExternalIdentityIcon type={props.type} />
         </span>
         <div class="min-w-0">
@@ -37,7 +37,7 @@ export function ExternalIdentityPanel(props: ExternalIdentityPanelProps) {
           />
         </div>
       </div>
-      <div class="mt-6 grid gap-4">
+      <div class="mt-4 grid gap-3">
         <Show when={props.status === "failure"}>
           <p class="text-sm text-muted-foreground" role="status">
             {copy().failureDescription}
@@ -83,7 +83,7 @@ export function ExternalIdentityPanel(props: ExternalIdentityPanelProps) {
             }}
           >
             <LoginSubmitButton
-              {...(props.type === "apple" ? { buttonClass: "w-full", buttonVariant: "contrast" as const } : {})}
+              {...(props.type === "apple" ? { buttonClass: "h-10 w-full", buttonVariant: "contrast" as const } : {})}
               icon={props.type === "apple" ? iconApple : mdiLogin}
               label={
                 props.status === "failure"

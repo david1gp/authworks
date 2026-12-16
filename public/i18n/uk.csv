@@ -120,6 +120,7 @@ account.access.invitationEmpty,Для цього облікового запис
 account.access.invitationFor,Запрошення для {email}
 account.access.invitationMissing,"Відкрийте повне посилання запрошення, щоб продовжити."
 account.access.invitationOpen,Відкрити запрошення
+account.access.invitationAccept,Прийняти запрошення
 account.access.invitationReplay,Це запрошення вже використано або більше недоступне.
 account.access.loadMore,Завантажити ще доступи
 account.access.loadMore,Завантажити ще доступи
@@ -403,6 +404,8 @@ account.status.notConfigured,Не налаштовано
 account.status.unavailable,Недоступно
 account.workspace.devicesTitle,Пристрої та програми
 admin.common.confirmTitle,Підтвердьте цю дію
+admin.common.deactivateConfirmDescription,"Він перестане працювати, доки ви не активуєте його знову."
+admin.common.deactivateConfirmTitle,Деактивувати {name}?
 admin.common.permission,Ви не маєте дозволу переглядати ці адміністративні дані.
 admin.configuration.brandingDescription,"Світлі й темні кольори, логотип і юридичні посилання з живим попереднім переглядом."
 admin.configuration.brandingFormDescription,"Кольори, URL логотипа та піктограми, тема за замовчуванням і юридичні посилання."
@@ -452,6 +455,7 @@ admin.configuration.reactivate,Реактивувати організацію
 admin.configuration.readOnly,Ці налаштування можуть змінювати лише власники організації.
 admin.configuration.remove,Видалити організацію
 admin.configuration.removeConfirm,Видалити домен {domain}? Виявлення організації для нього одразу припиниться.
+admin.configuration.verificationHeader,Перевірка DNS
 admin.configuration.removeTitle,Видалення домену
 admin.configuration.signInDescription,Форми політики входу та безпеки організації.
 admin.configuration.signInTitle,Вхід і безпека
@@ -529,6 +533,7 @@ admin.machine.assuranceRequired,"Керування машинними кори�
 admin.machine.assuranceRequiredTitle,Потрібен надійніший вхід
 admin.machine.created,Створено
 admin.machine.credentials.apiKeyCreated,Ключ API видано.
+admin.machine.credentials.count,Облікові дані: {count}
 admin.machine.credentials.description,"Облікові дані, які машинний користувач надає, щоб отримати токен доступу. Зберігаються лише їхні метадані, ніколи не значення."
 admin.machine.credentials.empty,Цей машинний користувач ще не має облікових даних.
 admin.machine.credentials.expires,Спливає
@@ -977,6 +982,7 @@ admin.projects.lifecycle.removeConfirm,Видалити цей проєкт?
 admin.projects.lifecycle.removeConfirmAccept,Прибрати проєкт
 admin.projects.lifecycle.removeConfirmTitle,Прибрати цей проєкт
 admin.projects.list.applications,Застосунки
+admin.projects.list.count,Проєкти: {count}
 admin.projects.list.create,Створити проєкт
 admin.projects.list.description,"Проєкти об'єднують застосунки, ролі та надання організації."
 admin.projects.list.empty,У цьому realm ще немає проєктів.
@@ -1063,6 +1069,7 @@ admin.realmAdministrators.tableAdded,Додано
 admin.realmAdministrators.tableAddedBy,Ким додано
 admin.realmAdministrators.tableUser,Адміністратор
 admin.realmAdministrators.title,Адміністратори realm
+admin.roles.column.description,Опис
 admin.roles.delete,Видалити
 admin.roles.description,"Два види ролей: ролі організації визначають, що люди можуть робити в цьому адмініструванні; ролі проєкту — те, що ваші застосунки бачать у токенах."
 admin.roles.dialog.displayName,Відображуване ім’я
@@ -1163,6 +1170,7 @@ admin.userProfile.membershipEmpty,Цей користувач не належи�
 admin.userProfile.membershipOrganization,Організація
 admin.userProfile.membershipRoles,Ролі
 admin.userProfile.membershipsTitle,Членство в організаціях
+admin.userProfile.methodDetails,Подробиці
 admin.userProfile.missingId,Не вдалося визначити користувача за адресою.
 admin.userProfile.never,Ніколи
 admin.userProfile.notMember,Цей користувач не належить до активної організації.
@@ -1686,6 +1694,7 @@ demo.nav.account,Обліковий запис
 demo.nav.admin,Адміністрування
 demo.nav.compact,Компактний
 demo.nav.emails,Листи
+demo.nav.fixtureBadge,Демо на тестових даних · без живих викликів
 demo.nav.hub,Головна
 demo.nav.label,Демо
 demo.nav.login,Вхід
@@ -2155,3 +2164,45 @@ admin.whatsapp.windowLabel,Вікно останньої активності
 demo.admin.scenario.whatsapp_usage.description,Переглядайте квоти відправників і кількість запитів та останніх надсилань.
 demo.admin.scenario.whatsapp_usage.title,Використання WhatsApp
 shell.nav.whatsapp,WhatsApp
+shell.nav.apps,Застосунки
+shell.nav.collapseSidebar,Згорнути бічну панель
+shell.nav.expandSidebar,Розгорнути бічну панель
+shell.nav.openNavigation,Відкрити навігацію
+shell.nav.skipToContent,Перейти до вмісту
+shell.nav.userMenu,Меню користувача
+ui.authenticated.demo.confirmTitle,Діалог підтвердження
+ui.authenticated.demo.confirmDescription,"Руйнівні дії відкривають спільне підтвердження зі станами очікування та помилки. Перша спроба завершується помилкою, друга успішна."
+ui.authenticated.demo.confirmPrompt,Видалити цей запис?
+ui.authenticated.demo.confirmBody,Цю дію не можна скасувати.
+ui.authenticated.demo.confirmAction,Видалити
+ui.authenticated.demo.confirmFailed,Не вдалося видалити. Спробуйте ще раз.
+admin.oidc.clients.deactivateConfirm,"Деактивувати цього клієнта OIDC? Застосунки, що його використовують, не зможуть виконувати вхід, доки ви знову його не активуєте."
+account.tile.actionFor,{action}: {title}
+account.tile.manage,Керувати
+account.tile.edit,Змінити
+account.tile.add,Додати
+account.tile.viewAll,Показати все
+account.tile.deleteAccount,Видалити обліковий запис
+account.security.methodsShow,Показати методи
+account.security.methodsHide,Сховати методи
+account.facts.nickName,Псевдонім: {nickName}
+account.facts.emailPrimary,{email} (основна)
+account.facts.emailMore,ще {count}
+account.facts.emailPending,Очікують підтвердження: {count}
+account.facts.phoneNone,Немає номера телефону
+account.facts.passkeysNone,Немає ключів доступу
+account.facts.passkeyCount,Ключів доступу: {count}
+account.facts.passkeyCountOne,{count} ключ доступу
+account.facts.authenticatorNone,Немає застосунку-автентифікатора
+account.facts.authenticatorCountOne,{count} застосунок-автентифікатор
+account.facts.identitiesNone,Немає прив’язаних облікових записів
+account.facts.identityCountOne,{count} прив’язаний обліковий запис
+account.facts.backupCodeCountOne,Залишився {count} резервний код
+account.facts.thisDevice,{device} (цей пристрій)
+account.facts.applicationCount,Застосунків: {count}
+account.facts.applicationCountOne,{count} застосунок
+account.facts.organizationActive,{name} (активна)
+demo.login.scenario.password_expired.title,Термін дії пароля минув
+demo.login.scenario.passkey_permission_denied.title,Доступ до ключа входу відхилено
+demo.login.scenario.passkey_authentication_failed.title,Помилка автентифікації ключем входу
+demo.login.scenario.external_registration_failed.title,Помилка зовнішньої реєстрації

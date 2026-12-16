@@ -3,7 +3,7 @@ import { Show } from "solid-js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { OrganizationMe } from "../../organizations/public/organizationMeSchema.js"
 import type { AccountEffectiveAccessGroup } from "../public/accountEffectiveAccessGroupSchema.js"
-import { AccountDisclosure } from "./AccountDisclosure.js"
+import { AccountPanel } from "./AccountPanel.js"
 import { AccountOrganizationPanel } from "./AccountOrganizationPanel.js"
 import { AccountOrganizationSelector } from "./AccountOrganizationSelector.js"
 import { AccountStateBoundary } from "./AccountStateBoundary.js"
@@ -29,6 +29,7 @@ export function AccountOrganizationAccessView(props: {
 }) {
   const state = accountOrganizationAccessViewStateCreate({
     effectiveAccessError: () => props.effectiveAccessError,
+    activeOrganizationId: () => props.activeOrganizationId,
     effectiveAccessStatus: () => props.effectiveAccessStatus,
     organizationError: () => props.organizationError,
     organizationStatus: () => props.organizationStatus,
@@ -36,20 +37,20 @@ export function AccountOrganizationAccessView(props: {
   })
 
   return (
-    <AccountDisclosure
+    <AccountPanel
+      description={messageTranslate("account.access.organizationDescription")}
+      facts={state.organizationFacts()}
       icon={mdiOfficeBuildingOutline}
-      summary={messageTranslate("shell.nav.organizations")}
-      value={state.organizationSummary()}
-      variant="card"
+      manageLabel={messageTranslate("account.tile.manage")}
+      title={messageTranslate("shell.nav.organizations")}
     >
-      <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
-        <p class="text-sm text-muted-foreground">{messageTranslate("account.access.organizationDescription")}</p>
-        <AccountStateBoundary
-          detail={state.organizationBoundary().detail}
-          onRetry={props.onOrganizationRetry}
-          state={state.organizationBoundary().state}
-        >
-          <Show when={props.organizations.length > 1}>
+      <AccountStateBoundary
+        detail={state.organizationBoundary().detail}
+        onRetry={props.onOrganizationRetry}
+        state={state.organizationBoundary().state}
+      >
+        <Show when={props.organizations.length > 1}>
+          <div class="mt-1">
             <AccountOrganizationSelector
               activeOrganizationId={props.activeOrganizationId}
               onSelect={props.onOrganizationSelect}
@@ -57,31 +58,33 @@ export function AccountOrganizationAccessView(props: {
               panelId="account-access-organization-panel"
               viewedOrganizationId={props.viewedOrganizationId}
             />
-          </Show>
+          </div>
+        </Show>
 
-          <Show
-            when={props.viewedOrganization}
-            fallback={
-              <p class="text-sm text-muted-foreground">{messageTranslate("account.access.organizationEmpty")}</p>
-            }
-          >
-            {(membership) => (
-              <AccountOrganizationPanel
-                active={props.organizations.length > 1 && membership().organization.id === props.activeOrganizationId}
-                effectiveAccessBoundary={state.effectiveAccessBoundary()}
-                effectiveAccessNextPageToken={props.effectiveAccessNextPageToken}
-                effectiveAccessPending={props.effectiveAccessPending}
-                group={props.effectiveAccessGroup}
-                id="account-access-organization-panel"
-                tabPanel={props.organizations.length > 1 && props.organizations.length <= 8}
-                membership={membership()}
-                onEffectiveAccessLoadMore={props.onEffectiveAccessLoadMore}
-                onEffectiveAccessRetry={props.onEffectiveAccessRetry}
-              />
-            )}
-          </Show>
-        </AccountStateBoundary>
-      </div>
-    </AccountDisclosure>
+        <Show
+          when={props.viewedOrganization}
+          fallback={
+            <p class="m-0 px-3 py-3 text-sm text-muted-foreground">
+              {messageTranslate("account.access.organizationEmpty")}
+            </p>
+          }
+        >
+          {(membership) => (
+            <AccountOrganizationPanel
+              active={props.organizations.length > 1 && membership().organization.id === props.activeOrganizationId}
+              effectiveAccessBoundary={state.effectiveAccessBoundary()}
+              effectiveAccessNextPageToken={props.effectiveAccessNextPageToken}
+              effectiveAccessPending={props.effectiveAccessPending}
+              group={props.effectiveAccessGroup}
+              id="account-access-organization-panel"
+              tabPanel={props.organizations.length > 1 && props.organizations.length <= 8}
+              membership={membership()}
+              onEffectiveAccessLoadMore={props.onEffectiveAccessLoadMore}
+              onEffectiveAccessRetry={props.onEffectiveAccessRetry}
+            />
+          )}
+        </Show>
+      </AccountStateBoundary>
+    </AccountPanel>
   )
 }

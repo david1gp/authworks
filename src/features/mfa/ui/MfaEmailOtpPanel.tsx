@@ -55,9 +55,9 @@ export function MfaEmailOtpPanel(props: {
       <Show
         when={props.available}
         fallback={
-          <div class="mt-6 grid gap-4">
+          <div class="mt-4 grid gap-3">
             <p
-              class="rounded-lg border border-line bg-surface-muted px-3 py-2 text-sm text-muted-foreground"
+              class="rounded-control border border-line bg-surface px-3 py-2 text-sm text-muted-foreground"
               role="status"
             >
               {messageTranslate("login.mfa.emailOtpUnavailableNotice")}
@@ -68,7 +68,7 @@ export function MfaEmailOtpPanel(props: {
       >
         <Switch>
           <Match when={state.isSend()}>
-            <div class="mt-6 grid gap-4">
+            <div class="mt-4 grid gap-3">
               <Show when={props.email}>{(email) => <p class="text-sm text-muted-foreground">{email()}</p>}</Show>
               <LoginMessages errorMessage={props.errorMessage} validationMessage={props.validationMessage} />
               <LoginSubmitButton
@@ -81,7 +81,7 @@ export function MfaEmailOtpPanel(props: {
             </div>
           </Match>
           <Match when={state.isEnroll()}>
-            <div class="mt-6 grid gap-4">
+            <div class="mt-4 grid gap-3">
               <p class="text-sm leading-6 text-muted-foreground">
                 {messageTranslate("login.mfa.emailOtpEnrollNotice")}
               </p>
@@ -96,15 +96,15 @@ export function MfaEmailOtpPanel(props: {
             </div>
           </Match>
           <Match when={state.isCode()}>
-            <form class="mt-6 grid gap-4" novalidate onSubmit={props.onSubmit}>
+            <form class="mt-4 grid gap-3" novalidate onSubmit={props.onSubmit}>
               <Show when={props.notice}>
                 {(notice) => (
-                  <p class="rounded-lg border border-line bg-surface-muted px-3 py-2 text-sm" role="status">
+                  <p class="rounded-control border border-line bg-surface px-3 py-2 text-sm" role="status">
                     {notice()}
                   </p>
                 )}
               </Show>
-              <div class="grid gap-2">
+              <div class="grid gap-1.5">
                 <Label for="mfa-email-code">{messageTranslate("login.mfa.verificationCode")}</Label>
                 <Input
                   autocomplete="one-time-code"

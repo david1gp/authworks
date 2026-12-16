@@ -5,30 +5,21 @@ import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButt
 import { AuthenticatedDialog } from "../../../ui/authenticated/AuthenticatedDialog.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
-import { AccountDisclosure } from "./AccountDisclosure.js"
-import { AccountSecurityStatus } from "./AccountSecurityStatus.js"
+import { AccountPanel } from "./AccountPanel.js"
 import { accountRecoveryCodesSectionStateCreate } from "./accountRecoveryCodesSectionStateCreate.js"
+import { accountSecuritySectionIds } from "./accountSecuritySectionIds.js"
 import type { AccountSecurityViewState } from "./accountSecurityViewState.js"
 
 export function AccountRecoveryCodesSection(props: { readonly state: AccountSecurityViewState }) {
   const state = accountRecoveryCodesSectionStateCreate(() => props.state)
   return (
-    <AccountDisclosure
-      class="h-full"
+    <AccountPanel
+      facts={state.summaryFacts()}
       icon={mdiBackupRestore}
+      id={accountSecuritySectionIds.recoveryCodes}
       status={state.summaryStatus()}
       statusTone={state.summaryTone()}
-      summary={messageTranslate("shell.nav.recoveryCodes")}
-      value={state.summaryValue()}
-      variant="card"
-    >
-      <div class="grid gap-3">
-        <p class="text-xs text-muted-foreground">{messageTranslate("account.recovery.description")}</p>
-        <AccountSecurityStatus
-          configured={state.remaining() > 0}
-          detail={state.backupDetail()}
-          label={state.backupLabel()}
-        />
+      tileAction={
         <AuthenticatedDialog
           description={messageTranslate("account.recovery.remaining", { count: state.remaining() })}
           onOpenChange={state.dialogOpenChange}
@@ -74,7 +65,8 @@ export function AccountRecoveryCodesSection(props: { readonly state: AccountSecu
             </Show>
           </div>
         </AuthenticatedDialog>
-      </div>
-    </AccountDisclosure>
+      }
+      title={messageTranslate("shell.nav.recoveryCodes")}
+    />
   )
 }

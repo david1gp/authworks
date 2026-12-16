@@ -1,5 +1,6 @@
 import { Match, Show, Switch } from "solid-js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
+import { AccountDevicesManagement } from "./AccountDevicesManagement.js"
 import { AccountFactorsSection } from "./AccountFactorsSection.js"
 import { AccountIdentitiesSection } from "./AccountIdentitiesSection.js"
 import { AccountPasskeysSection } from "./AccountPasskeysSection.js"
@@ -29,6 +30,9 @@ export function AccountSecurityView(props: {
         <Switch>
           <Match when={props.state.screen() === "overview"}>
             <AccountSecurityManagement passwordAction={props.passwordAction} state={props.state} />
+          </Match>
+          <Match when={props.state.screen() === "devices"}>
+            <AccountDevicesManagement state={props.state} />
           </Match>
           <Match when={props.state.screen() === "sessions"}>
             <AccountSessionsSection state={props.state} />

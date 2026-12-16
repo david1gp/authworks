@@ -1,17 +1,20 @@
 /**
- * Compact class overrides for the vendored table primitives, which default to a roomy 48px header and
- * 16px cell padding. Applied per part they yield a 32px header and 36px rows without editing `ui/`.
+ * Dense table classes for the vendored table primitives, which default to a roomy 48px header and 16px cell
+ * padding. Applied per part they yield a 32px header and compact rows without editing `ui/`. Tables are
+ * full width inside a hairline frame (`frame`); the header row is a flat surface band.
  */
 export const authenticatedTableClasses = {
   /** Right-aligned trailing action cell. */
-  action: "w-0 whitespace-nowrap py-2 ps-2 pe-5 text-end",
-  cell: "px-3 py-3 align-middle compact:py-1.5 compact:whitespace-nowrap first:ps-5 last:pe-5",
-  head: "h-10 compact:h-8 whitespace-nowrap px-3 text-start text-xs font-medium text-muted-foreground first:ps-5 last:pe-5",
-  header: "bg-muted/70 [&_tr]:border-line compact:[&_th]:z-10 compact:[&_th]:bg-muted",
+  action: "w-0 whitespace-nowrap py-1 ps-2 pe-3 text-end",
+  cell: "px-3 py-2 align-middle compact:py-1.5 compact:whitespace-nowrap",
+  /** Hairline frame around a table (clips the rounded corners; the table scrolls inside `overflow-x-auto`). */
+  frame: "overflow-x-auto rounded-panel border border-line bg-background",
+  head: "h-9 compact:h-8 whitespace-nowrap px-3 text-start text-xs font-medium text-muted-foreground",
+  header: "bg-surface [&_tr]:border-line",
   /** Monospace, truncating cell for identifiers and other long technical values. */
   identifier:
-    "max-w-[22ch] truncate px-3 py-3 compact:py-1.5 compact:text-xs align-middle font-mono text-sm text-muted-foreground first:ps-5 last:pe-5",
-  row: "border-line-subtle hover:bg-surface-hover/70",
+    "max-w-[22ch] truncate px-3 py-2 compact:py-1.5 compact:text-xs align-middle font-mono text-sm text-muted-foreground",
+  row: "border-line-subtle hover:bg-surface-hover/60",
   table: "text-sm compact:tabular-nums",
   /**
    * Table half of a responsive pair: hidden below `md`, where `AuthenticatedRecordList` renders the

@@ -81,6 +81,7 @@ export function oidcAdminScreenStateCreate(options: {
     }),
     list: oidcAdminClientListViewStateCreate({
       applicationList: (projectId) => options.adapter.applicationList(projectId),
+      clientHref: (clientId) => `${options.basePath}/oidc-clients/${clientId}`,
       clientOpen: (clientId) => navigate(`${options.basePath}/oidc-clients/${clientId}`),
       createOpen: () => dialogOpen("client"),
       createOpenSet: dialogOpenSet("client"),

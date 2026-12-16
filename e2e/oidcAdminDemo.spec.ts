@@ -76,7 +76,7 @@ test("the one-time demo state renders an already issued secret directly from the
 })
 
 test("the redacted demo state never reveals the stored secret", async ({ page }) => {
-  await page.goto(`${clientBase}?state=redacted`)
+  await page.goto(`${clientBase}?tab=credentials&state=redacted`)
 
   await expect(page.locator("[data-secret-redacted]")).toContainText("Stored and hidden")
   await expect(page.locator("[data-secret-value]")).toHaveCount(0)
@@ -99,7 +99,7 @@ test("client settings edit exact redirects, scopes, trust, and consent", async (
 })
 
 test("client secret rotation issues a fresh one-time value", async ({ page }) => {
-  await page.goto(clientBase)
+  await page.goto(`${clientBase}?tab=credentials`)
 
   await expect(page.getByRole("heading", { name: "Client secret", exact: true })).toBeVisible()
   await expect(page.locator("[data-secret-redacted]")).toBeVisible()
@@ -125,6 +125,13 @@ test("client lifecycle changes are reflected immediately", async ({ page }) => {
   await page.goto(clientBase)
 
   await page.getByRole("button", { name: "Deactivate", exact: true }).click()
+  const deactivation = page.getByRole("alertdialog")
+  await expect(deactivation).toContainText("Deactivate this OIDC client?")
+  await deactivation.getByRole("button", { name: "Cancel", exact: true }).click()
+  await expect(page.getByRole("button", { name: "Deactivate", exact: true })).toBeVisible()
+
+  await page.getByRole("button", { name: "Deactivate", exact: true }).click()
+  await deactivation.getByRole("button", { name: "Continue", exact: true }).click()
   await expect(page.getByRole("button", { name: "Activate", exact: true })).toBeVisible()
 })
 
@@ -226,8 +233,25 @@ for (const path of ["/demo/admin/oidc-clients", "/demo/admin/signing-keys", "/de
   })
 }
 
+test("realm administrators see all navigation sections and the current destination", async ({ page }) => {
+  for (const [path, active] of [
+    ["/demo/admin/users", "Users"],
+    ["/demo/admin/projects/01900000-0000-7000-8000-000000000031", "Projects"],
+    ["/demo/admin/realm", "Overview and settings"],
+    ["/demo/admin/oidc-clients", "OIDC clients"],
+  ] as const) {
+    await page.goto(path)
+    const navigation = page.getByRole("navigation", { name: "Administration", exact: true })
+    for (const label of ["Organization", "Realm", "OIDC", "Security & audit"]) {
+      await expect(navigation.getByText(label, { exact: true })).toBeVisible()
+    }
+    await expect(navigation.getByRole("link", { name: active, exact: true })).toHaveAttribute("aria-current", "page")
+  }
+})
+
 test("OIDC destinations are reachable from the expanded OIDC navigation group", async ({ page }) => {
-  await page.goto("/demo/admin/users")
+  // Realm administrators see OIDC destinations regardless of the selected scope.
+  await page.goto("/demo/admin/realm")
 
   const navigation = page.getByRole("navigation", { name: "Administration", exact: true })
   await expect(navigation.getByText("OIDC", { exact: true })).toBeVisible()

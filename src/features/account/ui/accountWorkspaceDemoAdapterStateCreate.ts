@@ -5,6 +5,7 @@ import { accountSecurityProgressStateCreate } from "./accountSecurityProgressSta
 export function accountWorkspaceDemoAdapterStateCreate() {
   const profile = accountDemoAdapterStateCreate(() => "overview")
   const security = accountSecurityDemoStateCreate(() => "overview")
+  const devices = accountSecurityDemoStateCreate(() => "devices")
   const securityProgress = accountSecurityProgressStateCreate({
     identitiesCount: () => security.identities().length,
     methods: security.methods,
@@ -12,5 +13,5 @@ export function accountWorkspaceDemoAdapterStateCreate() {
     user: security.user,
   })
 
-  return { profile, security, securityProgress }
+  return { devices, profile, security, securityProgress }
 }

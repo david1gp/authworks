@@ -1,3 +1,4 @@
+import { mdiArrowLeft } from "@adaptive-ds/mdi/mdiArrowLeft.js"
 import { mdiAccountMultipleOutline } from "@adaptive-ds/mdi/mdiAccountMultipleOutline.js"
 import { mdiAccountStarOutline } from "@adaptive-ds/mdi/mdiAccountStarOutline.js"
 import { mdiAccountSwitchOutline } from "@adaptive-ds/mdi/mdiAccountSwitchOutline.js"
@@ -13,14 +14,18 @@ import { mdiOpenid } from "@adaptive-ds/mdi/mdiOpenid.js"
 import { mdiShieldCrownOutline } from "@adaptive-ds/mdi/mdiShieldCrownOutline.js"
 import { mdiTuneVariant } from "@adaptive-ds/mdi/mdiTuneVariant.js"
 import { mdiWhatsapp } from "@adaptive-ds/mdi/mdiWhatsapp.js"
-import { useLocation } from "@solidjs/router"
+import { useLocation, useNavigate } from "@solidjs/router"
 import * as v from "valibot"
-import { createSidebarState } from "#ui/interactive/sidebar/createSidebarState.jsx"
-import { authenticatedSidebarDestinationSelect } from "../../../ui/authenticated/authenticatedSidebarDestinationSelect.js"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
+import { authenticatedShellStateCreate } from "../../../ui/authenticated/authenticatedShellStateCreate.js"
+import type { AuthenticatedSidebarSection } from "../../../ui/authenticated/authenticatedSidebarSection.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import type { ProductionContextOption } from "../../../ui/production/productionContextOption.js"
 import { productionNavigationActiveHrefSelect } from "../../../ui/production/productionNavigationActiveHrefSelect.js"
+import { productionNavigationItemActive } from "../../../ui/production/productionNavigationItemActive.js"
 import { productionShellAccessPermits } from "../../../ui/production/productionShellAccessPermits.js"
 import { productionShellAccessResolve } from "../../../ui/production/productionShellAccessResolve.js"
+import { demoAdminOrganizations } from "../../demo/demoAdminOrganizations.js"
 import { adminActivityDemoAccessPermits } from "./adminActivityDemoAccessPermits.js"
 
 const demoAccessSchema = v.optional(v.picklist(["owner", "admin", "realm-admin"]), "realm-admin")
@@ -130,6 +135,24 @@ const demoNavigationGroups: readonly AdminDemoNavGroup[] = [
   },
 ]
 
+const demoOrganizationHomeHref = "/demo/admin/users"
+const demoRealmHomeHref = "/demo/admin/realm"
+
+/** Fixture organizations offered by the demo scope selector (same shape as the production session options). */
+const demoOrganizationOptions: readonly ProductionContextOption[] = demoAdminOrganizations.map((organization) => ({
+  id: organization.id,
+  label: organization.name,
+  slug: organization.slug,
+}))
+
+const demoRealmHrefs = demoNavigationGroups
+  .filter((group) => group.access === "realm-admin")
+  .flatMap((group) => group.items.map((item) => item.href))
+
+/** Realm destinations (everything outside the organization group) belong to the realm scope. */
+const demoRealmPath = (pathname: string): boolean =>
+  demoRealmHrefs.some((href) => productionNavigationItemActive(href, pathname))
+
 const demoShellAccessResolve = (access: AdminDemoAccess) =>
   productionShellAccessResolve({
     capabilities: { realmAdministrator: access === "realm-admin", realmRead: access === "realm-admin" },
@@ -180,9 +203,17 @@ const demoNavLabelTranslate = (label: string): string => {
 
 export function adminDemoAppStateCreate() {
   const location = useLocation()
-  const sidebar = createSidebarState()
+  const navigate = useNavigate()
+  const shell = authenticatedShellStateCreate()
   const access = () => adminDemoAccessSelect(location.search)
   const shellAccess = () => demoShellAccessResolve(access())
+  const organizationId = createSignalObject<string>(demoOrganizationOptions[0]?.id ?? "")
+  const canAccessRealm = () => access() === "realm-admin"
+  const accessSearch = () => (access() === "realm-admin" ? "" : `?as=${access()}`)
+
+  /** The scope follows the URL (like production); organization is the default for non-realm paths. */
+  const scope = (): "organization" | "realm" =>
+    canAccessRealm() && demoRealmPath(location.pathname) ? "realm" : "organization"
 
   const translatedGroups = (): AdminDemoNavGroup[] =>
     (adminActivityDemoAccessPermits(location.search) ? demoNavigationGroups : [])
@@ -201,24 +232,60 @@ export function adminDemoAppStateCreate() {
       location.pathname,
     )
 
+  const groupLabel = (group: AdminDemoNavGroup) =>
+    group.label === "OIDC"
+      ? messageTranslate("shell.nav.oidcGroup")
+      : group.label === "Security & audit"
+        ? messageTranslate("shell.nav.securityAuditGroup")
+        : group.label === "Realm"
+          ? messageTranslate("shell.nav.realmGroup")
+          : group.label === "Organization"
+            ? messageTranslate("shell.nav.organizationSwitcher")
+            : (group.label ?? "")
+
+  /** Sidebar sections: the way back to the demo hub, then the visible destinations with `?as=` preserved. */
+  const sections = (): readonly AuthenticatedSidebarSection[] => [
+    {
+      items: [{ current: false, href: "/demo", icon: mdiArrowLeft, label: messageTranslate("demo.nav.label") }],
+      key: "demo-hub",
+    },
+    ...translatedGroups().map((group, index) => ({
+      items: group.items.map((item) => ({
+        current: activeHref() === item.href,
+        href: access() === "realm-admin" ? item.href : `${item.href}?as=${access()}`,
+        icon: item.icon,
+        label: item.label,
+      })),
+      key: `demo-${index}`,
+      label: groupLabel(group),
+    })),
+  ]
+
   return {
     access,
-    collapseVisible: () => !sidebar.isMobile.get(),
-    destinationSelect: () => authenticatedSidebarDestinationSelect(sidebar),
-    groupLabel: (group: AdminDemoNavGroup) =>
-      group.label === "OIDC"
-        ? messageTranslate("shell.nav.oidcGroup")
-        : group.label === "Security & audit"
-          ? messageTranslate("shell.nav.securityAuditGroup")
-          : group.label === "Realm"
-            ? messageTranslate("shell.nav.realmGroup")
-            : group.label === "Organization"
-              ? messageTranslate("shell.nav.organizationSwitcher")
-              : (group.label ?? ""),
+    canAccessRealm,
+    destinationSelect: shell.navigationClose,
+    groupLabel,
+    organizationId: organizationId.get,
+    organizationSelect: (nextOrganizationId: string) => {
+      organizationId.set(nextOrganizationId)
+      if (scope() === "realm") navigate(`${demoOrganizationHomeHref}${accessSearch()}`)
+    },
+    organizations: demoOrganizationOptions,
+    realmLabel: () => messageTranslate("demo.admin.realmFixtureName"),
+    realmSelect: () => {
+      if (!canAccessRealm() || scope() === "realm") return
+      navigate(demoRealmHomeHref)
+    },
+    scope,
+    scopeLabel: () =>
+      scope() === "realm"
+        ? messageTranslate("demo.admin.realmFixtureName")
+        : (demoOrganizationOptions.find((option) => option.id === organizationId.get())?.label ?? ""),
     /** Only the most specific destination is highlighted, so `/realm/administrators` does not also light up `/realm`. */
     isActive: (href: string) => activeHref() === href,
     navigationGroups: translatedGroups,
-    sidebar,
-    topBarVisible: () => sidebar.isMobile.get() || !sidebar.openDesktop.get(),
+    sections,
+    shell,
   }
 }

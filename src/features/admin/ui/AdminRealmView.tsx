@@ -1,21 +1,25 @@
 import { mdiAccountGroupOutline } from "@adaptive-ds/mdi/mdiAccountGroupOutline.js"
 import { mdiApplicationOutline } from "@adaptive-ds/mdi/mdiApplicationOutline.js"
+import { mdiCheckDecagramOutline } from "@adaptive-ds/mdi/mdiCheckDecagramOutline.js"
 import { mdiContentSave } from "@adaptive-ds/mdi/mdiContentSave.js"
-import { mdiDevices } from "@adaptive-ds/mdi/mdiDevices.js"
 import { mdiDomain } from "@adaptive-ds/mdi/mdiDomain.js"
-import { mdiHistory } from "@adaptive-ds/mdi/mdiHistory.js"
+import { mdiFileDocumentOutline } from "@adaptive-ds/mdi/mdiFileDocumentOutline.js"
+import { mdiKeyChain } from "@adaptive-ds/mdi/mdiKeyChain.js"
 import { mdiPencilOutline } from "@adaptive-ds/mdi/mdiPencilOutline.js"
 import { mdiShieldAccountOutline } from "@adaptive-ds/mdi/mdiShieldAccountOutline.js"
-import { mdiWhatsapp } from "@adaptive-ds/mdi/mdiWhatsapp.js"
+import { mdiTuneVariant } from "@adaptive-ds/mdi/mdiTuneVariant.js"
 import { useLocation, useNavigate } from "@solidjs/router"
 import { For, Show } from "solid-js"
 import { Label } from "#ui/input/label/Label.jsx"
-import { Icon } from "#ui/static/icon/Icon.jsx"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
+import { AuthenticatedCardGrid } from "../../../ui/authenticated/AuthenticatedCardGrid.js"
 import { AuthenticatedChip } from "../../../ui/authenticated/AuthenticatedChip.js"
 import { AuthenticatedCopyableId } from "../../../ui/authenticated/AuthenticatedCopyableId.js"
+import { AuthenticatedCopyReveal } from "../../../ui/authenticated/AuthenticatedCopyReveal.js"
 import { AuthenticatedDialog } from "../../../ui/authenticated/AuthenticatedDialog.js"
+import { AuthenticatedFieldList } from "../../../ui/authenticated/AuthenticatedFieldList.js"
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
+import { AuthenticatedLinkCard } from "../../../ui/authenticated/AuthenticatedLinkCard.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { AuthenticatedPageHeader } from "../../../ui/authenticated/AuthenticatedPageHeader.js"
 import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
@@ -88,7 +92,7 @@ export function AdminRealmView(props: {
         <ProductionReloadRegion reloading={props.state.reloading()}>
           <Show when={props.state.realm()}>
             {(realm) => (
-              <>
+              <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
                 <AuthenticatedPageHeader
                   actions={
                     props.state.status() !== "permission-denied" ? (
@@ -111,118 +115,129 @@ export function AdminRealmView(props: {
                         }
                         tone={realm().status === "active" ? "success" : "danger"}
                       />
-                      <span>
-                        {messageTranslate("admin.realm.identifier")}{" "}
-                        <AuthenticatedCopyableId
-                          label={messageTranslate("admin.realm.identifier")}
-                          value={realm().id}
-                        />
-                      </span>
-                      <span>
-                        {messageTranslate("admin.realm.primaryDomain")} {realm().domain}
-                      </span>
-                      <span class="flex flex-wrap items-center gap-1">
-                        {messageTranslate("admin.realm.domains")}{" "}
-                        <For each={realm().domains}>{(domain) => <AuthenticatedChip label={domain} />}</For>
-                      </span>
+                      <span>{realm().domain}</span>
                     </>
                   }
                   title={realm().name}
                 />
 
+                <AuthenticatedFieldList
+                  class="rounded-panel border border-border-subtle bg-background px-4 py-3"
+                  fields={[
+                    {
+                      label: messageTranslate("admin.realm.identifier"),
+                      value: (
+                        <AuthenticatedCopyReveal>
+                          <AuthenticatedCopyableId
+                            full
+                            label={messageTranslate("admin.realm.identifier")}
+                            value={realm().id}
+                          />
+                        </AuthenticatedCopyReveal>
+                      ),
+                    },
+                    { label: messageTranslate("admin.realm.primaryDomain"), value: realm().domain },
+                    {
+                      label: messageTranslate("admin.realm.domains"),
+                      value: (
+                        <span class="flex flex-wrap items-center gap-1">
+                          <For each={realm().domains}>{(domain) => <AuthenticatedChip label={domain} />}</For>
+                        </span>
+                      ),
+                      wide: true,
+                    },
+                  ]}
+                />
+
                 <Show when={props.state.realmSummary()}>
                   {(summary) => (
-                    <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-                      <div class="relative min-w-0">
-                        <Icon
-                          aria-hidden="true"
-                          class="pointer-events-none absolute right-3 top-3 size-4 text-muted-foreground"
-                          path={mdiDomain}
-                        />
-                        <AuthenticatedStatTile
-                          label={messageTranslate("shell.nav.organizations")}
-                          value={summary().organizations}
-                          href={`${props.basePath}/organizations`}
-                        />
-                      </div>
-                      <div class="relative min-w-0">
-                        <Icon
-                          aria-hidden="true"
-                          class="pointer-events-none absolute right-3 top-3 size-4 text-muted-foreground"
-                          path={mdiAccountGroupOutline}
-                        />
-                        <AuthenticatedStatTile
-                          label={messageTranslate("shell.nav.users")}
-                          value={summary().users}
-                          href={props.usersHref}
-                        />
-                      </div>
-                      <div class="relative min-w-0">
-                        <Icon
-                          aria-hidden="true"
-                          class="pointer-events-none absolute right-3 top-3 size-4 text-muted-foreground"
-                          path={mdiShieldAccountOutline}
-                        />
-                        <AuthenticatedStatTile
-                          label={messageTranslate("shell.nav.realmAdministrators")}
-                          value={summary().realmAdministrators}
-                          href={props.administratorsHref}
-                        />
-                      </div>
-                      <div class="relative min-w-0">
-                        <Icon
-                          aria-hidden="true"
-                          class="pointer-events-none absolute right-3 top-3 size-4 text-muted-foreground"
-                          path={mdiApplicationOutline}
-                        />
-                        <AuthenticatedStatTile
-                          label={messageTranslate("shell.nav.oidcClients")}
-                          value={summary().oidcClients}
-                          href={`${props.basePath}/oidc-clients`}
-                        />
-                      </div>
-                      <div class="relative min-w-0">
-                        <Icon
-                          aria-hidden="true"
-                          class="pointer-events-none absolute right-3 top-3 size-4 text-muted-foreground"
-                          path={mdiDevices}
-                        />
-                        <AuthenticatedStatTile
-                          label={messageTranslate("admin.redesign.activeSessions")}
-                          value={summary().activeSessions}
-                          href={`${props.basePath}/sessions`}
-                        />
-                      </div>
-                      <div class="relative min-w-0">
-                        <Icon
-                          aria-hidden="true"
-                          class="pointer-events-none absolute right-3 top-3 size-4 text-muted-foreground"
-                          path={mdiHistory}
-                        />
-                        <AuthenticatedStatTile
-                          label={messageTranslate("admin.redesign.events24H")}
-                          value={summary().auditEvents24h}
-                          href={`${props.basePath}/events`}
-                        />
-                      </div>
+                    <AuthenticatedCardGrid label={messageTranslate("admin.realm.identityTitle")} size="stat">
+                      <AuthenticatedStatTile
+                        label={messageTranslate("shell.nav.organizations")}
+                        value={summary().organizations}
+                      />
+                      <AuthenticatedStatTile
+                        label={messageTranslate("shell.nav.users")}
+                        value={summary().users}
+                        href={props.usersHref}
+                      />
+                      <AuthenticatedStatTile
+                        label={messageTranslate("shell.nav.realmAdministrators")}
+                        value={summary().realmAdministrators}
+                      />
+                      <AuthenticatedStatTile
+                        label={messageTranslate("shell.nav.oidcClients")}
+                        value={summary().oidcClients}
+                      />
+                      <AuthenticatedStatTile
+                        label={messageTranslate("admin.redesign.activeSessions")}
+                        value={summary().activeSessions}
+                        href={`${props.basePath}/sessions`}
+                      />
+                      <AuthenticatedStatTile
+                        label={messageTranslate("admin.redesign.events24H")}
+                        value={summary().auditEvents24h}
+                        href={`${props.basePath}/events`}
+                      />
                       <Show when={props.state.whatsappUsage()}>
-                        <div class="relative min-w-0">
-                          <Icon
-                            aria-hidden="true"
-                            class="pointer-events-none absolute right-3 top-3 size-4 text-muted-foreground"
-                            path={mdiWhatsapp}
-                          />
-                          <AuthenticatedStatTile
-                            label={messageTranslate("shell.nav.whatsapp")}
-                            value={props.state.whatsappUsage()?.totals.sentLastDay ?? 0}
-                            hint={whatsapp.remainingHint()}
-                            href={`${props.basePath}/whatsapp`}
-                          />
-                        </div>
+                        <AuthenticatedStatTile
+                          label={messageTranslate("shell.nav.whatsapp")}
+                          value={props.state.whatsappUsage()?.totals.sentLastDay ?? 0}
+                          hint={whatsapp.remainingHint()}
+                          href={`${props.basePath}/whatsapp`}
+                        />
                       </Show>
-                    </div>
+                    </AuthenticatedCardGrid>
                   )}
                 </Show>
+
+                <AuthenticatedCardGrid
+                  class="items-stretch [&>*]:min-w-[min(100%,220px)] [&>*]:flex-[1_1_220px]"
+                  label={messageTranslate("admin.realm.exploreTitle")}
+                >
+                  <AuthenticatedLinkCard
+                    description={messageTranslate("admin.realm.explore.organizationsDescription")}
+                    href={`${props.basePath}/organizations`}
+                    icon={mdiDomain}
+                    title={messageTranslate("shell.nav.organizations")}
+                  />
+                  <AuthenticatedLinkCard
+                    description={messageTranslate("admin.realm.explore.administratorsDescription")}
+                    href={props.administratorsHref}
+                    icon={mdiShieldAccountOutline}
+                    title={messageTranslate("shell.nav.realmAdministrators")}
+                  />
+                  <AuthenticatedLinkCard
+                    description={messageTranslate("admin.organizations.policy.description")}
+                    href={`${props.basePath}/login-policy`}
+                    icon={mdiTuneVariant}
+                    title={messageTranslate("shell.nav.loginPolicy")}
+                  />
+                  <AuthenticatedLinkCard
+                    description={messageTranslate("admin.realm.explore.oidcClientsDescription")}
+                    href={`${props.basePath}/oidc-clients`}
+                    icon={mdiApplicationOutline}
+                    title={messageTranslate("shell.nav.oidcClients")}
+                  />
+                  <AuthenticatedLinkCard
+                    description={messageTranslate("admin.oidc.keys.privateNotice")}
+                    href={`${props.basePath}/signing-keys`}
+                    icon={mdiKeyChain}
+                    title={messageTranslate("shell.nav.signingKeys")}
+                  />
+                  <AuthenticatedLinkCard
+                    description={messageTranslate("admin.oidc.consents.description")}
+                    href={`${props.basePath}/oidc-consents`}
+                    icon={mdiCheckDecagramOutline}
+                    title={messageTranslate("shell.nav.applicationConsents")}
+                  />
+                  <AuthenticatedLinkCard
+                    description={messageTranslate("admin.oidc.documents.discoveryDescription")}
+                    href={`${props.basePath}/protocol-documents`}
+                    icon={mdiFileDocumentOutline}
+                    title={messageTranslate("shell.nav.protocolDocuments")}
+                  />
+                </AuthenticatedCardGrid>
 
                 <AuthenticatedSection
                   title={messageTranslate("admin.redesign.recentAuditEvents")}
@@ -240,7 +255,7 @@ export function AdminRealmView(props: {
                       </p>
                     }
                   >
-                    <AdminEventTable state={props.state} />
+                    <AdminEventTable bare state={props.state} />
                   </Show>
                 </AuthenticatedSection>
 
@@ -302,7 +317,7 @@ export function AdminRealmView(props: {
                     </form>
                   </AuthenticatedDialog>
                 </Show>
-              </>
+              </div>
             )}
           </Show>
         </ProductionReloadRegion>

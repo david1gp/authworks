@@ -51,7 +51,10 @@ export function accountConsentsViewStateCreate(inputs: {
     if (new URLSearchParams(location.search).get("accountConsent") === clientId) selectionReplace(undefined)
   }
   const revokeDisabled = (clientId: string) =>
-    !dialogOpen(clientId) || inputs.pendingId() !== undefined || revoking.get()
+    boundary().state !== "ready" ||
+    !inputs.consents().some((consent) => consent.clientId === clientId) ||
+    inputs.pendingId() !== undefined ||
+    revoking.get()
   const consentRevoke = async (clientId: string) => {
     if (revocationInFlight || revokeDisabled(clientId)) return
     revocationInFlight = true

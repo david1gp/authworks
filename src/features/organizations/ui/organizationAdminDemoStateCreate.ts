@@ -52,7 +52,12 @@ export function organizationAdminDemoStateCreate(screen: () => OrganizationAdmin
     reloadKey: fixtureState,
     screen,
   })
-  const screenState = organizationAdminScreenStateCreate({ basePath: "/demo/admin", confirmState, page })
+  const screenState = organizationAdminScreenStateCreate({
+    basePath: "/demo/admin",
+    confirmState,
+    detailHrefBuild: (id) => `/demo/admin/organizations/${id}`,
+    page,
+  })
 
   const scenarioMessage = (kind: "description" | "title") => {
     const key = scenario()?.key

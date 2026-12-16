@@ -29,7 +29,7 @@ export function AccountOrganizationSelector(props: {
     <Show
       when={props.organizations.length <= 8}
       fallback={
-        <label class="grid gap-1" for={`${props.panelId}-select`}>
+        <label class="grid gap-1 px-3 pt-2.5" for={`${props.panelId}-select`}>
           <span class="sr-only">{messageTranslate("account.access.organizationSelector")}</span>
           <AuthenticatedSelect
             getOptions={() => [...state.organizationIds()]}
@@ -40,10 +40,10 @@ export function AccountOrganizationSelector(props: {
         </label>
       }
     >
-      {/* Horizontal scrolling keeps every tab reachable on a narrow viewport without wrapping the row. */}
+      {/* Underline tabs scroll sideways on a narrow viewport instead of wrapping the row. */}
       <div
         aria-label={messageTranslate("account.access.organizationSelector")}
-        class="flex min-w-0 gap-1.5 overflow-x-auto rounded-panel border border-line bg-muted/60 p-1.5 shadow-inner"
+        class="flex min-w-0 gap-1 overflow-x-auto border-b border-border-subtle px-3 [scrollbar-width:none]"
         role="tablist"
       >
         <For each={props.organizations}>
@@ -55,10 +55,10 @@ export function AccountOrganizationSelector(props: {
                 aria-controls={props.panelId}
                 aria-selected={selected() ? "true" : "false"}
                 class={classMerge(
-                  "shrink-0 gap-2 rounded-control border px-3.5 py-2 text-sm whitespace-nowrap shadow-none focus-visible:ring-accent",
+                  "-mb-px h-9 shrink-0 gap-1.5 rounded-none border-0 border-b-2 px-2.5 text-sm whitespace-nowrap shadow-none focus-visible:ring-accent",
                   selected()
-                    ? "border-accent/50 bg-surface text-foreground shadow-sm"
-                    : "border-transparent text-muted-foreground hover:border-line hover:bg-surface/70 hover:text-foreground",
+                    ? "border-accent font-medium text-foreground"
+                    : "border-transparent text-muted-foreground hover:text-foreground",
                 )}
                 id={`${props.panelId}-tab-${id()}`}
                 onClick={() => state.tabSelect(id())}
@@ -69,10 +69,10 @@ export function AccountOrganizationSelector(props: {
                 type="button"
                 variant="none"
               >
-                <AccountOrganizationBrandMark branding={item.branding} class="size-7 border-0 bg-muted shadow-none" />
+                <AccountOrganizationBrandMark branding={item.branding} class="size-5 border-0 bg-muted shadow-none" />
                 <span>{item.organization.name}</span>
                 <Show when={props.organizations.length > 1 && id() === props.activeOrganizationId}>
-                  <span class="rounded-full bg-accent/10 px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
+                  <span class="rounded-full bg-accent-soft px-1.5 text-xs font-medium text-accent">
                     {messageTranslate("account.access.active")}
                   </span>
                 </Show>

@@ -203,7 +203,13 @@ export function accountAccessDemoStateCreate(
   return {
     activeOrganizationId: activeOrganizationId.get,
     consentRevoke: async (clientId: string) => {
-      if (!(await confirmation.confirm(messageTranslate("account.access.consentRevokeConfirm", { clientId })))) return
+      if (
+        !(await confirmation.confirm({
+          acceptLabel: messageTranslate("common.revoke"),
+          message: messageTranslate("account.access.consentRevokeConfirm", { clientId }),
+        }))
+      )
+        return
       consents.set(consents.get().filter((item) => item.clientId !== clientId))
       notice.set("revoked")
     },
@@ -217,7 +223,13 @@ export function accountAccessDemoStateCreate(
     invitation: () => invitationFixture,
     invitationAccept: () => outcome.set("accepted"),
     invitationDecline: async () => {
-      if (!(await confirmation.confirm(messageTranslate("account.access.invitationDeclineConfirm")))) return
+      if (
+        !(await confirmation.confirm({
+          acceptLabel: messageTranslate("common.decline"),
+          message: messageTranslate("account.access.invitationDeclineConfirm"),
+        }))
+      )
+        return
       outcome.set("declined")
     },
     invitations: () => (selected() === "empty" ? [] : invitations.get()),

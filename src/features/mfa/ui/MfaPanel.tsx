@@ -47,7 +47,7 @@ export function MfaPanel(props: {
     <section aria-labelledby="mfa-panel-title">
       <Switch>
         <Match when={state.mode() === "loading"}>
-          <div class="grid justify-items-center gap-4 py-8 text-center" role="status">
+          <div class="grid justify-items-center gap-3 py-4 text-center" role="status">
             <LoaderShuffle4Dots />
             <LoginPanelHeader
               headingId="mfa-panel-title"
@@ -67,7 +67,7 @@ export function MfaPanel(props: {
             title={messageTranslate("login.mfa.optionsUnavailableTitle")}
             description={messageTranslate("login.mfa.optionsUnavailableDescription")}
           />
-          <div class="mt-6 grid gap-4">
+          <div class="mt-4 grid gap-3">
             <LoginMessages errorMessage={props.errorMessage} />
             <LoginSubmitButton
               icon={mdiArrowRight}
@@ -89,7 +89,7 @@ export function MfaPanel(props: {
             title={messageTranslate("login.mfa.satisfiedTitle")}
             description={messageTranslate("login.mfa.satisfiedDescription")}
           />
-          <div class="mt-6">
+          <div class="mt-4">
             <LoginSubmitButton
               icon={mdiArrowRight}
               label={messageTranslate("login.mfa.continue")}
@@ -110,7 +110,7 @@ export function MfaPanel(props: {
             title={messageTranslate("login.mfa.optionalTitle")}
             description={messageTranslate("login.mfa.optionalDescription")}
           />
-          <div class="mt-6 grid gap-3">
+          <div class="mt-4 grid gap-2">
             <For each={state.factorItems()}>
               {(item) => (
                 <FactorButton
@@ -142,7 +142,7 @@ export function MfaPanel(props: {
               state.mode() === "enroll" ? "login.mfa.enrollDescription" : "login.mfa.description",
             )}
           />
-          <div class="mt-6 grid gap-3">
+          <div class="mt-4 grid gap-2">
             <For each={state.factorItems()}>
               {(item) => (
                 <FactorButton
@@ -180,20 +180,20 @@ function FactorButton(props: {
   return (
     <Button
       aria-describedby={`mfa-factor-${props.factor}-detail`}
-      class="w-full min-w-0 items-start justify-start gap-3 p-4 text-left"
+      class="min-h-14 w-full min-w-0 justify-start gap-3 rounded-control border-line px-3 py-2 text-left hover:bg-surface-hover"
       disabled={!props.available}
       onClick={() => props.onSelect(props.factor)}
       type="button"
       variant="outline"
     >
-      <Icon class="mt-0.5 shrink-0" path={props.icon} />
+      <Icon class="size-6 shrink-0" path={props.icon} />
       <span class="min-w-0">
         <span class="block truncate font-semibold">
           {props.setup
             ? messageTranslate("login.mfa.setupFactor", { factor: messageTranslate(props.label) })
             : messageTranslate(props.label)}
         </span>
-        <span class="mt-1 block text-sm font-normal text-muted-foreground" id={`mfa-factor-${props.factor}-detail`}>
+        <span class="mt-0.5 block text-sm font-normal text-muted-foreground" id={`mfa-factor-${props.factor}-detail`}>
           {props.available ? messageTranslate(props.detail) : messageTranslate("login.mfa.factorUnavailable")}
         </span>
       </span>

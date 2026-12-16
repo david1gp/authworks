@@ -1,5 +1,6 @@
 import { mdiAccountDetailsOutline } from "@adaptive-ds/mdi/mdiAccountDetailsOutline.js"
 import { mdiContentSave } from "@adaptive-ds/mdi/mdiContentSave.js"
+import { mdiPencilOutline } from "@adaptive-ds/mdi/mdiPencilOutline.js"
 import { Show } from "solid-js"
 import { Label } from "#ui/input/label/Label.jsx"
 import { SelectSingle } from "#ui/input/select/SelectSingle.jsx"
@@ -13,12 +14,14 @@ import { AuthenticatedSelect } from "../../../ui/authenticated/AuthenticatedSele
 import { languagesSupported } from "../../../ui/i18n/model/languagesSupported.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { UserEmailAddress } from "../../users/public/userEmailAddressSchema.js"
-import { AccountDisclosure } from "./AccountDisclosure.js"
+import { AccountPanel } from "./AccountPanel.js"
 import { AccountEmailAddressView } from "./AccountEmailAddressView.js"
 import { AccountExportCard } from "./AccountExportCard.js"
 import { AccountProfileIdentityStrip } from "./AccountProfileIdentityStrip.js"
 import { AccountProfilePhoneSection } from "./AccountProfilePhoneSection.js"
 import { AccountStateBoundary } from "./AccountStateBoundary.js"
+import { AccountTileAction } from "./AccountTileAction.js"
+import { AccountTileGrid } from "./AccountTileGrid.js"
 import type { AccountEmailViewStatus } from "./accountEmailViewStatus.js"
 import { accountGenderItemRender } from "./accountGenderItemRender.js"
 import { accountGenderOptionsGet } from "./accountGenderOptionsGet.js"
@@ -104,163 +107,129 @@ export function AccountProfileView(props: AccountProfileViewProps) {
     firstName: () => props.firstName,
     lastName: () => props.lastName,
     displayName: () => props.displayName,
+    nickName: () => props.nickName,
+    preferredLanguage: () => props.preferredLanguage.get(),
   })
   const personalInformationCard = () => (
-    <AccountDisclosure
-      class={props.kind === "overview" ? "lg:col-span-2 xl:col-span-1" : undefined}
+    <AccountPanel
+      facts={state.personalFacts()}
       icon={mdiAccountDetailsOutline}
-      summary={messageTranslate("account.profile.personalInformation")}
-      value={state.personalSummary() || messageTranslate("account.profile.notSet")}
-      variant="card"
+      notice={
+        <Show when={props.status === "success"}>
+          <AuthenticatedNotice class="mt-1.5" message={messageTranslate("account.profile.saved")} />
+        </Show>
+      }
+      tileAction={
+        <AccountTileAction
+          icon={mdiPencilOutline}
+          label={messageTranslate("account.tile.edit")}
+          onClick={() => props.onProfileDialogOpenChange(true)}
+          title={messageTranslate("account.profile.personalInformation")}
+        />
+      }
+      title={messageTranslate("account.profile.personalInformation")}
     >
-      <p class="mb-3 text-sm text-muted-foreground">{messageTranslate("account.profile.personalDescription")}</p>
-      <dl
-        class={
-          props.kind === "overview"
-            ? "grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-2"
-            : "grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3"
-        }
+      <AuthenticatedDialog
+        description={messageTranslate("account.profile.personalDescription")}
+        onOpenChange={props.onProfileDialogOpenChange}
+        open={props.profileDialogOpen}
+        title={messageTranslate("account.profile.edit")}
       >
-        <div>
-          <dt class="text-xs text-muted-foreground">{messageTranslate("account.profile.firstName")}</dt>
-          <dd class="break-words text-sm">{props.firstName || messageTranslate("account.profile.notSet")}</dd>
-        </div>
-        <div>
-          <dt class="text-xs text-muted-foreground">{messageTranslate("account.profile.lastName")}</dt>
-          <dd class="break-words text-sm">{props.lastName || messageTranslate("account.profile.notSet")}</dd>
-        </div>
-        <div>
-          <dt class="text-xs text-muted-foreground">{messageTranslate("account.profile.displayName")}</dt>
-          <dd class="break-words text-sm">{props.displayName}</dd>
-        </div>
-        <div>
-          <dt class="text-xs text-muted-foreground">{messageTranslate("account.profile.nickName")}</dt>
-          <dd class="break-words text-sm">{props.nickName || messageTranslate("account.profile.notSet")}</dd>
-        </div>
-        <div>
-          <dt class="text-xs text-muted-foreground">{messageTranslate("account.profile.gender")}</dt>
-          <dd class="text-sm">
-            {accountGenderValueText(props.genderSignal.get()) || messageTranslate("account.profile.gender.unspecified")}
-          </dd>
-        </div>
-        <div>
-          <dt class="text-xs text-muted-foreground">{messageTranslate("account.profile.preferredLanguage")}</dt>
-          <dd class="text-sm">
-            {languagesSupported.find((language) => language.code === props.preferredLanguage.get())?.nativeName ??
-              messageTranslate("account.profile.preferredLanguage.unspecified")}
-          </dd>
-        </div>
-      </dl>
-      <div class="mt-4">
-        <AuthenticatedDialog
-          description={messageTranslate("account.profile.personalDescription")}
-          onOpenChange={props.onProfileDialogOpenChange}
-          open={props.profileDialogOpen}
-          title={messageTranslate("account.profile.edit")}
-          triggerLabel={messageTranslate("account.profile.edit")}
-          variant="outline"
-        >
-          <form class="grid min-w-0 gap-3" onSubmit={props.onSubmit}>
-            <div class="grid min-w-0 items-start gap-2.5 sm:grid-cols-2 [&>*]:min-w-0">
-              <div class="grid min-w-0 gap-1">
-                <Label for="account-first-name">{messageTranslate("account.profile.firstName")}</Label>
-                <AuthenticatedInput
-                  id="account-first-name"
-                  maxlength={128}
-                  onInput={(event) => props.onFirstNameInput(event.currentTarget.value)}
-                  value={props.firstName}
-                />
-              </div>
-              <div class="grid min-w-0 gap-1">
-                <Label for="account-last-name">{messageTranslate("account.profile.lastName")}</Label>
-                <AuthenticatedInput
-                  id="account-last-name"
-                  maxlength={128}
-                  onInput={(event) => props.onLastNameInput(event.currentTarget.value)}
-                  value={props.lastName}
-                />
-              </div>
-              <div class="grid min-w-0 gap-1">
-                <Label for="account-display-name">{messageTranslate("account.profile.displayName")}</Label>
-                <AuthenticatedInput
-                  id="account-display-name"
-                  maxlength={128}
-                  onInput={(event) => props.onDisplayNameInput(event.currentTarget.value)}
-                  value={props.displayName}
-                />
-              </div>
-              <div class="grid min-w-0 gap-1">
-                <Label for="account-nick-name">{messageTranslate("account.profile.nickName")}</Label>
-                <AuthenticatedInput
-                  id="account-nick-name"
-                  maxlength={128}
-                  onInput={(event) => props.onNickNameInput(event.currentTarget.value)}
-                  value={props.nickName}
-                />
-              </div>
-              {/* The gender select is wrapped so its trigger never keeps a dangling
-                `aria-controls` reference while the vendored listbox is unmounted. */}
-              <div class="grid min-w-0 gap-1" ref={state.genderSelect.containerSet}>
-                <Label>{messageTranslate("account.profile.gender")}</Label>
-                <SelectSingle
-                  buttonProps={{
-                    class: "h-9 w-full justify-between",
-                    onOpenChange: state.genderSelect.openChange,
-                    variant: "outline",
-                  }}
-                  class="w-full"
-                  getOptions={() => accountGenderOptionsGet(props.genderSignal.get())}
-                  renderItem={accountGenderItemRender}
-                  texts={{
-                    ...selectSingleTextDefault,
-                    selectEntry: messageTranslate("account.profile.gender.unspecified"),
-                  }}
-                  valueSignal={props.genderSignal}
-                  valueText={accountGenderValueText}
-                />
-              </div>
-              <div class="grid min-w-0 gap-1">
-                <Label for="account-preferred-language">{messageTranslate("account.profile.preferredLanguage")}</Label>
-                <AuthenticatedSelect
-                  getOptions={() => ["", ...languagesSupported.map((language) => language.code)]}
-                  id="account-preferred-language"
-                  valueSignal={props.preferredLanguage}
-                  valueText={(code) => {
-                    if (code === "") return messageTranslate("account.profile.preferredLanguage.unspecified")
-                    return languagesSupported.find((language) => language.code === code)?.nativeName ?? code
-                  }}
-                />
-              </div>
+        <form class="grid min-w-0 gap-3" onSubmit={props.onSubmit}>
+          <div class="grid min-w-0 items-start gap-2.5 sm:grid-cols-2 [&>*]:min-w-0">
+            <div class="grid min-w-0 gap-1">
+              <Label for="account-first-name">{messageTranslate("account.profile.firstName")}</Label>
+              <AuthenticatedInput
+                id="account-first-name"
+                maxlength={128}
+                onInput={(event) => props.onFirstNameInput(event.currentTarget.value)}
+                value={props.firstName}
+              />
             </div>
+            <div class="grid min-w-0 gap-1">
+              <Label for="account-last-name">{messageTranslate("account.profile.lastName")}</Label>
+              <AuthenticatedInput
+                id="account-last-name"
+                maxlength={128}
+                onInput={(event) => props.onLastNameInput(event.currentTarget.value)}
+                value={props.lastName}
+              />
+            </div>
+            <div class="grid min-w-0 gap-1">
+              <Label for="account-display-name">{messageTranslate("account.profile.displayName")}</Label>
+              <AuthenticatedInput
+                id="account-display-name"
+                maxlength={128}
+                onInput={(event) => props.onDisplayNameInput(event.currentTarget.value)}
+                value={props.displayName}
+              />
+            </div>
+            <div class="grid min-w-0 gap-1">
+              <Label for="account-nick-name">{messageTranslate("account.profile.nickName")}</Label>
+              <AuthenticatedInput
+                id="account-nick-name"
+                maxlength={128}
+                onInput={(event) => props.onNickNameInput(event.currentTarget.value)}
+                value={props.nickName}
+              />
+            </div>
+            {/* The gender select is wrapped so its trigger never keeps a dangling
+              `aria-controls` reference while the vendored listbox is unmounted. */}
+            <div class="grid min-w-0 gap-1" ref={state.genderSelect.containerSet}>
+              <Label>{messageTranslate("account.profile.gender")}</Label>
+              <SelectSingle
+                buttonProps={{
+                  class: "h-9 w-full justify-between",
+                  onOpenChange: state.genderSelect.openChange,
+                  variant: "outline",
+                }}
+                class="w-full"
+                getOptions={() => accountGenderOptionsGet(props.genderSignal.get())}
+                renderItem={accountGenderItemRender}
+                texts={{
+                  ...selectSingleTextDefault,
+                  selectEntry: messageTranslate("account.profile.gender.unspecified"),
+                }}
+                valueSignal={props.genderSignal}
+                valueText={accountGenderValueText}
+              />
+            </div>
+            <div class="grid min-w-0 gap-1">
+              <Label for="account-preferred-language">{messageTranslate("account.profile.preferredLanguage")}</Label>
+              <AuthenticatedSelect
+                getOptions={() => ["", ...languagesSupported.map((language) => language.code)]}
+                id="account-preferred-language"
+                valueSignal={props.preferredLanguage}
+                valueText={(code) => {
+                  if (code === "") return messageTranslate("account.profile.preferredLanguage.unspecified")
+                  return languagesSupported.find((language) => language.code === code)?.nativeName ?? code
+                }}
+              />
+            </div>
+          </div>
 
-            <Show when={props.validationMessage}>
-              {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
-            </Show>
-            <Show when={props.errorMessage}>
-              {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
-            </Show>
-            <div class="flex flex-wrap gap-2">
-              <AuthenticatedButton disabled={props.profileSaving} icon={mdiContentSave} type="submit">
-                {messageTranslate("account.profile.save")}
-              </AuthenticatedButton>
-              <AuthenticatedButton
-                disabled={props.profileSaving}
-                onClick={() => props.onProfileDialogOpenChange(false)}
-                type="button"
-                variant="outline"
-              >
-                {messageTranslate("account.profile.cancel")}
-              </AuthenticatedButton>
-            </div>
-          </form>
-        </AuthenticatedDialog>
-      </div>
-      <Show when={props.status === "success"}>
-        <div class="mt-3">
-          <AuthenticatedNotice message={messageTranslate("account.profile.saved")} />
-        </div>
-      </Show>
-    </AccountDisclosure>
+          <Show when={props.validationMessage}>
+            {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
+          </Show>
+          <Show when={props.errorMessage}>
+            {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
+          </Show>
+          <div class="flex flex-wrap gap-2">
+            <AuthenticatedButton disabled={props.profileSaving} icon={mdiContentSave} type="submit">
+              {messageTranslate("account.profile.save")}
+            </AuthenticatedButton>
+            <AuthenticatedButton
+              disabled={props.profileSaving}
+              onClick={() => props.onProfileDialogOpenChange(false)}
+              type="button"
+              variant="outline"
+            >
+              {messageTranslate("account.profile.cancel")}
+            </AuthenticatedButton>
+          </div>
+        </form>
+      </AuthenticatedDialog>
+    </AccountPanel>
   )
   const contactCards = () => (
     <>
@@ -313,10 +282,9 @@ export function AccountProfileView(props: AccountProfileViewProps) {
       title={state.boundary().title}
     >
       <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
-        {/* Standalone email page: email addresses on the left, phone numbers on the right at
-            desktop widths, stacked below `lg`. Both sections keep their own list and one add dialog. */}
+        {/* Standalone email page: email addresses and phone numbers as two tiles. */}
         <Show when={props.kind === "email"}>
-          <div class="grid min-w-0 items-start gap-3 lg:grid-cols-2 [&>*]:min-w-0">{contactCards()}</div>
+          <AccountTileGrid layout="halves">{contactCards()}</AccountTileGrid>
         </Show>
 
         <Show when={props.kind !== "email"}>
@@ -335,17 +303,13 @@ export function AccountProfileView(props: AccountProfileViewProps) {
             userName={props.userName}
           />
 
-          {/* Workspace overview: identity strip on top, then personal info, email addresses, and
-              phone numbers share one row from `lg` up and stack below it. The standalone profile
-              page keeps the full-width personal information card instead. */}
-          <Show when={props.kind === "overview"} fallback={personalInformationCard()}>
-            <div class="grid min-w-0 gap-3 sm:gap-4 lg:grid-cols-2 lg:items-start xl:grid-cols-3">
-              {personalInformationCard()}
-              {contactCards()}
-            </div>
-          </Show>
+          {/* Personal information, email addresses and phone numbers: one summary tile each. */}
+          <AccountTileGrid>
+            {personalInformationCard()}
+            {contactCards()}
+          </AccountTileGrid>
         </Show>
-        <Show when={props.kind !== "overview"}>
+        <Show when={props.kind === "profile"}>
           <AccountExportCard
             exportErrorMessage={props.exportErrorMessage}
             exportPending={props.exportPending}

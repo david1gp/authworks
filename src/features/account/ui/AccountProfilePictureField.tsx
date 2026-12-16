@@ -28,15 +28,9 @@ export function AccountProfilePictureField(props: {
     url: () => props.url,
   })
   return (
-    <div
-      class={
-        props.url && !state.pictureFailed()
-          ? "grid justify-items-center gap-2 sm:justify-items-end"
-          : "hidden justify-items-center gap-2 sm:grid sm:justify-items-end"
-      }
-    >
+    <div class="relative shrink-0">
       <AuthenticatedDialog
-        class="!aspect-square !h-auto !w-full !rounded-panel !p-0 overflow-hidden sm:!w-28 sm:!rounded-full"
+        class="!size-14 !rounded-full !p-0 overflow-hidden"
         onOpenChange={state.openChange}
         open={state.open()}
         title={messageTranslate("account.profile.picture")}
@@ -44,7 +38,7 @@ export function AccountProfilePictureField(props: {
           <>
             <span class="sr-only">{messageTranslate("account.profile.pictureChange")}</span>
             <Show
-              fallback={<Icon class="size-16 text-accent sm:size-14" path={mdiAccountCircleOutline} />}
+              fallback={<Icon class="size-12 text-muted-foreground" path={mdiAccountCircleOutline} />}
               when={props.url && !state.pictureFailed()}
             >
               <img alt="" class="size-full object-cover" onError={state.onPictureError} src={props.url} />
@@ -145,7 +139,10 @@ export function AccountProfilePictureField(props: {
         </div>
       </AuthenticatedDialog>
       <Show when={props.status === "success"}>
-        <AuthenticatedNotice message={messageTranslate("account.profile.pictureSaved")} />
+        <AuthenticatedNotice
+          class="absolute top-full left-0 z-10 mt-1 w-max max-w-64 px-2.5 py-1.5 text-xs"
+          message={messageTranslate("account.profile.pictureSaved")}
+        />
       </Show>
     </div>
   )

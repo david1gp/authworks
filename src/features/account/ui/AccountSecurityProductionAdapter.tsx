@@ -1,4 +1,4 @@
-import { ConfirmDialog } from "../../../ui/confirm/ConfirmDialog.js"
+import { AccountConfirmDialog } from "./AccountConfirmDialog.js"
 import { AccountSecurityView } from "./AccountSecurityView.js"
 import { accountSecurityProductionStateCreate } from "./accountSecurityProductionStateCreate.js"
 import type { AccountSecurityScreen } from "./accountSecurityScreenSchema.js"
@@ -21,7 +21,7 @@ export function AccountSecurityProductionAdapter(props: {
   return (
     <>
       <AccountSecurityView passwordAction={props.passwordAction} state={state} />
-      <ConfirmDialog state={state.confirmation} titleKey="account.confirmTitle" />
+      <AccountConfirmDialog state={state.confirmation} />
     </>
   )
 }

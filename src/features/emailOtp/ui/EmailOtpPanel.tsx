@@ -7,6 +7,7 @@ import { Button } from "#ui/interactive/button/Button.jsx"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { LoginBackLink } from "../../login/ui/LoginBackLink.js"
 import { LoginMessages } from "../../login/ui/LoginMessages.js"
+import { loginLinkButtonClass } from "../../login/ui/loginLinkButtonClass.js"
 import { LoginPanelHeader } from "../../login/ui/LoginPanelHeader.js"
 import { LoginSubmitButton } from "../../login/ui/LoginSubmitButton.js"
 import { emailOtpEmailMask } from "../model/emailOtpEmailMask.js"
@@ -48,9 +49,9 @@ export function EmailOtpPanel(props: EmailOtpPanelProps) {
         headingId="login-title"
         title={messageTranslate(props.step === "email" ? "login.emailOtp.title" : "login.emailOtp.codeTitle")}
       />
-      <form class="mt-6 grid gap-5 sm:gap-4" novalidate onSubmit={props.onSubmit}>
+      <form class="mt-4 grid gap-3" novalidate onSubmit={props.onSubmit}>
         {props.step === "email" ? (
-          <div class="grid gap-2">
+          <div class="grid gap-1.5">
             <Label for="email-otp-address">{messageTranslate("login.register.email")}</Label>
             <Input
               autocomplete="username"
@@ -68,7 +69,7 @@ export function EmailOtpPanel(props: EmailOtpPanelProps) {
             <label class="my-1 flex items-center gap-2 font-medium">
               <input
                 checked={props.rememberEmail}
-                class="h-4 w-4 shrink-0 accent-blue-700"
+                class="h-4 w-4 shrink-0 accent-[var(--accent)]"
                 disabled={props.pending}
                 name="remember-email"
                 onChange={props.onRememberEmail}
@@ -78,7 +79,7 @@ export function EmailOtpPanel(props: EmailOtpPanelProps) {
             </label>
           </div>
         ) : (
-          <div class="grid gap-2">
+          <div class="grid gap-1.5">
             <Label for="email-otp-code">{messageTranslate("login.mfa.verificationCode")}</Label>
             <Input
               autocomplete="one-time-code"
@@ -111,10 +112,10 @@ export function EmailOtpPanel(props: EmailOtpPanelProps) {
         />
       </form>
       {props.step === "code" ? (
-        <div class="mt-4 grid gap-2 sm:grid-cols-2">
+        <div class="mt-2 grid gap-1 sm:grid-cols-2">
           <Button
             aria-describedby={props.resendCountdown > 0 ? "email-otp-resend-countdown" : undefined}
-            class="w-full"
+            class={loginLinkButtonClass}
             disabled={props.pending || !props.resendAllowed}
             onClick={props.onResend}
             type="button"
@@ -122,7 +123,13 @@ export function EmailOtpPanel(props: EmailOtpPanelProps) {
           >
             {messageTranslate("login.emailOtp.resend")}
           </Button>
-          <Button class="w-full" disabled={props.pending} onClick={props.onChangeEmail} type="button" variant="link">
+          <Button
+            class={loginLinkButtonClass}
+            disabled={props.pending}
+            onClick={props.onChangeEmail}
+            type="button"
+            variant="link"
+          >
             {messageTranslate("login.emailOtp.changeEmail")}
           </Button>
         </div>

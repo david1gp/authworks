@@ -33,7 +33,7 @@ export const demoLoginScenarioGroups: DemoFixtureScenarioGroup[] = [
       ),
       scenario(
         "password/change-required/expired",
-        "Password change required",
+        "Password expired",
         "Your password has expired. Set a new password to continue.",
         ["password-change-expired"],
       ),
@@ -78,13 +78,13 @@ export const demoLoginScenarioGroups: DemoFixtureScenarioGroup[] = [
       ]),
       scenario(
         "passkey/permission-denied",
-        "Passkey unavailable",
+        "Passkey permission denied",
         "This browser or device cannot use passkeys. Choose another sign-in method.",
         ["passkey-permission-denied"],
       ),
       scenario(
         "passkey/ceremony-failure",
-        "Passkey unavailable",
+        "Passkey authentication failed",
         "This browser or device cannot use passkeys. Choose another sign-in method.",
         ["passkey-ceremony-failure"],
       ),
@@ -107,7 +107,7 @@ export const demoLoginScenarioGroups: DemoFixtureScenarioGroup[] = [
       ),
       scenario(
         "idp/registration-failed",
-        "Could not link account",
+        "External registration failed",
         "Account linking could not be completed. Please try another sign-in method.",
         ["success"],
       ),

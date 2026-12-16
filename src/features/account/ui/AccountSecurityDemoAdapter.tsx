@@ -1,4 +1,4 @@
-import { ConfirmDialog } from "../../../ui/confirm/ConfirmDialog.js"
+import { AccountConfirmDialog } from "./AccountConfirmDialog.js"
 import { AccountSecurityView } from "./AccountSecurityView.js"
 import { accountSecurityDemoStateCreate } from "./accountSecurityDemoStateCreate.js"
 import type { AccountSecurityScreen } from "./accountSecurityScreenSchema.js"
@@ -12,9 +12,9 @@ export function AccountSecurityDemoAdapter(props: {
 }) {
   const state = props.state ?? accountSecurityDemoStateCreate(() => props.screen)
   return (
-    <div class="grid min-w-0 gap-4 [&>*]:min-w-0">
+    <div class="contents">
       <AccountSecurityView passwordAction={props.passwordAction} state={state} />
-      <ConfirmDialog state={state.confirmation} titleKey="account.confirmTitle" />
+      <AccountConfirmDialog state={state.confirmation} />
     </div>
   )
 }

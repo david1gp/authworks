@@ -202,7 +202,13 @@ export function accountPageStateCreate(options: {
     pictureStatus.set("success")
   }
   const pictureRemove = async () => {
-    if (!(await confirmation.confirm(messageTranslate("account.profile.pictureRemove")))) return
+    if (
+      !(await confirmation.confirm({
+        acceptLabel: messageTranslate("account.profile.pictureRemove"),
+        message: messageTranslate("account.profile.pictureRemove"),
+      }))
+    )
+      return
     pictureErrorMessage.set(undefined)
     pictureStatus.set("removing")
     const result = await options.adapter.profilePictureRemove()
@@ -631,7 +637,13 @@ export function accountPageStateCreate(options: {
   const emailAddressRemove = async (emailId: string) => {
     const address = emailAddresses.get().find((candidate) => candidate.id === emailId)
     if (address === undefined || address.isPrimary) return
-    if (!(await confirmation.confirm(messageTranslate("account.profile.emailRemove")))) return
+    if (
+      !(await confirmation.confirm({
+        acceptLabel: messageTranslate("account.profile.emailRemove"),
+        message: messageTranslate("account.profile.emailRemove"),
+      }))
+    )
+      return
     emailOperationPrepare()
     emailActionId.set(emailId)
     emailStatus.set("sending")
