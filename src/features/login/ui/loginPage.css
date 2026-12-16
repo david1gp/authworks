@@ -25,7 +25,8 @@
     --border-subtle: color-mix(in srgb, var(--brand-font) 10%, var(--brand-background));
     --danger: var(--brand-warn);
     --muted: color-mix(in srgb, var(--brand-font) 5%, var(--brand-background));
-    --muted-foreground: color-mix(in srgb, var(--brand-font) 68%, var(--brand-background));
+    /* 74% keeps muted text (legal line, hints) above 4.5:1 on the tinted page, not only on the white card. */
+    --muted-foreground: color-mix(in srgb, var(--brand-font) 74%, var(--brand-background));
     --surface: color-mix(in srgb, var(--brand-font) 4%, var(--brand-background));
     --surface-hover: color-mix(in srgb, var(--brand-font) 8%, var(--brand-background));
     position: relative;
