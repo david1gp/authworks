@@ -1,8 +1,7 @@
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 
 export type LoginLegalSegment =
-  | { readonly kind: "text"; readonly value: string }
-  | { readonly kind: "privacy" | "terms"; readonly value: string }
+  { readonly kind: "text"; readonly value: string } | { readonly kind: "privacy" | "terms"; readonly value: string }
 
 const termsToken = "[[terms]]"
 const privacyToken = "[[privacy]]"

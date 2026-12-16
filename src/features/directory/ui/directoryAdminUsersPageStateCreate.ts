@@ -23,12 +23,7 @@ import { directoryInvitationLinkCreate } from "./directoryInvitationLinkCreate.j
 type FailedResult = { readonly code?: string; readonly errorMessage: string; readonly statusCode?: number }
 
 export type DirectoryAdminUsersStatus =
-  | "loading"
-  | "ready"
-  | "empty"
-  | "error"
-  | "permission-denied"
-  | "assurance-required"
+  "loading" | "ready" | "empty" | "error" | "permission-denied" | "assurance-required"
 
 /** Maps a coded API failure onto the status the users page presents. */
 export function directoryAdminUsersFailureStatusSelect(failure: FailedResult): DirectoryAdminUsersStatus {
