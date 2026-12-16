@@ -91,6 +91,8 @@ test("rotating a client secret posts to the dedicated path and never re-reads th
   })
 
   await page.goto(`/realm/oidc-clients/${clientId}`)
+  await page.getByRole("link", { name: "Credentials & lifecycle", exact: true }).click()
+  await expect(page).toHaveURL(/\?tab=credentials$/)
   // The stored secret is only ever presented as redacted before rotation.
   await expect(page.locator("[data-secret-redacted]")).toBeVisible()
 

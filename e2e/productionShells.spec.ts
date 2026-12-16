@@ -316,7 +316,7 @@ test("representative production login, account, and administration views have no
       if (path === "/admin") await expect(page).toHaveURL(/\/realm$/)
       await expect(page.locator("main")).toBeVisible()
       if (path === "/admin" && viewport.width === 1280) {
-        const identity = page.getByRole("button", { name: "Customer user", exact: true })
+        const identity = page.getByRole("button", { name: "User menu: Customer user", exact: true })
         await expect(identity).toBeVisible()
         await expect(identity.getByText("Customer user", { exact: true })).toBeVisible()
       }
