@@ -53,6 +53,10 @@ describe("confirmation wiring", () => {
     expect(confirmation).toContain('role="alertdialog"')
     expect(confirmation).toContain("<Dialog.Content")
     expect(confirmation).toContain("confirmDialogStack.enter()")
+    // Solid 2 releases the layer through the effect's returned cleanup; an owner-less `onCleanup` inside the
+    // effect callback never runs and would leave every later dialog without focus trap and Escape.
+    expect(confirmation).toContain("return confirmDialogStack.enter()")
+    expect(confirmation).not.toContain("onCleanup(")
     expect(confirmation).not.toContain("onKeyDown=")
     expect(underlying).toContain("trapFocus={!confirmDialogStack.active()}")
     expect(underlying).toContain("restoreFocus={!confirmDialogStack.active()}")

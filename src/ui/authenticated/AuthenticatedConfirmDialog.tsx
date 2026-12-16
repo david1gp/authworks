@@ -1,5 +1,5 @@
 import Dialog from "@corvu-next/dialog"
-import { createEffect, onCleanup, Show } from "solid-js"
+import { createEffect, Show } from "solid-js"
 import { classMerge } from "#ui/utils/classMerge.js"
 import { confirmDialogStack } from "../confirm/confirmDialogStack.js"
 import { messageTranslate } from "../i18n/model/messageTranslate.js"
@@ -26,13 +26,14 @@ export function AuthenticatedConfirmDialog(props: {
   readonly pending?: boolean
   readonly title: string
 }) {
-  // While open this is the active modal layer, so an underlying dialog suspends its focus trap.
+  // While open this is the active modal layer, so an underlying dialog suspends its focus trap. Solid 2 runs
+  // the returned function when the effect re-runs or is disposed; `onCleanup` inside the effect callback has no
+  // owner and would leave the stack active forever, disabling focus trap and Escape on every later dialog.
   createEffect(
     () => props.open,
     (open) => {
       if (!open) return
-      const leave = confirmDialogStack.enter()
-      onCleanup(leave)
+      return confirmDialogStack.enter()
     },
   )
 
