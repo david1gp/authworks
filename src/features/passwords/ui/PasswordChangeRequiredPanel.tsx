@@ -45,8 +45,8 @@ export function PasswordChangeRequiredPanel(props: PasswordChangeRequiredPanelPr
         headingId="login-password-change-title"
         title={messageTranslate("login.password.changeRequiredTitle")}
       />
-      <form class="mt-6 grid gap-4" novalidate onSubmit={state.onSubmit}>
-        <div class="grid gap-2">
+      <form class="mt-4 grid gap-3" novalidate onSubmit={state.onSubmit}>
+        <div class="grid gap-1.5">
           <Label for="login-current-password">{messageTranslate("login.password.current")}</Label>
           <Input
             autocomplete="current-password"
@@ -61,7 +61,7 @@ export function PasswordChangeRequiredPanel(props: PasswordChangeRequiredPanelPr
             value={state.currentPassword()}
           />
         </div>
-        <div class="grid gap-2">
+        <div class="grid gap-1.5">
           <Label for="login-new-password">{messageTranslate("login.password.new")}</Label>
           <Input
             autocomplete="new-password"
@@ -76,7 +76,7 @@ export function PasswordChangeRequiredPanel(props: PasswordChangeRequiredPanelPr
             value={state.newPassword()}
           />
         </div>
-        <div class="grid gap-2">
+        <div class="grid gap-1.5">
           <Label for="login-confirm-password">{messageTranslate("account.password.confirm")}</Label>
           <Input
             autocomplete="new-password"

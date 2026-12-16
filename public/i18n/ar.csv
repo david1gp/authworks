@@ -120,6 +120,7 @@ account.access.invitationEmpty,لا توجد دعوات معلقة لهذا ال
 account.access.invitationFor,دعوة إلى {email}
 account.access.invitationMissing,افتح رابط الدعوة الكامل للمتابعة.
 account.access.invitationOpen,فتح الدعوة
+account.access.invitationAccept,قبول الدعوة
 account.access.invitationReplay,تم استخدام هذه الدعوة بالفعل أو لم تعد متاحة.
 account.access.loadMore,تحميل المزيد من عناصر الوصول
 account.access.loadMore,تحميل المزيد من عناصر الوصول
@@ -182,6 +183,7 @@ account.identities.signInAgain,سجّل الدخول مرة أخرى
 account.identities.stepUpDescription,تحقق باستخدام المصادقة متعددة العوامل، ثم ستُعاد محاولة إجراء الحساب الخارجي.
 account.identities.unlink,إلغاء الربط
 account.identities.unlinkConfirm,هل تريد إلغاء ربط هذا الحساب الخارجي؟
+account.nav.label,أقسام الحساب
 account.passkeys.add,إضافة مفتاح مرور
 account.passkeys.created,تم الإنشاء في {date}
 account.passkeys.description,تستخدم مفاتيح المرور قفل شاشة جهازك أو مفتاح الأمان لتسجيل الدخول الآمن.
@@ -403,6 +405,8 @@ account.status.notConfigured,غير مهيأ
 account.status.unavailable,غير متاح
 account.workspace.devicesTitle,الأجهزة والتطبيقات
 admin.common.confirmTitle,تأكيد هذا الإجراء
+admin.common.deactivateConfirmDescription,سيتوقف عن العمل حتى تعيد تنشيطه.
+admin.common.deactivateConfirmTitle,هل تريد إلغاء تنشيط {name}؟
 admin.common.permission,ليس لديك إذن لعرض بيانات الإدارة هذه.
 admin.configuration.brandingDescription,ألوان فاتحة وداكنة وشعار وروابط قانونية مع معاينة حية.
 admin.configuration.brandingFormDescription,الألوان وعناوين URL للشعار والأيقونة والسمة الافتراضية والروابط القانونية.
@@ -452,6 +456,7 @@ admin.configuration.reactivate,إعادة تنشيط المؤسسة
 admin.configuration.readOnly,يستطيع مالكو المؤسسة فقط تغيير هذه الإعدادات.
 admin.configuration.remove,إزالة المؤسسة
 admin.configuration.removeConfirm,هل تريد إزالة النطاق {domain}؟ سيتوقف اكتشاف المؤسسة له فوراً.
+admin.configuration.verificationHeader,التحقق من DNS
 admin.configuration.removeTitle,إزالة النطاق
 admin.configuration.signInDescription,نماذج سياسة تسجيل الدخول والأمان للمؤسسة.
 admin.configuration.signInTitle,تسجيل الدخول والأمان
@@ -529,6 +534,7 @@ admin.machine.assuranceRequired,تتطلب إدارة مستخدمي الأجه�
 admin.machine.assuranceRequiredTitle,مطلوب تسجيل دخول أقوى
 admin.machine.created,تاريخ الإنشاء
 admin.machine.credentials.apiKeyCreated,تم إصدار مفتاح واجهة البرمجة.
+admin.machine.credentials.count,{count} بيانات اعتماد
 admin.machine.credentials.description,بيانات اعتماد يقدّمها مستخدم الجهاز للحصول على رمز وصول. لا يُخزَّن سوى بياناتها الوصفية، ولا تُخزَّن القيمة أبدًا.
 admin.machine.credentials.empty,لا توجد بعد بيانات اعتماد لمستخدم الجهاز هذا.
 admin.machine.credentials.expires,تنتهي الصلاحية
@@ -977,6 +983,7 @@ admin.projects.lifecycle.removeConfirm,هل تريد إزالة هذا المش�
 admin.projects.lifecycle.removeConfirmAccept,إزالة المشروع
 admin.projects.lifecycle.removeConfirmTitle,إزالة هذا المشروع
 admin.projects.list.applications,التطبيقات
+admin.projects.list.count,{count} مشاريع
 admin.projects.list.create,إنشاء مشروع
 admin.projects.list.description,تجمع المشاريع تطبيقات المؤسسة وأدوارها ومنحها.
 admin.projects.list.empty,لا توجد مشاريع في هذا النطاق بعد.
@@ -1063,6 +1070,7 @@ admin.realmAdministrators.tableAdded,أُضيف
 admin.realmAdministrators.tableAddedBy,أُضيف بواسطة
 admin.realmAdministrators.tableUser,المسؤول
 admin.realmAdministrators.title,مسؤولو النطاق
+admin.roles.column.description,الوصف
 admin.roles.delete,حذف
 admin.roles.description,نوعان من الأدوار: أدوار المؤسسة تحدد ما يمكن للأشخاص فعله في لوحة الإدارة؛ وأدوار المشروع هي ما تراه تطبيقاتك في الرموز.
 admin.roles.dialog.displayName,الاسم المعروض
@@ -1163,6 +1171,7 @@ admin.userProfile.membershipEmpty,هذا المستخدم ليس عضواً في
 admin.userProfile.membershipOrganization,المؤسسة
 admin.userProfile.membershipRoles,الأدوار
 admin.userProfile.membershipsTitle,عضويات المؤسسات
+admin.userProfile.methodDetails,التفاصيل
 admin.userProfile.missingId,تعذر تحديد هذا المستخدم من العنوان.
 admin.userProfile.never,أبداً
 admin.userProfile.notMember,هذا المستخدم ليس عضواً في المؤسسة النشطة.
@@ -1686,6 +1695,7 @@ demo.nav.account,الحساب
 demo.nav.admin,الإدارة
 demo.nav.compact,مضغوط
 demo.nav.emails,رسائل البريد الإلكتروني
+demo.nav.fixtureBadge,عرض تجريبي · بلا استدعاءات حية
 demo.nav.hub,الرئيسية
 demo.nav.label,عرض تجريبي
 demo.nav.login,تسجيل الدخول
@@ -2155,3 +2165,16 @@ admin.whatsapp.windowLabel,نافذة النشاط الأخير
 demo.admin.scenario.whatsapp_usage.description,راجع حصص كل مرسل وأعداد الطلبات وعمليات الإرسال الأخيرة.
 demo.admin.scenario.whatsapp_usage.title,استخدام واتساب
 shell.nav.whatsapp,WhatsApp
+shell.nav.apps,التطبيقات
+shell.nav.collapseSidebar,طي الشريط الجانبي
+shell.nav.expandSidebar,توسيع الشريط الجانبي
+shell.nav.openNavigation,فتح التنقل
+shell.nav.skipToContent,انتقل إلى المحتوى
+shell.nav.userMenu,قائمة المستخدم
+ui.authenticated.demo.confirmTitle,مربع حوار التأكيد
+ui.authenticated.demo.confirmDescription,تفتح الإجراءات المدمرة تأكيدًا مشتركًا بحالتي الانتظار والخطأ. تفشل المحاولة الأولى وتنجح الثانية.
+ui.authenticated.demo.confirmPrompt,هل تريد حذف هذا السجل؟
+ui.authenticated.demo.confirmBody,لا يمكن التراجع عن هذا الإجراء.
+ui.authenticated.demo.confirmAction,حذف
+ui.authenticated.demo.confirmFailed,فشل الحذف. حاول مرة أخرى.
+admin.oidc.clients.deactivateConfirm,هل تريد إلغاء تنشيط عميل OIDC هذا؟ ستتوقف التطبيقات التي تستخدمه عن تسجيل دخول المستخدمين إلى أن تعيد تنشيطه.

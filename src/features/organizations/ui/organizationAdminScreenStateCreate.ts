@@ -46,6 +46,8 @@ type ThemeColorKey = "backgroundColor" | "fontColor" | "primaryColor" | "warnCol
 export function organizationAdminScreenStateCreate(options: {
   readonly basePath: string | (() => string)
   readonly confirmState: ConfirmState
+  /** Overrides the production `/orgs/{slug}` detail link (the demo keeps list rows inside `/demo/admin`). */
+  readonly detailHrefBuild?: (organizationId: string) => string
   readonly page: ReturnType<typeof organizationAdminPageStateCreate>
 }) {
   const basePath = () => (typeof options.basePath === "function" ? options.basePath() : options.basePath)
@@ -150,8 +152,10 @@ export function organizationAdminScreenStateCreate(options: {
     confirmState: options.confirmState,
     createOpen,
     createOpenSet,
-    detailHrefBuild: (organizationId: string) =>
-      `/orgs/${options.page.organizations().find((item) => item.id === organizationId)?.slug ?? organizationId}`,
+    detailHrefBuild:
+      options.detailHrefBuild ??
+      ((organizationId: string) =>
+        `/orgs/${options.page.organizations().find((item) => item.id === organizationId)?.slug ?? organizationId}`),
     domainClaimOpen,
     domainClaimOpenSet,
     domainClaimPending: domainClaimPending.get,

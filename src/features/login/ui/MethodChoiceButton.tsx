@@ -29,8 +29,8 @@ export function MethodChoiceButton(props: MethodChoiceButtonProps) {
     <Button
       class={[
         apple()
-          ? "w-full min-h-[66px] min-w-0 justify-start gap-3.5 rounded-[10px] border-line px-[15px] py-3 text-left"
-          : "w-full min-h-[66px] min-w-0 justify-start gap-3.5 rounded-[10px] border-line px-[15px] py-3 text-left hover:bg-surface-hover",
+          ? "min-h-14 w-full min-w-0 justify-start gap-3 rounded-control border-line px-3 py-2 text-left"
+          : "min-h-14 w-full min-w-0 justify-start gap-3 rounded-control border-line px-3 py-2 text-left hover:bg-surface-hover",
         { "border-accent ring-1 ring-inset ring-accent": props.lastUsed && !apple() },
       ]}
       disabled={props.pending}
@@ -42,7 +42,7 @@ export function MethodChoiceButton(props: MethodChoiceButtonProps) {
         when={props.method === "external-identity" && props.providerType}
         fallback={
           <Icon
-            class="size-8 shrink-0"
+            class="size-6 shrink-0"
             path={
               props.method === "email-otp"
                 ? mdiEmailOutline
@@ -55,19 +55,19 @@ export function MethodChoiceButton(props: MethodChoiceButtonProps) {
           />
         }
       >
-        {(type) => <ExternalIdentityIcon class="size-8 shrink-0" type={type()} />}
+        {(type) => <ExternalIdentityIcon class="size-6 shrink-0" type={type()} />}
       </Show>
       <span
         class={
           apple()
-            ? "grid min-w-0 flex-1 [&>span]:min-w-0 [&>span]:font-extrabold [&>span]:[overflow-wrap:anywhere] [&_small]:mt-[3px] [&_small]:text-white/70 dark:[&_small]:text-slate-900/70"
-            : "grid min-w-0 flex-1 [&>span]:min-w-0 [&>span]:font-extrabold [&>span]:[overflow-wrap:anywhere] [&_small]:mt-[3px] [&_small]:text-muted-foreground"
+            ? "grid min-w-0 flex-1 [&>span]:min-w-0 [&>span]:font-semibold [&>span]:[overflow-wrap:anywhere] [&_small]:mt-0.5 [&_small]:text-white/70 dark:[&_small]:text-slate-900/70"
+            : "grid min-w-0 flex-1 [&>span]:min-w-0 [&>span]:font-semibold [&>span]:[overflow-wrap:anywhere] [&_small]:mt-0.5 [&_small]:text-muted-foreground"
         }
       >
         <span>
           {apple() ? messageTranslate("login.provider.appleSubmit") : props.label}
           <Show when={props.lastUsed}>
-            <span class="ms-2 inline-block max-w-full rounded-full bg-accent px-2 py-0.5 align-middle text-xs font-extrabold leading-none text-accent-contrast [overflow-wrap:anywhere]">
+            <span class="ms-2 inline-block max-w-full rounded-full bg-accent px-2 py-0.5 align-middle text-xs font-semibold leading-none text-accent-contrast [overflow-wrap:anywhere]">
               {messageTranslate("login.chooser.lastUsed")}
             </span>
           </Show>

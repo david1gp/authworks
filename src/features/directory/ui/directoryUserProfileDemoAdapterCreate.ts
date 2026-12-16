@@ -27,6 +27,28 @@ const neverResolves = <T>(): Promise<Result<T>> => new Promise<Result<T>>(() => 
 const activeOrganizationId = "01900000-0000-7000-8000-000000000011"
 const demoNow = 1_755_782_400_000
 
+const demoDirectoryPersonProfileGet = (displayName: string | undefined, userName: string): User["profile"] => {
+  const name = displayName ?? userName
+  const [firstName, ...rest] = name.split(" ")
+  return { displayName: name, firstName: firstName ?? name, lastName: rest.join(" ") || firstName || name }
+}
+
+/** Every person listed on the users page also resolves to a profile, so each list row opens a working detail page. */
+const demoDirectoryUsers: User[] = directoryAdminDemoPeople.map((entry) => ({
+  createdAt: entry.user.createdAt,
+  email: entry.user.email,
+  emailVerified: entry.user.emailVerified,
+  id: entry.user.id,
+  ...(entry.user.lastSignInAt === undefined ? {} : { lastSignInAt: entry.user.lastSignInAt }),
+  ...(entry.user.phoneNumber === undefined ? {} : { phoneNumber: entry.user.phoneNumber }),
+  profile: demoDirectoryPersonProfileGet(entry.user.displayName, entry.user.userName),
+  realmId: demoRealmId,
+  state: entry.user.state,
+  updatedAt: entry.user.createdAt,
+  userName: entry.user.userName,
+  verificationState: entry.user.verificationState,
+}))
+
 const demoUsers: User[] = adminDemoUserFixtures.map((user, index) => {
   if (index === 0)
     return {
@@ -46,6 +68,7 @@ const demoUsers: User[] = adminDemoUserFixtures.map((user, index) => {
     }
   return { ...user, lastSignInAt: demoNow - 3_600_000, state: "active" as UserState }
 })
+demoUsers.push(...demoDirectoryUsers)
 
 type DemoAssignment = {
   assignmentId: string
@@ -90,6 +113,19 @@ const demoMemberships: OrganizationMembership[] = [
     updatedAt: demoNow - 86_400_000,
     userId: demoUsers[0]?.id ?? "",
   },
+  ...directoryAdminDemoPeople.flatMap((entry) =>
+    entry.memberships.map((membership) => ({
+      createdAt: membership.createdAt,
+      displayName: entry.user.displayName,
+      email: entry.user.email,
+      id: membership.membershipId,
+      organizationId: membership.organizationId,
+      realmId: demoRealmId,
+      roles: [...membership.roles] as OrganizationMembership["roles"],
+      updatedAt: membership.createdAt,
+      userId: entry.user.id,
+    })),
+  ),
 ]
 
 const demoSessions: Session[] = adminDemoUserSessionsFixture.map((session) => ({

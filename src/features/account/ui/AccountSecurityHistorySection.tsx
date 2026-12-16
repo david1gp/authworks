@@ -7,85 +7,76 @@ import { authenticatedIsoDateTimeGet } from "../../../ui/authenticated/authentic
 import { localeDateFormat } from "../../../ui/i18n/model/localeDateFormat.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { sessionDeviceLocationGet } from "../../sessions/ui/sessionDeviceLocationGet.js"
-import { AccountDisclosure } from "./AccountDisclosure.js"
+import { AccountPanel } from "./AccountPanel.js"
+import { AccountRow } from "./AccountRow.js"
 import { accountSecurityHistoryMessageKeyGet } from "./accountSecurityHistoryMessageKeyGet.js"
 import { accountSecurityHistorySectionStateCreate } from "./accountSecurityHistorySectionStateCreate.js"
 import type { AccountSecurityViewState } from "./accountSecurityViewState.js"
 
+/** Recent security activity as a dense full-width event log: event, category, network and time per row. */
 export function AccountSecurityHistorySection(props: { readonly state: AccountSecurityViewState }) {
   const state = accountSecurityHistorySectionStateCreate(() => props.state.securityHistory())
   return (
-    <AccountDisclosure
+    <AccountPanel
       class="h-full"
+      description={messageTranslate("account.securityHistory.description")}
       icon={mdiHistory}
-      status={state.summaryStatus()}
-      statusTone="neutral"
-      summary={messageTranslate("shell.nav.securityHistory")}
-      value={state.summaryValue()}
-      variant="card"
+      summary={state.summaryValue()}
+      title={messageTranslate("shell.nav.securityHistory")}
     >
-      <div class="grid gap-3">
-        <p class="text-xs text-muted-foreground">{messageTranslate("account.securityHistory.description")}</p>
-        <Show
-          when={props.state.securityHistory().length > 0}
-          fallback={
-            <p class="px-3 py-2.5 text-sm text-muted-foreground">{messageTranslate("account.securityHistory.empty")}</p>
-          }
-        >
-          <ul class="divide-y divide-line-subtle" data-security-history-list>
-            <For each={props.state.securityHistory()}>
-              {(item) => {
-                const deviceNetwork = () => {
-                  const location = sessionDeviceLocationGet(item)
-                  const ip = item.ipAddress?.trim()
-                  if (location !== null && ip !== undefined && ip.length > 0) return `${location} · ${ip}`
-                  if (location !== null) return location
-                  return ip !== undefined && ip.length > 0 ? ip : null
-                }
-                return (
-                  <li
-                    class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 px-3 py-2 sm:grid-cols-[auto_minmax(0,1fr)_auto]"
-                    data-security-history-item
-                  >
-                    <AuthenticatedStatus
-                      label={messageTranslate(accountSecurityHistoryMessageKeyGet(item).category)}
-                      tone="neutral"
-                    />
-                    <span class="min-w-0 break-words text-sm font-medium">
-                      {messageTranslate(accountSecurityHistoryMessageKeyGet(item).display)}
-                    </span>
-                    <Show when={deviceNetwork()}>
-                      {(network) => (
-                        <span class="col-start-2 min-w-0 break-all text-xs tabular-nums text-muted-foreground">
-                          {network()}
-                        </span>
-                      )}
-                    </Show>
+      <Show
+        when={props.state.securityHistory().length > 0}
+        fallback={
+          <p class="m-0 px-3 py-3 text-sm text-muted-foreground">{messageTranslate("account.securityHistory.empty")}</p>
+        }
+      >
+        <ul class="m-0 mt-1 list-none divide-y divide-border-subtle p-0" data-security-history-list>
+          <For each={props.state.securityHistory()}>
+            {(item) => {
+              const deviceNetwork = () => {
+                const location = sessionDeviceLocationGet(item)
+                const ip = item.ipAddress?.trim()
+                if (location !== null && ip !== undefined && ip.length > 0) return `${location} · ${ip}`
+                if (location !== null) return location
+                return ip !== undefined && ip.length > 0 ? ip : null
+              }
+              return (
+                <AccountRow
+                  actions={
                     <time
-                      class="col-span-2 text-xs tabular-nums text-muted-foreground sm:col-span-1 sm:text-right"
+                      class="text-xs tabular-nums text-muted-foreground"
                       datetime={authenticatedIsoDateTimeGet(item.occurredAt)}
                     >
                       {localeDateFormat(item.occurredAt, { dateStyle: "medium", timeStyle: "short" })}
                     </time>
-                  </li>
-                )
-              }}
-            </For>
-          </ul>
-          <Show when={props.state.securityHistoryNextPageToken()}>
-            <div class="border-t border-line-subtle px-3 py-2">
-              <AuthenticatedButton
-                disabled={props.state.pendingId() === "security-history:next"}
-                icon={mdiChevronDown}
-                onClick={props.state.securityHistoryLoadMore}
-                variant="outline"
-              >
-                {messageTranslate("account.securityHistory.loadMore")}
-              </AuthenticatedButton>
-            </div>
-          </Show>
+                  }
+                  badges={
+                    <AuthenticatedStatus
+                      label={messageTranslate(accountSecurityHistoryMessageKeyGet(item).category)}
+                      tone="neutral"
+                    />
+                  }
+                  class="min-h-10"
+                  subtitle={deviceNetwork() === null ? undefined : <span class="tabular-nums">{deviceNetwork()}</span>}
+                  title={messageTranslate(accountSecurityHistoryMessageKeyGet(item).display)}
+                />
+              )
+            }}
+          </For>
+        </ul>
+        <Show when={props.state.securityHistoryNextPageToken()}>
+          <div class="border-t border-border-subtle px-3 py-2">
+            <AuthenticatedButton
+              disabled={props.state.pendingId() === "security-history:next"}
+              icon={mdiChevronDown}
+              onClick={props.state.securityHistoryLoadMore}
+              variant="outline"
+            >
+              {messageTranslate("account.securityHistory.loadMore")}
+            </AuthenticatedButton>
+          </div>
         </Show>
-      </div>
-    </AccountDisclosure>
+      </Show>
+    </AccountPanel>
   )
 }

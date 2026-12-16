@@ -120,6 +120,7 @@ account.access.invitationEmpty,Для этой учётной записи не�
 account.access.invitationFor,Приглашение для {email}
 account.access.invitationMissing,"Откройте полную ссылку приглашения, чтобы продолжить."
 account.access.invitationOpen,Открыть приглашение
+account.access.invitationAccept,Принять приглашение
 account.access.invitationReplay,Это приглашение уже использовано или больше недоступно.
 account.access.loadMore,Загрузить ещё записи доступа
 account.access.loadMore,Загрузить ещё записи доступа
@@ -182,6 +183,7 @@ account.identities.signInAgain,Войти снова
 account.identities.stepUpDescription,"Подтвердите личность с помощью многофакторной аутентификации, после чего действие с внешней учётной записью будет повторено."
 account.identities.unlink,Отвязать
 account.identities.unlinkConfirm,Отвязать эту внешнюю учётную запись?
+account.nav.label,Разделы аккаунта
 account.passkeys.add,Добавить ключ доступа
 account.passkeys.created,Создано {date}
 account.passkeys.description,Ключи доступа используют блокировку экрана вашего устройства или ключ безопасности для безопасного входа.
@@ -403,6 +405,8 @@ account.status.notConfigured,Не настроено
 account.status.unavailable,Недоступно
 account.workspace.devicesTitle,Устройства и приложения
 admin.common.confirmTitle,Подтвердите это действие
+admin.common.deactivateConfirmDescription,Он перестанет работать, пока вы не активируете его снова.
+admin.common.deactivateConfirmTitle,Деактивировать {name}?
 admin.common.permission,У вас нет разрешения просматривать эти административные данные.
 admin.configuration.brandingDescription,"Светлые и тёмные цвета, логотип и юридические ссылки с живым предпросмотром."
 admin.configuration.brandingFormDescription,"Цвета, URL логотипа и значка, тема по умолчанию и юридические ссылки."
@@ -452,6 +456,7 @@ admin.configuration.reactivate,Реактивировать организаци
 admin.configuration.readOnly,Эти настройки могут менять только владельцы организации.
 admin.configuration.remove,Удалить организацию
 admin.configuration.removeConfirm,Удалить домен {domain}? Обнаружение организации для него сразу прекратится.
+admin.configuration.verificationHeader,Проверка DNS
 admin.configuration.removeTitle,Удаление домена
 admin.configuration.signInDescription,Формы политики входа и безопасности организации.
 admin.configuration.signInTitle,Вход и безопасность
@@ -529,6 +534,7 @@ admin.machine.assuranceRequired,"Управление машинными пол�
 admin.machine.assuranceRequiredTitle,Требуется более надёжный вход
 admin.machine.created,Создано
 admin.machine.credentials.apiKeyCreated,Ключ API выпущен.
+admin.machine.credentials.count,Учётные данные: {count}
 admin.machine.credentials.description,"Учётные данные, которые машинный пользователь предъявляет для получения токена доступа. Хранятся только их метаданные, но никогда само значение."
 admin.machine.credentials.empty,У этого машинного пользователя пока нет учётных данных.
 admin.machine.credentials.expires,Истекает
@@ -977,6 +983,7 @@ admin.projects.lifecycle.removeConfirm,Удалить этот проект?
 admin.projects.lifecycle.removeConfirmAccept,Убрать проект
 admin.projects.lifecycle.removeConfirmTitle,Убрать этот проект
 admin.projects.list.applications,Приложения
+admin.projects.list.count,Проекты: {count}
 admin.projects.list.create,Создать проект
 admin.projects.list.description,"Проекты объединяют приложения, роли и предоставления организации."
 admin.projects.list.empty,В этом realm ещё нет проектов.
@@ -1063,6 +1070,7 @@ admin.realmAdministrators.tableAdded,Добавлен
 admin.realmAdministrators.tableAddedBy,Кем добавлен
 admin.realmAdministrators.tableUser,Администратор
 admin.realmAdministrators.title,Администраторы realm
+admin.roles.column.description,Описание
 admin.roles.delete,Удалить
 admin.roles.description,"Два вида ролей: роли организации определяют, что люди могут делать в этом администрировании; роли проекта — то, что ваши приложения видят в токенах."
 admin.roles.dialog.displayName,Отображаемое имя
@@ -1163,6 +1171,7 @@ admin.userProfile.membershipEmpty,Этот пользователь не сос�
 admin.userProfile.membershipOrganization,Организация
 admin.userProfile.membershipRoles,Роли
 admin.userProfile.membershipsTitle,Членство в организациях
+admin.userProfile.methodDetails,Подробности
 admin.userProfile.missingId,Не удалось определить пользователя по адресу.
 admin.userProfile.never,Никогда
 admin.userProfile.notMember,Этот пользователь не состоит в активной организации.
@@ -1686,6 +1695,7 @@ demo.nav.account,Аккаунт
 demo.nav.admin,Администрирование
 demo.nav.compact,Компактный
 demo.nav.emails,Письма
+demo.nav.fixtureBadge,Демо на тестовых данных · без живых вызовов
 demo.nav.hub,Главная
 demo.nav.label,Демо
 demo.nav.login,Вход
@@ -2155,3 +2165,16 @@ admin.whatsapp.windowLabel,Окно последней активности
 demo.admin.scenario.whatsapp_usage.description,Просматривайте квоты отправителей и число запросов и последних отправок.
 demo.admin.scenario.whatsapp_usage.title,Использование WhatsApp
 shell.nav.whatsapp,WhatsApp
+shell.nav.apps,Приложения
+shell.nav.collapseSidebar,Свернуть боковую панель
+shell.nav.expandSidebar,Развернуть боковую панель
+shell.nav.openNavigation,Открыть навигацию
+shell.nav.skipToContent,Перейти к содержимому
+shell.nav.userMenu,Меню пользователя
+ui.authenticated.demo.confirmTitle,Диалог подтверждения
+ui.authenticated.demo.confirmDescription,"Разрушающие действия открывают общее подтверждение с состояниями ожидания и ошибки. Первая попытка завершается ошибкой, вторая успешна."
+ui.authenticated.demo.confirmPrompt,Удалить эту запись?
+ui.authenticated.demo.confirmBody,Это действие нельзя отменить.
+ui.authenticated.demo.confirmAction,Удалить
+ui.authenticated.demo.confirmFailed,Не удалось удалить. Повторите попытку.
+admin.oidc.clients.deactivateConfirm,"Деактивировать этого клиента OIDC? Приложения, использующие его, не смогут входить в систему, пока вы не активируете его снова."

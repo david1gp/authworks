@@ -1,10 +1,11 @@
+import { mdiKeyPlus } from "@adaptive-ds/mdi/mdiKeyPlus.js"
 import { Show } from "solid-js"
 import { Label } from "#ui/input/label/Label.jsx"
 import { AuthenticatedDialog } from "../../../ui/authenticated/AuthenticatedDialog.js"
 import { AuthenticatedPageHeader } from "../../../ui/authenticated/AuthenticatedPageHeader.js"
+import { AuthenticatedPageToolbar } from "../../../ui/authenticated/AuthenticatedPageToolbar.js"
 import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
 import { AuthenticatedSelect } from "../../../ui/authenticated/AuthenticatedSelect.js"
-import { AuthenticatedToolbar } from "../../../ui/authenticated/AuthenticatedToolbar.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { MachineAdminCredentialForm } from "./MachineAdminCredentialForm.js"
 import { MachineAdminCredentialTable } from "./MachineAdminCredentialTable.js"
@@ -22,13 +23,18 @@ export function MachineAdminCredentialsView(props: {
     <section aria-label={messageTranslate("admin.machine.credentials.title")} class="grid min-w-0 gap-3 [&>*]:min-w-0">
       <AuthenticatedPageHeader
         title={messageTranslate("admin.machine.credentials.title")}
-        description={`${state.page.credentials().length} credentials`}
+        meta={
+          <span class="tabular-nums">
+            {messageTranslate("admin.machine.credentials.count", { count: state.page.credentials().length })}
+          </span>
+        }
         actions={
           <AuthenticatedDialog
             description={messageTranslate("admin.machine.credentials.issueDescription")}
             onOpenChange={state.issueOpenSet}
             open={state.issueOpen()}
             title={messageTranslate("admin.machine.credentials.issue")}
+            triggerIcon={mdiKeyPlus}
             triggerLabel={messageTranslate("admin.machine.credentials.issue")}
             variant="filledBlue"
           >
@@ -36,11 +42,11 @@ export function MachineAdminCredentialsView(props: {
           </AuthenticatedDialog>
         }
       />
-      <AuthenticatedToolbar label={messageTranslate("admin.machine.credentials.title")}>
+      <AuthenticatedPageToolbar label={messageTranslate("admin.machine.credentials.title")}>
         <Label class="sr-only" for="machine-credential-subject">
           {messageTranslate("admin.machine.credentials.subject")}
         </Label>
-        <div class="w-full sm:max-w-xs">
+        <div class="w-full sm:w-72">
           <AuthenticatedSelect
             getOptions={() => state.page.machineUsers().map((machineUser) => machineUser.id)}
             id="machine-credential-subject"
@@ -48,18 +54,17 @@ export function MachineAdminCredentialsView(props: {
             valueText={(machineUserId) => state.page.machineUserName(machineUserId)}
           />
         </div>
-      </AuthenticatedToolbar>
-
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-        <Show when={state.activeMachineUserId() !== ""}>
-          <a class="font-medium text-accent hover:underline" href={state.machineUserDetailHref()}>
-            {state.page.machineUserName(state.activeMachineUserId())}
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm sm:ms-auto">
+          <Show when={state.activeMachineUserId() !== ""}>
+            <a class="font-medium text-accent hover:underline" href={state.machineUserDetailHref()}>
+              {state.page.machineUserName(state.activeMachineUserId())}
+            </a>
+          </Show>
+          <a class="font-medium text-accent hover:underline" href={state.serviceAccountsHref()}>
+            {messageTranslate("admin.users.directoryTabServiceAccounts")}
           </a>
-        </Show>
-        <a class="font-medium text-accent hover:underline" href={state.serviceAccountsHref()}>
-          {messageTranslate("admin.users.directoryTabServiceAccounts")}
-        </a>
-      </div>
+        </div>
+      </AuthenticatedPageToolbar>
 
       <MachineAdminNotice notice={state.page.notice()} />
       <Show when={state.page.issuedSecret()}>

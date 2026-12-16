@@ -2,7 +2,10 @@ import { For, Show } from "solid-js"
 import { Button } from "#ui/interactive/button/Button.jsx"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "#ui/table/Table.jsx"
 import { classMerge } from "#ui/utils/classMerge.js"
+import { AuthenticatedCardGrid } from "../../../ui/authenticated/AuthenticatedCardGrid.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
+import { AuthenticatedPageHeader } from "../../../ui/authenticated/AuthenticatedPageHeader.js"
+import { AuthenticatedPageToolbar } from "../../../ui/authenticated/AuthenticatedPageToolbar.js"
 import { AuthenticatedRelativeTime } from "../../../ui/authenticated/AuthenticatedRelativeTime.js"
 import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
 import { AuthenticatedStatTile } from "../../../ui/authenticated/AuthenticatedStatTile.js"
@@ -49,7 +52,7 @@ function AdminWhatsappQuotaBar(props: {
 
 function AdminWhatsappSenderCard(props: { readonly card: WhatsappSenderCard }) {
   return (
-    <div class={["rounded-panel border border-line bg-surface p-4 shadow-panel", { "opacity-60": props.card.dimmed }]}>
+    <div class={["rounded-panel border border-border-subtle bg-background p-3", { "opacity-60": props.card.dimmed }]}>
       <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div class="min-w-0">
           <p class="truncate text-sm font-semibold tracking-tight">{props.card.sessionName}</p>
@@ -86,9 +89,35 @@ export function AdminWhatsappView(props: { readonly state: ReturnType<typeof adm
   })
   return (
     <section aria-label={messageTranslate("admin.whatsapp.title")} class="grid min-w-0 gap-3 [&>*]:min-w-0">
-      <header class="flex flex-wrap items-center justify-between gap-2">
-        <h1 class="text-lg font-semibold">{messageTranslate("admin.whatsapp.title")}</h1>
-      </header>
+      <AuthenticatedPageHeader title={messageTranslate("admin.whatsapp.title")} />
+      <Show when={props.state.status() === "ready"}>
+        <AuthenticatedPageToolbar label={messageTranslate("admin.whatsapp.windowLabel")}>
+          <div
+            aria-label={messageTranslate("admin.whatsapp.windowLabel")}
+            class="inline-flex max-w-full min-w-0 gap-0.5 overflow-x-auto rounded-control border border-border-subtle bg-surface p-0.5"
+            role="group"
+          >
+            <For each={view.windowOptions()}>
+              {(option) => (
+                <Button
+                  aria-pressed={view.windowSelected(option.value) ? "true" : "false"}
+                  class={classMerge(
+                    "h-7 shrink-0 gap-2 rounded-control border px-2.5 text-sm whitespace-nowrap shadow-none focus-visible:ring-accent",
+                    view.windowSelected(option.value)
+                      ? "border-border-subtle bg-background font-medium text-foreground"
+                      : "border-transparent text-muted-foreground hover:text-foreground",
+                  )}
+                  onClick={() => props.state.whatsappWindowSet(option.value)}
+                  type="button"
+                  variant="none"
+                >
+                  {option.label}
+                </Button>
+              )}
+            </For>
+          </div>
+        </AuthenticatedPageToolbar>
+      </Show>
 
       <Show when={props.state.notice()}>{(notice) => <AuthenticatedNotice message={notice()} />}</Show>
 
@@ -109,52 +138,27 @@ export function AdminWhatsappView(props: { readonly state: ReturnType<typeof adm
         }
       >
         <ProductionReloadRegion reloading={props.state.reloading()}>
-          <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <AuthenticatedCardGrid label={messageTranslate("admin.whatsapp.title")} size="stat">
             <For each={view.tiles()}>{(tile) => <AuthenticatedStatTile label={tile.label} value={tile.value} />}</For>
-          </div>
+          </AuthenticatedCardGrid>
 
           <Show when={view.senderCards().length > 0}>
             <AuthenticatedSection title={messageTranslate("admin.whatsapp.senders")}>
-              <div class="grid gap-2 p-4 lg:grid-cols-2">
+              <AuthenticatedCardGrid class="p-3">
                 <For each={view.senderCards()}>{(card) => <AdminWhatsappSenderCard card={card} />}</For>
-              </div>
+              </AuthenticatedCardGrid>
             </AuthenticatedSection>
           </Show>
 
           <Show when={view.purposeEntries().length > 0}>
             <AuthenticatedSection title={messageTranslate("admin.whatsapp.purposes")}>
-              <div class="grid gap-2 p-4 sm:grid-cols-2 lg:grid-cols-3">
+              <AuthenticatedCardGrid class="p-3" size="stat">
                 <For each={view.purposeEntries()}>
                   {(purpose) => <AuthenticatedStatTile label={purpose.name} value={purpose.count} />}
                 </For>
-              </div>
+              </AuthenticatedCardGrid>
             </AuthenticatedSection>
           </Show>
-
-          <div
-            aria-label={messageTranslate("admin.whatsapp.windowLabel")}
-            class="flex min-w-0 gap-1.5 overflow-x-auto rounded-panel border border-line bg-muted/60 p-1.5"
-            role="group"
-          >
-            <For each={view.windowOptions()}>
-              {(option) => (
-                <Button
-                  aria-pressed={view.windowSelected(option.value) ? "true" : "false"}
-                  class={classMerge(
-                    "shrink-0 gap-2 rounded-control border px-3.5 py-2 text-sm whitespace-nowrap shadow-none focus-visible:ring-accent",
-                    view.windowSelected(option.value)
-                      ? "border-accent/50 bg-surface text-foreground shadow-sm"
-                      : "border-transparent text-muted-foreground hover:border-line hover:bg-surface/70 hover:text-foreground",
-                  )}
-                  onClick={() => props.state.whatsappWindowSet(option.value)}
-                  type="button"
-                  variant="none"
-                >
-                  {option.label}
-                </Button>
-              )}
-            </For>
-          </div>
 
           <Show when={view.recentRows().length > 0}>
             <AuthenticatedSection title={messageTranslate("admin.whatsapp.recent")}>

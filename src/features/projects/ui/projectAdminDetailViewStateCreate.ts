@@ -1,5 +1,6 @@
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { projectAdminDeactivateStateCreate } from "./projectAdminDeactivateStateCreate.js"
 import type { ProjectAdminPageState } from "./projectAdminPageStateCreate.js"
 
 /** View state for the project detail header: back link, lifecycle menu, and typed confirms. */
@@ -52,6 +53,8 @@ export function projectAdminDetailViewStateCreate(options: {
     void options.page.projectLifecycleSet(project.id, status)
   }
 
+  const deactivate = projectAdminDeactivateStateCreate({ onConfirm: () => lifecycleSet("inactive") })
+
   const renameSubmit = (event: SubmitEvent) => {
     event.preventDefault()
     const project = options.page.project()
@@ -86,6 +89,7 @@ export function projectAdminDetailViewStateCreate(options: {
     backHref,
     baseHref,
     canManage: options.canManage,
+    deactivate,
     removeErrorClear: () => removeError.set(undefined),
     removeOpen: options.removeOpen,
     removeOpenSet,

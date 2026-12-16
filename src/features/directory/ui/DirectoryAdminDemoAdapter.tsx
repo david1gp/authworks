@@ -1,6 +1,5 @@
 import { Match, Switch } from "solid-js"
 import { ConfirmDialog } from "../../../ui/confirm/ConfirmDialog.js"
-import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { DirectoryRealmAdministratorsDemoAdapter } from "./DirectoryRealmAdministratorsDemoAdapter.js"
 import { DirectoryAdminUsersDemoAdapter } from "./DirectoryAdminUsersDemoAdapter.js"
 import { DirectoryRolesView } from "./DirectoryRolesView.js"
@@ -19,10 +18,7 @@ export function DirectoryAdminDemoAdapter(props: { readonly screen: DirectoryAdm
         <DirectoryUserProfileDemoAdapter />
       </Match>
       <Match when={props.screen === "roles"}>
-        <div class="grid min-w-0 gap-4 [&>*]:min-w-0">
-          <h1 class="sr-only">{messageTranslate("demo.admin.scenario.roles.title")}</h1>
-          <DirectoryRolesDemoScreen />
-        </div>
+        <DirectoryRolesDemoScreen />
       </Match>
       <Match when={props.screen === "realm-administrators"}>
         <DirectoryRealmAdministratorsDemoAdapter />

@@ -1,11 +1,12 @@
 import { mdiCheckCircle } from "@adaptive-ds/mdi/mdiCheckCircle.js"
-import { For, Match, Show, Switch } from "solid-js"
+import { Match, Show, Switch } from "solid-js"
 import { Button } from "#ui/interactive/button/Button.jsx"
 import { LoaderShuffle4Dots } from "#ui/static/loaders/LoaderShuffle4Dots.jsx"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { LoginNoticePanel } from "../../login/ui/LoginNoticePanel.js"
 import { LoginPanelHeader } from "../../login/ui/LoginPanelHeader.js"
 import { LoginSubmitButton } from "../../login/ui/LoginSubmitButton.js"
+import { OidcConsentRequestSummary } from "./OidcConsentRequestSummary.js"
 import type { OidcConsentProductionState } from "./oidcConsentProductionStateCreate.js"
 
 /** Renders the production application-consent request inside either the login frame or the focus shell. */
@@ -14,7 +15,7 @@ export function OidcConsentProductionView(props: { readonly state: OidcConsentPr
   return (
     <Switch>
       <Match when={state.status() === "loading"}>
-        <div class="grid justify-items-center gap-4 py-10" role="status">
+        <div class="grid justify-items-center gap-3 py-6" role="status">
           <LoaderShuffle4Dots />
           <p class="text-base font-medium">{messageTranslate("common.loading")}</p>
         </div>
@@ -55,28 +56,18 @@ export function OidcConsentProductionView(props: { readonly state: OidcConsentPr
                 headingId="consent-title"
                 title={loaded().client_name}
               />
-              <div class="mt-6 grid gap-5">
-                <div class="grid gap-2">
-                  <h2 class="text-sm font-semibold">{messageTranslate("oidc.consent.scopeTitle")}</h2>
-                  <ul aria-label={messageTranslate("oidc.consent.scopeTitle")} class="flex flex-wrap gap-1.5">
-                    <For each={state.scopes()}>
-                      {(scope) => <li class="rounded-control bg-muted px-2 py-1 font-mono text-xs">{scope.label}</li>}
-                    </For>
-                  </ul>
-                </div>
-                <dl class="grid gap-2 text-xs">
-                  <div>
-                    <dt class="font-semibold text-muted-foreground">{messageTranslate("oidc.consent.clientId")}</dt>
-                    <dd class="font-mono">{loaded().client_id}</dd>
-                  </div>
-                  <div>
-                    <dt class="font-semibold text-muted-foreground">{messageTranslate("oidc.consent.redirectUri")}</dt>
-                    <dd class="break-all font-mono">{loaded().redirect_uri}</dd>
-                  </div>
-                </dl>
-                <p class="text-xs text-muted-foreground">
-                  {messageTranslate("oidc.consent.redirectDescription", { redirectUri: loaded().redirect_uri })}
-                </p>
+              <div class="mt-4 grid gap-4">
+                <OidcConsentRequestSummary
+                  clientId={loaded().client_id}
+                  clientIdLabel={messageTranslate("oidc.consent.clientId")}
+                  redirectDescription={messageTranslate("oidc.consent.redirectDescription", {
+                    redirectUri: loaded().redirect_uri,
+                  })}
+                  redirectUri={loaded().redirect_uri}
+                  redirectUriLabel={messageTranslate("oidc.consent.redirectUri")}
+                  scopeTitle={messageTranslate("oidc.consent.scopeTitle")}
+                  scopes={state.scopes().map((scope) => scope.label)}
+                />
                 <div class="grid gap-2">
                   <LoginSubmitButton
                     disabled={state.deciding() !== undefined}
@@ -88,7 +79,7 @@ export function OidcConsentProductionView(props: { readonly state: OidcConsentPr
                     type="button"
                   />
                   <Button
-                    class="w-full"
+                    class="h-10 w-full rounded-control border-line px-4 py-0"
                     disabled={state.deciding() !== undefined}
                     onClick={() => void state.deny()}
                     type="button"

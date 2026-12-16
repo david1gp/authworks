@@ -9,6 +9,7 @@ import { machineAdminScopeListParse } from "./machineAdminScopeListParse.js"
 export function machineAdminListViewStateCreate(options: {
   readonly createOpen: () => boolean
   readonly createOpenSet: (open: boolean) => void
+  readonly machineUserHref?: (machineUserId: string) => string
   readonly machineUserOpen: (machineUserId: string) => void
   readonly page: MachineAdminPageState
   readonly search: () => string
@@ -62,6 +63,7 @@ export function machineAdminListViewStateCreate(options: {
     displayName,
     filteredMachineUsers,
     formError: formError.get,
+    machineUserHref: options.machineUserHref ?? ((machineUserId: string) => machineUserId),
     machineUserOpen: options.machineUserOpen,
     page: options.page,
     scopes,

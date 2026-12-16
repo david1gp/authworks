@@ -1,16 +1,17 @@
 import { mdiContentSave } from "@adaptive-ds/mdi/mdiContentSave.js"
-import { mdiDelete } from "@adaptive-ds/mdi/mdiDelete.js"
+import { mdiDeleteOutline } from "@adaptive-ds/mdi/mdiDeleteOutline.js"
 import { mdiPlus } from "@adaptive-ds/mdi/mdiPlus.js"
 import { Show } from "solid-js"
 import { Label } from "#ui/input/label/Label.jsx"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
-import { AuthenticatedChip } from "../../../ui/authenticated/AuthenticatedChip.js"
 import { AuthenticatedDataTable } from "../../../ui/authenticated/AuthenticatedDataTable.js"
 import { AuthenticatedDialog } from "../../../ui/authenticated/AuthenticatedDialog.js"
 import { AuthenticatedEmptyState } from "../../../ui/authenticated/AuthenticatedEmptyState.js"
+import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
+import { authenticatedTableClasses } from "../../../ui/authenticated/authenticatedTableClasses.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { ProjectRole } from "../public/projectRoleSchema.js"
 import type { projectAdminRolesTabStateCreate } from "./projectAdminRolesTabStateCreate.js"
@@ -23,17 +24,12 @@ export function ProjectDetailRolesTab(props: {
   const state = props.state
   const columns = () => [
     {
-      cell: (role: ProjectRole) => (
-        <span class="flex flex-wrap items-center gap-1.5">
-          <span class="font-medium">{role.displayName}</span>
-          <AuthenticatedChip label={role.key} tone="neutral" />
-        </span>
-      ),
+      cell: (role: ProjectRole) => <span class="font-medium">{role.displayName}</span>,
       header: messageTranslate("admin.projects.roles.displayName"),
       key: "displayName",
     },
     {
-      cell: (role: ProjectRole) => <span class="font-mono text-sm">{role.key}</span>,
+      cell: (role: ProjectRole) => <span class="font-mono text-xs text-muted-foreground">{role.key}</span>,
       header: messageTranslate("admin.projects.roles.key"),
       key: "key",
     },
@@ -126,6 +122,7 @@ export function ProjectDetailRolesTab(props: {
           }
         >
           <AuthenticatedDataTable
+            bare
             caption={messageTranslate("admin.projects.roles.title")}
             columns={
               props.owned
@@ -134,16 +131,16 @@ export function ProjectDetailRolesTab(props: {
                     {
                       align: "end" as const,
                       cell: (role: ProjectRole) => (
-                        <AuthenticatedButton
+                        <AuthenticatedIconButton
                           disabled={state.page.pendingId() !== undefined}
-                          icon={mdiDelete}
+                          icon={mdiDeleteOutline}
+                          label={messageTranslate("admin.projects.lifecycle.remove")}
                           onClick={() => state.roleDelete(role.id)}
-                          variant="outlineRed"
-                        >
-                          {messageTranslate("admin.projects.lifecycle.remove")}
-                        </AuthenticatedButton>
+                          tone="danger"
+                        />
                       ),
-                      header: messageTranslate("admin.projects.lifecycle.remove"),
+                      class: authenticatedTableClasses.action,
+                      header: messageTranslate("admin.redesign.actions"),
                       key: "actions",
                     },
                   ]

@@ -395,7 +395,13 @@ export function accountSecurityDemoStateCreate(screen: () => AccountSecurityScre
     return true
   }
   const totpRemove = async (enrollmentId?: string): Promise<boolean> => {
-    if (!(await confirmation.confirm(messageTranslate("account.factors.removeTotp")))) return false
+    if (
+      !(await confirmation.confirm({
+        acceptLabel: messageTranslate("account.factors.removeTotp"),
+        message: messageTranslate("account.factors.removeTotp"),
+      }))
+    )
+      return false
     return totpRemoveExecute(enrollmentId)
   }
   const totpRemoveStepUpComplete = async (input: {
@@ -492,7 +498,13 @@ export function accountSecurityDemoStateCreate(screen: () => AccountSecurityScre
     identityStepUpPending: () => false,
     identityStepUpStart: async () => false,
     identityUnlink: async (providerId: string) => {
-      if (!(await confirmation.confirm(messageTranslate("account.identities.unlinkConfirm")))) return
+      if (
+        !(await confirmation.confirm({
+          acceptLabel: messageTranslate("account.identities.unlink"),
+          message: messageTranslate("account.identities.unlinkConfirm"),
+        }))
+      )
+        return
       identities.set(identities.get().filter((item) => item.providerId !== providerId))
     },
     methods: () =>
@@ -509,7 +521,13 @@ export function accountSecurityDemoStateCreate(screen: () => AccountSecurityScre
     },
     passkeyAdd: () => undefined,
     passkeyRevoke: async (credentialId: string) => {
-      if (!(await confirmation.confirm(messageTranslate("account.passkeys.remove")))) return
+      if (
+        !(await confirmation.confirm({
+          acceptLabel: messageTranslate("account.passkeys.remove"),
+          message: messageTranslate("account.passkeys.remove"),
+        }))
+      )
+        return
       passkeys.set(passkeys.get().filter((item) => item.id !== credentialId))
     },
     passkeys: () => visible(passkeys.get()),
@@ -521,7 +539,13 @@ export function accountSecurityDemoStateCreate(screen: () => AccountSecurityScre
     },
     reload: () => undefined,
     refreshTokenRevoke: async (familyId: string) => {
-      if (!(await confirmation.confirm(messageTranslate("account.refreshTokens.revokeConfirm")))) return
+      if (
+        !(await confirmation.confirm({
+          acceptLabel: messageTranslate("account.refreshTokens.revoke"),
+          message: messageTranslate("account.refreshTokens.revokeConfirm"),
+        }))
+      )
+        return
       const revokedAt = Date.now()
       refreshTokens.set(
         refreshTokens
@@ -539,7 +563,13 @@ export function accountSecurityDemoStateCreate(screen: () => AccountSecurityScre
         ? undefined
         : "demo-next-page",
     refreshTokensRevokeAll: async () => {
-      if (!(await confirmation.confirm(messageTranslate("account.refreshTokens.revokeAllConfirm")))) return
+      if (
+        !(await confirmation.confirm({
+          acceptLabel: messageTranslate("account.refreshTokens.revokeAll"),
+          message: messageTranslate("account.refreshTokens.revokeAllConfirm"),
+        }))
+      )
+        return
       const revokedAt = Date.now()
       refreshTokens.set(
         refreshTokens
@@ -556,7 +586,13 @@ export function accountSecurityDemoStateCreate(screen: () => AccountSecurityScre
     securityHistoryNextPageToken: () => (selected() === "empty" ? undefined : securityHistoryNextPageToken.get()),
     screen,
     sessionRevoke: async (sessionId: string) => {
-      if (!(await confirmation.confirm(messageTranslate("account.sessions.revokeConfirm")))) return
+      if (
+        !(await confirmation.confirm({
+          acceptLabel: messageTranslate("account.sessions.revoke"),
+          message: messageTranslate("account.sessions.revokeConfirm"),
+        }))
+      )
+        return
       sessions.set(sessions.get().filter((item) => item.id !== sessionId))
     },
     sessions: () => visible(sessions.get()),

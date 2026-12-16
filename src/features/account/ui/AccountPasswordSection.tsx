@@ -1,6 +1,7 @@
 import { mdiLockReset } from "@adaptive-ds/mdi/mdiLockReset.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
-import { AccountDisclosure } from "./AccountDisclosure.js"
+import { AccountPanel } from "./AccountPanel.js"
+import { AccountRow } from "./AccountRow.js"
 import { accountPasswordSectionStateCreate } from "./accountPasswordSectionStateCreate.js"
 import type { AccountSecurityViewState } from "./accountSecurityViewState.js"
 import { type JSX } from "@solidjs/web"
@@ -11,19 +12,17 @@ export function AccountPasswordSection(props: {
 }) {
   const state = accountPasswordSectionStateCreate(() => props.state)
   return (
-    <AccountDisclosure
+    <AccountPanel
       class="h-full"
+      description={messageTranslate("account.password.description")}
       icon={mdiLockReset}
       status={state.summaryStatus()}
       statusTone={state.summaryTone()}
-      summary={messageTranslate("shell.nav.password")}
-      value={state.summaryValue()}
-      variant="card"
+      title={messageTranslate("shell.nav.password")}
     >
-      <div class="grid gap-3">
-        <p class="text-xs text-muted-foreground">{messageTranslate("account.password.description")}</p>
-        {props.action}
-      </div>
-    </AccountDisclosure>
+      <ul class="m-0 mt-1 list-none p-0">
+        <AccountRow actions={props.action} title={state.summaryValue()} />
+      </ul>
+    </AccountPanel>
   )
 }

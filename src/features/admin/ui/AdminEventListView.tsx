@@ -6,10 +6,12 @@ import { Label } from "#ui/input/label/Label.jsx"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
 import { AuthenticatedEmptyState } from "../../../ui/authenticated/AuthenticatedEmptyState.js"
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
+import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
+import { AuthenticatedPageHeader } from "../../../ui/authenticated/AuthenticatedPageHeader.js"
+import { AuthenticatedPageToolbar } from "../../../ui/authenticated/AuthenticatedPageToolbar.js"
 import { AuthenticatedPagination } from "../../../ui/authenticated/AuthenticatedPagination.js"
 import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
-import { AuthenticatedToolbar } from "../../../ui/authenticated/AuthenticatedToolbar.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { ProductionReloadRegion } from "../../../ui/production/ProductionReloadRegion.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
@@ -20,32 +22,28 @@ import { adminViewStatusPanelState } from "./adminViewStatusPanelState.js"
 export function AdminEventListView(props: { readonly state: ReturnType<typeof adminPageStateCreate> }) {
   return (
     <section aria-label={messageTranslate("admin.events.title")} class="grid min-w-0 gap-3 [&>*]:min-w-0">
-      <header class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-baseline gap-3">
-          <h1 class="text-lg font-semibold">{messageTranslate("admin.events.title")}</h1>
-          <span class="text-xs text-muted-foreground">
-            {messageTranslate("admin.events.count", { count: props.state.events().length })}
-          </span>
-        </div>
-        <div class="flex gap-2">
-          <AuthenticatedButton
-            disabled={props.state.pendingId() !== undefined}
-            icon={mdiDownloadOutline}
-            onClick={() => void props.state.eventsExport()}
-            variant="outline"
-          >
-            {messageTranslate("admin.events.export")}
-          </AuthenticatedButton>
-          <AuthenticatedButton
-            icon={mdiFilterRemoveOutline}
-            onClick={() => props.state.eventFiltersClear()}
-            variant="outline"
-          >
-            {messageTranslate("admin.users.directoryClearFilters")}
-          </AuthenticatedButton>
-        </div>
-      </header>
-      <AuthenticatedToolbar label={messageTranslate("admin.events.title")}>
+      <AuthenticatedPageHeader
+        actions={
+          <>
+            <AuthenticatedIconButton
+              icon={mdiFilterRemoveOutline}
+              label={messageTranslate("admin.users.directoryClearFilters")}
+              onClick={() => props.state.eventFiltersClear()}
+            />
+            <AuthenticatedButton
+              disabled={props.state.pendingId() !== undefined}
+              icon={mdiDownloadOutline}
+              onClick={() => void props.state.eventsExport()}
+              variant="outline"
+            >
+              {messageTranslate("admin.events.export")}
+            </AuthenticatedButton>
+          </>
+        }
+        meta={<span>{messageTranslate("admin.events.count", { count: props.state.events().length })}</span>}
+        title={messageTranslate("admin.events.title")}
+      />
+      <AuthenticatedPageToolbar label={messageTranslate("admin.events.title")}>
         <Label class="sr-only" for="admin-event-type">
           {messageTranslate("admin.events.type")}
         </Label>
@@ -127,7 +125,7 @@ export function AdminEventListView(props: { readonly state: ReturnType<typeof ad
             value={props.state.eventFilters().userSubjectId ?? ""}
           />
         </Show>
-      </AuthenticatedToolbar>
+      </AuthenticatedPageToolbar>
 
       <Show when={props.state.notice()}>{(notice) => <AuthenticatedNotice message={notice()} />}</Show>
 
@@ -160,7 +158,7 @@ export function AdminEventListView(props: { readonly state: ReturnType<typeof ad
               }
               when={props.state.events().length > 0}
             >
-              <AdminEventTable state={props.state} />
+              <AdminEventTable bare state={props.state} />
             </Show>
             <AuthenticatedPagination
               nextAvailable={props.state.hasNextPage()}

@@ -138,9 +138,9 @@ describe("account workspace", () => {
 
     flush()
     expect(shell).not.toContain("AccountSectionNav")
-    // The account shell renders no top bar; the language/theme/sign-out toolbar lives inline with
-    // the Profile header inside the workspace so it aligns with the content below.
-    expect(shell).toContain('when={props.kind !== "account" && state.topBarVisible()}')
+    // Only contextual shells render the suite frame (sidebar and mobile top bar); the account shell has no
+    // chrome, and the language/theme/sign-out toolbar lives inline with the Profile header in the workspace.
+    expect(shell).toContain("when={state.isContextual()}")
     expect(shell).not.toContain("data-account-toolbar")
 
     const workspace = await Bun.file(
@@ -386,7 +386,7 @@ describe("account workspace", () => {
     flush()
     expect(shell).toContain("max-w-[1760px]")
     expect(shell).not.toContain("max-w-[1400px]")
-    expect(shell).toContain("px-4 py-4 sm:px-6")
+    expect(shell).toContain("px-4 py-4 md:px-6")
 
     const workspace = await Bun.file(
       new URL("../../src/features/account/ui/AccountWorkspace.tsx", import.meta.url),

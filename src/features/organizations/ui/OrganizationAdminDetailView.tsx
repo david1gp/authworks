@@ -2,20 +2,27 @@ import { mdiCancel } from "@adaptive-ds/mdi/mdiCancel.js"
 import { mdiCheckCircle } from "@adaptive-ds/mdi/mdiCheckCircle.js"
 import { mdiContentSave } from "@adaptive-ds/mdi/mdiContentSave.js"
 import { mdiDelete } from "@adaptive-ds/mdi/mdiDelete.js"
+import { mdiKeyOutline } from "@adaptive-ds/mdi/mdiKeyOutline.js"
+import { mdiRobotOutline } from "@adaptive-ds/mdi/mdiRobotOutline.js"
+import { useLocation } from "@solidjs/router"
 import { For, Show } from "solid-js"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "#ui/table/Table.jsx"
+import { Label } from "#ui/input/label/Label.jsx"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
+import { AuthenticatedCardGrid } from "../../../ui/authenticated/AuthenticatedCardGrid.js"
 import { AuthenticatedCopyableId } from "../../../ui/authenticated/AuthenticatedCopyableId.js"
-import { AuthenticatedDetailHeader } from "../../../ui/authenticated/AuthenticatedDetailHeader.js"
+import { AuthenticatedCopyReveal } from "../../../ui/authenticated/AuthenticatedCopyReveal.js"
+import { AuthenticatedDataTable } from "../../../ui/authenticated/AuthenticatedDataTable.js"
+import { AuthenticatedFieldList } from "../../../ui/authenticated/AuthenticatedFieldList.js"
+import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
-import { AuthenticatedRecordItem } from "../../../ui/authenticated/AuthenticatedRecordItem.js"
-import { AuthenticatedRecordList } from "../../../ui/authenticated/AuthenticatedRecordList.js"
+import { AuthenticatedLinkCard } from "../../../ui/authenticated/AuthenticatedLinkCard.js"
+import { AuthenticatedPageHeader } from "../../../ui/authenticated/AuthenticatedPageHeader.js"
 import { AuthenticatedRelativeTime } from "../../../ui/authenticated/AuthenticatedRelativeTime.js"
 import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
-import { AuthenticatedSettingsList } from "../../../ui/authenticated/AuthenticatedSettingsList.js"
-import { AuthenticatedSettingsRow } from "../../../ui/authenticated/AuthenticatedSettingsRow.js"
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
-import { authenticatedTableClasses } from "../../../ui/authenticated/authenticatedTableClasses.js"
+import { AuthenticatedTabs } from "../../../ui/authenticated/AuthenticatedTabs.js"
+import type { AuthenticatedDataTableColumn } from "../../../ui/authenticated/authenticatedDataTableColumn.js"
+import { authenticatedTabHrefBuild } from "../../../ui/authenticated/authenticatedTabHrefBuild.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
 import type { OrganizationMembership } from "../public/organizationMembershipSchema.js"
@@ -24,6 +31,8 @@ import { OrganizationAdminNotice } from "./OrganizationAdminNotice.js"
 import { OrganizationAdminState } from "./OrganizationAdminState.js"
 import type { OrganizationAdminStatus } from "./organizationAdminStatusSchema.js"
 import { organizationAdminStatusTone } from "./organizationAdminStatusTone.js"
+
+type DetailTab = "machines" | "members" | "settings"
 
 export function OrganizationAdminDetailView(props: {
   readonly backHref: string
@@ -46,10 +55,46 @@ export function OrganizationAdminDetailView(props: {
   readonly reloading?: boolean
   readonly status: OrganizationAdminStatus
 }) {
+  const location = useLocation()
+  const tab = (): DetailTab => {
+    const value = new URLSearchParams(location.search).get("tab")
+    return value === "members" || value === "machines" ? value : "settings"
+  }
+  const tabHref = (value: DetailTab) =>
+    authenticatedTabHrefBuild({
+      defaultTab: "settings",
+      pathname: location.pathname,
+      search: location.search,
+      tab: value,
+    })
+  const busy = () => props.pendingId !== undefined
+  const membershipColumns = (): AuthenticatedDataTableColumn<OrganizationMembership>[] => [
+    {
+      cell: (membership) => (
+        <span class="flex min-w-0 flex-wrap items-baseline gap-x-2" title={membership.userId}>
+          <span class="font-medium">{membership.displayName?.trim() || membership.email || membership.userId}</span>
+          <Show when={membership.email}>
+            <span class="text-xs text-muted-foreground">{membership.email}</span>
+          </Show>
+        </span>
+      ),
+      header: messageTranslate("admin.organizations.memberships.user"),
+      key: "user",
+    },
+    {
+      cell: (membership) => (
+        <span class="flex flex-wrap gap-1">
+          <For each={membership.roles}>
+            {(role) => <span class="rounded-control border border-border-subtle px-2 py-0.5 text-xs">{role}</span>}
+          </For>
+        </span>
+      ),
+      header: messageTranslate("admin.organizations.memberships.roles"),
+      key: "roles",
+    },
+  ]
   return (
     <section aria-label={messageTranslate("admin.organizations.detailTitle")} class="grid min-w-0 gap-3 [&>*]:min-w-0">
-      <OrganizationAdminNotice notice={props.notice} />
-
       <OrganizationAdminState
         emptyDetail={messageTranslate("admin.organizations.list.empty")}
         error={props.error}
@@ -59,34 +104,78 @@ export function OrganizationAdminDetailView(props: {
       >
         <Show when={props.organization}>
           {(organization) => (
-            <>
-              <AuthenticatedDetailHeader
-                backHref={props.backHref}
-                backLabel={messageTranslate("admin.organizations.list.title")}
-                title={organization().name}
-                badges={
-                  <AuthenticatedStatus
-                    label={messageTranslate(`admin.organizations.statusValue.${organization().status}`)}
-                    tone={organizationAdminStatusTone(organization().status)}
-                  />
-                }
-                facts={[
-                  {
-                    label: "ID",
-                    value: (
-                      <AuthenticatedCopyableId
-                        label={messageTranslate("admin.redesign.id")}
-                        value={organization().id}
+            <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
+              <AuthenticatedPageHeader
+                actions={
+                  <>
+                    <Show when={organization().status !== "active"}>
+                      <AuthenticatedIconButton
+                        disabled={busy()}
+                        icon={mdiCheckCircle}
+                        label={messageTranslate("admin.organizations.lifecycle.activate")}
+                        onClick={() => props.onLifecycleSet("active")}
                       />
+                    </Show>
+                    <Show when={organization().status === "active"}>
+                      <AuthenticatedIconButton
+                        disabled={busy()}
+                        icon={mdiCancel}
+                        label={messageTranslate("admin.organizations.lifecycle.deactivate")}
+                        onClick={() => props.onLifecycleSet("inactive")}
+                      />
+                    </Show>
+                    <Show when={organization().status !== "removed"}>
+                      <AuthenticatedIconButton
+                        disabled={busy()}
+                        icon={mdiDelete}
+                        label={messageTranslate("admin.organizations.lifecycle.remove")}
+                        onClick={() => props.onLifecycleSet("removed")}
+                        tone="danger"
+                      />
+                    </Show>
+                  </>
+                }
+                meta={
+                  <>
+                    <a class="text-muted-foreground hover:text-foreground" href={props.backHref}>
+                      {messageTranslate("admin.organizations.list.title")}
+                    </a>
+                    <AuthenticatedStatus
+                      label={messageTranslate(`admin.organizations.statusValue.${organization().status}`)}
+                      tone={organizationAdminStatusTone(organization().status)}
+                    />
+                  </>
+                }
+                title={organization().name}
+              />
+
+              <OrganizationAdminNotice notice={props.notice} />
+
+              <AuthenticatedFieldList
+                class="rounded-panel border border-border-subtle bg-background px-4 py-3"
+                fields={[
+                  {
+                    label: messageTranslate("admin.redesign.id"),
+                    value: (
+                      <AuthenticatedCopyReveal>
+                        <AuthenticatedCopyableId
+                          full
+                          label={messageTranslate("admin.redesign.id")}
+                          value={organization().id}
+                        />
+                      </AuthenticatedCopyReveal>
                     ),
                   },
+                  { identifier: true, label: messageTranslate("admin.teams.slug"), value: organization().slug },
                   {
                     label: messageTranslate("admin.organizations.detail.realm"),
                     value: (
-                      <AuthenticatedCopyableId
-                        label={messageTranslate("admin.organizations.detail.realm")}
-                        value={organization().realmId}
-                      />
+                      <AuthenticatedCopyReveal>
+                        <AuthenticatedCopyableId
+                          label={messageTranslate("admin.organizations.detail.realm")}
+                          value={organization().realmId}
+                        />
+                      </AuthenticatedCopyReveal>
                     ),
                   },
                   {
@@ -100,192 +189,118 @@ export function OrganizationAdminDetailView(props: {
                 ]}
               />
 
-              <AuthenticatedSection
-                description={messageTranslate("admin.organizations.detail.settingsDescription")}
-                title={messageTranslate("admin.organizations.detail.settingsTitle")}
-              >
-                <form class="grid gap-3 px-4 py-3" onSubmit={props.onRenameSubmit}>
-                  <AuthenticatedSettingsList>
-                    <AuthenticatedSettingsRow
-                      label={messageTranslate("admin.organizations.list.name")}
-                      htmlFor="organization-detail-name"
-                    >
-                      <div class="flex items-center gap-2">
-                        <AuthenticatedInput
-                          id="organization-detail-name"
-                          onInput={(event) => props.onNameInput(event.currentTarget.value)}
-                          value={props.name}
-                        />
-                        <AuthenticatedButton
-                          disabled={props.pendingId !== undefined}
-                          icon={mdiContentSave}
-                          type="submit"
-                          variant="filledBlue"
-                        >
-                          {messageTranslate("common.save")}
-                        </AuthenticatedButton>
-                      </div>
-                    </AuthenticatedSettingsRow>
-                  </AuthenticatedSettingsList>
-                </form>
-                <form class="grid gap-3 px-4 py-3" onSubmit={props.onSlugSubmit}>
-                  <AuthenticatedSettingsList>
-                    <AuthenticatedSettingsRow
-                      label={messageTranslate("admin.teams.slug")}
-                      htmlFor="organization-detail-slug"
-                    >
-                      <div class="grid gap-1.5">
-                        <div class="flex items-center gap-2">
-                          <AuthenticatedInput
-                            id="organization-detail-slug"
-                            onInput={(event) => props.onSlugInput(event.currentTarget.value)}
-                            value={props.slug}
-                          />
-                          <AuthenticatedButton
-                            disabled={props.pendingId !== undefined}
-                            icon={mdiContentSave}
-                            type="submit"
-                            variant="filledBlue"
-                          >
-                            {messageTranslate("common.save")}
-                          </AuthenticatedButton>
-                        </div>
-                        <p class="text-xs text-muted-foreground">{messageTranslate("admin.teams.slugHint")}</p>
-                      </div>
-                    </AuthenticatedSettingsRow>
-                  </AuthenticatedSettingsList>
-                </form>
-              </AuthenticatedSection>
+              <AuthenticatedTabs
+                active={tab()}
+                items={[
+                  {
+                    href: tabHref("settings"),
+                    label: messageTranslate("admin.organizations.detail.settingsTitle"),
+                    value: "settings",
+                  },
+                  {
+                    count: props.memberships.length,
+                    href: tabHref("members"),
+                    label: messageTranslate("admin.organizations.memberships.title"),
+                    value: "members",
+                  },
+                  {
+                    href: tabHref("machines"),
+                    label: messageTranslate("shell.nav.machineUsers"),
+                    value: "machines",
+                  },
+                ]}
+                label={messageTranslate("admin.organizations.detailTitle")}
+              />
 
-              <AuthenticatedSection
-                actions={
-                  <a class="text-xs font-medium text-accent hover:underline" href={props.membershipsHref}>
-                    {messageTranslate("admin.organizations.memberships.title")}
-                  </a>
-                }
-                title={messageTranslate("admin.organizations.memberships.title")}
-              >
-                <Show
-                  when={props.memberships.length > 0}
-                  fallback={
-                    <ProductionStatePanel
-                      compact
-                      detail={messageTranslate("admin.organizations.memberships.empty")}
-                      state="empty"
-                    />
-                  }
-                >
-                  <AuthenticatedRecordList label={messageTranslate("admin.organizations.memberships.title")}>
-                    <For each={props.memberships}>
-                      {(membership) => (
-                        <AuthenticatedRecordItem
-                          fields={[
-                            {
-                              label: messageTranslate("admin.organizations.memberships.roles"),
-                              value: membership.roles.join(", "),
-                              wide: true,
-                            },
-                          ]}
-                          title={
-                            <span class="block truncate text-sm" title={membership.userId}>
-                              {membership.displayName?.trim() || membership.email || membership.userId}
-                              <Show when={membership.email}>
-                                <span class="ml-2 text-xs font-normal text-muted-foreground">{membership.email}</span>
-                              </Show>
-                            </span>
-                          }
-                        />
-                      )}
-                    </For>
-                  </AuthenticatedRecordList>
-
-                  <Table
-                    aria-label={messageTranslate("admin.organizations.memberships.title")}
-                    class={authenticatedTableClasses.tableWide}
-                    tabindex={0}
+              <Show when={tab() === "settings"}>
+                <div class="grid min-w-0 gap-3 xl:grid-cols-2">
+                  <form
+                    class="grid min-w-0 gap-1.5 rounded-panel border border-border-subtle bg-background p-4"
+                    onSubmit={props.onRenameSubmit}
                   >
-                    <TableHeader class={authenticatedTableClasses.header}>
-                      <TableRow>
-                        <TableHead class={authenticatedTableClasses.head}>
-                          {messageTranslate("admin.organizations.memberships.user")}
-                        </TableHead>
-                        <TableHead class={authenticatedTableClasses.head}>
-                          {messageTranslate("admin.organizations.memberships.roles")}
-                        </TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      <For each={props.memberships}>
-                        {(membership) => (
-                          <TableRow class={authenticatedTableClasses.row}>
-                            <TableCell class={authenticatedTableClasses.cell} title={membership.userId}>
-                              {membership.displayName?.trim() || membership.email || membership.userId}
-                              <Show when={membership.email}>
-                                <span class="ml-2 text-xs font-normal text-muted-foreground">{membership.email}</span>
-                              </Show>
-                            </TableCell>
-                            <TableCell class={authenticatedTableClasses.cell}>
-                              <For each={membership.roles}>
-                                {(role) => (
-                                  <span class="mr-1 inline-block rounded-control border border-line-subtle px-2 py-0.5 text-xs">
-                                    {role}
-                                  </span>
-                                )}
-                              </For>
-                            </TableCell>
-                          </TableRow>
-                        )}
-                      </For>
-                    </TableBody>
-                  </Table>
-                </Show>
-              </AuthenticatedSection>
+                    <Label class="text-sm font-medium" for="organization-detail-name">
+                      {messageTranslate("admin.organizations.list.name")}
+                    </Label>
+                    <div class="flex items-center gap-2">
+                      <AuthenticatedInput
+                        id="organization-detail-name"
+                        onInput={(event) => props.onNameInput(event.currentTarget.value)}
+                        value={props.name}
+                      />
+                      <AuthenticatedButton disabled={busy()} icon={mdiContentSave} type="submit" variant="filledBlue">
+                        {messageTranslate("common.save")}
+                      </AuthenticatedButton>
+                    </div>
+                  </form>
+                  <form
+                    class="grid min-w-0 gap-1.5 rounded-panel border border-border-subtle bg-background p-4"
+                    onSubmit={props.onSlugSubmit}
+                  >
+                    <Label class="text-sm font-medium" for="organization-detail-slug">
+                      {messageTranslate("admin.teams.slug")}
+                    </Label>
+                    <div class="flex items-center gap-2">
+                      <AuthenticatedInput
+                        id="organization-detail-slug"
+                        onInput={(event) => props.onSlugInput(event.currentTarget.value)}
+                        value={props.slug}
+                      />
+                      <AuthenticatedButton disabled={busy()} icon={mdiContentSave} type="submit" variant="filledBlue">
+                        {messageTranslate("common.save")}
+                      </AuthenticatedButton>
+                    </div>
+                    <p class="m-0 text-xs text-muted-foreground">{messageTranslate("admin.teams.slugHint")}</p>
+                  </form>
+                </div>
+              </Show>
 
-              <AuthenticatedSection title={messageTranslate("shell.nav.machineUsers")}>
-                <div class="flex flex-wrap gap-2 px-4 py-3">
-                  <a class="text-xs font-medium text-accent hover:underline" href={props.machinesHref}>
-                    {messageTranslate("shell.nav.machineUsers")}
-                  </a>
-                  <a class="text-xs font-medium text-accent hover:underline" href={props.machineCredentialsHref}>
-                    {messageTranslate("shell.nav.credentialsTokens")}
-                  </a>
-                </div>
-              </AuthenticatedSection>
-              <AuthenticatedSection title={messageTranslate("admin.configuration.dangerTitle")}>
-                <div class="flex flex-wrap gap-2 px-4 py-2">
-                  <Show when={organization().status !== "active"}>
-                    <AuthenticatedButton
-                      disabled={props.pendingId !== undefined}
-                      icon={mdiCheckCircle}
-                      onClick={() => props.onLifecycleSet("active")}
-                      variant="outline"
-                    >
-                      {messageTranslate("admin.organizations.lifecycle.activate")}
-                    </AuthenticatedButton>
+              <Show when={tab() === "members"}>
+                <AuthenticatedSection
+                  actions={
+                    <a class="text-xs font-medium text-accent hover:underline" href={props.membershipsHref}>
+                      {messageTranslate("shell.nav.users")}
+                    </a>
+                  }
+                  title={messageTranslate("admin.organizations.memberships.title")}
+                >
+                  <Show
+                    when={props.memberships.length > 0}
+                    fallback={
+                      <ProductionStatePanel
+                        compact
+                        detail={messageTranslate("admin.organizations.memberships.empty")}
+                        state="empty"
+                      />
+                    }
+                  >
+                    <AuthenticatedDataTable
+                      bare
+                      caption={messageTranslate("admin.organizations.memberships.title")}
+                      columns={membershipColumns()}
+                      rowKey={(membership) => membership.userId}
+                      rows={props.memberships}
+                    />
                   </Show>
-                  <Show when={organization().status === "active"}>
-                    <AuthenticatedButton
-                      disabled={props.pendingId !== undefined}
-                      icon={mdiCancel}
-                      onClick={() => props.onLifecycleSet("inactive")}
-                      variant="outline"
-                    >
-                      {messageTranslate("admin.organizations.lifecycle.deactivate")}
-                    </AuthenticatedButton>
-                  </Show>
-                  <Show when={organization().status !== "removed"}>
-                    <AuthenticatedButton
-                      disabled={props.pendingId !== undefined}
-                      icon={mdiDelete}
-                      onClick={() => props.onLifecycleSet("removed")}
-                      variant="outlineRed"
-                    >
-                      {messageTranslate("admin.organizations.lifecycle.remove")}
-                    </AuthenticatedButton>
-                  </Show>
-                </div>
-              </AuthenticatedSection>
-            </>
+                </AuthenticatedSection>
+              </Show>
+
+              <Show when={tab() === "machines"}>
+                <AuthenticatedCardGrid label={messageTranslate("shell.nav.machineUsers")}>
+                  <AuthenticatedLinkCard
+                    description={messageTranslate("admin.organizations.memberships.title")}
+                    href={props.machinesHref}
+                    icon={mdiRobotOutline}
+                    title={messageTranslate("shell.nav.machineUsers")}
+                  />
+                  <AuthenticatedLinkCard
+                    description={messageTranslate("admin.machine.secret.title")}
+                    href={props.machineCredentialsHref}
+                    icon={mdiKeyOutline}
+                    title={messageTranslate("shell.nav.credentialsTokens")}
+                  />
+                </AuthenticatedCardGrid>
+              </Show>
+            </div>
           )}
         </Show>
       </OrganizationAdminState>

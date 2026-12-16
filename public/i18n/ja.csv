@@ -120,6 +120,7 @@ account.access.invitationEmpty,このアカウントへの保留中の招待は�
 account.access.invitationFor,{email} への招待
 account.access.invitationMissing,続行するには、招待の完全なリンクを開いてください。
 account.access.invitationOpen,招待を開く
+account.access.invitationAccept,招待を承諾
 account.access.invitationReplay,この招待はすでに使用されているか、利用できなくなりました。
 account.access.loadMore,アクセスをさらに読み込む
 account.access.loadMore,アクセスをさらに読み込む
@@ -182,6 +183,7 @@ account.identities.signInAgain,もう一度サインイン
 account.identities.stepUpDescription,多要素認証で確認すると、外部アカウントの操作が再試行されます。
 account.identities.unlink,リンクを解除
 account.identities.unlinkConfirm,この外部アカウントのリンクを解除しますか？
+account.nav.label,アカウントのセクション
 account.passkeys.add,パスキーを追加
 account.passkeys.created,作成日: {date}
 account.passkeys.description,パスキーではデバイスの画面ロックまたはセキュリティキーを使用して安全にサインインします。
@@ -403,6 +405,8 @@ account.status.notConfigured,未設定
 account.status.unavailable,利用不可
 account.workspace.devicesTitle,デバイスとアプリケーション
 admin.common.confirmTitle,この操作を確認
+admin.common.deactivateConfirmDescription,再度有効化するまで機能しなくなります。
+admin.common.deactivateConfirmTitle,{name} を無効化しますか？
 admin.common.permission,この管理データを表示する権限がありません。
 admin.configuration.brandingDescription,ライト・ダークの色、ロゴ、法的リンクをライブプレビュー付きで。
 admin.configuration.brandingFormDescription,色、ロゴ・アイコンの URL、既定テーマ、法的リンク。
@@ -452,6 +456,7 @@ admin.configuration.reactivate,組織を再有効化
 admin.configuration.readOnly,これらの設定を変更できるのは組織の所有者のみです。
 admin.configuration.remove,組織を削除
 admin.configuration.removeConfirm,ドメイン {domain} を削除しますか?その組織検出は直ちに停止します。
+admin.configuration.verificationHeader,DNS 検証
 admin.configuration.removeTitle,ドメインの削除
 admin.configuration.signInDescription,組織のログインとセキュリティポリシーのフォーム。
 admin.configuration.signInTitle,サインインとセキュリティ
@@ -529,6 +534,7 @@ admin.machine.assuranceRequired,マシンユーザーとその資格情報を管
 admin.machine.assuranceRequiredTitle,より強力なサインインが必要です
 admin.machine.created,作成日時
 admin.machine.credentials.apiKeyCreated,API キーが発行されました。
+admin.machine.credentials.count,認証情報 {count} 件
 admin.machine.credentials.description,マシンユーザーがアクセストークンを取得するために提示する資格情報です。保存されるのはメタデータのみで、値が保存されることはありません。
 admin.machine.credentials.empty,このマシンユーザーにはまだ資格情報がありません。
 admin.machine.credentials.expires,有効期限
@@ -977,6 +983,7 @@ admin.projects.lifecycle.removeConfirm,このプロジェクトを削除しま�
 admin.projects.lifecycle.removeConfirmAccept,プロジェクトを除去
 admin.projects.lifecycle.removeConfirmTitle,このプロジェクトを除去
 admin.projects.list.applications,アプリケーション
+admin.projects.list.count,プロジェクト {count} 件
 admin.projects.list.create,プロジェクトを作成
 admin.projects.list.description,プロジェクトは、組織のアプリケーション、ロール、付与をまとめます。
 admin.projects.list.empty,このレルムにはまだプロジェクトがありません。
@@ -1063,6 +1070,7 @@ admin.realmAdministrators.tableAdded,追加日
 admin.realmAdministrators.tableAddedBy,追加者
 admin.realmAdministrators.tableUser,管理者
 admin.realmAdministrators.title,レルム管理者
+admin.roles.column.description,説明
 admin.roles.delete,削除
 admin.roles.description,ロールには2種類あります:組織ロールはこの管理画面でできることを制御し、プロジェクトロールはアプリケーションがトークンで受け取るものです。
 admin.roles.dialog.displayName,表示名
@@ -1163,6 +1171,7 @@ admin.userProfile.membershipEmpty,このユーザーはいかなる組織のメ�
 admin.userProfile.membershipOrganization,組織
 admin.userProfile.membershipRoles,ロール
 admin.userProfile.membershipsTitle,組織メンバーシップ
+admin.userProfile.methodDetails,詳細
 admin.userProfile.missingId,アドレスからこのユーザーを特定できませんでした。
 admin.userProfile.never,なし
 admin.userProfile.notMember,このユーザーはアクティブな組織のメンバーではありません。
@@ -1686,6 +1695,7 @@ demo.nav.account,アカウント
 demo.nav.admin,管理
 demo.nav.compact,コンパクト
 demo.nav.emails,メール
+demo.nav.fixtureBadge,フィクスチャーデモ · 実際の呼び出しなし
 demo.nav.hub,ホーム
 demo.nav.label,デモ
 demo.nav.login,ログイン
@@ -2155,3 +2165,16 @@ admin.whatsapp.windowLabel,最近のアクティビティの期間
 demo.admin.scenario.whatsapp_usage.description,送信者ごとのクォータとリクエスト数と最近の送信を確認します。
 demo.admin.scenario.whatsapp_usage.title,WhatsAppの使用状況
 shell.nav.whatsapp,WhatsApp
+shell.nav.apps,アプリ
+shell.nav.collapseSidebar,サイドバーを折りたたむ
+shell.nav.expandSidebar,サイドバーを展開
+shell.nav.openNavigation,ナビゲーションを開く
+shell.nav.skipToContent,コンテンツへスキップ
+shell.nav.userMenu,ユーザーメニュー
+ui.authenticated.demo.confirmTitle,確認ダイアログ
+ui.authenticated.demo.confirmDescription,破壊的な操作は、保留とエラーの状態を持つ共通の確認を開きます。最初の試行は失敗し、2回目は成功します。
+ui.authenticated.demo.confirmPrompt,このレコードを削除しますか？
+ui.authenticated.demo.confirmBody,この操作は元に戻せません。
+ui.authenticated.demo.confirmAction,削除
+ui.authenticated.demo.confirmFailed,削除に失敗しました。もう一度お試しください。
+admin.oidc.clients.deactivateConfirm,このOIDCクライアントを無効にしますか？再度有効にするまで、それを使用するアプリケーションはサインインできなくなります。

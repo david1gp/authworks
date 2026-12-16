@@ -1,3 +1,4 @@
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { machineAdminCredentialFormStateCreate } from "./machineAdminCredentialFormStateCreate.js"
 import { machineAdminEditFormStateCreate } from "./machineAdminEditFormStateCreate.js"
 import type { MachineAdminPageState } from "./machineAdminPageStateCreate.js"
@@ -25,6 +26,8 @@ export function machineAdminDetailViewStateCreate(options: {
     page: options.page,
   })
 
+  const deactivateOpen = createSignalObject(false)
+
   const editForm = machineAdminEditFormStateCreate({
     machineUserId,
     onSaved: () => options.editOpenSet(false),
@@ -33,6 +36,12 @@ export function machineAdminDetailViewStateCreate(options: {
 
   return {
     credentialForm,
+    deactivateConfirm: async (id: string) => {
+      deactivateOpen.set(false)
+      await options.page.machineUserLifecycleSet(id, "inactive")
+    },
+    deactivateOpen: deactivateOpen.get,
+    deactivateOpenSet: (open: boolean) => deactivateOpen.set(open),
     editForm,
     editOpen: options.editOpen,
     editOpenSet: options.editOpenSet,

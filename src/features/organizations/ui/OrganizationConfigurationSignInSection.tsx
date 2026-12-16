@@ -1,7 +1,6 @@
 import { mdiCancel } from "@adaptive-ds/mdi/mdiCancel.js"
 import { mdiContentSave } from "@adaptive-ds/mdi/mdiContentSave.js"
 import { For, Show } from "solid-js"
-import { Label } from "#ui/input/label/Label.jsx"
 import { Icon } from "#ui/static/icon/Icon.jsx"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
@@ -12,6 +11,7 @@ import type { MessageKey } from "../../../ui/i18n/model/messageKeySchema.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { OrganizationLoginPolicy } from "../public/organizationLoginPolicySchema.js"
 import { OrganizationAdminNotice } from "./OrganizationAdminNotice.js"
+import { OrganizationConfigurationField } from "./OrganizationConfigurationField.js"
 import { OrganizationAdminSecurityPolicyView } from "./OrganizationAdminSecurityPolicyView.js"
 import { OrganizationAdminState } from "./OrganizationAdminState.js"
 import type { organizationAdminPageStateCreate } from "./organizationAdminPageStateCreate.js"
@@ -57,13 +57,15 @@ const policyMfaLifetimeFields = [
   { key: "multiFactorCheckLifetimeSeconds", labelKey: "admin.organizations.policy.multiFactorLifetime" },
 ] as const satisfies readonly { key: PolicyMfaLifetimeKey; labelKey: MessageKey }[]
 
-/** Sign-in section: login policy toggles per card plus the MFA and assurance card. */
+/** Sign-in section: login policy as a compact toggle grid with lifetimes, plus the MFA and assurance panel. */
 export function OrganizationConfigurationSignInSection(props: {
   readonly canEdit: boolean
   readonly page: ConfigurationPage
   readonly screen: ConfigurationScreen
 }) {
   const policy = () => props.screen.policyDraft()
+  const optionClass =
+    "grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 rounded px-2 py-1.5 text-sm font-medium hover:bg-hover"
   return (
     <OrganizationAdminState
       emptyDetail={messageTranslate("admin.organizations.configuration.signInDescription")}
@@ -76,26 +78,24 @@ export function OrganizationConfigurationSignInSection(props: {
       <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
         <AuthenticatedSection
           description={messageTranslate("admin.configuration.loginDescription")}
+          padded
           title={messageTranslate("admin.configuration.loginTitle")}
         >
           <form
-            class="grid gap-3 px-4 py-3 [&_label]:text-sm"
+            class="grid gap-4"
             onSubmit={(event) => {
               event.preventDefault()
               if (!props.canEdit) return
               void props.screen.policySubmit(event)
             }}
           >
-            <div class="grid items-start gap-2 sm:flex sm:flex-wrap">
+            <div class="-mx-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-x-3 gap-y-0.5">
               <For each={policyFields}>
                 {(field) => (
-                  <label
-                    class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1.5 rounded-control border border-line-subtle px-3 py-1.5 text-sm font-medium"
-                    for={`configuration-policy-${field.key}`}
-                  >
+                  <label class={optionClass} for={`configuration-policy-${field.key}`}>
                     <input
                       checked={policy()[field.key] ?? false}
-                      class={`${authenticatedControlClasses.checkbox} mt-0.5`}
+                      class={authenticatedControlClasses.checkbox}
                       disabled={!props.canEdit}
                       id={`configuration-policy-${field.key}`}
                       onChange={() => props.screen.policyToggle(field.key)}
@@ -108,42 +108,39 @@ export function OrganizationConfigurationSignInSection(props: {
                         (props.page.overrides()[field.key] === undefined || props.page.overrides()[field.key] === null)
                       }
                     >
-                      <span class="col-start-2">
-                        <AuthenticatedStatus
-                          label={messageTranslate("admin.organizations.policy.inherited")}
-                          tone="neutral"
-                        />
-                      </span>
+                      <AuthenticatedStatus
+                        label={messageTranslate("admin.organizations.policy.inherited")}
+                        tone="neutral"
+                      />
                     </Show>
                   </label>
                 )}
               </For>
             </div>
-            <div class="grid min-w-0 gap-1.5">
-              <Label class="text-sm font-medium" for="configuration-policy-session-lifetime">
-                {messageTranslate("admin.organizations.policy.sessionLifetime")}
-              </Label>
-              <AuthenticatedInput
-                disabled={!props.canEdit}
-                id="configuration-policy-session-lifetime"
-                inputmode="numeric"
-                max={31536000}
-                min={1}
-                onInput={(event) => props.screen.policySessionLifetimeSet(event.currentTarget.value)}
-                type="number"
-                value={policy().sessionLifetimeSeconds ?? ""}
-              />
-              <p class="text-xs text-muted-foreground">
-                {messageTranslate("admin.organizations.policy.sessionLifetimeHint")}
-              </p>
-            </div>
-            <div class="grid gap-3 sm:grid-cols-3">
+
+            <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] gap-x-3 gap-y-3 border-t border-line-subtle pt-3">
+              <OrganizationConfigurationField
+                for="configuration-policy-session-lifetime"
+                hint={messageTranslate("admin.organizations.policy.sessionLifetimeHint")}
+                label={messageTranslate("admin.organizations.policy.sessionLifetime")}
+              >
+                <AuthenticatedInput
+                  disabled={!props.canEdit}
+                  id="configuration-policy-session-lifetime"
+                  inputmode="numeric"
+                  max={31536000}
+                  min={1}
+                  onInput={(event) => props.screen.policySessionLifetimeSet(event.currentTarget.value)}
+                  type="number"
+                  value={policy().sessionLifetimeSeconds ?? ""}
+                />
+              </OrganizationConfigurationField>
               <For each={policyMfaLifetimeFields}>
                 {(field) => (
-                  <div class="grid min-w-0 content-start gap-1.5">
-                    <Label class="text-sm font-medium" for={`configuration-policy-${field.key}`}>
-                      {messageTranslate(field.labelKey)}
-                    </Label>
+                  <OrganizationConfigurationField
+                    for={`configuration-policy-${field.key}`}
+                    label={messageTranslate(field.labelKey)}
+                  >
                     <AuthenticatedInput
                       disabled={!props.canEdit}
                       id={`configuration-policy-${field.key}`}
@@ -154,24 +151,27 @@ export function OrganizationConfigurationSignInSection(props: {
                       type="number"
                       value={policy()[field.key] ?? ""}
                     />
-                  </div>
+                  </OrganizationConfigurationField>
                 )}
               </For>
+              <p class="m-0 text-xs text-muted-foreground [grid-column:1/-1]">
+                {messageTranslate("admin.organizations.policy.lifetimeUnsetHint")}
+              </p>
             </div>
-            <p class="text-xs text-muted-foreground">
-              {messageTranslate("admin.organizations.policy.lifetimeUnsetHint")}
-            </p>
+
             <Show when={props.page.providers().length > 0 || props.screen.policyDraft().providerIds != null}>
-              <div class="grid min-w-0 gap-2">
-                <p class="text-sm font-medium">{messageTranslate("admin.organizations.policy.providerAllowlist")}</p>
-                <p class="text-xs text-muted-foreground">
+              <div class="grid min-w-0 gap-1 border-t border-line-subtle pt-3">
+                <p class="m-0 text-sm font-medium">
+                  {messageTranslate("admin.organizations.policy.providerAllowlist")}
+                </p>
+                <p class="m-0 text-xs text-muted-foreground">
                   {messageTranslate("admin.organizations.policy.providerAllowlistDescription")}
                 </p>
-                <div class="grid items-start gap-2 sm:flex sm:flex-wrap">
+                <div class="-mx-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-x-3 gap-y-0.5">
                   <For each={props.page.providers()}>
                     {(provider) => (
                       <label
-                        class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1.5 rounded-control border border-line-subtle px-3 py-1.5 text-sm font-medium"
+                        class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5 rounded px-2 py-1.5 text-sm font-medium hover:bg-hover"
                         for={`configuration-policy-provider-${provider.id}`}
                       >
                         <input
@@ -179,7 +179,7 @@ export function OrganizationConfigurationSignInSection(props: {
                             const allowlisted = policy().providerIds
                             return allowlisted == null ? true : allowlisted.includes(provider.id)
                           })()}
-                          class={`${authenticatedControlClasses.checkbox} mt-0.5`}
+                          class={authenticatedControlClasses.checkbox}
                           disabled={!props.canEdit}
                           id={`configuration-policy-provider-${provider.id}`}
                           onChange={() => props.screen.policyProviderAllowlistToggle(provider.id)}
@@ -236,7 +236,7 @@ export function OrganizationConfigurationSignInSection(props: {
               </div>
             </Show>
             <Show when={props.canEdit}>
-              <div class="sticky bottom-0 z-10 flex justify-end border-t border-line-subtle bg-surface px-4 py-2">
+              <div class="flex justify-end border-t border-line-subtle pt-3">
                 <AuthenticatedButton
                   disabled={props.page.pendingId() === "policy"}
                   icon={mdiContentSave}

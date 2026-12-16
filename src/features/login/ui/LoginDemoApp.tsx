@@ -1,5 +1,7 @@
 import { Show } from "solid-js"
+import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { DemoLoginDirectory } from "../../demo/ui/DemoLoginDirectory.js"
+import { DemoPageFrame } from "../../demo/ui/DemoPageFrame.js"
 import { LoginDemoAdapter } from "./LoginDemoAdapter.js"
 import { loginDemoAppStateCreate } from "./loginDemoAppStateCreate.js"
 
@@ -9,9 +11,9 @@ export function LoginDemoApp() {
     <Show
       when={!state.isDirectory()}
       fallback={
-        <main>
+        <DemoPageFrame title={messageTranslate("demo.nav.login")}>
           <DemoLoginDirectory />
-        </main>
+        </DemoPageFrame>
       }
     >
       <LoginDemoAdapter state={state.demo} />

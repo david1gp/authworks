@@ -28,119 +28,116 @@ export function AccountProfileIdentityStrip(props: {
   const phoneTitle = () => messageTranslate("account.profile.verificationPending")
 
   return (
-    <div class="rounded-panel border border-line bg-surface p-4 sm:p-5">
-      <div class="grid min-w-0 gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-x-6">
-        <div class="grid min-w-0 gap-1 sm:col-start-1 sm:row-start-1">
-          <div class="flex min-w-0 items-center gap-1.5 text-lg font-semibold">
+    <div
+      class="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-3 rounded-panel border border-border-subtle bg-background p-3"
+      data-account-identity
+    >
+      <AccountProfilePictureField
+        errorMessage={props.pictureErrorMessage}
+        onRemove={props.onPictureRemove}
+        onUpload={props.onPictureUpload}
+        status={props.pictureStatus}
+        url={props.pictureUrl}
+      />
+      <div class="grid min-w-0 flex-1 gap-1 sm:basis-80">
+        <div class="group/identity flex min-w-0 items-center gap-1.5 text-base font-semibold">
+          <span
+            class={[
+              "min-w-0 break-words",
+              {
+                "font-normal text-muted-foreground": !props.displayName,
+              },
+            ]}
+            title={messageTranslate("account.profile.displayName")}
+          >
+            {props.displayName || messageTranslate("account.profile.notSet")}
+          </span>
+          {props.displayName ? (
+            <AccountIdentityCopyButton
+              label={messageTranslate("account.profile.displayName")}
+              value={props.displayName}
+            />
+          ) : null}
+        </div>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-sm">
+          <div
+            class="group/identity flex min-w-0 items-center gap-1 font-mono text-muted-foreground"
+            title={messageTranslate("account.profile.userName")}
+          >
             <Icon
-              aria-label={messageTranslate("account.profile.displayName")}
-              class="size-5 shrink-0 text-accent"
+              aria-label={messageTranslate("account.profile.userName")}
+              class="size-4 shrink-0"
               path={mdiAccountOutline}
-              title={messageTranslate("account.profile.displayName")}
+              title={messageTranslate("account.profile.userName")}
+            />
+            <span class="min-w-0 break-all">
+              {props.userName ? `@${props.userName}` : messageTranslate("account.profile.notSet")}
+            </span>
+            {props.userName ? (
+              <AccountIdentityCopyButton label={messageTranslate("account.profile.userName")} value={props.userName} />
+            ) : null}
+          </div>
+          <div class="group/identity flex min-w-0 items-center gap-1">
+            <Icon
+              aria-label={messageTranslate("account.profile.email")}
+              class="size-4 shrink-0 text-muted-foreground"
+              path={mdiEmailOutline}
+              title={messageTranslate("account.profile.email")}
             />
             <span
               class={[
-                "min-w-0 break-words",
+                "min-w-0 break-all",
                 {
-                  "font-normal text-muted-foreground": !props.displayName,
+                  "text-muted-foreground": !props.email,
                 },
               ]}
             >
-              {props.displayName || messageTranslate("account.profile.notSet")}
+              {props.email || messageTranslate("account.profile.emailMissing")}
             </span>
-            {props.displayName ? (
-              <AccountIdentityCopyButton
-                label={messageTranslate("account.profile.displayName")}
-                value={props.displayName}
-              />
-            ) : null}
-          </div>
-          <div class="flex flex-wrap items-center gap-x-5 gap-y-1 pt-1 text-sm">
-            <div
-              class="flex min-w-0 items-center gap-1.5 font-mono text-muted-foreground"
-              title={messageTranslate("account.profile.userName")}
-            >
-              <span class="min-w-0 break-all">
-                {props.userName ? `@${props.userName}` : messageTranslate("account.profile.notSet")}
-              </span>
-              {props.userName ? (
-                <AccountIdentityCopyButton
-                  label={messageTranslate("account.profile.userName")}
-                  value={props.userName}
-                />
-              ) : null}
-            </div>
-            <div class="flex min-w-0 items-center gap-1.5">
-              <Icon
-                aria-label={messageTranslate("account.profile.email")}
-                class="size-4 shrink-0 text-accent"
-                path={mdiEmailOutline}
-                title={messageTranslate("account.profile.email")}
-              />
-              <span
-                class={[
-                  "min-w-0 break-all",
-                  {
-                    "text-muted-foreground": !props.email,
-                  },
-                ]}
-              >
-                {props.email || messageTranslate("account.profile.emailMissing")}
-              </span>
-              {props.email ? (
-                <>
-                  <AccountIdentityCopyButton label={messageTranslate("account.profile.email")} value={props.email} />
-                  {props.emailVerified ? null : (
-                    <Icon
-                      aria-label={emailTitle()}
-                      class="size-4 shrink-0 text-warning"
-                      path={mdiClockOutline}
-                      title={emailTitle()}
-                    />
-                  )}
-                </>
-              ) : null}
-            </div>
-            {props.phoneNumber ? (
-              <div class="flex min-w-0 items-center gap-1.5">
-                <Icon
-                  aria-label={messageTranslate("account.profile.phoneNumber")}
-                  class="size-4 shrink-0 text-accent"
-                  path={mdiPhoneOutline}
-                  title={messageTranslate("account.profile.phoneNumber")}
-                />
-                <span class="min-w-0 break-all">{props.phoneNumber}</span>
-                <AccountIdentityCopyButton
-                  label={messageTranslate("account.profile.phoneNumber")}
-                  value={props.phoneNumber}
-                />
-                {props.phoneVerified ? null : (
+            {props.email ? (
+              <>
+                <AccountIdentityCopyButton label={messageTranslate("account.profile.email")} value={props.email} />
+                {props.emailVerified ? null : (
                   <Icon
-                    aria-label={phoneTitle()}
+                    aria-label={emailTitle()}
                     class="size-4 shrink-0 text-warning"
                     path={mdiClockOutline}
-                    title={phoneTitle()}
+                    title={emailTitle()}
                   />
                 )}
-              </div>
+              </>
             ) : null}
           </div>
-          {props.securityProgress ? (
-            <div class="min-w-0 pt-1">
-              <AccountSecurityProgress state={props.securityProgress} />
+          {props.phoneNumber ? (
+            <div class="group/identity flex min-w-0 items-center gap-1">
+              <Icon
+                aria-label={messageTranslate("account.profile.phoneNumber")}
+                class="size-4 shrink-0 text-muted-foreground"
+                path={mdiPhoneOutline}
+                title={messageTranslate("account.profile.phoneNumber")}
+              />
+              <span class="min-w-0 break-all">{props.phoneNumber}</span>
+              <AccountIdentityCopyButton
+                label={messageTranslate("account.profile.phoneNumber")}
+                value={props.phoneNumber}
+              />
+              {props.phoneVerified ? null : (
+                <Icon
+                  aria-label={phoneTitle()}
+                  class="size-4 shrink-0 text-warning"
+                  path={mdiClockOutline}
+                  title={phoneTitle()}
+                />
+              )}
             </div>
           ) : null}
         </div>
-        <div class="order-first min-w-0 sm:order-none sm:col-start-2 sm:row-start-1 sm:shrink-0 sm:self-center">
-          <AccountProfilePictureField
-            errorMessage={props.pictureErrorMessage}
-            onRemove={props.onPictureRemove}
-            onUpload={props.onPictureUpload}
-            status={props.pictureStatus}
-            url={props.pictureUrl}
-          />
-        </div>
       </div>
+      {props.securityProgress ? (
+        <div class="min-w-0 basis-full self-start lg:basis-[32rem]">
+          <AccountSecurityProgress state={props.securityProgress} />
+        </div>
+      ) : null}
     </div>
   )
 }

@@ -1,12 +1,12 @@
 import { mdiKeyRemove } from "@adaptive-ds/mdi/mdiKeyRemove.js"
-import { For, Show } from "solid-js"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "#ui/table/Table.jsx"
-import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
+import { Show } from "solid-js"
+import { AuthenticatedDataTable } from "../../../ui/authenticated/AuthenticatedDataTable.js"
+import { AuthenticatedEmptyState } from "../../../ui/authenticated/AuthenticatedEmptyState.js"
+import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
 import { AuthenticatedPagination } from "../../../ui/authenticated/AuthenticatedPagination.js"
-import { AuthenticatedRecordItem } from "../../../ui/authenticated/AuthenticatedRecordItem.js"
-import { AuthenticatedRecordList } from "../../../ui/authenticated/AuthenticatedRecordList.js"
 import { AuthenticatedRelativeTime } from "../../../ui/authenticated/AuthenticatedRelativeTime.js"
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
+import type { AuthenticatedDataTableColumn } from "../../../ui/authenticated/authenticatedDataTableColumn.js"
 import { authenticatedTableClasses } from "../../../ui/authenticated/authenticatedTableClasses.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { MachineCredential } from "../public/machineCredentialSchema.js"
@@ -27,118 +27,108 @@ const stateKeys = {
   revoked: "admin.machine.credentials.stateRevoked",
 } as const
 
-/** Lists credential metadata only. A stored secret value is never rendered here. */
+/**
+ * Dense credential table (metadata only; a stored secret value is never rendered here). The revoke action is an
+ * icon button at the row end that opens the shared confirmation.
+ */
 export function MachineAdminCredentialTable(props: { readonly state: MachineAdminPageState }) {
   const state = props.state
-  const label = messageTranslate("admin.machine.credentials.title")
   const credentialName = (credential: MachineCredential) =>
     credential.name ?? messageTranslate("admin.machine.credentials.unnamed")
-  const expiry = (credential: MachineCredential) =>
-    credential.expiresAt === undefined ? (
-      messageTranslate("admin.machine.credentials.neverExpires")
-    ) : (
-      <AuthenticatedRelativeTime value={credential.expiresAt} />
-    )
-  const credentialStatus = (credential: MachineCredential) => (
-    <AuthenticatedStatus
-      label={messageTranslate(stateKeys[state.credentialState(credential)])}
-      tone={machineCredentialStateTone(state.credentialState(credential))}
-    />
-  )
-  // A revoked credential offers no further action; revocation is final.
-  const revokeButton = (credential: MachineCredential) => (
-    <Show when={state.credentialState(credential) !== "revoked"}>
-      <AuthenticatedButton
-        aria-label={messageTranslate("admin.machine.credentials.revoke")}
-        title={`${messageTranslate("admin.machine.credentials.revoke")} ${credentialName(credential)}`}
-        disabled={state.pendingId() !== undefined}
-        icon={mdiKeyRemove}
-        onClick={() => void state.credentialRevoke(credential.id)}
-        variant="outlineRed"
-      />
-    </Show>
-  )
+  const columns: AuthenticatedDataTableColumn<MachineCredential>[] = [
+    {
+      cell: (credential) => <span class="font-medium">{credentialName(credential)}</span>,
+      get header() {
+        return messageTranslate("admin.machine.credentials.name")
+      },
+      key: "name",
+    },
+    {
+      cell: (credential) => <span class="whitespace-nowrap">{messageTranslate(kindKeys[credential.kind])}</span>,
+      get header() {
+        return messageTranslate("admin.machine.credentials.kind")
+      },
+      key: "kind",
+    },
+    {
+      // Scopes are matched exactly, so they wrap in full rather than truncating.
+      cell: (credential) => <MachineAdminScopeList scopes={credential.scopes} />,
+      class: "max-w-[20rem]",
+      get header() {
+        return messageTranslate("admin.machine.credentials.scopes")
+      },
+      key: "scopes",
+    },
+    {
+      cell: (credential) => <AuthenticatedRelativeTime value={credential.createdAt} />,
+      class: "whitespace-nowrap tabular-nums",
+      get header() {
+        return messageTranslate("admin.machine.created")
+      },
+      key: "created",
+    },
+    {
+      cell: (credential) =>
+        credential.expiresAt === undefined ? (
+          messageTranslate("admin.machine.credentials.neverExpires")
+        ) : (
+          <AuthenticatedRelativeTime value={credential.expiresAt} />
+        ),
+      class: "whitespace-nowrap tabular-nums",
+      get header() {
+        return messageTranslate("admin.machine.credentials.expires")
+      },
+      key: "expires",
+    },
+    {
+      cell: (credential) => (
+        <AuthenticatedStatus
+          label={messageTranslate(stateKeys[state.credentialState(credential)])}
+          tone={machineCredentialStateTone(state.credentialState(credential))}
+        />
+      ),
+      get header() {
+        return messageTranslate("admin.machine.status")
+      },
+      key: "status",
+    },
+    {
+      align: "end",
+      // A revoked credential offers no further action; revocation is final.
+      cell: (credential) => (
+        <Show when={state.credentialState(credential) !== "revoked"}>
+          <AuthenticatedIconButton
+            disabled={state.pendingId() !== undefined}
+            icon={mdiKeyRemove}
+            label={messageTranslate("admin.machine.credentials.revoke")}
+            onClick={() => void state.credentialRevoke(credential.id)}
+            tone="danger"
+          />
+        </Show>
+      ),
+      class: authenticatedTableClasses.action,
+      get header() {
+        return messageTranslate("admin.redesign.actions")
+      },
+      key: "actions",
+    },
+  ]
 
   return (
     <>
-      <AuthenticatedRecordList label={label}>
-        <For each={state.credentials()}>
-          {(credential) => (
-            <AuthenticatedRecordItem
-              actions={revokeButton(credential)}
-              fields={[
-                {
-                  label: messageTranslate("admin.machine.credentials.kind"),
-                  value: messageTranslate(kindKeys[credential.kind]),
-                },
-                { label: messageTranslate("admin.machine.credentials.expires"), value: expiry(credential) },
-                {
-                  label: messageTranslate("admin.machine.created"),
-                  value: <AuthenticatedRelativeTime value={credential.createdAt} />,
-                },
-                {
-                  label: messageTranslate("admin.machine.credentials.scopes"),
-                  value: <MachineAdminScopeList scopes={credential.scopes} />,
-                  wide: true,
-                },
-              ]}
-              status={credentialStatus(credential)}
-              title={credentialName(credential)}
-            />
-          )}
-        </For>
-      </AuthenticatedRecordList>
-
-      <Table aria-label={label} class={authenticatedTableClasses.tableWide} tabindex={0}>
-        <TableHeader class={authenticatedTableClasses.header}>
-          <TableRow>
-            <TableHead class={authenticatedTableClasses.head}>
-              {messageTranslate("admin.machine.credentials.name")}
-            </TableHead>
-            <TableHead class={authenticatedTableClasses.head}>
-              {messageTranslate("admin.machine.credentials.kind")}
-            </TableHead>
-            <TableHead class={authenticatedTableClasses.head}>
-              {messageTranslate("admin.machine.credentials.scopes")}
-            </TableHead>
-            <TableHead class={authenticatedTableClasses.head}>{messageTranslate("admin.machine.created")}</TableHead>
-            <TableHead class={authenticatedTableClasses.head}>
-              {messageTranslate("admin.machine.credentials.expires")}
-            </TableHead>
-            <TableHead class={authenticatedTableClasses.head}>{messageTranslate("admin.machine.status")}</TableHead>
-            <TableHead class={authenticatedTableClasses.head}>
-              <span class="sr-only">{messageTranslate("admin.machine.credentials.revoke")}</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          <For each={state.credentials()}>
-            {(credential) => (
-              <TableRow class={authenticatedTableClasses.row} data-credential-id={credential.id}>
-                <TableCell class={`${authenticatedTableClasses.cell} font-medium`}>
-                  {credentialName(credential)}
-                </TableCell>
-                <TableCell class={`${authenticatedTableClasses.cell} whitespace-nowrap`}>
-                  {messageTranslate(kindKeys[credential.kind])}
-                </TableCell>
-                {/* Scopes are matched exactly, so they wrap in full rather than truncating. */}
-                <TableCell class={`${authenticatedTableClasses.cell} max-w-[20rem]`}>
-                  <MachineAdminScopeList scopes={credential.scopes} />
-                </TableCell>
-                <TableCell class={`${authenticatedTableClasses.cell} whitespace-nowrap tabular-nums`}>
-                  {<AuthenticatedRelativeTime value={credential.createdAt} />}
-                </TableCell>
-                <TableCell class={`${authenticatedTableClasses.cell} whitespace-nowrap tabular-nums`}>
-                  {expiry(credential)}
-                </TableCell>
-                <TableCell class={authenticatedTableClasses.cell}>{credentialStatus(credential)}</TableCell>
-                <TableCell class={authenticatedTableClasses.action}>{revokeButton(credential)}</TableCell>
-              </TableRow>
-            )}
-          </For>
-        </TableBody>
-      </Table>
-
+      <AuthenticatedDataTable
+        bare
+        caption={messageTranslate("admin.machine.credentials.title")}
+        columns={columns}
+        empty={() => (
+          <AuthenticatedEmptyState
+            description={messageTranslate("admin.machine.credentials.empty")}
+            title={messageTranslate("admin.machine.credentials.title")}
+          />
+        )}
+        rowKey={(credential) => credential.id}
+        rows={state.credentials()}
+      />
       <AuthenticatedPagination
         nextAvailable={state.hasNextPage()}
         onNext={state.pageNext}

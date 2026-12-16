@@ -3,44 +3,39 @@ import { classMerge } from "#ui/utils/classMerge.js"
 import type { AuthenticatedField } from "./authenticatedField.js"
 
 /**
- * Dense definition list for record detail. Labels are small caps above their value so many facts fit
- * a viewport, and identifiers stay single-line monospace with truncation.
+ * Definition-list facts grid for record detail: `auto-fill` columns of at least 12rem with a small label above
+ * each value. `wide` fields span the whole row and wrap; identifiers stay single-line monospace with
+ * truncation, so a long value never overflows its cell.
  */
 export function AuthenticatedFieldList(props: {
   readonly class?: string
+  /** Kept for existing callers; the grid now derives its column count from the available width. */
   readonly columns?: 2 | 3
   readonly fields: readonly AuthenticatedField[]
 }) {
   return (
-    <div
+    <dl
       class={classMerge(
-        "grid gap-x-6 gap-y-4 compact:gap-y-2 sm:grid-cols-2",
-        props.columns === 3 && "lg:grid-cols-3",
+        "m-0 grid grid-cols-[repeat(auto-fill,minmax(min(100%,12rem),1fr))] gap-x-6 gap-y-3 compact:gap-y-2",
         props.class,
       )}
     >
       <For each={props.fields}>
         {(field) => (
-          <dl
-            class={classMerge(
-              "min-w-0",
-              field.wide && "sm:col-span-2",
-              field.wide && props.columns === 3 && "lg:col-span-3",
-            )}
-          >
+          <div class={classMerge("min-w-0", field.wide && "col-span-full")}>
             <dt class="text-xs font-medium text-muted-foreground">{field.label}</dt>
             <dd
               class={classMerge(
-                "mt-1 compact:mt-0 min-w-0 text-sm",
-                field.identifier ? "truncate font-mono text-sm text-foreground/75" : "font-medium",
+                "m-0 mt-0.5 min-w-0 text-sm",
+                field.identifier ? "truncate font-mono text-sm text-foreground/75" : "font-medium break-words",
               )}
               title={field.identifier && typeof field.value === "string" ? field.value : undefined}
             >
               {field.value}
             </dd>
-          </dl>
+          </div>
         )}
       </For>
-    </div>
+    </dl>
   )
 }

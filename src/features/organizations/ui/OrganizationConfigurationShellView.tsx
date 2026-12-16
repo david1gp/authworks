@@ -2,15 +2,19 @@ import { mdiDomain } from "@adaptive-ds/mdi/mdiDomain.js"
 import { mdiPaletteOutline } from "@adaptive-ds/mdi/mdiPaletteOutline.js"
 import { mdiShieldLockOutline } from "@adaptive-ds/mdi/mdiShieldLockOutline.js"
 import { mdiTuneVariant } from "@adaptive-ds/mdi/mdiTuneVariant.js"
-import { Match, Switch } from "solid-js"
+import { Match, Show, Switch } from "solid-js"
+import { AuthenticatedCopyableId } from "../../../ui/authenticated/AuthenticatedCopyableId.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { AuthenticatedPageHeader } from "../../../ui/authenticated/AuthenticatedPageHeader.js"
+import { AuthenticatedRelativeTime } from "../../../ui/authenticated/AuthenticatedRelativeTime.js"
+import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
 import { AuthenticatedTabs } from "../../../ui/authenticated/AuthenticatedTabs.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { OrganizationConfigurationBrandingSection } from "./OrganizationConfigurationBrandingSection.js"
 import { OrganizationConfigurationDomainsSection } from "./OrganizationConfigurationDomainsSection.js"
 import { OrganizationConfigurationGeneralSection } from "./OrganizationConfigurationGeneralSection.js"
 import { OrganizationConfigurationSignInSection } from "./OrganizationConfigurationSignInSection.js"
+import { organizationAdminStatusTone } from "./organizationAdminStatusTone.js"
 import type { organizationAdminPageStateCreate } from "./organizationAdminPageStateCreate.js"
 import type { organizationAdminScreenStateCreate } from "./organizationAdminScreenStateCreate.js"
 import type { organizationConfigurationBrandingStateCreate } from "./organizationConfigurationBrandingStateCreate.js"
@@ -21,7 +25,7 @@ type ConfigurationPage = ReturnType<typeof organizationAdminPageStateCreate>
 type ConfigurationScreen = ReturnType<typeof organizationAdminScreenStateCreate>
 type ConfigurationBranding = ReturnType<typeof organizationConfigurationBrandingStateCreate>
 
-/** Configuration shell: single header, top tabs, read-only notice, and the active section. */
+/** Configuration shell: single header with organization facts, top tabs, read-only notice, and the active section. */
 export function OrganizationConfigurationShellView(props: {
   readonly branding: ConfigurationBranding
   readonly canEdit: boolean
@@ -42,7 +46,29 @@ export function OrganizationConfigurationShellView(props: {
 
   return (
     <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
-      <AuthenticatedPageHeader title={messageTranslate("admin.configuration.title")} />
+      <AuthenticatedPageHeader
+        meta={
+          <Show when={props.page.organization()}>
+            {(organization) => (
+              <>
+                <AuthenticatedStatus
+                  label={messageTranslate(`admin.organizations.statusValue.${organization().status}`)}
+                  tone={organizationAdminStatusTone(organization().status)}
+                />
+                <AuthenticatedCopyableId
+                  label={messageTranslate("admin.configuration.identifier")}
+                  value={organization().id}
+                />
+                <span>
+                  {messageTranslate("admin.configuration.created")}:{" "}
+                  <AuthenticatedRelativeTime value={organization().createdAt} />
+                </span>
+              </>
+            )}
+          </Show>
+        }
+        title={messageTranslate("admin.configuration.title")}
+      />
       <AuthenticatedTabs
         active={props.section}
         items={[

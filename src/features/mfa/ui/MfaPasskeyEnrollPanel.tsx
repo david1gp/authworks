@@ -12,16 +12,16 @@ export function MfaPasskeyEnrollPanel(props: {
 }) {
   return (
     <section>
-      <span class="mb-5 grid size-12 place-items-center rounded-xl bg-accent/10 text-accent">
+      <span class="mb-3 grid size-10 place-items-center rounded-control bg-accent/10 text-accent">
         <Icon path={mdiFingerprint} />
       </span>
       <LoginPanelHeader
         description={messageTranslate("login.mfa.passkeyEnrollmentUnavailableDescription")}
         title={messageTranslate("login.mfa.passkeyEnrollmentUnavailableTitle")}
       />
-      <div class="mt-6 grid gap-4">
+      <div class="mt-4 grid gap-3">
         <LoginMessages errorMessage={props.errorMessage} />
-        <p class="rounded-lg border border-line bg-surface-muted px-3 py-2 text-sm text-muted-foreground" role="status">
+        <p class="rounded-control border border-line bg-surface px-3 py-2 text-sm text-muted-foreground" role="status">
           {messageTranslate("login.mfa.passkeyEnrollmentUnavailableNotice")}
         </p>
       </div>

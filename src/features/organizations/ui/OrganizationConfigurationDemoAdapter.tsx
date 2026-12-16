@@ -19,7 +19,7 @@ export function OrganizationConfigurationDemoAdapter() {
   })
 
   return (
-    <div class="grid min-w-0 gap-4 [&>*]:min-w-0">
+    <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
       <OrganizationConfigurationShellView
         branding={configuration.branding}
         canEdit={configuration.canEdit()}

@@ -1,27 +1,31 @@
 import { mdiCancel } from "@adaptive-ds/mdi/mdiCancel.js"
 import { mdiCheckCircle } from "@adaptive-ds/mdi/mdiCheckCircle.js"
 import { mdiContentSave } from "@adaptive-ds/mdi/mdiContentSave.js"
-import { mdiDelete } from "@adaptive-ds/mdi/mdiDelete.js"
+import { mdiDeleteOutline } from "@adaptive-ds/mdi/mdiDeleteOutline.js"
 import { mdiPlus } from "@adaptive-ds/mdi/mdiPlus.js"
 import { For, Show } from "solid-js"
 import { Label } from "#ui/input/label/Label.jsx"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
 import { AuthenticatedChip } from "../../../ui/authenticated/AuthenticatedChip.js"
 import { AuthenticatedCopyableId } from "../../../ui/authenticated/AuthenticatedCopyableId.js"
+import { AuthenticatedCopyReveal } from "../../../ui/authenticated/AuthenticatedCopyReveal.js"
 import { AuthenticatedDataTable } from "../../../ui/authenticated/AuthenticatedDataTable.js"
 import { AuthenticatedDialog } from "../../../ui/authenticated/AuthenticatedDialog.js"
 import { AuthenticatedEmptyState } from "../../../ui/authenticated/AuthenticatedEmptyState.js"
 import { AuthenticatedFieldList } from "../../../ui/authenticated/AuthenticatedFieldList.js"
+import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
 import { AuthenticatedSelect } from "../../../ui/authenticated/AuthenticatedSelect.js"
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
 import { authenticatedControlClasses } from "../../../ui/authenticated/authenticatedControlClasses.js"
+import { authenticatedTableClasses } from "../../../ui/authenticated/authenticatedTableClasses.js"
 import type { AuthenticatedDataTableColumn } from "../../../ui/authenticated/authenticatedDataTableColumn.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { ProjectGrant } from "../public/projectGrantSchema.js"
 import type { ProjectUserAssignment } from "../public/projectUserAssignmentSchema.js"
+import { ProjectAdminDeactivateConfirm } from "./ProjectAdminDeactivateConfirm.js"
 import { projectAdminStatusTone } from "./projectAdminStatusTone.js"
 import type { projectAdminAccessTabStateCreate } from "./projectDetailAccessTabStateCreate.js"
 
@@ -34,33 +38,28 @@ export function ProjectDetailAccessTab(props: {
   const grantActions = (grant: ProjectGrant) => (
     <>
       <Show when={grant.status === "active"}>
-        <AuthenticatedButton
+        <AuthenticatedIconButton
           disabled={state.page.pendingId() !== undefined}
           icon={mdiCancel}
-          onClick={() => state.grantLifecycleSet(grant.id, "inactive")}
-          variant="outline"
-        >
-          {messageTranslate("admin.projects.lifecycle.deactivate")}
-        </AuthenticatedButton>
+          label={messageTranslate("admin.projects.lifecycle.deactivate")}
+          onClick={() => state.deactivate.request(grant.id, state.page.organizationName(grant.grantedOrganizationId))}
+        />
       </Show>
       <Show when={grant.status === "inactive"}>
-        <AuthenticatedButton
+        <AuthenticatedIconButton
           disabled={state.page.pendingId() !== undefined}
           icon={mdiCheckCircle}
+          label={messageTranslate("admin.projects.lifecycle.activate")}
           onClick={() => state.grantLifecycleSet(grant.id, "active")}
-          variant="outline"
-        >
-          {messageTranslate("admin.projects.lifecycle.activate")}
-        </AuthenticatedButton>
+        />
       </Show>
-      <AuthenticatedButton
+      <AuthenticatedIconButton
         disabled={state.page.pendingId() !== undefined}
-        icon={mdiDelete}
+        icon={mdiDeleteOutline}
+        label={messageTranslate("common.revoke")}
         onClick={() => state.grantDelete(grant.id)}
-        variant="outlineRed"
-      >
-        {messageTranslate("common.revoke")}
-      </AuthenticatedButton>
+        tone="danger"
+      />
     </>
   )
   const grantOrganizationName = (grant: ProjectGrant) => (
@@ -99,15 +98,18 @@ export function ProjectDetailAccessTab(props: {
     ...grantColumns,
     {
       align: "end",
-      cell: (grant) => <div class="flex flex-nowrap justify-end gap-1.5">{grantActions(grant)}</div>,
-      header: messageTranslate("common.revoke"),
+      cell: (grant) => <div class="flex flex-nowrap justify-end gap-0.5">{grantActions(grant)}</div>,
+      class: authenticatedTableClasses.action,
+      header: messageTranslate("admin.redesign.actions"),
       key: "actions",
     },
   ]
   const assignmentColumns: AuthenticatedDataTableColumn<ProjectUserAssignment>[] = [
     {
       cell: (assignment) => (
-        <AuthenticatedCopyableId label={messageTranslate("admin.redesign.userId")} value={assignment.userId} />
+        <AuthenticatedCopyReveal>
+          <AuthenticatedCopyableId label={messageTranslate("admin.redesign.userId")} value={assignment.userId} />
+        </AuthenticatedCopyReveal>
       ),
       header: messageTranslate("admin.projects.assignments.user"),
       key: "user",
@@ -127,16 +129,16 @@ export function ProjectDetailAccessTab(props: {
     {
       align: "end",
       cell: (assignment) => (
-        <AuthenticatedButton
+        <AuthenticatedIconButton
           disabled={state.page.pendingId() !== undefined}
-          icon={mdiDelete}
+          icon={mdiDeleteOutline}
+          label={messageTranslate("admin.projects.lifecycle.remove")}
           onClick={() => state.assignRemove(assignment.id)}
-          variant="outlineRed"
-        >
-          {messageTranslate("admin.projects.lifecycle.remove")}
-        </AuthenticatedButton>
+          tone="danger"
+        />
       ),
-      header: messageTranslate("admin.projects.lifecycle.remove"),
+      class: authenticatedTableClasses.action,
+      header: messageTranslate("admin.redesign.actions"),
       key: "actions",
     },
   ]
@@ -216,6 +218,7 @@ export function ProjectDetailAccessTab(props: {
           }
         >
           <AuthenticatedDataTable
+            bare
             caption={messageTranslate("admin.projects.access.organizationTitle")}
             columns={props.owned ? ownedGrantColumns : grantColumns}
             rowKey={(grant) => grant.id}
@@ -296,6 +299,7 @@ export function ProjectDetailAccessTab(props: {
           }
         >
           <AuthenticatedDataTable
+            bare
             caption={messageTranslate("admin.projects.assignments.title")}
             columns={props.owned ? ownedAssignmentColumns : assignmentColumns}
             rowKey={(assignment) => assignment.id}
@@ -305,7 +309,6 @@ export function ProjectDetailAccessTab(props: {
       </AuthenticatedSection>
 
       <AuthenticatedSection
-        class="border-accent/20 bg-accent-soft"
         description={messageTranslate("admin.projects.access.description")}
         padded
         title={messageTranslate("admin.projects.access.title")}
@@ -342,6 +345,7 @@ export function ProjectDetailAccessTab(props: {
         title={messageTranslate("admin.projects.access.permissionTitle")}
       >
         <AuthenticatedDataTable
+          bare
           caption={messageTranslate("admin.projects.access.permissionTitle")}
           columns={[
             {
@@ -364,6 +368,7 @@ export function ProjectDetailAccessTab(props: {
           rows={state.page.permissionRoles()}
         />
       </AuthenticatedSection>
+      <ProjectAdminDeactivateConfirm state={state.deactivate} />
     </div>
   )
 }

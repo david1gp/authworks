@@ -21,7 +21,7 @@ export function AuthenticatedProfileHeader(props: {
   const chips = children(() => props.chips)
   const subtitle = children(() => props.subtitle)
   return (
-    <section class={classMerge("rounded-panel border border-line bg-surface p-5 shadow-panel sm:px-6", props.class)}>
+    <section class={classMerge("rounded-panel border border-line bg-background p-4 shadow-panel", props.class)}>
       <div class="flex flex-wrap items-start gap-4">
         <Show when={avatar.toArray().length > 0}>
           <div class="shrink-0">{avatar()}</div>

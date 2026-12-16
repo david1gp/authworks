@@ -1,12 +1,12 @@
 import { mdiLogout } from "@adaptive-ds/mdi/mdiLogout.js"
 import { Show } from "solid-js"
 import { ThemeButton } from "#ui/interactive/theme/ThemeButton.jsx"
-import { Icon } from "#ui/static/icon/Icon.jsx"
+import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
 import { AuthenticatedThemeToggle } from "../../../ui/authenticated/AuthenticatedThemeToggle.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { LanguageSelector } from "../../../ui/i18n/ui/LanguageSelector.js"
 
-/** Free-form language/theme/sign-out controls shown inline with the profile header. */
+/** Language, theme, administration and sign-out controls shown in the account page header. */
 export function AccountWorkspaceToolbar(props: {
   readonly administrationHref?: string | undefined
   readonly userLabel?: string
@@ -15,27 +15,17 @@ export function AccountWorkspaceToolbar(props: {
     <div class="flex shrink-0 flex-wrap items-center gap-2" data-account-toolbar>
       <Show when={props.administrationHref}>
         {(href) => (
-          <a class="rounded-control px-2 py-1 text-sm text-accent hover:bg-surface-hover" href={href()}>
+          <a class="rounded-control px-2 py-1 text-sm text-accent hover:bg-hover" href={href()}>
             {messageTranslate("admin.navigation.label")}
           </a>
         )}
       </Show>
-      {/* The source contract's <LanguageSelector /> now carries the authenticated pill class. */}
       <LanguageSelector class="authenticated-language-selector" />
       <AuthenticatedThemeToggle class="hidden sm:inline-flex" />
       <div class="flex items-center sm:hidden">
         <ThemeButton />
       </div>
-      <div class="border-l border-line-subtle pl-1.5 sm:pl-2">
-        <a
-          aria-label={messageTranslate("common.signOut")}
-          class="grid size-7 shrink-0 place-items-center rounded-control text-accent transition-colors hover:bg-surface-hover hover:text-accent-hover"
-          href="/login/logout"
-          title={messageTranslate("common.signOut")}
-        >
-          <Icon path={mdiLogout} />
-        </a>
-      </div>
+      <AuthenticatedIconButton href="/login/logout" icon={mdiLogout} label={messageTranslate("common.signOut")} />
     </div>
   )
 }

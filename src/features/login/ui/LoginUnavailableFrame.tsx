@@ -3,6 +3,7 @@ import { LoginThemeToggle } from "./LoginThemeToggle.js"
 import { loginBackgroundNameGet } from "./loginBackgroundNameGet.js"
 import { loginUnavailableFrameStateCreate } from "./loginUnavailableFrameStateCreate.js"
 import { type JSX } from "@solidjs/web"
+import "./loginPage.css"
 
 /** Login shell used before or instead of realm discovery, when no branding is available yet. */
 export function LoginUnavailableFrame(props: {
@@ -24,14 +25,11 @@ export function LoginUnavailableFrame(props: {
       }}
     >
       <main class="login-frame">
-        <section
-          aria-busy={props.busy === undefined ? undefined : props.busy ? "true" : "false"}
-          class="login-card p-5 sm:p-10"
-        >
-          {props.children}
+        <section aria-busy={props.busy === undefined ? undefined : props.busy ? "true" : "false"} class="login-card">
+          <div class="login-card-content">{props.children}</div>
         </section>
         <header class="login-controls">
-          <LanguageSelector class="login-language-selector" />
+          <LanguageSelector class="authenticated-language-selector login-language-selector" />
           <LoginThemeToggle disabled={false} options={state.themeOptions} />
         </header>
       </main>

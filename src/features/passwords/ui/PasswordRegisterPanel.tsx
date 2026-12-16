@@ -33,8 +33,8 @@ export function PasswordRegisterPanel(props: PasswordRegisterPanelProps) {
         description={messageTranslate("login.register.description", { organization: props.organizationName })}
         title={messageTranslate("login.register.title")}
       />
-      <form class="mt-6 grid gap-4" novalidate onSubmit={props.onSubmit}>
-        <div class="grid gap-2">
+      <form class="mt-4 grid gap-3" novalidate onSubmit={props.onSubmit}>
+        <div class="grid gap-1.5">
           <Label for="register-display-name">{messageTranslate("login.register.displayName")}</Label>
           <Input
             autocomplete="name"
@@ -43,7 +43,7 @@ export function PasswordRegisterPanel(props: PasswordRegisterPanelProps) {
             value={props.displayName}
           />
         </div>
-        <div class="grid gap-2">
+        <div class="grid gap-1.5">
           <Label for="register-email">{messageTranslate("login.register.email")}</Label>
           <Input
             autocomplete="email"
@@ -53,7 +53,7 @@ export function PasswordRegisterPanel(props: PasswordRegisterPanelProps) {
             value={props.email}
           />
         </div>
-        <div class="grid gap-2">
+        <div class="grid gap-1.5">
           <Label for="register-user-name">{messageTranslate("login.register.userName")}</Label>
           <Input
             autocomplete="username"
@@ -62,7 +62,7 @@ export function PasswordRegisterPanel(props: PasswordRegisterPanelProps) {
             value={props.userName}
           />
         </div>
-        <div class="grid gap-2">
+        <div class="grid gap-1.5">
           <Label for="register-password">{messageTranslate("login.password.new")}</Label>
           <Input
             autocomplete="new-password"
@@ -72,7 +72,7 @@ export function PasswordRegisterPanel(props: PasswordRegisterPanelProps) {
             value={props.newPassword}
           />
         </div>
-        <div class="grid gap-2">
+        <div class="grid gap-1.5">
           <Label for="register-confirm">{messageTranslate("login.password.confirm")}</Label>
           <Input
             autocomplete="new-password"

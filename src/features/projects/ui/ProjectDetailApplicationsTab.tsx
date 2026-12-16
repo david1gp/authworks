@@ -1,7 +1,7 @@
 import { mdiCancel } from "@adaptive-ds/mdi/mdiCancel.js"
 import { mdiCheckCircle } from "@adaptive-ds/mdi/mdiCheckCircle.js"
 import { mdiContentSave } from "@adaptive-ds/mdi/mdiContentSave.js"
-import { mdiDelete } from "@adaptive-ds/mdi/mdiDelete.js"
+import { mdiDeleteOutline } from "@adaptive-ds/mdi/mdiDeleteOutline.js"
 import { mdiPlus } from "@adaptive-ds/mdi/mdiPlus.js"
 import { Show } from "solid-js"
 import { Label } from "#ui/input/label/Label.jsx"
@@ -10,15 +10,18 @@ import { AuthenticatedChip } from "../../../ui/authenticated/AuthenticatedChip.j
 import { AuthenticatedDataTable } from "../../../ui/authenticated/AuthenticatedDataTable.js"
 import { AuthenticatedDialog } from "../../../ui/authenticated/AuthenticatedDialog.js"
 import { AuthenticatedEmptyState } from "../../../ui/authenticated/AuthenticatedEmptyState.js"
+import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
 import { AuthenticatedSelect } from "../../../ui/authenticated/AuthenticatedSelect.js"
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
+import { authenticatedTableClasses } from "../../../ui/authenticated/authenticatedTableClasses.js"
 import type { AuthenticatedDataTableColumn } from "../../../ui/authenticated/authenticatedDataTableColumn.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { ProjectApplication } from "../public/projectApplicationSchema.js"
 import type { projectAdminApplicationsTabStateCreate } from "./projectAdminApplicationsTabStateCreate.js"
+import { ProjectAdminDeactivateConfirm } from "./ProjectAdminDeactivateConfirm.js"
 import { projectAdminStatusTone } from "./projectAdminStatusTone.js"
 
 /** Applications tab: project applications with create dialog and lifecycle actions. */
@@ -30,33 +33,28 @@ export function ProjectDetailApplicationsTab(props: {
   const lifecycleActions = (application: ProjectApplication) => (
     <>
       <Show when={application.status === "active"}>
-        <AuthenticatedButton
+        <AuthenticatedIconButton
           disabled={state.page.pendingId() !== undefined}
           icon={mdiCancel}
-          onClick={() => state.lifecycleSet(application.id, "inactive")}
-          variant="outline"
-        >
-          {messageTranslate("admin.projects.lifecycle.deactivate")}
-        </AuthenticatedButton>
+          label={messageTranslate("admin.projects.lifecycle.deactivate")}
+          onClick={() => state.deactivate.request(application.id, application.name)}
+        />
       </Show>
       <Show when={application.status === "inactive"}>
-        <AuthenticatedButton
+        <AuthenticatedIconButton
           disabled={state.page.pendingId() !== undefined}
           icon={mdiCheckCircle}
+          label={messageTranslate("admin.projects.lifecycle.activate")}
           onClick={() => state.lifecycleSet(application.id, "active")}
-          variant="outline"
-        >
-          {messageTranslate("admin.projects.lifecycle.activate")}
-        </AuthenticatedButton>
+        />
       </Show>
-      <AuthenticatedButton
+      <AuthenticatedIconButton
         disabled={state.page.pendingId() !== undefined}
-        icon={mdiDelete}
+        icon={mdiDeleteOutline}
+        label={messageTranslate("admin.projects.lifecycle.remove")}
         onClick={() => state.lifecycleSet(application.id, "removed")}
-        variant="outlineRed"
-      >
-        {messageTranslate("admin.projects.lifecycle.remove")}
-      </AuthenticatedButton>
+        tone="danger"
+      />
     </>
   )
   const columns: AuthenticatedDataTableColumn<ProjectApplication>[] = [
@@ -85,8 +83,9 @@ export function ProjectDetailApplicationsTab(props: {
     ...columns,
     {
       align: "end",
-      cell: (application) => <div class="flex flex-nowrap justify-end gap-1.5">{lifecycleActions(application)}</div>,
-      header: messageTranslate("admin.projects.lifecycle.remove"),
+      cell: (application) => <div class="flex flex-nowrap justify-end gap-0.5">{lifecycleActions(application)}</div>,
+      class: authenticatedTableClasses.action,
+      header: messageTranslate("admin.redesign.actions"),
       key: "actions",
     },
   ]
@@ -163,6 +162,7 @@ export function ProjectDetailApplicationsTab(props: {
           }
         >
           <AuthenticatedDataTable
+            bare
             caption={messageTranslate("admin.projects.applications.title")}
             columns={props.owned ? ownedColumns : columns}
             rowKey={(application) => application.id}
@@ -170,6 +170,7 @@ export function ProjectDetailApplicationsTab(props: {
           />
         </Show>
       </AuthenticatedSection>
+      <ProjectAdminDeactivateConfirm state={state.deactivate} />
     </div>
   )
 }

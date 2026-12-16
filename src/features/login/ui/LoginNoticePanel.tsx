@@ -4,6 +4,7 @@ import { mdiEmailFastOutline } from "@adaptive-ds/mdi/mdiEmailFastOutline.js"
 import { Show } from "solid-js"
 import { Button } from "#ui/interactive/button/Button.jsx"
 import { Icon } from "#ui/static/icon/Icon.jsx"
+import { loginPrimaryButtonClass } from "./loginPrimaryButtonClass.js"
 import { LoginPanelHeader } from "./LoginPanelHeader.js"
 
 const noticeIcons = {
@@ -24,7 +25,7 @@ export function LoginNoticePanel(props: {
   return (
     <section>
       <span
-        class={`mb-5 grid size-12 place-items-center rounded-xl ${
+        class={`mb-3 grid size-10 place-items-center rounded-control ${
           props.kind === "error" ? "bg-danger/10 text-danger" : "bg-accent/10 text-accent"
         }`}
       >
@@ -34,7 +35,7 @@ export function LoginNoticePanel(props: {
         <LoginPanelHeader description={props.description} headingRegister={props.headingRegister} title={props.title} />
       </div>
       <Show when={props.onAction !== undefined && props.actionLabel !== undefined}>
-        <Button class="mt-6 w-full" onClick={props.onAction} type="button" variant="filledBlue">
+        <Button class={`mt-4 ${loginPrimaryButtonClass}`} onClick={props.onAction} type="button" variant="none">
           {props.actionLabel}
         </Button>
       </Show>

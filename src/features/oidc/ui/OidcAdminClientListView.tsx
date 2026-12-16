@@ -1,29 +1,29 @@
 import { mdiContentSave } from "@adaptive-ds/mdi/mdiContentSave.js"
+import { mdiChevronRight } from "@adaptive-ds/mdi/mdiChevronRight.js"
 import { mdiMagnify } from "@adaptive-ds/mdi/mdiMagnify.js"
 import { mdiPlus } from "@adaptive-ds/mdi/mdiPlus.js"
-import { For, Show } from "solid-js"
+import { Show } from "solid-js"
 import { Label } from "#ui/input/label/Label.jsx"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "#ui/table/Table.jsx"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
+import { AuthenticatedDataTable } from "../../../ui/authenticated/AuthenticatedDataTable.js"
 import { AuthenticatedDialog } from "../../../ui/authenticated/AuthenticatedDialog.js"
 import { AuthenticatedEmptyState } from "../../../ui/authenticated/AuthenticatedEmptyState.js"
+import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
+import { AuthenticatedPageHeader } from "../../../ui/authenticated/AuthenticatedPageHeader.js"
+import { AuthenticatedPageToolbar } from "../../../ui/authenticated/AuthenticatedPageToolbar.js"
 import { AuthenticatedPagination } from "../../../ui/authenticated/AuthenticatedPagination.js"
-import { AuthenticatedRecordItem } from "../../../ui/authenticated/AuthenticatedRecordItem.js"
-import { AuthenticatedRecordList } from "../../../ui/authenticated/AuthenticatedRecordList.js"
 import { AuthenticatedRelativeTime } from "../../../ui/authenticated/AuthenticatedRelativeTime.js"
 import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
-import { AuthenticatedToolbar } from "../../../ui/authenticated/AuthenticatedToolbar.js"
-import { authenticatedTableClasses } from "../../../ui/authenticated/authenticatedTableClasses.js"
+import type { AuthenticatedDataTableColumn } from "../../../ui/authenticated/authenticatedDataTableColumn.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { OidcClient } from "../public/oidcClientSchema.js"
 import { OidcAdminClientFormFields } from "./OidcAdminClientFormFields.js"
 import { OidcAdminNotice } from "./OidcAdminNotice.js"
 import { OidcAdminSecretPanel } from "./OidcAdminSecretPanel.js"
 import { OidcAdminStateBoundary } from "./OidcAdminStateBoundary.js"
-import { OidcAdminUriList } from "./OidcAdminUriList.js"
 import type { oidcAdminClientListViewStateCreate } from "./oidcAdminClientListViewStateCreate.js"
 import { oidcAdminClientStatusTone } from "./oidcAdminClientStatusTone.js"
 
@@ -35,32 +35,82 @@ export function OidcAdminClientListView(props: {
     client.clientType === "public"
       ? messageTranslate("admin.oidc.clients.typePublic")
       : messageTranslate("admin.oidc.clients.typeConfidential")
-  const consentLabel = (client: OidcClient) => {
-    if (client.trusted) return messageTranslate("admin.oidc.clients.trusted")
-    return client.requireConsent
-      ? messageTranslate("admin.oidc.clients.consentRequired")
-      : messageTranslate("admin.oidc.clients.consentSkipped")
-  }
-  const clientOpenButton = (client: OidcClient) => (
-    <button
-      class="text-start font-medium text-accent hover:underline"
-      onClick={() => state.clientOpen(client.id)}
-      type="button"
-    >
-      {client.name}
-    </button>
-  )
+  const columns = (): AuthenticatedDataTableColumn<OidcClient>[] => [
+    {
+      cell: (client) => (
+        <a
+          class="block truncate font-medium text-foreground hover:text-accent hover:underline"
+          href={state.clientHref(client.id)}
+        >
+          {client.name}
+        </a>
+      ),
+      header: messageTranslate("admin.oidc.clients.name"),
+      key: "name",
+    },
+    { cell: typeLabel, class: "whitespace-nowrap", header: messageTranslate("admin.oidc.clients.type"), key: "type" },
+    {
+      cell: (client) => state.projects().find((project) => project.id === client.projectId)?.name ?? "—",
+      header: messageTranslate("admin.oidc.clients.project"),
+      key: "project",
+    },
+    {
+      // Long exact URIs stay on one truncated line; the remaining ones collapse into a count with the full list as tooltip.
+      cell: (client) => (
+        <span class="flex min-w-0 items-center gap-2" title={client.redirectUris.join("\n")}>
+          <span class="min-w-0 truncate font-mono text-xs text-muted-foreground">{client.redirectUris[0]}</span>
+          <Show when={client.redirectUris.length > 1}>
+            <span class="shrink-0 rounded bg-hover px-1.5 text-xs tabular-nums text-muted-foreground">
+              +{client.redirectUris.length - 1}
+            </span>
+          </Show>
+        </span>
+      ),
+      class: "max-w-[24rem]",
+      header: messageTranslate("admin.oidc.clients.redirectUris"),
+      key: "redirect-uris",
+    },
+    {
+      cell: (client) => (
+        <AuthenticatedStatus
+          label={messageTranslate(`admin.oidc.clients.statusValue.${client.status}`)}
+          tone={oidcAdminClientStatusTone(client.status)}
+        />
+      ),
+      header: messageTranslate("admin.oidc.status"),
+      key: "status",
+    },
+    {
+      cell: (client) => <AuthenticatedRelativeTime value={client.updatedAt} />,
+      class: "whitespace-nowrap",
+      header: messageTranslate("admin.oidc.updated"),
+      key: "updated",
+    },
+    {
+      align: "end",
+      cell: (client) => (
+        <AuthenticatedIconButton
+          href={state.clientHref(client.id)}
+          icon={mdiChevronRight}
+          label={`${messageTranslate("admin.oidc.clients.detailTitle")}: ${client.name}`}
+        />
+      ),
+      class: "w-0 whitespace-nowrap",
+      header: messageTranslate("admin.redesign.actions"),
+      key: "actions",
+    },
+  ]
 
   return (
     <section aria-label={messageTranslate("admin.oidc.clients.title")} class="grid min-w-0 gap-3 [&>*]:min-w-0">
-      <header class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-baseline gap-3">
-          <h1 class="text-lg font-semibold">{messageTranslate("admin.oidc.clients.title")}</h1>
-          <span class="text-xs text-muted-foreground">
+      <AuthenticatedPageHeader
+        meta={
+          <span>
             {state.filteredClients().length} {messageTranslate("admin.redesign.onThisPage")}
           </span>
-        </div>
-        {
+        }
+        title={messageTranslate("admin.oidc.clients.title")}
+        actions={
           <AuthenticatedDialog
             description={messageTranslate("admin.oidc.clients.createDescription")}
             onOpenChange={state.createOpenSet}
@@ -120,8 +170,8 @@ export function OidcAdminClientListView(props: {
             </form>
           </AuthenticatedDialog>
         }
-      </header>
-      <AuthenticatedToolbar label={messageTranslate("admin.oidc.clients.title")}>
+      />
+      <AuthenticatedPageToolbar label={messageTranslate("admin.oidc.clients.title")}>
         <Label class="sr-only" for="oidc-client-search">
           {messageTranslate("admin.oidc.clients.search")}
         </Label>
@@ -132,7 +182,7 @@ export function OidcAdminClientListView(props: {
           placeholder={messageTranslate("admin.oidc.clients.search")}
           value={state.search()}
         />
-      </AuthenticatedToolbar>
+      </AuthenticatedPageToolbar>
 
       <OidcAdminNotice notice={state.page.notice()} />
       <Show when={state.page.issuedSecret()}>
@@ -165,87 +215,13 @@ export function OidcAdminClientListView(props: {
             }
             when={state.filteredClients().length > 0}
           >
-            <AuthenticatedRecordList label={messageTranslate("admin.oidc.clients.title")}>
-              <For each={state.filteredClients()}>
-                {(client) => (
-                  <AuthenticatedRecordItem
-                    fields={[
-                      { label: messageTranslate("admin.oidc.clients.type"), value: typeLabel(client) },
-                      { label: messageTranslate("admin.oidc.clients.consent"), value: consentLabel(client) },
-                      {
-                        label: messageTranslate("admin.oidc.clients.redirectUris"),
-                        value: <OidcAdminUriList uris={client.redirectUris} wrap />,
-                        wide: true,
-                      },
-                      {
-                        label: messageTranslate("admin.oidc.updated"),
-                        value: <AuthenticatedRelativeTime value={client.updatedAt} />,
-                      },
-                    ]}
-                    status={
-                      <AuthenticatedStatus
-                        label={messageTranslate(`admin.oidc.clients.statusValue.${client.status}`)}
-                        tone={oidcAdminClientStatusTone(client.status)}
-                      />
-                    }
-                    title={clientOpenButton(client)}
-                  />
-                )}
-              </For>
-            </AuthenticatedRecordList>
-
-            <Table
-              aria-label={messageTranslate("admin.oidc.clients.title")}
-              class={authenticatedTableClasses.tableWide}
-              tabindex={0}
-            >
-              <TableHeader class={authenticatedTableClasses.header}>
-                <TableRow>
-                  <TableHead class={authenticatedTableClasses.head}>
-                    {messageTranslate("admin.oidc.clients.name")}
-                  </TableHead>
-                  <TableHead class={authenticatedTableClasses.head}>
-                    {messageTranslate("admin.oidc.clients.type")}
-                  </TableHead>
-                  <TableHead class={authenticatedTableClasses.head}>
-                    {messageTranslate("admin.oidc.clients.project")}
-                  </TableHead>
-                  <TableHead class={authenticatedTableClasses.head}>
-                    {messageTranslate("admin.oidc.clients.redirectUris")}
-                  </TableHead>
-                  <TableHead class={authenticatedTableClasses.head}>{messageTranslate("admin.oidc.status")}</TableHead>
-                  <TableHead class={authenticatedTableClasses.head}>{messageTranslate("admin.oidc.updated")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <For each={state.filteredClients()}>
-                  {(client) => (
-                    <TableRow class={authenticatedTableClasses.row}>
-                      <TableCell class={authenticatedTableClasses.cell}>{clientOpenButton(client)}</TableCell>
-                      <TableCell class={`${authenticatedTableClasses.cell} whitespace-nowrap`}>
-                        {typeLabel(client)}
-                      </TableCell>
-                      {/* Long exact URIs stay on one line each and truncate, so rows never turn ragged. */}
-                      <TableCell class={`${authenticatedTableClasses.cell} max-w-[26rem]`}>
-                        {state.projects().find((project) => project.id === client.projectId)?.name ?? "—"}
-                      </TableCell>
-                      <TableCell class={`${authenticatedTableClasses.cell} max-w-[26rem]`}>
-                        <OidcAdminUriList uris={client.redirectUris} />
-                      </TableCell>
-                      <TableCell class={authenticatedTableClasses.cell}>
-                        <AuthenticatedStatus
-                          label={messageTranslate(`admin.oidc.clients.statusValue.${client.status}`)}
-                          tone={oidcAdminClientStatusTone(client.status)}
-                        />
-                      </TableCell>
-                      <TableCell class={`${authenticatedTableClasses.cell} whitespace-nowrap tabular-nums`}>
-                        <AuthenticatedRelativeTime value={client.updatedAt} />
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </For>
-              </TableBody>
-            </Table>
+            <AuthenticatedDataTable
+              bare
+              caption={messageTranslate("admin.oidc.clients.title")}
+              columns={columns()}
+              rowKey={(client) => client.id}
+              rows={state.filteredClients()}
+            />
           </Show>
 
           <AuthenticatedPagination

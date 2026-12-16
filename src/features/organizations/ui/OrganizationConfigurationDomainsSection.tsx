@@ -1,33 +1,134 @@
+import { mdiCheck } from "@adaptive-ds/mdi/mdiCheck.js"
 import { mdiCheckCircle } from "@adaptive-ds/mdi/mdiCheckCircle.js"
 import { mdiContentCopy } from "@adaptive-ds/mdi/mdiContentCopy.js"
-import { mdiDelete } from "@adaptive-ds/mdi/mdiDelete.js"
+import { mdiDeleteOutline } from "@adaptive-ds/mdi/mdiDeleteOutline.js"
 import { mdiPlus } from "@adaptive-ds/mdi/mdiPlus.js"
-import { For, Show } from "solid-js"
+import { Show } from "solid-js"
 import { Label } from "#ui/input/label/Label.jsx"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
+import { AuthenticatedDataTable } from "../../../ui/authenticated/AuthenticatedDataTable.js"
 import { AuthenticatedDialog } from "../../../ui/authenticated/AuthenticatedDialog.js"
+import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { AuthenticatedPagination } from "../../../ui/authenticated/AuthenticatedPagination.js"
 import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
+import type { AuthenticatedDataTableColumn } from "../../../ui/authenticated/authenticatedDataTableColumn.js"
+import { authenticatedTableClasses } from "../../../ui/authenticated/authenticatedTableClasses.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { OrganizationAdminNotice } from "./OrganizationAdminNotice.js"
 import { OrganizationAdminState } from "./OrganizationAdminState.js"
 import type { organizationAdminPageStateCreate } from "./organizationAdminPageStateCreate.js"
 import type { organizationAdminScreenStateCreate } from "./organizationAdminScreenStateCreate.js"
+import type { OrganizationDomain } from "../public/organizationDomainSchema.js"
 import { organizationConfigurationDomainsSectionStateCreate } from "./organizationConfigurationDomainsSectionStateCreate.js"
 
 type ConfigurationPage = ReturnType<typeof organizationAdminPageStateCreate>
 type ConfigurationScreen = ReturnType<typeof organizationAdminScreenStateCreate>
 
-/** Domains section: list with verification TXT copy, claim dialog, verify, and remove confirm. */
+/** Domains section: dense table with the verification TXT record (copy on hover), icon verify/remove, and a claim dialog. */
 export function OrganizationConfigurationDomainsSection(props: {
   readonly canEdit: boolean
   readonly page: ConfigurationPage
   readonly screen: ConfigurationScreen
 }) {
   const state = organizationConfigurationDomainsSectionStateCreate()
+  const busy = (domain: OrganizationDomain) => props.page.pendingId() === `domain:${domain.domain}`
+  const columns: readonly AuthenticatedDataTableColumn<OrganizationDomain>[] = [
+    {
+      key: "domain",
+      get header() {
+        return messageTranslate("admin.configuration.domainName")
+      },
+      class: "align-top",
+      cell: (domain) => (
+        <span class="block min-w-0 truncate font-mono text-sm font-medium" title={domain.domain}>
+          {domain.domain}
+        </span>
+      ),
+    },
+    {
+      key: "status",
+      get header() {
+        return messageTranslate("admin.users.state")
+      },
+      class: "whitespace-nowrap align-top",
+      cell: (domain) => (
+        <span class="inline-flex items-center gap-1.5">
+          <AuthenticatedStatus
+            label={
+              domain.verified
+                ? messageTranslate("admin.organizations.domains.verified")
+                : messageTranslate("admin.organizations.domains.unverified")
+            }
+            tone={domain.verified ? "success" : "warning"}
+          />
+          <Show when={domain.isPrimary}>
+            <AuthenticatedStatus label={messageTranslate("admin.organizations.domains.primary")} tone="accent" />
+          </Show>
+        </span>
+      ),
+    },
+    {
+      key: "verification",
+      get header() {
+        return messageTranslate("admin.configuration.verificationHeader")
+      },
+      class: "w-full max-w-0 align-top",
+      cell: (domain) => (
+        <Show when={domain.verification}>
+          {(verification) => {
+            const record = () =>
+              `${verification().recordType} ${verification().recordName} ${verification().recordValue}`
+            return (
+              <span class="group flex min-w-0 items-start gap-1.5">
+                <span class="min-w-0 break-all font-mono text-xs text-muted-foreground">{record()}</span>
+                <AuthenticatedIconButton
+                  class="size-6 shrink-0 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100"
+                  icon={state.copied() ? mdiCheck : mdiContentCopy}
+                  label={
+                    state.copied()
+                      ? messageTranslate("admin.configuration.copied")
+                      : messageTranslate("admin.configuration.copy")
+                  }
+                  onClick={() => void state.copyRecord(record())}
+                />
+              </span>
+            )
+          }}
+        </Show>
+      ),
+    },
+    {
+      key: "actions",
+      get header() {
+        return messageTranslate("admin.redesign.actions")
+      },
+      class: `${authenticatedTableClasses.action} align-top`,
+      cell: (domain) => (
+        <Show when={props.canEdit}>
+          <span class="inline-flex items-center gap-0.5">
+            <Show when={!domain.verified}>
+              <AuthenticatedIconButton
+                disabled={busy(domain)}
+                icon={mdiCheckCircle}
+                label={messageTranslate("admin.organizations.domains.verify")}
+                onClick={() => void props.page.domainVerify(domain.domain)}
+              />
+            </Show>
+            <AuthenticatedIconButton
+              disabled={busy(domain)}
+              icon={mdiDeleteOutline}
+              label={messageTranslate("admin.organizations.domains.remove")}
+              onClick={() => void props.page.domainRemove(domain.domain)}
+              tone="danger"
+            />
+          </span>
+        </Show>
+      ),
+    },
+  ]
 
   return (
     <OrganizationAdminState
@@ -56,90 +157,23 @@ export function OrganizationConfigurationDomainsSection(props: {
         <Show
           when={props.page.domains().length > 0}
           fallback={
-            <p class="px-4 py-3 text-sm text-muted-foreground">
+            <p class="m-0 px-4 py-3 text-sm text-muted-foreground">
               {messageTranslate("admin.organizations.domains.empty")}
             </p>
           }
         >
-          <ul aria-label={messageTranslate("admin.configuration.domainsTitle")} class="divide-y divide-line-subtle">
-            <For each={props.page.domains()}>
-              {(domain) => (
-                <li class="grid min-w-0 gap-3 px-5 py-2">
-                  <div class="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-                    <div class="flex min-w-0 flex-wrap items-center gap-2">
-                      <h3 class="min-w-0 truncate font-mono text-sm font-medium" title={domain.domain}>
-                        {domain.domain}
-                      </h3>
-                      <AuthenticatedStatus
-                        label={
-                          domain.verified
-                            ? messageTranslate("admin.organizations.domains.verified")
-                            : messageTranslate("admin.organizations.domains.unverified")
-                        }
-                        tone={domain.verified ? "success" : "warning"}
-                      />
-                      <Show when={domain.isPrimary}>
-                        <AuthenticatedStatus
-                          label={messageTranslate("admin.organizations.domains.primary")}
-                          tone="accent"
-                        />
-                      </Show>
-                    </div>
-                    <Show when={props.canEdit}>
-                      <div class="flex flex-wrap items-center gap-1.5">
-                        <Show when={!domain.verified}>
-                          <AuthenticatedButton
-                            disabled={props.page.pendingId() === `domain:${domain.domain}`}
-                            icon={mdiCheckCircle}
-                            onClick={() => void props.page.domainVerify(domain.domain)}
-                          >
-                            {messageTranslate("admin.organizations.domains.verify")}
-                          </AuthenticatedButton>
-                        </Show>
-                        <AuthenticatedButton
-                          disabled={props.page.pendingId() === `domain:${domain.domain}`}
-                          icon={mdiDelete}
-                          onClick={() => state.removalOpen(domain.domain)}
-                          variant="outlineRed"
-                        >
-                          {messageTranslate("admin.organizations.domains.remove")}
-                        </AuthenticatedButton>
-                      </div>
-                    </Show>
-                  </div>
-                  <Show when={domain.verification}>
-                    {(verification) => (
-                      <div class="min-w-0 rounded-control border border-line-subtle bg-muted px-2 py-1.5">
-                        <p class="text-xs font-medium text-muted-foreground">
-                          {messageTranslate("admin.organizations.domains.verificationRecord")}
-                        </p>
-                        <p class="mt-0.5 break-all font-mono text-xs">
-                          {verification().recordType} {verification().recordName} {verification().recordValue}
-                        </p>
-                        <Show when={props.canEdit}>
-                          <div class="mt-1.5">
-                            <AuthenticatedButton
-                              icon={mdiContentCopy}
-                              onClick={() =>
-                                void state.copyRecord(
-                                  `${verification().recordType} ${verification().recordName} ${verification().recordValue}`,
-                                )
-                              }
-                              variant="outline"
-                            >
-                              {state.copied()
-                                ? messageTranslate("admin.configuration.copied")
-                                : messageTranslate("admin.configuration.copy")}
-                            </AuthenticatedButton>
-                          </div>
-                        </Show>
-                      </div>
-                    )}
-                  </Show>
-                </li>
-              )}
-            </For>
-          </ul>
+          <AuthenticatedDataTable
+            bare
+            caption={messageTranslate("admin.configuration.domainsTitle")}
+            columns={columns}
+            rowKey={(domain) => domain.domain}
+            rows={props.page.domains()}
+          />
+          <Show when={props.page.domains().some((domain) => domain.verification !== undefined)}>
+            <p class="m-0 border-t border-line-subtle px-4 py-2 text-xs text-muted-foreground">
+              {messageTranslate("admin.organizations.domains.verificationRecord")}
+            </p>
+          </Show>
 
           <AuthenticatedPagination
             nextAvailable={props.page.nextPageAvailable()}
@@ -206,33 +240,6 @@ export function OrganizationConfigurationDomainsSection(props: {
               </AuthenticatedButton>
             </div>
           </form>
-        </AuthenticatedDialog>
-
-        <AuthenticatedDialog
-          description={messageTranslate("admin.configuration.removeConfirm", { domain: state.removeTarget() ?? "" })}
-          onOpenChange={(open) => {
-            if (!open) state.removalClose()
-          }}
-          open={state.removeTarget() !== undefined}
-          title={messageTranslate("admin.configuration.removeTitle")}
-        >
-          <div class="flex justify-end gap-2">
-            <AuthenticatedButton onClick={state.removalClose} variant="outline">
-              {messageTranslate("common.cancel")}
-            </AuthenticatedButton>
-            <AuthenticatedButton
-              disabled={state.removeTarget() === undefined}
-              icon={mdiDelete}
-              onClick={() => {
-                const domain = state.removeTarget()
-                state.removalClose()
-                if (domain !== undefined) void props.page.domainRemove(domain)
-              }}
-              variant="filledRed"
-            >
-              {messageTranslate("common.continue")}
-            </AuthenticatedButton>
-          </div>
         </AuthenticatedDialog>
       </Show>
     </OrganizationAdminState>

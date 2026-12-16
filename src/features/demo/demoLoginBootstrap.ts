@@ -3,11 +3,11 @@ import type { OrganizationDiscoveryResponse } from "../organizations/public/orga
 export const demoLoginBootstrap = {
   branding: {
     dark: {
-      backgroundColor: "#111827",
-      fontColor: "#f9fafb",
+      backgroundColor: "#191919",
+      fontColor: "#d4d4d4",
       logoUrl: "/favicon.svg?v=c36289c5",
-      primaryColor: "#60a5fa",
-      warnColor: "#f87171",
+      primaryColor: "#529de9",
+      warnColor: "#f06a6a",
     },
     disableWatermark: true,
     legal: {
@@ -15,11 +15,11 @@ export const demoLoginBootstrap = {
       termsUrl: "https://example.com/terms",
     },
     light: {
-      backgroundColor: "#f8fafc",
-      fontColor: "#111827",
+      backgroundColor: "#ffffff",
+      fontColor: "#37352f",
       logoUrl: "/favicon.svg?v=c36289c5",
-      primaryColor: "#2563eb",
-      warnColor: "#dc2626",
+      primaryColor: "#2383e2",
+      warnColor: "#e03e3e",
     },
     themeMode: "system",
   },

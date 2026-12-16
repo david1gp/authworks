@@ -111,7 +111,7 @@ test.describe("login web UI parity", () => {
         if (route === "/demo/login/password") {
           expect(children).toEqual(["login-card", "login-legal", "login-controls"])
         } else {
-          expect(children).toEqual(["login-card p-5 sm:p-10", "login-controls"])
+          expect(children).toEqual(["login-card", "login-controls"])
         }
       }
     }

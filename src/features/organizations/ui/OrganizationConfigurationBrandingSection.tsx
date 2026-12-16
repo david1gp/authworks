@@ -2,7 +2,6 @@ import { mdiChevronDown } from "@adaptive-ds/mdi/mdiChevronDown.js"
 import { mdiContentSave } from "@adaptive-ds/mdi/mdiContentSave.js"
 import { mdiRestore } from "@adaptive-ds/mdi/mdiRestore.js"
 import { For, Show } from "solid-js"
-import { Label } from "#ui/input/label/Label.jsx"
 import { Icon } from "#ui/static/icon/Icon.jsx"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
@@ -13,6 +12,7 @@ import { authenticatedControlClasses } from "../../../ui/authenticated/authentic
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { OrganizationAdminNotice } from "./OrganizationAdminNotice.js"
 import { OrganizationAdminState } from "./OrganizationAdminState.js"
+import { OrganizationConfigurationField } from "./OrganizationConfigurationField.js"
 import { OrganizationConfigurationPreviewCard } from "./OrganizationConfigurationPreviewCard.js"
 import type {
   OrganizationConfigurationBrandingState,
@@ -29,7 +29,7 @@ const colorFields = [
 
 type ThemeMode = "dark" | "light" | "system"
 
-/** Branding section: two-column desktop layout with a sticky live preview and sticky save bar. */
+/** Branding section: compact multi-column forms beside a sticky live preview, with a sticky save bar. */
 export function OrganizationConfigurationBrandingSection(props: {
   readonly branding: OrganizationConfigurationBrandingState
   readonly canEdit: boolean
@@ -43,6 +43,7 @@ export function OrganizationConfigurationBrandingSection(props: {
   readonly statusRetry: () => void
 }) {
   const state = props.branding
+  const gridClass = "grid grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] gap-x-3 gap-y-3"
   return (
     <OrganizationAdminState
       emptyDetail={messageTranslate("admin.organizations.configuration.brandingDescription")}
@@ -53,34 +54,34 @@ export function OrganizationConfigurationBrandingSection(props: {
     >
       <OrganizationAdminNotice notice={props.notice} />
       <div class="grid min-w-0 items-start gap-3 xl:grid-cols-[minmax(0,1fr)_22rem] [&>*]:min-w-0">
-        <div class="grid min-w-0 gap-3 [&>*]:min-w-0 [&_label]:text-sm">
+        <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
           <AuthenticatedSection
             description={messageTranslate("admin.configuration.brandingFormDescription")}
+            padded
             title={messageTranslate("admin.configuration.brandingFormTitle")}
           >
             <form
-              class="grid gap-3 px-4 py-3 [&_label]:text-sm"
+              class="grid gap-4"
               onSubmit={(event) => {
                 event.preventDefault()
                 void state.save()
               }}
             >
-              <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
+              <div class="grid min-w-0 gap-x-6 gap-y-4 2xl:grid-cols-2 [&>*]:min-w-0">
                 <For each={["light", "dark"] as const}>
                   {(theme) => (
-                    <fieldset class="grid min-w-0 gap-3 [&>*]:min-w-0">
-                      <legend class="text-sm font-semibold">
+                    <fieldset class="m-0 grid min-w-0 gap-3 border-0 p-0 [&>*]:min-w-0">
+                      <legend class="mb-2 p-0 text-sm font-semibold">
                         {theme === "light"
                           ? messageTranslate("admin.configuration.themeLight")
                           : messageTranslate("admin.configuration.themeDark")}
                       </legend>
-                      <div class="grid gap-3 sm:grid-cols-2">
+                      <div class={gridClass}>
                         <For each={colorFields}>
                           {(field) => {
                             const id = `configuration-branding-${theme}-${field.key}`
                             return (
-                              <div class="grid min-w-0 gap-x-3 gap-y-1 md:grid-cols-[minmax(0,150px)_minmax(0,1fr)] md:items-center">
-                                <Label for={id}>{messageTranslate(field.labelKey)}</Label>
+                              <OrganizationConfigurationField for={id} label={messageTranslate(field.labelKey)}>
                                 <div class="flex items-center gap-2">
                                   <input
                                     aria-label={messageTranslate(field.labelKey)}
@@ -103,16 +104,16 @@ export function OrganizationConfigurationBrandingSection(props: {
                                     value={state.themeColor(theme, field.key)}
                                   />
                                 </div>
-                              </div>
+                              </OrganizationConfigurationField>
                             )
                           }}
                         </For>
                       </div>
-                      <div class="grid gap-3 border-t border-line-subtle pt-4 sm:grid-cols-2">
-                        <div class="grid min-w-0 gap-x-3 gap-y-1 md:grid-cols-[minmax(0,150px)_minmax(0,1fr)] md:items-center">
-                          <Label for={`configuration-branding-${theme}-logoUrl`}>
-                            {messageTranslate("admin.organizations.branding.logoUrl")}
-                          </Label>
+                      <div class="grid gap-3 sm:grid-cols-2">
+                        <OrganizationConfigurationField
+                          for={`configuration-branding-${theme}-logoUrl`}
+                          label={messageTranslate("admin.organizations.branding.logoUrl")}
+                        >
                           <AuthenticatedInput
                             disabled={!props.canEdit}
                             id={`configuration-branding-${theme}-logoUrl`}
@@ -120,11 +121,11 @@ export function OrganizationConfigurationBrandingSection(props: {
                             placeholder={messageTranslate("common.urlPlaceholder")}
                             value={state.themeAsset(theme, "logoUrl")}
                           />
-                        </div>
-                        <div class="grid min-w-0 gap-x-3 gap-y-1 md:grid-cols-[minmax(0,150px)_minmax(0,1fr)] md:items-center">
-                          <Label for={`configuration-branding-${theme}-iconUrl`}>
-                            {messageTranslate("admin.organizations.branding.iconUrl")}
-                          </Label>
+                        </OrganizationConfigurationField>
+                        <OrganizationConfigurationField
+                          for={`configuration-branding-${theme}-iconUrl`}
+                          label={messageTranslate("admin.organizations.branding.iconUrl")}
+                        >
                           <AuthenticatedInput
                             disabled={!props.canEdit}
                             id={`configuration-branding-${theme}-iconUrl`}
@@ -132,38 +133,36 @@ export function OrganizationConfigurationBrandingSection(props: {
                             placeholder={messageTranslate("common.urlPlaceholder")}
                             value={state.themeAsset(theme, "iconUrl")}
                           />
-                        </div>
+                        </OrganizationConfigurationField>
                       </div>
                     </fieldset>
                   )}
                 </For>
               </div>
 
-              <div class="grid gap-3 border-t border-line-subtle pt-4">
-                <div class="grid gap-3 sm:grid-cols-2">
-                  <div class="grid min-w-0 gap-x-3 gap-y-1 md:grid-cols-[minmax(0,150px)_minmax(0,1fr)] md:items-center">
-                    <Label for="configuration-branding-theme-mode">
-                      {messageTranslate("admin.organizations.branding.themeMode")}
-                    </Label>
-                    <div class="relative w-full min-w-0">
-                      <select
-                        class={`${authenticatedControlClasses.select} appearance-none pe-9`}
-                        disabled={!props.canEdit}
-                        id="configuration-branding-theme-mode"
-                        onChange={(event) => state.themeModeSet(event.currentTarget.value as ThemeMode)}
-                        value={state.themeMode()}
-                      >
-                        <option value="system">{messageTranslate("common.theme.system")}</option>
-                        <option value="light">{messageTranslate("common.theme.light")}</option>
-                        <option value="dark">{messageTranslate("common.theme.dark")}</option>
-                      </select>
-                      <Icon
-                        class="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                        path={mdiChevronDown}
-                      />
-                    </div>
+              <div class="grid gap-3 border-t border-line-subtle pt-3 sm:grid-cols-2 xl:grid-cols-3">
+                <OrganizationConfigurationField
+                  for="configuration-branding-theme-mode"
+                  label={messageTranslate("admin.organizations.branding.themeMode")}
+                >
+                  <div class="relative w-full min-w-0">
+                    <select
+                      class={`${authenticatedControlClasses.select} appearance-none pe-9`}
+                      disabled={!props.canEdit}
+                      id="configuration-branding-theme-mode"
+                      onChange={(event) => state.themeModeSet(event.currentTarget.value as ThemeMode)}
+                      value={state.themeMode()}
+                    >
+                      <option value="system">{messageTranslate("common.theme.system")}</option>
+                      <option value="light">{messageTranslate("common.theme.light")}</option>
+                      <option value="dark">{messageTranslate("common.theme.dark")}</option>
+                    </select>
+                    <Icon
+                      class="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                      path={mdiChevronDown}
+                    />
                   </div>
-                </div>
+                </OrganizationConfigurationField>
               </div>
 
               <Show when={state.colorError() !== undefined || state.urlError() !== undefined}>
@@ -179,121 +178,125 @@ export function OrganizationConfigurationBrandingSection(props: {
             </form>
           </AuthenticatedSection>
 
-          <AuthenticatedSection
-            description={messageTranslate("admin.configuration.fontDescription")}
-            title={messageTranslate("admin.configuration.fontTitle")}
-          >
-            <div class="grid gap-3 px-4 py-3 sm:grid-cols-2">
-              <div class="grid min-w-0 gap-x-3 gap-y-1 md:grid-cols-[minmax(0,150px)_minmax(0,1fr)] md:items-center">
-                <Label for="configuration-branding-font-family">
-                  {messageTranslate("admin.configuration.fontFamily")}
-                </Label>
-                <AuthenticatedInput
-                  disabled={!props.canEdit}
-                  id="configuration-branding-font-family"
-                  onInput={(event) => state.fontFamilySet(event.currentTarget.value)}
-                  placeholder={messageTranslate("admin.configuration.fontFamilyPlaceholder")}
-                  value={state.fontFamily()}
-                />
-              </div>
-              <div class="grid min-w-0 gap-x-3 gap-y-1 md:grid-cols-[minmax(0,150px)_minmax(0,1fr)] md:items-center">
-                <Label for="configuration-branding-font-url">{messageTranslate("admin.configuration.fontUrl")}</Label>
-                <AuthenticatedInput
-                  disabled={!props.canEdit}
-                  id="configuration-branding-font-url"
-                  onInput={(event) => state.fontUrlSet(event.currentTarget.value)}
-                  placeholder={messageTranslate("common.urlPlaceholder")}
-                  value={state.fontUrl()}
-                />
-              </div>
-            </div>
-            <Show when={!state.urlValid(state.fontUrl())}>
-              <div class="px-5 pb-4">
-                <AuthenticatedNotice message={messageTranslate("admin.configuration.colorInvalid")} tone="danger" />
-              </div>
-            </Show>
-          </AuthenticatedSection>
-
-          <AuthenticatedSection
-            description={messageTranslate("admin.configuration.legalDescription")}
-            title={messageTranslate("admin.configuration.legalTitle")}
-          >
-            <div class="grid gap-3 px-4 py-3 sm:grid-cols-2">
-              <div class="grid min-w-0 gap-x-3 gap-y-1 md:grid-cols-[minmax(0,150px)_minmax(0,1fr)] md:items-center">
-                <Label for="configuration-branding-privacy">{messageTranslate("admin.configuration.privacyUrl")}</Label>
-                <AuthenticatedInput
-                  disabled={!props.canEdit}
-                  id="configuration-branding-privacy"
-                  onInput={(event) => state.legalUrlSet("privacyUrl", event.currentTarget.value)}
-                  placeholder={messageTranslate("common.urlPlaceholder")}
-                  value={state.legalPrivacyUrl()}
-                />
-              </div>
-              <div class="grid min-w-0 gap-x-3 gap-y-1 md:grid-cols-[minmax(0,150px)_minmax(0,1fr)] md:items-center">
-                <Label for="configuration-branding-terms">{messageTranslate("admin.configuration.termsUrl")}</Label>
-                <AuthenticatedInput
-                  disabled={!props.canEdit}
-                  id="configuration-branding-terms"
-                  onInput={(event) => state.legalUrlSet("termsUrl", event.currentTarget.value)}
-                  placeholder={messageTranslate("common.urlPlaceholder")}
-                  value={state.legalTermsUrl()}
-                />
-              </div>
-            </div>
-            <label
-              class="mx-5 mb-4 flex min-h-10 items-center gap-3 rounded-control border border-line-subtle px-3 py-2 text-sm font-medium"
-              for="configuration-branding-watermark"
+          <div class="grid min-w-0 items-start gap-3 lg:grid-cols-2 [&>*]:min-w-0">
+            <AuthenticatedSection
+              description={messageTranslate("admin.configuration.fontDescription")}
+              padded
+              title={messageTranslate("admin.configuration.fontTitle")}
             >
-              <input
-                checked={state.watermark()}
-                class={authenticatedControlClasses.checkbox}
-                disabled={!props.canEdit}
-                id="configuration-branding-watermark"
-                onChange={state.watermarkToggle}
-                type="checkbox"
-              />
-              {messageTranslate("admin.configuration.watermark")}
-            </label>
-          </AuthenticatedSection>
+              <div class="grid gap-3">
+                <OrganizationConfigurationField
+                  for="configuration-branding-font-family"
+                  label={messageTranslate("admin.configuration.fontFamily")}
+                >
+                  <AuthenticatedInput
+                    disabled={!props.canEdit}
+                    id="configuration-branding-font-family"
+                    onInput={(event) => state.fontFamilySet(event.currentTarget.value)}
+                    placeholder={messageTranslate("admin.configuration.fontFamilyPlaceholder")}
+                    value={state.fontFamily()}
+                  />
+                </OrganizationConfigurationField>
+                <OrganizationConfigurationField
+                  for="configuration-branding-font-url"
+                  label={messageTranslate("admin.configuration.fontUrl")}
+                >
+                  <AuthenticatedInput
+                    disabled={!props.canEdit}
+                    id="configuration-branding-font-url"
+                    onInput={(event) => state.fontUrlSet(event.currentTarget.value)}
+                    placeholder={messageTranslate("common.urlPlaceholder")}
+                    value={state.fontUrl()}
+                  />
+                </OrganizationConfigurationField>
+                <Show when={!state.urlValid(state.fontUrl())}>
+                  <AuthenticatedNotice message={messageTranslate("admin.configuration.colorInvalid")} tone="danger" />
+                </Show>
+              </div>
+            </AuthenticatedSection>
+
+            <AuthenticatedSection
+              description={messageTranslate("admin.configuration.legalDescription")}
+              padded
+              title={messageTranslate("admin.configuration.legalTitle")}
+            >
+              <div class="grid gap-3">
+                <OrganizationConfigurationField
+                  for="configuration-branding-privacy"
+                  label={messageTranslate("admin.configuration.privacyUrl")}
+                >
+                  <AuthenticatedInput
+                    disabled={!props.canEdit}
+                    id="configuration-branding-privacy"
+                    onInput={(event) => state.legalUrlSet("privacyUrl", event.currentTarget.value)}
+                    placeholder={messageTranslate("common.urlPlaceholder")}
+                    value={state.legalPrivacyUrl()}
+                  />
+                </OrganizationConfigurationField>
+                <OrganizationConfigurationField
+                  for="configuration-branding-terms"
+                  label={messageTranslate("admin.configuration.termsUrl")}
+                >
+                  <AuthenticatedInput
+                    disabled={!props.canEdit}
+                    id="configuration-branding-terms"
+                    onInput={(event) => state.legalUrlSet("termsUrl", event.currentTarget.value)}
+                    placeholder={messageTranslate("common.urlPlaceholder")}
+                    value={state.legalTermsUrl()}
+                  />
+                </OrganizationConfigurationField>
+                <label
+                  class="flex min-h-8 items-center gap-2.5 text-sm font-medium"
+                  for="configuration-branding-watermark"
+                >
+                  <input
+                    checked={state.watermark()}
+                    class={authenticatedControlClasses.checkbox}
+                    disabled={!props.canEdit}
+                    id="configuration-branding-watermark"
+                    onChange={state.watermarkToggle}
+                    type="checkbox"
+                  />
+                  {messageTranslate("admin.configuration.watermark")}
+                </label>
+              </div>
+            </AuthenticatedSection>
+          </div>
         </div>
 
-        <div class="grid min-w-0 gap-3 xl:sticky xl:top-4 [&>*]:min-w-0">
-          <AuthenticatedSection
-            actions={
-              <div class="flex items-center gap-1.5">
-                <AuthenticatedButton
-                  onClick={() => props.previewThemeSet("light")}
-                  variant={props.previewTheme === "light" ? "filledBlue" : "outline"}
-                >
-                  {messageTranslate("admin.configuration.previewLight")}
-                </AuthenticatedButton>
-                <AuthenticatedButton
-                  onClick={() => props.previewThemeSet("dark")}
-                  variant={props.previewTheme === "dark" ? "filledBlue" : "outline"}
-                >
-                  {messageTranslate("admin.configuration.previewDark")}
-                </AuthenticatedButton>
-              </div>
-            }
-            description={messageTranslate("admin.configuration.previewDescription")}
-            title={messageTranslate("admin.configuration.previewTitle")}
-          >
-            <div class="px-4 py-3">
-              <OrganizationConfigurationPreviewCard
-                branding={state.branding()}
-                organizationName={props.organizationName ?? messageTranslate("app.name")}
-                theme={props.previewTheme}
-              />
+        <AuthenticatedSection
+          actions={
+            <div class="flex items-center gap-1.5">
+              <AuthenticatedButton
+                onClick={() => props.previewThemeSet("light")}
+                variant={props.previewTheme === "light" ? "filledBlue" : "outline"}
+              >
+                {messageTranslate("admin.configuration.previewLight")}
+              </AuthenticatedButton>
+              <AuthenticatedButton
+                onClick={() => props.previewThemeSet("dark")}
+                variant={props.previewTheme === "dark" ? "filledBlue" : "outline"}
+              >
+                {messageTranslate("admin.configuration.previewDark")}
+              </AuthenticatedButton>
             </div>
-          </AuthenticatedSection>
-        </div>
+          }
+          class="xl:sticky xl:top-14"
+          description={messageTranslate("admin.configuration.previewDescription")}
+          padded
+          title={messageTranslate("admin.configuration.previewTitle")}
+        >
+          <OrganizationConfigurationPreviewCard
+            branding={state.branding()}
+            organizationName={props.organizationName ?? messageTranslate("app.name")}
+            theme={props.previewTheme}
+          />
+        </AuthenticatedSection>
       </div>
 
       <Show when={state.dirty() && props.canEdit}>
-        <div class="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-2 rounded-panel border border-line bg-surface px-4 py-3 shadow-panel">
-          <div class="flex items-center gap-2">
-            <AuthenticatedStatus label={messageTranslate("admin.configuration.dirty")} tone="warning" />
-          </div>
+        <div class="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-2 rounded-panel border border-line bg-background px-4 py-2 shadow-panel">
+          <AuthenticatedStatus label={messageTranslate("admin.configuration.dirty")} tone="warning" />
           <div class="flex flex-wrap items-center gap-2">
             <AuthenticatedButton icon={mdiRestore} onClick={state.discard} variant="outline">
               {messageTranslate("admin.configuration.discard")}

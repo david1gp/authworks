@@ -1,104 +1,32 @@
 import { mdiPlus } from "@adaptive-ds/mdi/mdiPlus.js"
-import { Show } from "solid-js"
+import { For, Show } from "solid-js"
 import { Label } from "#ui/input/label/Label.jsx"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
+import { AuthenticatedCardGrid } from "../../../ui/authenticated/AuthenticatedCardGrid.js"
+import { AuthenticatedCardList } from "../../../ui/authenticated/AuthenticatedCardList.js"
 import { AuthenticatedChip } from "../../../ui/authenticated/AuthenticatedChip.js"
-import { AuthenticatedDataTable } from "../../../ui/authenticated/AuthenticatedDataTable.js"
 import { AuthenticatedDialog } from "../../../ui/authenticated/AuthenticatedDialog.js"
+import { AuthenticatedEntityCard } from "../../../ui/authenticated/AuthenticatedEntityCard.js"
 import { AuthenticatedEmptyState } from "../../../ui/authenticated/AuthenticatedEmptyState.js"
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { AuthenticatedPageHeader } from "../../../ui/authenticated/AuthenticatedPageHeader.js"
+import { AuthenticatedPageToolbar } from "../../../ui/authenticated/AuthenticatedPageToolbar.js"
 import { AuthenticatedRelativeTime } from "../../../ui/authenticated/AuthenticatedRelativeTime.js"
 import { AuthenticatedSearchField } from "../../../ui/authenticated/AuthenticatedSearchField.js"
-import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
 import { AuthenticatedSelect } from "../../../ui/authenticated/AuthenticatedSelect.js"
 import { AuthenticatedSkeleton } from "../../../ui/authenticated/AuthenticatedSkeleton.js"
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
-import { AuthenticatedToolbar } from "../../../ui/authenticated/AuthenticatedToolbar.js"
-import type { AuthenticatedDataTableColumn } from "../../../ui/authenticated/authenticatedDataTableColumn.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { ProductionReloadRegion } from "../../../ui/production/ProductionReloadRegion.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
-import type { ProjectListItem } from "../public/projectListItemSchema.js"
 import { ProjectFaviconImage } from "./ProjectFaviconImage.js"
 import type { projectAdminListViewStateCreate } from "./projectAdminListViewStateCreate.js"
 import { projectAdminStatusTone } from "./projectAdminStatusTone.js"
 
-/** Project directory: header, create dialog, search, and the data table. */
+/** Project directory: header with create dialog, one toolbar row (search + status), and a responsive card grid. */
 export function ProjectAdminListView(props: { readonly state: ReturnType<typeof projectAdminListViewStateCreate> }) {
   const state = props.state
-  const columns: AuthenticatedDataTableColumn<ProjectListItem>[] = [
-    {
-      cell: (project) => (
-        <span class="flex min-w-0 items-center gap-2">
-          <ProjectFaviconImage faviconHref={state.page.projectFaviconHref} name={project.name} projectId={project.id} />
-          <span class="grid min-w-0">
-            <span class="truncate font-medium">{project.name}</span>
-            <span class="truncate text-xs text-muted-foreground">
-              {state.page.organizationName(project.organizationId)}
-            </span>
-          </span>
-        </span>
-      ),
-      get header() {
-        return messageTranslate("admin.projects.list.name")
-      },
-      key: "name",
-    },
-    {
-      cell: (project) => (
-        <AuthenticatedChip
-          label={messageTranslate(
-            project.organizationId === state.activeOrganizationId()
-              ? "admin.projects.detail.owned"
-              : "admin.projects.detail.shared",
-          )}
-          tone={project.organizationId === state.activeOrganizationId() ? "accent" : "neutral"}
-        />
-      ),
-      get header() {
-        return messageTranslate("admin.projects.detail.organization")
-      },
-      key: "ownership",
-    },
-    {
-      cell: (project) => <span class="tabular-nums">{project.roleCount ?? 0}</span>,
-      align: "end",
-      get header() {
-        return messageTranslate("admin.projects.list.roles")
-      },
-      key: "roles",
-    },
-    {
-      cell: (project) => <span class="tabular-nums">{project.applicationCount ?? 0}</span>,
-      align: "end",
-      get header() {
-        return messageTranslate("admin.projects.list.applications")
-      },
-      key: "applications",
-    },
-    {
-      cell: (project) => (
-        <AuthenticatedStatus
-          label={messageTranslate(`admin.projects.statusValue.${project.status}`)}
-          tone={projectAdminStatusTone(project.status)}
-        />
-      ),
-      get header() {
-        return messageTranslate("admin.projects.status")
-      },
-      key: "status",
-    },
-    {
-      cell: (project) => <AuthenticatedRelativeTime value={project.createdAt} />,
-      align: "end",
-      get header() {
-        return messageTranslate("admin.projects.detail.created")
-      },
-      key: "created",
-    },
-  ]
 
   return (
     <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
@@ -148,17 +76,22 @@ export function ProjectAdminListView(props: { readonly state: ReturnType<typeof 
             </form>
           </AuthenticatedDialog>
         }
+        meta={
+          <span class="tabular-nums">
+            {messageTranslate("admin.projects.list.count", { count: state.page.projects().length })}
+          </span>
+        }
         title={messageTranslate("admin.projects.list.title")}
-        description={`${state.page.projects().length} projects`}
       />
 
-      <AuthenticatedToolbar label={messageTranslate("admin.projects.list.title")}>
-        <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-          <AuthenticatedSearchField
-            onInput={state.searchInput}
-            placeholder={messageTranslate("admin.projects.list.search")}
-            value={state.search()}
-          />
+      <AuthenticatedPageToolbar label={messageTranslate("admin.projects.list.title")}>
+        <AuthenticatedSearchField
+          class="w-full sm:w-72"
+          onInput={state.searchInput}
+          placeholder={messageTranslate("admin.projects.list.search")}
+          value={state.search()}
+        />
+        <div class="w-full sm:w-40">
           <AuthenticatedSelect
             aria-label={messageTranslate("admin.projects.status")}
             getOptions={() => ["active", "inactive", "all"]}
@@ -171,7 +104,7 @@ export function ProjectAdminListView(props: { readonly state: ReturnType<typeof 
             }
           />
         </div>
-      </AuthenticatedToolbar>
+      </AuthenticatedPageToolbar>
 
       <Show
         when={state.page.status() === "ready" || state.page.status() === "empty"}
@@ -191,14 +124,11 @@ export function ProjectAdminListView(props: { readonly state: ReturnType<typeof 
               />
             }
           >
-            <AuthenticatedSection>
-              <div class="grid gap-2 p-5">
-                <AuthenticatedSkeleton class="h-9 w-48" />
-                <AuthenticatedSkeleton />
-                <AuthenticatedSkeleton />
-                <AuthenticatedSkeleton />
-              </div>
-            </AuthenticatedSection>
+            <AuthenticatedCardGrid>
+              <AuthenticatedSkeleton class="h-28" index={0} />
+              <AuthenticatedSkeleton class="h-28" index={1} />
+              <AuthenticatedSkeleton class="h-28" index={2} />
+            </AuthenticatedCardGrid>
           </Show>
         }
       >
@@ -206,23 +136,68 @@ export function ProjectAdminListView(props: { readonly state: ReturnType<typeof 
           <Show
             when={state.filteredProjects().length > 0}
             fallback={
-              <AuthenticatedSection>
+              <div class="rounded-panel border border-border-subtle">
                 <AuthenticatedEmptyState
                   description={messageTranslate("admin.projects.list.emptyDetail")}
                   title={messageTranslate("admin.projects.list.empty")}
                 />
-              </AuthenticatedSection>
+              </div>
             }
           >
-            <AuthenticatedSection>
-              <AuthenticatedDataTable
-                caption={messageTranslate("admin.projects.list.title")}
-                columns={columns}
-                rowHref={(project) => state.projectHref(project.id)}
-                rowKey={(project) => project.id}
-                rows={state.filteredProjects()}
-              />
-            </AuthenticatedSection>
+            <AuthenticatedCardList label={messageTranslate("admin.projects.list.title")}>
+              <For each={state.filteredProjects()}>
+                {(project) => (
+                  <AuthenticatedEntityCard
+                    entityId={project.id}
+                    footer={
+                      <span class="flex flex-wrap items-center gap-x-3 gap-y-0.5 tabular-nums">
+                        <span>
+                          {messageTranslate("admin.projects.list.roles")}{" "}
+                          <span class="font-medium text-foreground">{project.roleCount ?? 0}</span>
+                        </span>
+                        <span>
+                          {messageTranslate("admin.projects.list.applications")}{" "}
+                          <span class="font-medium text-foreground">{project.applicationCount ?? 0}</span>
+                        </span>
+                        <span class="ms-auto">
+                          <AuthenticatedRelativeTime value={project.createdAt} />
+                        </span>
+                      </span>
+                    }
+                    href={state.projectHref(project.id)}
+                    label={project.name}
+                    leading={
+                      <ProjectFaviconImage
+                        faviconHref={state.page.projectFaviconHref}
+                        name={project.name}
+                        projectId={project.id}
+                      />
+                    }
+                    status={
+                      <AuthenticatedStatus
+                        label={messageTranslate(`admin.projects.statusValue.${project.status}`)}
+                        tone={projectAdminStatusTone(project.status)}
+                      />
+                    }
+                    title={<span class="block truncate">{project.name}</span>}
+                  >
+                    <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                      <span class="min-w-0 truncate text-xs text-muted-foreground">
+                        {state.page.organizationName(project.organizationId)}
+                      </span>
+                      <AuthenticatedChip
+                        label={messageTranslate(
+                          project.organizationId === state.activeOrganizationId()
+                            ? "admin.projects.detail.owned"
+                            : "admin.projects.detail.shared",
+                        )}
+                        tone={project.organizationId === state.activeOrganizationId() ? "accent" : "neutral"}
+                      />
+                    </div>
+                  </AuthenticatedEntityCard>
+                )}
+              </For>
+            </AuthenticatedCardList>
           </Show>
         </ProductionReloadRegion>
       </Show>

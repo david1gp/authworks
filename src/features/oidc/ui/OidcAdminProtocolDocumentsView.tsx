@@ -1,5 +1,6 @@
 import { For, Show } from "solid-js"
 import { AuthenticatedFieldList } from "../../../ui/authenticated/AuthenticatedFieldList.js"
+import { AuthenticatedPageHeader } from "../../../ui/authenticated/AuthenticatedPageHeader.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { OidcAdminDocumentSection } from "./OidcAdminDocumentSection.js"
 import { OidcAdminStateBoundary } from "./OidcAdminStateBoundary.js"
@@ -14,15 +15,20 @@ export function OidcAdminProtocolDocumentsView(props: { readonly state: OidcAdmi
   const state = oidcAdminProtocolDocumentsViewStateCreate({ page: props.state })
   return (
     <section aria-label={messageTranslate("admin.oidc.documents.title")} class="grid min-w-0 gap-3 [&>*]:min-w-0">
-      <header class="flex items-baseline gap-3">
-        <h1 class="text-lg font-semibold">{messageTranslate("admin.oidc.documents.title")}</h1>
-        <span class="text-xs text-muted-foreground">
-          {Number(Boolean(state.page.discovery())) + Number(Boolean(state.page.jwks()))}{" "}
-          {messageTranslate("admin.redesign.documents")}
-        </span>
-      </header>
+      <AuthenticatedPageHeader
+        meta={
+          <span>
+            {Number(Boolean(state.page.discovery())) + Number(Boolean(state.page.jwks()))}{" "}
+            {messageTranslate("admin.redesign.documents")}
+          </span>
+        }
+        title={messageTranslate("admin.oidc.documents.title")}
+      />
       {/* The page offers no mutation at all, so its intent is stated once above the documents. */}
-      <p class="grid gap-1.5 rounded-panel border border-line bg-muted px-5 py-4 text-sm" data-read-only-notice>
+      <p
+        class="m-0 grid gap-0.5 rounded-panel border border-border-subtle bg-surface px-3 py-2 text-sm"
+        data-read-only-notice
+      >
         <span class="font-medium">{messageTranslate("admin.oidc.documents.description")}</span>
         <span class="text-muted-foreground">{messageTranslate("admin.oidc.documents.readOnly")}</span>
       </p>
@@ -71,7 +77,7 @@ export function OidcAdminProtocolDocumentsView(props: { readonly state: OidcAdmi
                 <ul aria-label={messageTranslate("admin.oidc.keys.keyId")} class="grid min-w-0 gap-1">
                   <For each={jwks().keys}>
                     {(key) => (
-                      <li class="flex min-w-0 items-center justify-between gap-3 rounded-control border border-line-subtle px-2 py-1">
+                      <li class="flex min-w-0 items-center justify-between gap-3 rounded-control border border-border-subtle px-2 py-1">
                         <span class="min-w-0 truncate font-mono text-xs" title={key.kid}>
                           {key.kid}
                         </span>

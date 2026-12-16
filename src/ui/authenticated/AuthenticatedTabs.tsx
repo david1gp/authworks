@@ -5,8 +5,8 @@ import type { AuthenticatedTabItem } from "./authenticatedTabItem.js"
 
 /**
  * Underline section navigation whose selection follows the `active` value; every item is a
- * router link to its own URL. Horizontal scroll on narrow viewports. Links keep native link
- * keyboard behavior; the current link is exposed with `aria-current="page"`.
+ * router link to its own URL. The active tab carries a 2px accent underline. Horizontal scroll on narrow
+ * viewports. Links keep native link keyboard behavior; the current link is exposed with `aria-current="page"`.
  */
 export function AuthenticatedTabs(props: {
   readonly active: string
@@ -17,17 +17,17 @@ export function AuthenticatedTabs(props: {
   return (
     <nav
       aria-label={props.label}
-      class={classMerge("-mb-px flex gap-1 overflow-x-auto border-b border-line", props.class)}
+      class={classMerge("flex gap-1 overflow-x-auto border-b [scrollbar-width:none]", props.class)}
     >
       <For each={props.items}>
         {(item) => (
           <a
             aria-current={item.value === props.active ? "page" : undefined}
             class={classMerge(
-              "flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2.5 text-sm compact:px-2.5 compact:py-1.5 font-medium whitespace-nowrap transition-colors",
+              "-mb-px flex h-9 shrink-0 items-center gap-1.5 border-b-2 px-3 text-sm whitespace-nowrap transition-colors",
               item.value === props.active
-                ? "border-accent text-accent"
-                : "border-transparent text-muted-foreground hover:border-line-strong hover:text-foreground",
+                ? "border-accent font-medium text-foreground"
+                : "border-transparent text-muted-foreground hover:text-foreground",
             )}
             href={item.href}
           >
@@ -35,14 +35,7 @@ export function AuthenticatedTabs(props: {
             <span>{item.label}</span>
             <Show when={item.count !== undefined}>
               {(count) => (
-                <span
-                  class={classMerge(
-                    "rounded-full px-1.5 py-px text-xs tabular-nums",
-                    item.value === props.active ? "bg-accent-soft" : "bg-muted",
-                  )}
-                >
-                  {count()}
-                </span>
+                <span class="rounded bg-hover px-1.5 text-xs tabular-nums text-muted-foreground">{count()}</span>
               )}
             </Show>
           </a>

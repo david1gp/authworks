@@ -35,7 +35,7 @@ export function PasskeyPanel(props: PasskeyPanelProps) {
   return (
     <section data-login-passkey-status={props.status}>
       <div class="flex items-start gap-3">
-        <span class="mt-1 grid size-10 shrink-0 place-items-center rounded-xl bg-accent/10 text-accent">
+        <span class="mt-1 grid size-9 shrink-0 place-items-center rounded-control bg-accent/10 text-accent">
           <Icon path={mdiFingerprint} />
         </span>
         <div class="min-w-0">
@@ -59,15 +59,15 @@ export function PasskeyPanel(props: PasskeyPanelProps) {
           />
         </div>
       </div>
-      <div class="mt-6 grid gap-4">
+      <div class="mt-4 grid gap-3">
         <Show when={props.errorMessage}>{(message) => <LoginMessages errorMessage={message()} />}</Show>
         <Show when={props.status === "permission-denied" && props.errorMessage === undefined}>
-          <p class="rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger" role="alert">
+          <p class="rounded-control border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger" role="alert">
             {messageTranslate("login.passkey.permissionDenied")}
           </p>
         </Show>
         <Show when={props.status === "ceremony-failure" && props.errorMessage === undefined}>
-          <p class="rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger" role="alert">
+          <p class="rounded-control border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger" role="alert">
             {messageTranslate("login.passkey.ceremonyFailure")}
           </p>
         </Show>
@@ -86,7 +86,7 @@ export function PasskeyPanel(props: PasskeyPanelProps) {
           fallback={<LoginBackLink disabled={props.pending} onBack={props.onBack} />}
         >
           <form
-            class="grid gap-4"
+            class="grid gap-3"
             novalidate
             onSubmit={(event) => {
               event.preventDefault()
@@ -94,7 +94,7 @@ export function PasskeyPanel(props: PasskeyPanelProps) {
             }}
           >
             <Show when={!props.mfaContinuation}>
-              <div class="grid gap-2">
+              <div class="grid gap-1.5">
                 <label class="text-sm font-medium" for="passkey-identifier">
                   {messageTranslate("login.password.identifier")}
                 </label>

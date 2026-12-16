@@ -1,45 +1,43 @@
+import { mdiAccountMinusOutline } from "@adaptive-ds/mdi/mdiAccountMinusOutline.js"
+import { mdiArrowLeft } from "@adaptive-ds/mdi/mdiArrowLeft.js"
 import { useLocation, useNavigate } from "@solidjs/router"
 import { For, Show } from "solid-js"
 import { Label } from "#ui/input/label/Label.jsx"
 import { Icon } from "#ui/static/icon/Icon.jsx"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "#ui/table/Table.jsx"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { AuthenticatedAvatar } from "../../../ui/authenticated/AuthenticatedAvatar.js"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
-import { AuthenticatedCardList } from "../../../ui/authenticated/AuthenticatedCardList.js"
-import { AuthenticatedCardListSkeleton } from "../../../ui/authenticated/AuthenticatedCardListSkeleton.js"
 import { AuthenticatedChip } from "../../../ui/authenticated/AuthenticatedChip.js"
 import { AuthenticatedDialog } from "../../../ui/authenticated/AuthenticatedDialog.js"
 import { AuthenticatedEmptyState } from "../../../ui/authenticated/AuthenticatedEmptyState.js"
+import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { AuthenticatedPageHeader } from "../../../ui/authenticated/AuthenticatedPageHeader.js"
+import { AuthenticatedPageToolbar } from "../../../ui/authenticated/AuthenticatedPageToolbar.js"
 import { AuthenticatedPagination } from "../../../ui/authenticated/AuthenticatedPagination.js"
-import { AuthenticatedRecordItem } from "../../../ui/authenticated/AuthenticatedRecordItem.js"
-import { AuthenticatedRecordList } from "../../../ui/authenticated/AuthenticatedRecordList.js"
-import { AuthenticatedRelativeTime } from "../../../ui/authenticated/AuthenticatedRelativeTime.js"
 import { AuthenticatedSearchField } from "../../../ui/authenticated/AuthenticatedSearchField.js"
 import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
 import { AuthenticatedSelect } from "../../../ui/authenticated/AuthenticatedSelect.js"
 import { AuthenticatedSkeleton } from "../../../ui/authenticated/AuthenticatedSkeleton.js"
 import { AuthenticatedSortSelect } from "../../../ui/authenticated/AuthenticatedSortSelect.js"
-import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
 import { AuthenticatedTabs } from "../../../ui/authenticated/AuthenticatedTabs.js"
-import { AuthenticatedToolbar } from "../../../ui/authenticated/AuthenticatedToolbar.js"
 import type { AuthenticatedDataTableSort } from "../../../ui/authenticated/authenticatedDataTableSort.js"
 import { authenticatedIconRegistry } from "../../../ui/authenticated/authenticatedIconRegistry.js"
-import { authenticatedTableClasses } from "../../../ui/authenticated/authenticatedTableClasses.js"
 import { authenticatedUrlSearchParamWrite } from "../../../ui/authenticated/authenticatedUrlSearchParamWrite.js"
 import { ConfirmDialog } from "../../../ui/confirm/ConfirmDialog.js"
 import type { ConfirmState } from "../../../ui/confirm/confirmStateCreate.js"
 import type { MessageKey } from "../../../ui/i18n/model/messageKeySchema.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { ProductionReloadRegion } from "../../../ui/production/ProductionReloadRegion.js"
-import { machineUserStatusTone } from "../../machineUsers/ui/machineUserStatusTone.js"
 import type { OrganizationRoleId } from "../../organizations/public/organizationRoleIdSchema.js"
-import { organizationAdminInvitationStatusTone } from "../../organizations/ui/organizationAdminInvitationStatusTone.js"
 import type { Team } from "../../teams/public/teamSchema.js"
-import { DirectoryUserCard } from "./DirectoryUserCard.js"
+import { DirectoryMembersTable } from "./DirectoryMembersTable.js"
+import { DirectoryPeopleTable } from "./DirectoryPeopleTable.js"
+import { DirectoryInvitationsTable } from "./DirectoryInvitationsTable.js"
+import { DirectoryServiceAccountsTable } from "./DirectoryServiceAccountsTable.js"
+import { DirectoryTableSkeleton } from "./DirectoryTableSkeleton.js"
+import { DirectoryTeamsTable } from "./DirectoryTeamsTable.js"
 import type { DirectoryAdminTab } from "./directoryAdminTabSchema.js"
 import type { DirectoryAdminUsersDialogsState } from "./directoryAdminUsersDialogsStateCreate.js"
 import type { DirectoryAdminUsersPageState } from "./directoryAdminUsersPageStateCreate.js"
@@ -169,6 +167,11 @@ export function DirectoryAdminUsersView(props: { readonly state: DirectoryAdminU
   }
 
   const roleCounts = () => page().summary()?.roles
+  const filtersActive = () =>
+    (query().q ?? "").length > 0 ||
+    activeRole() !== undefined ||
+    activeTeamFilter() !== undefined ||
+    showDeletedActive()
   const subtitleCount = () => {
     if (activeTab() === "people") {
       // The header total must describe the filtered list: with an organization-scoped role
@@ -222,16 +225,39 @@ export function DirectoryAdminUsersView(props: { readonly state: DirectoryAdminU
   }
 
   return (
-    <div class="grid min-w-0 gap-3 [&>*]:min-w-0 [&>header>div:first-child>div:first-child]:flex [&>header>div:first-child>div:first-child]:flex-wrap [&>header>div:first-child>div:first-child]:items-baseline [&>header>div:first-child>div:first-child]:gap-x-3">
+    <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
       <ConfirmDialog state={state.confirmState} titleKey="admin.common.confirmTitle" />
       <AuthenticatedPageHeader
         actions={
           <>
+            <Show when={activeTab() === "service-accounts"}>
+              <AuthenticatedButton
+                icon={authenticatedIconRegistry.directoryCreateServiceAccount}
+                onClick={() => dialogOpenSet("create-service-account")}
+                variant="filledBlue"
+              >
+                {messageTranslate("admin.users.directoryServiceAccountCreate")}
+              </AuthenticatedButton>
+            </Show>
+            <Show
+              when={activeTab() === "teams" && state.teams.canManageAll() && state.teams.selectedSlug() === undefined}
+            >
+              <AuthenticatedButton
+                icon={authenticatedIconRegistry.directoryTeamCreate}
+                onClick={() => {
+                  state.teamsDialogs.createOpen()
+                  dialogOpenSet("create-team")
+                }}
+                variant="filledBlue"
+              >
+                {messageTranslate("admin.teams.create")}
+              </AuthenticatedButton>
+            </Show>
             <Show when={state.teams.canManageAll() || state.teams.isLeaderScope()}>
               <AuthenticatedButton
                 icon={authenticatedIconRegistry.directoryInvite}
                 onClick={() => dialogOpenSet("invite")}
-                variant="filledBlue"
+                variant={activeTab() === "service-accounts" || activeTab() === "teams" ? "outline" : "filledBlue"}
               >
                 {messageTranslate("admin.users.directoryInvite")}
               </AuthenticatedButton>
@@ -255,16 +281,71 @@ export function DirectoryAdminUsersView(props: { readonly state: DirectoryAdminU
 
       <AuthenticatedTabs
         active={activeTab()}
-        class="flex-wrap sm:flex-nowrap"
+        class="authenticated-page-bleed -mt-3"
         items={tabItems()}
         label={messageTranslate("admin.users.title")}
       />
 
       <Show when={activeTab() === "people"}>
-        <AuthenticatedToolbar
-          actions={
+        <div class="-mt-3">
+          <AuthenticatedPageToolbar label={messageTranslate("admin.users.directoryTabPeople")}>
+            <AuthenticatedSearchField class="w-full sm:w-64" onInput={searchSet} value={query().q ?? ""} />
+            <span class="grid w-full sm:w-44">
+              <AuthenticatedSelect
+                aria-label={messageTranslate("admin.users.directoryTeamFilter")}
+                getOptions={() => ["", ...state.teams.teams().map((team) => team.slug), "unassigned"]}
+                id="directory-team-filter"
+                valueSignal={{
+                  get: () => activeTeamFilter() ?? "",
+                  set: (value: string) => teamFilterSet(value === "" ? undefined : value),
+                }}
+                valueText={(value) =>
+                  value === ""
+                    ? messageTranslate("admin.users.directoryTeamAll")
+                    : value === "unassigned"
+                      ? messageTranslate("admin.users.directoryTeamUnassigned")
+                      : (state.teams.teamBySlug(value)?.name ?? value)
+                }
+              />
+            </span>
+            <span class="grid w-full sm:w-40">
+              <AuthenticatedSelect
+                aria-label={messageTranslate("admin.users.directoryRole")}
+                getOptions={() => ["", ...roleFilters]}
+                id="directory-role-filter"
+                valueSignal={{
+                  get: () => activeRole() ?? "",
+                  set: (value: string) => roleSet(value === "" ? undefined : (value as OrganizationRoleId)),
+                }}
+                valueText={(value) =>
+                  value === ""
+                    ? `${messageTranslate("admin.users.directoryRoleAll")}${page().summary() === undefined ? "" : ` (${page().summary()?.total ?? 0})`}`
+                    : `${messageTranslate(directoryRoleMessageKey(value as OrganizationRoleId))}${roleCounts() === undefined ? "" : ` (${roleCounts()?.[value as OrganizationRoleId] ?? 0})`}`
+                }
+              />
+            </span>
+            <AuthenticatedSortSelect
+              label={messageTranslate("admin.users.directoryTabPeople")}
+              onSortChange={sortChange}
+              options={[
+                { key: "userName", label: messageTranslate("admin.userProfile.username") },
+                { key: "lastSignInAt", label: messageTranslate("admin.users.directoryLastSignIn") },
+                { key: "createdAt", label: messageTranslate("admin.users.directoryCreated") },
+              ]}
+              sort={sortActive()}
+            />
+            <AuthenticatedButton
+              aria-pressed={showDeletedActive() ? "true" : "false"}
+              icon={authenticatedIconRegistry.directoryTeamDelete}
+              onClick={() => showDeletedSet(!showDeletedActive())}
+              variant={showDeletedActive() ? "filledBlue" : "outline"}
+            >
+              {messageTranslate(
+                showDeletedActive() ? "admin.users.directoryHideDeleted" : "admin.users.directoryShowDeleted",
+              )}
+            </AuthenticatedButton>
             <Show when={page().realmAdministrator()}>
-              <span class="grid w-44">
+              <span class="ms-auto grid w-full sm:w-44">
                 <AuthenticatedSelect
                   aria-label={messageTranslate("admin.users.directoryOrganizations")}
                   getOptions={() => ["organization", "all"]}
@@ -281,74 +362,8 @@ export function DirectoryAdminUsersView(props: { readonly state: DirectoryAdminU
                 />
               </span>
             </Show>
-          }
-          label={messageTranslate("admin.users.directoryTabPeople")}
-        >
-          <AuthenticatedSearchField onInput={searchSet} value={query().q ?? ""} />
-          <span class="grid w-52">
-            <AuthenticatedSelect
-              aria-label={messageTranslate("admin.users.directoryTeamFilter")}
-              getOptions={() => ["", ...state.teams.teams().map((team) => team.slug), "unassigned"]}
-              id="directory-team-filter"
-              valueSignal={{
-                get: () => activeTeamFilter() ?? "",
-                set: (value: string) => teamFilterSet(value === "" ? undefined : value),
-              }}
-              valueText={(value) =>
-                value === ""
-                  ? messageTranslate("admin.users.directoryTeamAll")
-                  : value === "unassigned"
-                    ? messageTranslate("admin.users.directoryTeamUnassigned")
-                    : (state.teams.teamBySlug(value)?.name ?? value)
-              }
-            />
-          </span>
-          <AuthenticatedSortSelect
-            label={messageTranslate("admin.users.directoryTabPeople")}
-            sort={sortActive()}
-            onSortChange={sortChange}
-            options={[
-              { key: "userName", label: messageTranslate("admin.userProfile.username") },
-              { key: "lastSignInAt", label: messageTranslate("admin.users.directoryLastSignIn") },
-              { key: "createdAt", label: messageTranslate("admin.users.directoryCreated") },
-            ]}
-          />
-          <fieldset class="flex flex-wrap items-center gap-1.5">
-            <legend class="sr-only">{messageTranslate("admin.users.directoryRole")}</legend>
-            <AuthenticatedButton
-              aria-pressed={activeRole() === undefined ? "true" : "false"}
-              icon={directoryRoleIconGet("all")}
-              onClick={() => roleSet(undefined)}
-              variant={activeRole() === undefined ? "filledBlue" : "outline"}
-            >
-              {messageTranslate("admin.users.directoryRoleAll")}
-              <Show when={page().summary() !== undefined}>{` (${page().summary()?.total ?? 0})`}</Show>
-            </AuthenticatedButton>
-            <For each={roleFilters}>
-              {(role) => (
-                <AuthenticatedButton
-                  aria-pressed={activeRole() === role ? "true" : "false"}
-                  icon={directoryRoleIconGet(role)}
-                  onClick={() => roleSet(activeRole() === role ? undefined : role)}
-                  variant={activeRole() === role ? "filledBlue" : "outline"}
-                >
-                  {messageTranslate(directoryRoleMessageKey(role))}
-                  <Show when={roleCounts() !== undefined}>{` (${roleCounts()?.[role] ?? 0})`}</Show>
-                </AuthenticatedButton>
-              )}
-            </For>
-          </fieldset>
-          <AuthenticatedButton
-            aria-pressed={showDeletedActive() ? "true" : "false"}
-            icon={authenticatedIconRegistry.directoryTeamDelete}
-            onClick={() => showDeletedSet(!showDeletedActive())}
-            variant={showDeletedActive() ? "filledBlue" : "outline"}
-          >
-            {messageTranslate(
-              showDeletedActive() ? "admin.users.directoryHideDeleted" : "admin.users.directoryShowDeleted",
-            )}
-          </AuthenticatedButton>
-        </AuthenticatedToolbar>
+          </AuthenticatedPageToolbar>
+        </div>
 
         <ProductionReloadRegion reloading={page().reloading()}>
           <Show
@@ -374,9 +389,7 @@ export function DirectoryAdminUsersView(props: { readonly state: DirectoryAdminU
                   </AuthenticatedSection>
                 }
               >
-                <div>
-                  <AuthenticatedCardListSkeleton count={5} />
-                </div>
+                <DirectoryTableSkeleton rows={8} />
               </Show>
             }
           >
@@ -386,14 +399,7 @@ export function DirectoryAdminUsersView(props: { readonly state: DirectoryAdminU
                 <AuthenticatedSection>
                   <AuthenticatedEmptyState
                     actions={
-                      <Show
-                        when={
-                          (query().q ?? "").length > 0 ||
-                          activeRole() !== undefined ||
-                          activeTeamFilter() !== undefined ||
-                          showDeletedActive()
-                        }
-                      >
+                      <Show when={filtersActive()}>
                         <AuthenticatedButton
                           icon={authenticatedIconRegistry.directoryClearFilters}
                           onClick={() => {
@@ -409,10 +415,7 @@ export function DirectoryAdminUsersView(props: { readonly state: DirectoryAdminU
                       </Show>
                     }
                     description={
-                      (query().q ?? "").length > 0 ||
-                      activeRole() !== undefined ||
-                      activeTeamFilter() !== undefined ||
-                      showDeletedActive()
+                      filtersActive()
                         ? activeTeamFilter() !== undefined
                           ? messageTranslate("admin.users.directoryEmptySearchTeamDetail")
                           : messageTranslate("admin.users.directoryEmptySearchDetail")
@@ -420,10 +423,7 @@ export function DirectoryAdminUsersView(props: { readonly state: DirectoryAdminU
                     }
                     icon={directoryTabIconGet("people")}
                     title={
-                      (query().q ?? "").length > 0 ||
-                      activeRole() !== undefined ||
-                      activeTeamFilter() !== undefined ||
-                      showDeletedActive()
+                      filtersActive()
                         ? messageTranslate("admin.users.directoryEmptySearch")
                         : messageTranslate("admin.users.directoryNoPeople")
                     }
@@ -432,18 +432,14 @@ export function DirectoryAdminUsersView(props: { readonly state: DirectoryAdminU
               }
             >
               <div>
-                <AuthenticatedCardList label={messageTranslate("admin.users.directoryTabPeople")}>
-                  <For each={page().people()}>
-                    {(entry) => (
-                      <DirectoryUserCard
-                        entry={entry}
-                        href={profileHref(entry.user.id)}
-                        organizationId={page().organizationId()}
-                        scope={activeScope()}
-                      />
-                    )}
-                  </For>
-                </AuthenticatedCardList>
+                <DirectoryPeopleTable
+                  entries={page().people()}
+                  onSortChange={sortChange}
+                  organizationId={page().organizationId()}
+                  profileHref={profileHref}
+                  scope={activeScope()}
+                  sort={sortActive()}
+                />
                 <AuthenticatedPagination
                   nextAvailable={page().nextPageAvailable()}
                   onNext={page().pageNext}
@@ -461,7 +457,7 @@ export function DirectoryAdminUsersView(props: { readonly state: DirectoryAdminU
       </Show>
 
       <Show when={activeTab() === "service-accounts"}>
-        <ServiceAccountsSection dialogOpenSet={dialogOpenSet} state={state} />
+        <ServiceAccountsSection state={state} />
       </Show>
 
       <Show when={activeTab() === "invitations"}>
@@ -516,26 +512,10 @@ function DirectoryTabStatePanel(props: {
   )
 }
 
-function ServiceAccountsSection(props: {
-  readonly dialogOpenSet: (dialog: "create-team" | "create-service-account") => void
-  readonly state: DirectoryAdminUsersViewState
-}) {
+function ServiceAccountsSection(props: { readonly state: DirectoryAdminUsersViewState }) {
   const page = () => props.state.page
   return (
     <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
-      <AuthenticatedToolbar
-        actions={
-          <AuthenticatedButton
-            icon={authenticatedIconRegistry.directoryCreateServiceAccount}
-            onClick={() => props.dialogOpenSet("create-service-account")}
-            variant="filledBlue"
-          >
-            {messageTranslate("admin.users.directoryServiceAccountCreate")}
-          </AuthenticatedButton>
-        }
-        label={messageTranslate("admin.users.directoryTabServiceAccounts")}
-        summary={messageTranslate("admin.users.directorySubtitle", { count: page().serviceAccounts().length })}
-      />
       <ProductionReloadRegion reloading={page().reloading()}>
         <Show
           when={page().status() === "ready" || page().status() === "empty"}
@@ -544,11 +524,7 @@ function ServiceAccountsSection(props: {
               when={page().status() === "loading"}
               fallback={<DirectoryTabStatePanel onRetry={page().reload} state={page} />}
             >
-              <AuthenticatedSection>
-                <div class="grid gap-2 p-5">
-                  <For each={[0, 1, 2]}>{(index) => <AuthenticatedSkeleton index={index} />}</For>
-                </div>
-              </AuthenticatedSection>
+              <DirectoryTableSkeleton rows={3} />
             </Show>
           }
         >
@@ -564,111 +540,15 @@ function ServiceAccountsSection(props: {
               </AuthenticatedSection>
             }
           >
-            <AuthenticatedSection>
-              <Table
-                aria-label={messageTranslate("admin.users.directoryTabServiceAccounts")}
-                class={authenticatedTableClasses.tableWide}
-                tabindex={0}
-              >
-                <TableHeader class={authenticatedTableClasses.header}>
-                  <TableRow>
-                    <TableHead class={authenticatedTableClasses.head}>
-                      {messageTranslate("admin.users.directoryServiceAccountName")}
-                    </TableHead>
-                    <TableHead class={authenticatedTableClasses.head}>
-                      {messageTranslate("admin.users.directoryServiceAccountUserName")}
-                    </TableHead>
-                    <TableHead class={authenticatedTableClasses.head}>
-                      {messageTranslate("admin.users.directoryServiceAccountStatus")}
-                    </TableHead>
-                    <TableHead class={authenticatedTableClasses.head}>
-                      {messageTranslate("admin.users.directoryCreated")}
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  <For each={page().serviceAccounts()}>
-                    {(account) => (
-                      <TableRow class={authenticatedTableClasses.row}>
-                        <TableCell class={authenticatedTableClasses.cell}>
-                          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                            <a
-                              class="font-medium text-accent hover:underline"
-                              href={`${props.state.basePath}/machine-users/${account.id}`}
-                            >
-                              {account.displayName}
-                            </a>
-                            <a
-                              class="text-xs font-medium text-accent hover:underline"
-                              href={`${props.state.basePath}/machine-credentials?machineUserId=${encodeURIComponent(account.id)}`}
-                            >
-                              {messageTranslate("shell.nav.credentialsTokens")}
-                            </a>
-                          </div>
-                        </TableCell>
-                        <TableCell class={authenticatedTableClasses.identifier}>{account.userName}</TableCell>
-                        <TableCell class={authenticatedTableClasses.cell}>
-                          <AuthenticatedStatus
-                            label={messageTranslate(`admin.machine.statusValue.${account.status}`)}
-                            tone={machineUserStatusTone(account.status)}
-                          />
-                        </TableCell>
-                        <TableCell class={`${authenticatedTableClasses.cell} whitespace-nowrap tabular-nums`}>
-                          <AuthenticatedRelativeTime value={account.createdAt} />
-                        </TableCell>
-                      </TableRow>
-                    )}
-                  </For>
-                </TableBody>
-              </Table>
-              <AuthenticatedRecordList label={messageTranslate("admin.users.directoryTabServiceAccounts")}>
-                <For each={page().serviceAccounts()}>
-                  {(account) => (
-                    <AuthenticatedRecordItem
-                      fields={[
-                        {
-                          identifier: true,
-                          label: messageTranslate("admin.users.directoryServiceAccountUserName"),
-                          value: account.userName,
-                        },
-                        {
-                          label: messageTranslate("admin.users.directoryCreated"),
-                          value: <AuthenticatedRelativeTime value={account.createdAt} />,
-                        },
-                      ]}
-                      status={
-                        <AuthenticatedStatus
-                          label={messageTranslate(`admin.machine.statusValue.${account.status}`)}
-                          tone={machineUserStatusTone(account.status)}
-                        />
-                      }
-                      title={
-                        <a
-                          class="truncate text-accent hover:underline"
-                          href={`${props.state.basePath}/machine-users/${account.id}`}
-                        >
-                          {account.displayName}
-                        </a>
-                      }
-                      actions={
-                        <a
-                          class="text-xs font-medium text-accent hover:underline"
-                          href={`${props.state.basePath}/machine-credentials?machineUserId=${encodeURIComponent(account.id)}`}
-                        >
-                          {messageTranslate("shell.nav.credentialsTokens")}
-                        </a>
-                      }
-                    />
-                  )}
-                </For>
-              </AuthenticatedRecordList>
+            <div>
+              <DirectoryServiceAccountsTable accounts={page().serviceAccounts()} basePath={props.state.basePath} />
               <AuthenticatedPagination
                 nextAvailable={page().serviceNextPageAvailable()}
                 onNext={page().servicePageNext}
                 onPrevious={page().servicePagePrevious}
                 previousAvailable={page().servicePreviousPageAvailable()}
               />
-            </AuthenticatedSection>
+            </div>
           </Show>
         </Show>
       </ProductionReloadRegion>
@@ -687,11 +567,7 @@ function InvitationsSection(props: { state: DirectoryAdminUsersViewState }) {
             when={page().status() === "loading"}
             fallback={<DirectoryTabStatePanel onRetry={page().reload} state={page} />}
           >
-            <AuthenticatedSection>
-              <div class="grid gap-2 p-5">
-                <For each={[0, 1]}>{(index) => <AuthenticatedSkeleton index={index} />}</For>
-              </div>
-            </AuthenticatedSection>
+            <DirectoryTableSkeleton rows={3} />
           </Show>
         }
       >
@@ -707,156 +583,11 @@ function InvitationsSection(props: { state: DirectoryAdminUsersViewState }) {
             </AuthenticatedSection>
           }
         >
-          <AuthenticatedSection title={messageTranslate("admin.organizations.invitations.title")}>
-            <AuthenticatedRecordList label={messageTranslate("admin.organizations.invitations.title")}>
-              <For each={page().invitations()}>
-                {(invitation) => (
-                  <AuthenticatedRecordItem
-                    actions={
-                      <Show when={invitation.status === "pending"}>
-                        <AuthenticatedButton
-                          disabled={page().pendingId() === `invitation:${invitation.id}`}
-                          icon={authenticatedIconRegistry.directoryInviteRevoke}
-                          onClick={() => page().invitationRevoke(invitation.id, invitation.email)}
-                          variant="outline"
-                        >
-                          {messageTranslate("admin.organizations.invitations.revoke")}
-                        </AuthenticatedButton>
-                      </Show>
-                    }
-                    fields={[
-                      {
-                        label: messageTranslate("admin.organizations.memberships.roles"),
-                        value: (
-                          <span class="flex flex-wrap items-center gap-1">
-                            <For each={invitation.roles}>
-                              {(role) => (
-                                <AuthenticatedChip
-                                  icon={directoryRoleIconGet(role)}
-                                  label={messageTranslate(directoryRoleMessageKey(role))}
-                                  tone="neutral"
-                                />
-                              )}
-                            </For>
-                          </span>
-                        ),
-                      },
-                      {
-                        label: messageTranslate("admin.organizations.invitations.team"),
-                        value: invitation.team?.name ?? messageTranslate("admin.organizations.invitations.teamNone"),
-                      },
-                      {
-                        label: messageTranslate("admin.organizations.invitations.invitedBy"),
-                        value:
-                          invitation.invitedBy?.displayName ??
-                          invitation.invitedBy?.email ??
-                          messageTranslate("admin.userProfile.invitedByUnknown"),
-                      },
-                      {
-                        label: messageTranslate("admin.organizations.invitations.expires"),
-                        value: <AuthenticatedRelativeTime value={invitation.expiresAt} />,
-                      },
-                    ]}
-                    status={
-                      <AuthenticatedStatus
-                        label={messageTranslate(`admin.organizations.invitations.statusValue.${invitation.status}`)}
-                        tone={organizationAdminInvitationStatusTone(invitation.status)}
-                      />
-                    }
-                    title={invitation.email}
-                  />
-                )}
-              </For>
-            </AuthenticatedRecordList>
-            <Table
-              aria-label={messageTranslate("admin.organizations.invitations.title")}
-              class={authenticatedTableClasses.tableWide}
-              tabindex={0}
-            >
-              <TableHeader class={authenticatedTableClasses.header}>
-                <TableRow>
-                  <TableHead class={authenticatedTableClasses.head}>
-                    {messageTranslate("admin.organizations.invitations.email")}
-                  </TableHead>
-                  <TableHead class={authenticatedTableClasses.head}>
-                    {messageTranslate("admin.organizations.memberships.roles")}
-                  </TableHead>
-                  <TableHead class={authenticatedTableClasses.head}>
-                    {messageTranslate("admin.organizations.invitations.team")}
-                  </TableHead>
-                  <TableHead class={authenticatedTableClasses.head}>
-                    {messageTranslate("admin.organizations.invitations.invitedBy")}
-                  </TableHead>
-                  <TableHead class={authenticatedTableClasses.head}>
-                    {messageTranslate("admin.organizations.status")}
-                  </TableHead>
-                  <TableHead class={authenticatedTableClasses.head}>
-                    {messageTranslate("admin.users.directoryUserInvited")}
-                  </TableHead>
-                  <TableHead class={authenticatedTableClasses.head}>
-                    {messageTranslate("admin.organizations.invitations.expires")}
-                  </TableHead>
-                  <TableHead class={authenticatedTableClasses.head}>
-                    <span class="sr-only">{messageTranslate("admin.organizations.invitations.revoke")}</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <For each={page().invitations()}>
-                  {(invitation) => (
-                    <TableRow class={authenticatedTableClasses.row}>
-                      <TableCell class={`${authenticatedTableClasses.cell} font-medium`}>{invitation.email}</TableCell>
-                      <TableCell class={authenticatedTableClasses.cell}>
-                        <span class="flex flex-wrap items-center gap-1">
-                          <For each={invitation.roles}>
-                            {(role) => (
-                              <AuthenticatedChip
-                                icon={directoryRoleIconGet(role)}
-                                label={messageTranslate(directoryRoleMessageKey(role))}
-                                tone="neutral"
-                              />
-                            )}
-                          </For>
-                        </span>
-                      </TableCell>
-                      <TableCell class={authenticatedTableClasses.cell}>
-                        {invitation.team?.name ?? messageTranslate("admin.organizations.invitations.teamNone")}
-                      </TableCell>
-                      <TableCell class={authenticatedTableClasses.cell}>
-                        {invitation.invitedBy?.displayName ??
-                          invitation.invitedBy?.email ??
-                          messageTranslate("admin.userProfile.invitedByUnknown")}
-                      </TableCell>
-                      <TableCell class={authenticatedTableClasses.cell}>
-                        <AuthenticatedStatus
-                          label={messageTranslate(`admin.organizations.invitations.statusValue.${invitation.status}`)}
-                          tone={organizationAdminInvitationStatusTone(invitation.status)}
-                        />
-                      </TableCell>
-                      <TableCell class={`${authenticatedTableClasses.cell} whitespace-nowrap tabular-nums`}>
-                        <AuthenticatedRelativeTime value={invitation.createdAt} />
-                      </TableCell>
-                      <TableCell class={`${authenticatedTableClasses.cell} whitespace-nowrap tabular-nums`}>
-                        <AuthenticatedRelativeTime value={invitation.expiresAt} />
-                      </TableCell>
-                      <TableCell class={authenticatedTableClasses.action}>
-                        <Show when={invitation.status === "pending"}>
-                          <AuthenticatedButton
-                            disabled={page().pendingId() === `invitation:${invitation.id}`}
-                            icon={authenticatedIconRegistry.directoryInviteRevoke}
-                            onClick={() => page().invitationRevoke(invitation.id, invitation.email)}
-                            variant="outline"
-                          >
-                            {messageTranslate("admin.organizations.invitations.revoke")}
-                          </AuthenticatedButton>
-                        </Show>
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </For>
-              </TableBody>
-            </Table>
-          </AuthenticatedSection>
+          <DirectoryInvitationsTable
+            invitations={page().invitations()}
+            onRevoke={(invitation) => void page().invitationRevoke(invitation.id, invitation.email)}
+            pendingId={page().pendingId}
+          />
         </Show>
       </Show>
     </ProductionReloadRegion>
@@ -1298,24 +1029,6 @@ function TeamsSection(props: {
             when={slug() === undefined}
             fallback={<TeamDetail dialogOpenSet={props.dialogOpenSet} onSelect={teamSelect} state={props.state} />}
           >
-            <AuthenticatedToolbar
-              actions={
-                <Show when={teams().canManageAll()}>
-                  <AuthenticatedButton
-                    icon={authenticatedIconRegistry.directoryTeamCreate}
-                    onClick={() => {
-                      props.state.teamsDialogs.createOpen()
-                      props.dialogOpenSet("create-team")
-                    }}
-                    variant="filledBlue"
-                  >
-                    {messageTranslate("admin.teams.create")}
-                  </AuthenticatedButton>
-                </Show>
-              }
-              label={messageTranslate("admin.teams.title")}
-              summary={messageTranslate("admin.teams.description")}
-            />
             <Show
               when={teams().teams().length > 0}
               fallback={
@@ -1342,119 +1055,12 @@ function TeamsList(props: {
   readonly state: DirectoryAdminUsersViewState
 }) {
   const teams = () => props.state.teams
-  const memberCountText = (count: number) =>
-    count === 1
-      ? messageTranslate("admin.teams.memberCountOne")
-      : messageTranslate("admin.teams.memberCount", { count })
   return (
-    <AuthenticatedSection>
-      <div class="hidden md:block">
-        <Table
-          aria-label={messageTranslate("admin.teams.title")}
-          class={authenticatedTableClasses.tableWide}
-          tabindex={0}
-        >
-          <TableHeader class={authenticatedTableClasses.header}>
-            <TableRow>
-              <TableHead class={authenticatedTableClasses.head}>{messageTranslate("admin.teams.name")}</TableHead>
-              <TableHead class={authenticatedTableClasses.head}>{messageTranslate("admin.teams.slug")}</TableHead>
-              <TableHead class={authenticatedTableClasses.head}>{messageTranslate("admin.teams.leader")}</TableHead>
-              <TableHead class={authenticatedTableClasses.head}>{messageTranslate("admin.teams.members")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            <For each={teams().teams()}>
-              {(team) => (
-                <TableRow class={authenticatedTableClasses.row}>
-                  <TableCell class={authenticatedTableClasses.cell}>
-                    <a
-                      aria-label={messageTranslate("admin.teams.openTeam", { name: team.name })}
-                      class="font-medium text-accent hover:underline"
-                      href={teamsHref(props.state.basePath, window.location.search, team.slug)}
-                    >
-                      {team.name}
-                    </a>
-                  </TableCell>
-                  <TableCell class={authenticatedTableClasses.cell}>
-                    <span class="font-mono text-xs">{team.slug}</span>
-                  </TableCell>
-                  <TableCell class={authenticatedTableClasses.cell}>
-                    <TeamLeaderCell team={team} />
-                  </TableCell>
-                  <TableCell class={`${authenticatedTableClasses.cell} whitespace-nowrap tabular-nums`}>
-                    {memberCountText(team.memberCount)}
-                  </TableCell>
-                </TableRow>
-              )}
-            </For>
-            <TableRow class={authenticatedTableClasses.row}>
-              <TableCell class={authenticatedTableClasses.cell}>
-                <a
-                  aria-label={messageTranslate("admin.teams.openTeam", {
-                    name: messageTranslate("admin.teams.unassignedTitle"),
-                  })}
-                  class="font-medium text-accent hover:underline"
-                  href={teamsHref(props.state.basePath, window.location.search, "unassigned")}
-                >
-                  {messageTranslate("admin.teams.unassignedTitle")}
-                </a>
-              </TableCell>
-              <TableCell class={authenticatedTableClasses.cell}>
-                <span class="font-mono text-xs">{messageTranslate("admin.teams.unassignedSlug")}</span>
-              </TableCell>
-              <TableCell class={authenticatedTableClasses.cell}>
-                <span class="text-muted-foreground">—</span>
-              </TableCell>
-              <TableCell class={`${authenticatedTableClasses.cell} whitespace-nowrap tabular-nums`}>
-                {memberCountText(teams().unassignedCount())}
-              </TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
-      </div>
-      <AuthenticatedRecordList label={messageTranslate("admin.teams.title")}>
-        <For each={teams().teams()}>
-          {(team) => (
-            <AuthenticatedRecordItem
-              fields={[
-                {
-                  label: messageTranslate("admin.teams.slug"),
-                  value: <span class="font-mono text-xs">{team.slug}</span>,
-                },
-                { label: messageTranslate("admin.teams.leader"), value: <TeamLeaderCell team={team} /> },
-              ]}
-              meta={[memberCountText(team.memberCount)]}
-              title={
-                <a
-                  aria-label={messageTranslate("admin.teams.openTeam", { name: team.name })}
-                  class="truncate text-accent hover:underline"
-                  href={teamsHref(props.state.basePath, window.location.search, team.slug)}
-                >
-                  {team.name}
-                </a>
-              }
-            />
-          )}
-        </For>
-        <AuthenticatedRecordItem
-          fields={[
-            {
-              label: messageTranslate("admin.teams.slug"),
-              value: <span class="font-mono text-xs">{messageTranslate("admin.teams.unassignedSlug")}</span>,
-            },
-          ]}
-          meta={[memberCountText(teams().unassignedCount())]}
-          title={
-            <a
-              class="truncate text-accent hover:underline"
-              href={teamsHref(props.state.basePath, window.location.search, "unassigned")}
-            >
-              {messageTranslate("admin.teams.unassignedTitle")}
-            </a>
-          }
-        />
-      </AuthenticatedRecordList>
-    </AuthenticatedSection>
+    <DirectoryTeamsTable
+      hrefGet={(slug) => teamsHref(props.state.basePath, window.location.search, slug)}
+      teams={teams().teams()}
+      unassignedCount={teams().unassignedCount()}
+    />
   )
 }
 
@@ -1522,69 +1128,58 @@ function TeamDetailBody(props: {
     >
       {(current) => (
         <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
-          <AuthenticatedSection
-            actions={
-              <>
-                <Show when={teams().canManageAll() || teams().isLeaderScope()}>
-                  <AuthenticatedButton
-                    icon={authenticatedIconRegistry.directoryTeamEdit}
-                    onClick={() => {
-                      props.state.teamsDialogs.editOpen(current())
-                      props.dialogOpenSet("edit-team")
-                    }}
-                    variant="outline"
-                  >
-                    {messageTranslate("admin.teams.editTitle")}
-                  </AuthenticatedButton>
-                </Show>
-                <Show when={teams().canManageAll()}>
-                  <AuthenticatedButton
-                    disabled={teams().pendingId() !== undefined}
-                    icon={authenticatedIconRegistry.directoryTeamDelete}
-                    onClick={() =>
-                      void teams()
-                        .teamDeleteSubmit(current())
-                        .then((deleted) => {
-                          if (deleted) props.onSelect(undefined)
-                        })
-                    }
-                    variant="outlineRed"
-                  >
-                    {messageTranslate("admin.teams.delete")}
-                  </AuthenticatedButton>
-                </Show>
-              </>
-            }
-            padded
-            title={current().name}
-          >
-            <div class="grid gap-2">
-              <p>
-                <a class="text-sm font-medium text-accent hover:underline" href={backHref()}>
-                  {`← ${messageTranslate("admin.teams.backToTeams")}`}
-                </a>
-              </p>
-              <div class="flex flex-wrap items-center gap-1.5">
-                <AuthenticatedChip label={current().slug} tone="neutral" />
-                <AuthenticatedChip
-                  icon={authenticatedIconRegistry.directoryTabPeople}
-                  label={messageTranslate(
-                    current().memberCount === 1 ? "admin.teams.memberCountOne" : "admin.teams.memberCount",
-                    { count: current().memberCount },
-                  )}
-                  tone="neutral"
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <AuthenticatedIconButton
+              href={backHref()}
+              icon={mdiArrowLeft}
+              label={messageTranslate("admin.teams.backToTeams")}
+            />
+            <h2 class="m-0 min-w-0 truncate text-base font-semibold">{current().name}</h2>
+            <AuthenticatedChip label={current().slug} tone="neutral" />
+            <AuthenticatedChip
+              icon={authenticatedIconRegistry.directoryTabPeople}
+              label={messageTranslate(
+                current().memberCount === 1 ? "admin.teams.memberCountOne" : "admin.teams.memberCount",
+                { count: current().memberCount },
+              )}
+              tone="neutral"
+            />
+            <span class="flex items-center gap-2 text-sm text-muted-foreground">
+              {messageTranslate("admin.teams.leader")}
+              <TeamLeaderCell team={current()} />
+              <AuthenticatedChip label={messageTranslate("admin.teams.leaderBadge")} tone="accent" />
+            </span>
+            <span class="ms-auto flex items-center gap-1">
+              <Show when={teams().canManageAll() || teams().isLeaderScope()}>
+                <AuthenticatedIconButton
+                  icon={authenticatedIconRegistry.directoryTeamEdit}
+                  label={messageTranslate("admin.teams.editTitle")}
+                  onClick={() => {
+                    props.state.teamsDialogs.editOpen(current())
+                    props.dialogOpenSet("edit-team")
+                  }}
                 />
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="text-sm text-muted-foreground">{messageTranslate("admin.teams.leader")}</span>
-                <TeamLeaderCell team={current()} />
-                <AuthenticatedChip label={messageTranslate("admin.teams.leaderBadge")} tone="accent" />
-              </div>
-              <Show when={teams().validationMessage()}>
-                {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
               </Show>
-            </div>
-          </AuthenticatedSection>
+              <Show when={teams().canManageAll()}>
+                <AuthenticatedIconButton
+                  disabled={teams().pendingId() !== undefined}
+                  icon={authenticatedIconRegistry.directoryTeamDelete}
+                  label={messageTranslate("admin.teams.delete")}
+                  onClick={() =>
+                    void teams()
+                      .teamDeleteSubmit(current())
+                      .then((deleted) => {
+                        if (deleted) props.onSelect(undefined)
+                      })
+                  }
+                  tone="danger"
+                />
+              </Show>
+            </span>
+          </div>
+          <Show when={teams().validationMessage()}>
+            {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
+          </Show>
           <Show
             when={teams().membersError() === undefined}
             fallback={
@@ -1621,144 +1216,51 @@ function TeamMembersList(props: { readonly state: DirectoryAdminUsersViewState; 
   const team = () => props.team
   const memberName = (entry: { user: { displayName?: string; userName: string } }) =>
     entry.user.displayName ?? entry.user.userName
+  const mayManage = () => teams().canManageAll() || teams().isLeaderScope()
   return (
-    <AuthenticatedSection
-      description={messageTranslate("admin.teams.memberCount", { count: team().memberCount })}
-      title={messageTranslate("admin.teams.members")}
-    >
-      <Show
-        when={teams().members().length > 0}
-        fallback={
+    <Show
+      when={teams().members().length > 0}
+      fallback={
+        <AuthenticatedSection>
           <AuthenticatedEmptyState
             description={messageTranslate("admin.teams.membersEmptyDetail")}
             icon={directoryTabIconGet("teams")}
             title={messageTranslate("admin.teams.membersEmpty")}
           />
-        }
-      >
-        <div class="hidden md:block">
-          <Table
-            aria-label={messageTranslate("admin.teams.members")}
-            class={authenticatedTableClasses.tableWide}
-            tabindex={0}
-          >
-            <TableHeader class={authenticatedTableClasses.header}>
-              <TableRow>
-                <TableHead class={authenticatedTableClasses.head}>
-                  {messageTranslate("admin.users.displayName")}
-                </TableHead>
-                <TableHead class={authenticatedTableClasses.head}>{messageTranslate("admin.users.email")}</TableHead>
-                <TableHead class={authenticatedTableClasses.head}>
-                  {messageTranslate("admin.users.directoryRole")}
-                </TableHead>
-                <TableHead class={authenticatedTableClasses.head}>
-                  <span class="sr-only">{messageTranslate("common.remove")}</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <For each={teams().members()}>
-                {(entry) => (
-                  <TableRow class={authenticatedTableClasses.row}>
-                    <TableCell class={authenticatedTableClasses.cell}>
-                      <span class="flex min-w-0 items-center gap-2">
-                        <AuthenticatedAvatar name={memberName(entry)} size="sm" src={entry.user.pictureUrl} />
-                        <a
-                          class="truncate font-medium text-accent hover:underline"
-                          href={`${props.state.basePath}/users/${entry.user.id}`}
-                        >
-                          {memberName(entry)}
-                        </a>
-                        <Show when={team().leader.userId === entry.user.id}>
-                          <AuthenticatedChip label={messageTranslate("admin.teams.leaderBadge")} tone="accent" />
-                        </Show>
-                      </span>
-                    </TableCell>
-                    <TableCell class={authenticatedTableClasses.cell}>
-                      <span class="truncate text-muted-foreground">{entry.user.email}</span>
-                    </TableCell>
-                    <TableCell class={authenticatedTableClasses.cell}>
-                      <span class="flex flex-wrap items-center gap-1">
-                        <For each={entry.memberships[0]?.roles ?? []}>
-                          {(role) => (
-                            <AuthenticatedChip
-                              icon={directoryRoleIconGet(role)}
-                              label={messageTranslate(directoryRoleMessageKey(role))}
-                              tone="neutral"
-                            />
-                          )}
-                        </For>
-                      </span>
-                    </TableCell>
-                    <TableCell class={authenticatedTableClasses.action}>
-                      <Show when={teams().canManageAll() || teams().isLeaderScope()}>
-                        <AuthenticatedButton
-                          disabled={teams().pendingId() !== undefined || team().leader.userId === entry.user.id}
-                          icon={authenticatedIconRegistry.directoryTeamDelete}
-                          onClick={() =>
-                            void teams().teamMemberUnassignSubmit(team(), entry.user.id, memberName(entry))
-                          }
-                          title={
-                            team().leader.userId === entry.user.id
-                              ? messageTranslate("admin.teams.removeLeaderDenied")
-                              : messageTranslate("common.remove")
-                          }
-                          variant="outline"
-                        >
-                          {messageTranslate("common.remove")}
-                        </AuthenticatedButton>
-                      </Show>
-                    </TableCell>
-                  </TableRow>
-                )}
-              </For>
-            </TableBody>
-          </Table>
-        </div>
-        <AuthenticatedRecordList label={messageTranslate("admin.teams.members")}>
-          <For each={teams().members()}>
-            {(entry) => (
-              <AuthenticatedRecordItem
-                actions={
-                  <Show
-                    when={(teams().canManageAll() || teams().isLeaderScope()) && team().leader.userId !== entry.user.id}
-                  >
-                    <AuthenticatedButton
-                      disabled={teams().pendingId() !== undefined}
-                      icon={authenticatedIconRegistry.directoryTeamDelete}
-                      onClick={() => void teams().teamMemberUnassignSubmit(team(), entry.user.id, memberName(entry))}
-                      variant="outline"
-                    >
-                      {messageTranslate("common.remove")}
-                    </AuthenticatedButton>
-                  </Show>
+        </AuthenticatedSection>
+      }
+    >
+      <div>
+        <DirectoryMembersTable
+          actions={(entry) => (
+            <Show when={mayManage()}>
+              <AuthenticatedIconButton
+                disabled={teams().pendingId() !== undefined || team().leader.userId === entry.user.id}
+                icon={mdiAccountMinusOutline}
+                label={
+                  team().leader.userId === entry.user.id
+                    ? messageTranslate("admin.teams.removeLeaderDenied")
+                    : messageTranslate("common.remove")
                 }
-                fields={[{ label: messageTranslate("admin.users.email"), value: entry.user.email }]}
-                status={
-                  <Show when={team().leader.userId === entry.user.id}>
-                    <AuthenticatedChip label={messageTranslate("admin.teams.leaderBadge")} tone="accent" />
-                  </Show>
-                }
-                title={
-                  <a
-                    class="truncate text-accent hover:underline"
-                    href={`${props.state.basePath}/users/${entry.user.id}`}
-                  >
-                    {memberName(entry)}
-                  </a>
-                }
+                onClick={() => void teams().teamMemberUnassignSubmit(team(), entry.user.id, memberName(entry))}
+                tone="danger"
               />
-            )}
-          </For>
-        </AuthenticatedRecordList>
+            </Show>
+          )}
+          actionsLabel={messageTranslate("common.remove")}
+          basePath={props.state.basePath}
+          caption={messageTranslate("admin.teams.members")}
+          entries={teams().members()}
+          leaderUserId={team().leader.userId}
+        />
         <AuthenticatedPagination
           nextAvailable={teams().memberNextPageAvailable()}
           onNext={teams().memberPageNext}
           onPrevious={teams().memberPagePrevious}
           previousAvailable={teams().memberPreviousPageAvailable()}
         />
-      </Show>
-    </AuthenticatedSection>
+      </div>
+    </Show>
   )
 }
 
@@ -1772,14 +1274,19 @@ function TeamAddMember(props: { readonly state: DirectoryAdminUsersViewState; re
     void teams().memberCandidateSearch(dialogs().memberSearch.get())
   }
   return (
-    <AuthenticatedSection padded title={messageTranslate("admin.teams.addMember")}>
-      <form class="grid gap-3" onSubmit={submit}>
+    <section
+      aria-label={messageTranslate("admin.teams.addMember")}
+      class="grid gap-2 rounded-panel border border-line bg-background p-3"
+    >
+      <h3 class="m-0 text-sm font-semibold">{messageTranslate("admin.teams.addMember")}</h3>
+      <form class="grid gap-2" onSubmit={submit}>
         <AuthenticatedSearchField
+          class="w-full sm:w-72 sm:[&_input[type=search]]:w-full!"
           onInput={(value) => dialogs().memberSearch.set(value)}
           value={dialogs().memberSearch.get()}
         />
         <Show when={teams().pickerResults().length > 0}>
-          <ul class="grid gap-2">
+          <ul class="m-0 grid list-none p-0">
             <For each={teams().pickerResults()}>
               {(entry) => {
                 const leadsOther = () => {
@@ -1788,9 +1295,14 @@ function TeamAddMember(props: { readonly state: DirectoryAdminUsersViewState; re
                 }
                 const inThisTeam = () => entry.team?.id === props.team.id
                 return (
-                  <li class="flex flex-wrap items-center justify-between gap-2 rounded-control border border-line-subtle px-3.5 py-2.5">
-                    <div class="flex min-w-0 flex-wrap items-center gap-1.5">
-                      <AuthenticatedAvatar name={memberName(entry)} size="sm" src={entry.user.pictureUrl} />
+                  <li class="flex flex-wrap items-center justify-between gap-2 border-t border-line-subtle py-2 first:border-0">
+                    <div class="flex min-w-0 flex-wrap items-center gap-2">
+                      <AuthenticatedAvatar
+                        class="size-6"
+                        name={memberName(entry)}
+                        size="sm"
+                        src={entry.user.pictureUrl}
+                      />
                       <span class="min-w-0">
                         <span class="block truncate text-sm font-medium">{memberName(entry)}</span>
                         <span class="block truncate text-xs text-muted-foreground">{entry.user.email}</span>
@@ -1838,7 +1350,7 @@ function TeamAddMember(props: { readonly state: DirectoryAdminUsersViewState; re
           </ul>
         </Show>
       </form>
-    </AuthenticatedSection>
+    </section>
   )
 }
 
@@ -1852,24 +1364,20 @@ function UnassignedDetail(props: { readonly state: DirectoryAdminUsersViewState 
     const encoded = params.toString()
     return `${location.pathname}${encoded.length === 0 ? "" : `?${encoded}`}`
   }
-  const memberName = (entry: { user: { displayName?: string; userName: string } }) =>
-    entry.user.displayName ?? entry.user.userName
   return (
     <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
-      <AuthenticatedSection
-        description={messageTranslate("admin.teams.unassignedDescription")}
-        padded
-        title={messageTranslate("admin.teams.unassignedTitle")}
-      >
-        <p>
-          <a class="text-sm font-medium text-accent hover:underline" href={backHref()}>
-            {messageTranslate("admin.teams.backToTeams")}
-          </a>
-        </p>
-        <Show when={teams().validationMessage()}>
-          {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
-        </Show>
-      </AuthenticatedSection>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <AuthenticatedIconButton
+          href={backHref()}
+          icon={mdiArrowLeft}
+          label={messageTranslate("admin.teams.backToTeams")}
+        />
+        <h2 class="m-0 text-base font-semibold">{messageTranslate("admin.teams.unassignedTitle")}</h2>
+        <p class="m-0 text-sm text-muted-foreground">{messageTranslate("admin.teams.unassignedDescription")}</p>
+      </div>
+      <Show when={teams().validationMessage()}>
+        {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
+      </Show>
       <Show
         when={teams().membersError() === undefined}
         fallback={
@@ -1902,103 +1410,25 @@ function UnassignedDetail(props: { readonly state: DirectoryAdminUsersViewState 
             </AuthenticatedSection>
           }
         >
-          <AuthenticatedSection>
-            <div class="hidden md:block">
-              <Table
-                aria-label={messageTranslate("admin.teams.unassignedTitle")}
-                class={authenticatedTableClasses.tableWide}
-                tabindex={0}
-              >
-                <TableHeader class={authenticatedTableClasses.header}>
-                  <TableRow>
-                    <TableHead class={authenticatedTableClasses.head}>
-                      {messageTranslate("admin.users.displayName")}
-                    </TableHead>
-                    <TableHead class={authenticatedTableClasses.head}>
-                      {messageTranslate("admin.users.email")}
-                    </TableHead>
-                    <TableHead class={authenticatedTableClasses.head}>
-                      {messageTranslate("admin.users.directoryRole")}
-                    </TableHead>
-                    <TableHead class={authenticatedTableClasses.head}>
-                      <span class="sr-only">{messageTranslate("admin.teams.selectTeam")}</span>
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  <For each={teams().members()}>
-                    {(entry) => (
-                      <TableRow class={authenticatedTableClasses.row}>
-                        <TableCell class={authenticatedTableClasses.cell}>
-                          <span class="flex min-w-0 items-center gap-2">
-                            <AuthenticatedAvatar name={memberName(entry)} size="sm" src={entry.user.pictureUrl} />
-                            <a
-                              class="truncate font-medium text-accent hover:underline"
-                              href={`${props.state.basePath}/users/${entry.user.id}`}
-                            >
-                              {memberName(entry)}
-                            </a>
-                          </span>
-                        </TableCell>
-                        <TableCell class={authenticatedTableClasses.cell}>
-                          <span class="truncate text-muted-foreground">{entry.user.email}</span>
-                        </TableCell>
-                        <TableCell class={authenticatedTableClasses.cell}>
-                          <span class="flex flex-wrap items-center gap-1">
-                            <For each={entry.memberships[0]?.roles ?? []}>
-                              {(role) => (
-                                <AuthenticatedChip
-                                  icon={directoryRoleIconGet(role)}
-                                  label={messageTranslate(directoryRoleMessageKey(role))}
-                                  tone="neutral"
-                                />
-                              )}
-                            </For>
-                          </span>
-                        </TableCell>
-                        <TableCell class={authenticatedTableClasses.action}>
-                          <Show when={teams().canManageAll()}>
-                            <UnassignedAssignControl entryId={entry.user.id} idPrefix="desktop" state={props.state} />
-                          </Show>
-                        </TableCell>
-                      </TableRow>
-                    )}
-                  </For>
-                </TableBody>
-              </Table>
-            </div>
-            <AuthenticatedRecordList label={messageTranslate("admin.teams.unassignedTitle")}>
-              <For each={teams().members()}>
-                {(entry) => (
-                  <AuthenticatedRecordItem
-                    actions={
-                      <Show when={teams().canManageAll()}>
-                        <UnassignedAssignControl entryId={entry.user.id} idPrefix="mobile" state={props.state} />
-                      </Show>
-                    }
-                    fields={[{ label: messageTranslate("admin.users.email"), value: entry.user.email }]}
-                    title={
-                      <span class="flex items-center gap-2">
-                        <AuthenticatedAvatar name={memberName(entry)} size="sm" src={entry.user.pictureUrl} />
-                        <a
-                          class="truncate text-accent hover:underline"
-                          href={`${props.state.basePath}/users/${entry.user.id}`}
-                        >
-                          {memberName(entry)}
-                        </a>
-                      </span>
-                    }
-                  />
-                )}
-              </For>
-            </AuthenticatedRecordList>
+          <div>
+            <DirectoryMembersTable
+              actions={(entry) => (
+                <Show when={teams().canManageAll()}>
+                  <UnassignedAssignControl entryId={entry.user.id} idPrefix="desktop" state={props.state} />
+                </Show>
+              )}
+              actionsLabel={messageTranslate("admin.teams.selectTeam")}
+              basePath={props.state.basePath}
+              caption={messageTranslate("admin.teams.unassignedTitle")}
+              entries={teams().members()}
+            />
             <AuthenticatedPagination
               nextAvailable={teams().memberNextPageAvailable()}
               onNext={teams().memberPageNext}
               onPrevious={teams().memberPagePrevious}
               previousAvailable={teams().memberPreviousPageAvailable()}
             />
-          </AuthenticatedSection>
+          </div>
         </Show>
       </Show>
     </div>
@@ -2015,18 +1445,21 @@ function UnassignedAssignControl(props: {
   const memberName = (entry: { user: { displayName?: string; userName: string } }) =>
     entry.user.displayName ?? entry.user.userName
   return (
-    <span class="flex flex-wrap items-center gap-1.5">
-      <span class="grid w-44">
+    <span class="flex flex-nowrap items-center justify-end gap-1.5">
+      <span class="grid w-40">
         <AuthenticatedSelect
           aria-label={messageTranslate("admin.teams.selectTeam")}
-          getOptions={() =>
-            teams()
+          getOptions={() => [
+            "",
+            ...teams()
               .teams()
-              .map((team) => team.slug)
-          }
+              .map((team) => team.slug),
+          ]}
           id={`${props.idPrefix}-unassigned-assign-${props.entryId}`}
           valueSignal={selection}
-          valueText={(slug) => teams().teamBySlug(slug)?.name ?? slug}
+          valueText={(slug) =>
+            slug === "" ? messageTranslate("admin.teams.selectTeam") : (teams().teamBySlug(slug)?.name ?? slug)
+          }
         />
       </span>
       <AuthenticatedButton

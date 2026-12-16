@@ -21,7 +21,7 @@ export function AuthenticatedDetailHeader(props: {
           </a>
         )}
       </Show>
-      <div class="rounded-panel border border-line bg-surface p-5 shadow-panel sm:px-6 compact:px-4 compact:py-3">
+      <div class="rounded-panel border border-line bg-background p-4 shadow-panel compact:py-3">
         <div class="flex flex-wrap items-start gap-4">
           <Show when={props.leading}>
             <div class="shrink-0">{props.leading}</div>

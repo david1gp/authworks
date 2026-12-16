@@ -120,6 +120,7 @@ account.access.invitationEmpty,此账户没有待处理的邀请。
 account.access.invitationFor,{email} 的邀请
 account.access.invitationMissing,请打开完整的邀请链接以继续。
 account.access.invitationOpen,打开邀请
+account.access.invitationAccept,接受邀请
 account.access.invitationReplay,此邀请已被使用或不再可用。
 account.access.loadMore,加载更多访问权限
 account.access.loadMore,加载更多访问权限
@@ -182,6 +183,7 @@ account.identities.signInAgain,重新登录
 account.identities.stepUpDescription,请先完成多因素身份验证，然后将重试外部账户操作。
 account.identities.unlink,取消关联
 account.identities.unlinkConfirm,要取消关联此外部账户吗？
+account.nav.label,账户分区
 account.passkeys.add,添加通行密钥
 account.passkeys.created,创建于 {date}
 account.passkeys.description,通行密钥使用您的设备屏幕锁或安全密钥实现安全登录。
@@ -403,6 +405,8 @@ account.status.notConfigured,未配置
 account.status.unavailable,不可用
 account.workspace.devicesTitle,设备和应用
 admin.common.confirmTitle,确认此操作
+admin.common.deactivateConfirmDescription,停用后将无法使用，直到重新启用。
+admin.common.deactivateConfirmTitle,停用 {name}？
 admin.common.permission,您没有权限查看这些管理数据。
 admin.configuration.brandingDescription,浅色与深色配色、徽标及法律链接，附实时预览。
 admin.configuration.brandingFormDescription,颜色、徽标与图标链接、默认主题及法律链接。
@@ -452,6 +456,7 @@ admin.configuration.reactivate,重新启用组织
 admin.configuration.readOnly,只有组织所有者才能更改这些设置。
 admin.configuration.remove,移除组织
 admin.configuration.removeConfirm,要移除域名 {domain} 吗？其组织发现将立即停止。
+admin.configuration.verificationHeader,DNS 验证
 admin.configuration.removeTitle,移除域名
 admin.configuration.signInDescription,组织登录与安全策略表单。
 admin.configuration.signInTitle,登录与安全
@@ -529,6 +534,7 @@ admin.machine.assuranceRequired,管理机器用户及其凭据需要更强、更
 admin.machine.assuranceRequiredTitle,需要更强的登录
 admin.machine.created,创建时间
 admin.machine.credentials.apiKeyCreated,API 密钥已签发。
+admin.machine.credentials.count,{count} 个凭据
 admin.machine.credentials.description,机器用户为获取访问令牌而出示的凭据。系统仅存储其元数据，绝不存储凭据值。
 admin.machine.credentials.empty,此机器用户尚无凭据。
 admin.machine.credentials.expires,过期时间
@@ -977,6 +983,7 @@ admin.projects.lifecycle.removeConfirm,移除此项目？
 admin.projects.lifecycle.removeConfirmAccept,移除项目
 admin.projects.lifecycle.removeConfirmTitle,移除此项目
 admin.projects.list.applications,应用
+admin.projects.list.count,{count} 个项目
 admin.projects.list.create,创建项目
 admin.projects.list.description,项目将一个组织的应用、角色和授权归为一组。
 admin.projects.list.empty,此领域中尚不存在任何项目。
@@ -1063,6 +1070,7 @@ admin.realmAdministrators.tableAdded,添加时间
 admin.realmAdministrators.tableAddedBy,添加人
 admin.realmAdministrators.tableUser,管理员
 admin.realmAdministrators.title,领域管理员
+admin.roles.column.description,描述
 admin.roles.delete,删除
 admin.roles.description,角色分为两种：组织角色控制人员在此后台的操作权限；项目角色是应用在令牌中看到的内容。
 admin.roles.dialog.displayName,显示名称
@@ -1163,6 +1171,7 @@ admin.userProfile.membershipEmpty,该用户不属于任何组织。
 admin.userProfile.membershipOrganization,组织
 admin.userProfile.membershipRoles,角色
 admin.userProfile.membershipsTitle,组织成员资格
+admin.userProfile.methodDetails,详情
 admin.userProfile.missingId,无法根据该地址解析此用户。
 admin.userProfile.never,从未
 admin.userProfile.notMember,该用户不是当前组织的成员。
@@ -1686,6 +1695,7 @@ demo.nav.account,账户
 demo.nav.admin,管理
 demo.nav.compact,紧凑
 demo.nav.emails,电子邮件
+demo.nav.fixtureBadge,演示数据 · 无实时调用
 demo.nav.hub,首页
 demo.nav.label,演示
 demo.nav.login,登录
@@ -2155,3 +2165,16 @@ admin.whatsapp.windowLabel,最近动态时间范围
 demo.admin.scenario.whatsapp_usage.description,查看各发送方配额和请求计数与最近发送记录。
 demo.admin.scenario.whatsapp_usage.title,WhatsApp使用情况
 shell.nav.whatsapp,WhatsApp
+shell.nav.apps,应用
+shell.nav.collapseSidebar,收起侧边栏
+shell.nav.expandSidebar,展开侧边栏
+shell.nav.openNavigation,打开导航
+shell.nav.skipToContent,跳到内容
+shell.nav.userMenu,用户菜单
+ui.authenticated.demo.confirmTitle,确认对话框
+ui.authenticated.demo.confirmDescription,破坏性操作会打开带有等待和错误状态的共享确认框。第一次尝试失败，第二次成功。
+ui.authenticated.demo.confirmPrompt,删除此记录？
+ui.authenticated.demo.confirmBody,此操作无法撤销。
+ui.authenticated.demo.confirmAction,删除
+ui.authenticated.demo.confirmFailed,删除失败，请重试。
+admin.oidc.clients.deactivateConfirm,停用此 OIDC 客户端？在重新启用之前，使用它的应用无法让用户登录。

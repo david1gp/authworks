@@ -1,15 +1,20 @@
+import { mdiArrowRight } from "@adaptive-ds/mdi/mdiArrowRight.js"
+import { mdiEmailOutline } from "@adaptive-ds/mdi/mdiEmailOutline.js"
 import { For, Show } from "solid-js"
-import { AuthenticatedFieldList } from "../../../ui/authenticated/AuthenticatedFieldList.js"
+import { Icon } from "#ui/static/icon/Icon.jsx"
+import { authenticatedButtonClassGet } from "../../../ui/authenticated/authenticatedButtonClassGet.js"
 import { AuthenticatedPageBody } from "../../../ui/authenticated/AuthenticatedPageBody.js"
-import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
 import { localeDateFormat } from "../../../ui/i18n/model/localeDateFormat.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { OrganizationInvitation } from "../../organizations/public/organizationInvitationSchema.js"
+import { AccountPanel } from "./AccountPanel.js"
 import { AccountRoleList } from "./AccountRoleList.js"
+import { AccountRow } from "./AccountRow.js"
 import { AccountStateBoundary } from "./AccountStateBoundary.js"
 import { accountAccessBoundaryStateGet } from "./accountAccessBoundaryStateGet.js"
 import type { AccountAccessStatus } from "./accountAccessStatusSchema.js"
 
+/** Pending invitations as one compact list with a clear "open" action per row. */
 export function AccountInvitationsView(props: {
   readonly error?: string
   readonly invitationHref?: string
@@ -24,59 +29,59 @@ export function AccountInvitationsView(props: {
       error: props.error,
     })
   return (
-    <AuthenticatedPageBody>
-      <p class="text-sm text-muted-foreground">{messageTranslate("account.access.invitationDescription")}</p>
-
+    <AuthenticatedPageBody class="gap-3">
       <AccountStateBoundary detail={boundary().detail} onRetry={props.onRetry} state={boundary().state}>
-        <AuthenticatedSection label={messageTranslate("shell.nav.invitations")}>
-          <ul class="divide-y divide-line-subtle">
+        <AccountPanel
+          description={messageTranslate("account.access.invitationDescription")}
+          icon={mdiEmailOutline}
+          summary={String(props.invitations.length)}
+          title={messageTranslate("shell.nav.invitations")}
+        >
+          <ul
+            aria-label={messageTranslate("shell.nav.invitations")}
+            class="m-0 mt-1 list-none divide-y divide-border-subtle p-0"
+          >
             <For each={props.invitations}>
               {(invitation) => (
-                <li class="grid min-w-0 gap-2 px-3 py-2.5">
-                  <h2 class="min-w-0 truncate text-sm font-medium">
-                    {messageTranslate("account.access.invitationFor", { email: invitation.email })}
-                  </h2>
-                  <AuthenticatedFieldList
-                    columns={3}
-                    fields={[
-                      {
-                        identifier: true,
-                        label: messageTranslate("admin.impersonation.organization"),
-                        value: invitation.organizationId,
-                      },
-                      {
-                        label: messageTranslate("account.access.membership"),
-                        value: <AccountRoleList values={invitation.roles} />,
-                      },
-                      {
-                        label: messageTranslate("admin.organizations.invitations.expires"),
-                        value: localeDateFormat(invitation.expiresAt, { dateStyle: "medium", timeStyle: "short" }),
-                      },
-                    ]}
-                  />
-                  {/* An overview entry is only actionable where a destination exists; production
-                      accept links carry a token this listing never receives. */}
-                  <Show
-                    fallback={
-                      <p class="text-xs text-muted-foreground">
-                        {messageTranslate("account.access.invitationMissing")}
-                      </p>
-                    }
-                    when={props.invitationHref}
-                  >
-                    {(href) => (
-                      <div>
-                        <a class="text-sm font-medium text-accent hover:underline" href={href()}>
+                <AccountRow
+                  actions={
+                    <Show
+                      fallback={
+                        <span class="max-w-48 text-xs text-muted-foreground">
+                          {messageTranslate("account.access.invitationMissing")}
+                        </span>
+                      }
+                      when={props.invitationHref}
+                    >
+                      {(href) => (
+                        <a class={authenticatedButtonClassGet("outline", "md")} href={href()}>
                           {messageTranslate("account.access.invitationOpen")}
+                          <Icon aria-hidden="true" class="size-4" path={mdiArrowRight} />
                         </a>
-                      </div>
-                    )}
-                  </Show>
-                </li>
+                      )}
+                    </Show>
+                  }
+                  badges={<AccountRoleList values={invitation.roles} />}
+                  class="py-2"
+                  icon={mdiEmailOutline}
+                  subtitle={
+                    <span class="tabular-nums">
+                      <span class="font-mono">{invitation.organizationId}</span>
+                      {" · "}
+                      {messageTranslate("admin.organizations.invitations.expires")}{" "}
+                      {localeDateFormat(invitation.expiresAt, { dateStyle: "medium", timeStyle: "short" })}
+                    </span>
+                  }
+                  title={
+                    <h2 class="m-0 truncate text-sm font-medium">
+                      {messageTranslate("account.access.invitationFor", { email: invitation.email })}
+                    </h2>
+                  }
+                />
               )}
             </For>
           </ul>
-        </AuthenticatedSection>
+        </AccountPanel>
       </AccountStateBoundary>
 
       <div>

@@ -95,12 +95,14 @@ function AuthenticatedDataTableBodyRow<T>(props: {
 }
 
 /**
- * Generic dense table: sortable headers with `aria-sort`, optional whole-row links that stay
+ * Generic dense full-width table in a hairline frame: sortable headers with `aria-sort`, optional whole-row links that stay
  * keyboard reachable, skeleton rows while loading, and an `empty` slot. Scrolls horizontally
  * below the `sm` breakpoint instead of clipping columns.
  */
 export function AuthenticatedDataTable<T>(props: {
   readonly activeSort?: AuthenticatedDataTableSort
+  /** Drop the hairline frame when the table already sits inside a bordered panel. */
+  readonly bare?: boolean
   readonly caption: string
   readonly class?: string
   readonly columns: readonly AuthenticatedDataTableColumn<T>[]
@@ -123,10 +125,10 @@ export function AuthenticatedDataTable<T>(props: {
     <Show
       when={state.showEmpty()}
       fallback={
-        <div class={classMerge("overflow-x-auto", props.class)}>
+        <div class={classMerge(props.bare ? "overflow-x-auto" : authenticatedTableClasses.frame, props.class)}>
           <table class={classMerge("w-full", authenticatedTableClasses.table)}>
             <caption class="sr-only">{props.caption}</caption>
-            <thead class={classMerge(authenticatedTableClasses.header, "[&_th]:sticky [&_th]:top-0")}>
+            <thead class={authenticatedTableClasses.header}>
               <tr>
                 <For each={props.columns}>
                   {(column) => (

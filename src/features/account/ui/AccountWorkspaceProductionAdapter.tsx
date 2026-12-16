@@ -13,9 +13,8 @@ export function AccountWorkspaceProductionAdapter(props: { readonly realmId: str
   const state = accountWorkspaceProductionAdapterStateCreate(() => props.realmId)
   return (
     <AccountWorkspace
-      profileActions={
-        <AccountWorkspaceToolbar administrationHref={state.administrationHref()} userLabel={state.userLabel()} />
-      }
+      headerActions={<AccountWorkspaceToolbar administrationHref={state.administrationHref()} />}
+      userLabel={state.userLabel()}
       access={
         <AccountWorkspaceAccess>
           <AccountOrganizationAccessProductionAdapter />
@@ -23,7 +22,7 @@ export function AccountWorkspaceProductionAdapter(props: { readonly realmId: str
         </AccountWorkspaceAccess>
       }
       dangerZone={
-        <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
+        <div class="grid min-w-0 gap-3 lg:grid-cols-2 [&>*]:min-w-0">
           <AccountExportCard
             exportErrorMessage={state.profile.exportError.get()}
             exportPending={state.profile.exportPending.get()}

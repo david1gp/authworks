@@ -19,7 +19,7 @@ export function OidcAdminDocumentSection(props: {
   readonly url?: string
 }) {
   return (
-    <section class="min-w-0 rounded-panel border border-line bg-surface px-4 py-3">
+    <section class="min-w-0 rounded-panel border border-border-subtle bg-background px-4 py-3">
       <div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
         <h2 class="min-w-36 text-sm font-semibold">{props.title}</h2>
         <Show when={props.url}>
@@ -56,7 +56,7 @@ export function OidcAdminDocumentSection(props: {
           {messageTranslate("admin.oidc.documents.showRaw")}
         </summary>
         <div class="grid min-w-0 gap-3">
-          <pre class="max-h-96 w-full min-w-0 overflow-auto whitespace-pre border-t border-line-subtle bg-muted px-4 py-3 font-mono text-xs leading-5">
+          <pre class="max-h-96 w-full min-w-0 overflow-auto whitespace-pre rounded-control border border-border-subtle bg-surface px-4 py-3 font-mono text-xs leading-5">
             {props.json}
           </pre>
         </div>

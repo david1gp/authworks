@@ -1,26 +1,17 @@
-import { For } from "solid-js"
-import { BlueBulletPoint } from "#ui/static/lists/BlueBulletPoint.jsx"
 import { ttc } from "../../../ui/i18n/model/ttc.js"
 import type { DemoFixtureScenarioGroup } from "../demoFixtureScenarioGroupSchema.js"
+import { DemoLinkSection } from "./DemoLinkSection.js"
 
 export function DemoDirectoryGroup(props: { group: DemoFixtureScenarioGroup }) {
   return (
-    <section aria-labelledby={`demo-group-${props.group.key}`} class="min-w-0">
-      <h2 id={`demo-group-${props.group.key}`} class="text-xl font-semibold">
-        {ttc(props.group.title)}
-      </h2>
-      <div class="flex flex-col">
-        <For each={props.group.scenarios}>
-          {(scenario) => (
-            <div class="flex flex-row flex-nowrap content-center">
-              <BlueBulletPoint />
-              <a class="break-all no-underline hover:underline" href={scenario.path}>
-                {ttc(scenario.title)}
-              </a>
-            </div>
-          )}
-        </For>
-      </div>
-    </section>
+    <DemoLinkSection
+      id={`demo-group-${props.group.key}`}
+      links={props.group.scenarios.map((scenario) => ({
+        detail: scenario.path.replace(/^\/demo/, ""),
+        href: scenario.path,
+        label: ttc(scenario.title),
+      }))}
+      title={ttc(props.group.title)}
+    />
   )
 }

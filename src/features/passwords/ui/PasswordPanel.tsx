@@ -6,6 +6,7 @@ import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { LoginBackLink } from "../../login/ui/LoginBackLink.js"
 import { LoginMessages } from "../../login/ui/LoginMessages.js"
 import { LoginPanelHeader } from "../../login/ui/LoginPanelHeader.js"
+import { loginLinkButtonClass } from "../../login/ui/loginLinkButtonClass.js"
 import { LoginSubmitButton } from "../../login/ui/LoginSubmitButton.js"
 
 type PasswordPanelProps = {
@@ -32,8 +33,8 @@ export function PasswordPanel(props: PasswordPanelProps) {
   return (
     <section aria-labelledby="login-title">
       <LoginPanelHeader headingId="login-title" title={messageTranslate("login.password.signInTitle")} />
-      <form class="mt-6 grid gap-5 sm:gap-4" novalidate onSubmit={props.onSubmit}>
-        <div class="grid gap-2">
+      <form class="mt-4 grid gap-3" novalidate onSubmit={props.onSubmit}>
+        <div class="grid gap-1.5">
           <Label for="login-identifier">{messageTranslate("login.password.identifier")}</Label>
           <Input
             autocomplete="username"
@@ -48,7 +49,7 @@ export function PasswordPanel(props: PasswordPanelProps) {
             disabled={props.pending}
           />
         </div>
-        <div class="grid gap-2">
+        <div class="grid gap-1.5">
           <Label for="login-password">{messageTranslate("login.password.label")}</Label>
           <div class="relative">
             <Input
@@ -77,10 +78,10 @@ export function PasswordPanel(props: PasswordPanelProps) {
           </div>
         </div>
         <LoginMessages errorMessage={props.errorMessage} validationMessage={props.validationMessage} />
-        <label class="my-1 flex items-center gap-2 font-medium">
+        <label class="flex items-center gap-2 text-sm">
           <input
             checked={props.rememberIdentifier}
-            class="h-4 w-4 shrink-0 accent-blue-700"
+            class="size-4 shrink-0 accent-[var(--accent)]"
             disabled={props.pending}
             name="remember-identifier"
             onChange={props.onRememberIdentifier}
@@ -97,7 +98,13 @@ export function PasswordPanel(props: PasswordPanelProps) {
         />
       </form>
       {props.onForgot === undefined ? null : (
-        <Button class="mt-4 w-full" disabled={props.pending} onClick={props.onForgot} type="button" variant="link">
+        <Button
+          class={`mt-2 ${loginLinkButtonClass}`}
+          disabled={props.pending}
+          onClick={props.onForgot}
+          type="button"
+          variant="link"
+        >
           {messageTranslate("login.password.forgot")}
         </Button>
       )}

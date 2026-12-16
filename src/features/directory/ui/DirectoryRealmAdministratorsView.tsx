@@ -1,3 +1,4 @@
+import { mdiAccountMinusOutline } from "@adaptive-ds/mdi/mdiAccountMinusOutline.js"
 import { mdiMagnify } from "@adaptive-ds/mdi/mdiMagnify.js"
 import { For, Show } from "solid-js"
 import { Label } from "#ui/input/label/Label.jsx"
@@ -9,12 +10,11 @@ import { AuthenticatedCopyableId } from "../../../ui/authenticated/Authenticated
 import { AuthenticatedDataTable } from "../../../ui/authenticated/AuthenticatedDataTable.js"
 import { AuthenticatedDialog } from "../../../ui/authenticated/AuthenticatedDialog.js"
 import { AuthenticatedEmptyState } from "../../../ui/authenticated/AuthenticatedEmptyState.js"
+import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { AuthenticatedPageBody } from "../../../ui/authenticated/AuthenticatedPageBody.js"
 import { AuthenticatedPageHeader } from "../../../ui/authenticated/AuthenticatedPageHeader.js"
-import { AuthenticatedRecordItem } from "../../../ui/authenticated/AuthenticatedRecordItem.js"
-import { AuthenticatedRecordList } from "../../../ui/authenticated/AuthenticatedRecordList.js"
 import { AuthenticatedRelativeTime } from "../../../ui/authenticated/AuthenticatedRelativeTime.js"
 import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
 import { AuthenticatedSkeleton } from "../../../ui/authenticated/AuthenticatedSkeleton.js"
@@ -87,28 +87,31 @@ export function DirectoryRealmAdministratorsView(props: { readonly state: Direct
       key: "added-by",
     },
     {
+      align: "end",
       cell: (admin) => (
         <Show
           when={!page().lastAdmin()}
           fallback={
             <span title={messageTranslate("admin.realmAdministrators.lastAdminHint")}>
-              <AuthenticatedButton disabled icon={directoryRoleIconGet("owner")} variant="outline">
-                {messageTranslate("admin.realmAdministrators.remove")}
-              </AuthenticatedButton>
+              <AuthenticatedIconButton
+                disabled
+                icon={mdiAccountMinusOutline}
+                label={messageTranslate("admin.realmAdministrators.remove")}
+              />
             </span>
           }
         >
-          <AuthenticatedButton
+          <AuthenticatedIconButton
             disabled={page().pendingId() === `revoke:${admin.userId}`}
-            icon={directoryRoleIconGet("owner")}
+            icon={mdiAccountMinusOutline}
+            label={messageTranslate("admin.realmAdministrators.remove")}
             onClick={() => void page().administratorRemove(admin)}
-            variant="outlineRed"
-          >
-            {messageTranslate("admin.realmAdministrators.remove")}
-          </AuthenticatedButton>
+            tone="danger"
+          />
         </Show>
       ),
-      header: messageTranslate("admin.realmAdministrators.remove"),
+      class: "w-0 whitespace-nowrap",
+      header: messageTranslate("admin.redesign.actions"),
       key: "actions",
     },
   ]
@@ -119,7 +122,7 @@ export function DirectoryRealmAdministratorsView(props: { readonly state: Direct
       : messageTranslate("admin.realmAdministrators.count", { count: page().administrators().length })
 
   return (
-    <div class="grid min-w-0 gap-3 [&>*]:min-w-0 [&>header>div:first-child>div:first-child]:flex [&>header>div:first-child>div:first-child]:flex-wrap [&>header>div:first-child>div:first-child]:items-baseline [&>header>div:first-child>div:first-child]:gap-x-3">
+    <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
       <ConfirmDialog state={props.state.confirmState} titleKey="admin.common.confirmTitle" />
       <AuthenticatedPageHeader
         actions={
@@ -131,7 +134,7 @@ export function DirectoryRealmAdministratorsView(props: { readonly state: Direct
             {messageTranslate("admin.realmAdministrators.add")}
           </AuthenticatedButton>
         }
-        description={countLabel()}
+        meta={<span>{countLabel()}</span>}
         title={messageTranslate("admin.realmAdministrators.title")}
       />
       <Show when={page().notice()}>{(notice) => <AuthenticatedNotice message={notice()} />}</Show>
@@ -185,88 +188,14 @@ export function DirectoryRealmAdministratorsView(props: { readonly state: Direct
                 </AuthenticatedSection>
               }
             >
-              <AuthenticatedSection
-                description={countLabel()}
-                label={messageTranslate("admin.realmAdministrators.title")}
-                title={messageTranslate("admin.realmAdministrators.title")}
-              >
-                <div class="hidden md:block">
-                  <AuthenticatedDataTable
-                    caption={messageTranslate("admin.realmAdministrators.title")}
-                    columns={administratorColumns()}
-                    rowKey={(admin) => admin.userId}
-                    rows={page().administrators()}
-                  />
-                </div>
-                <AuthenticatedRecordList label={messageTranslate("admin.realmAdministrators.title")}>
-                  <For each={page().administrators()}>
-                    {(admin) => (
-                      <AuthenticatedRecordItem
-                        compact
-                        meta={[
-                          `@${admin.user.userName}`,
-                          admin.user.email,
-                          <AuthenticatedRelativeTime value={admin.createdAt} />,
-                          admin.createdBy === undefined ? (
-                            messageTranslate("admin.realmAdministrators.systemAdded")
-                          ) : (
-                            <AuthenticatedCopyableId
-                              label={messageTranslate("admin.redesign.administratorId")}
-                              value={admin.createdBy}
-                            />
-                          ),
-                        ]}
-                        actions={
-                          <Show
-                            when={!page().lastAdmin()}
-                            fallback={
-                              <span title={messageTranslate("admin.realmAdministrators.lastAdminHint")}>
-                                <AuthenticatedButton disabled icon={directoryRoleIconGet("owner")} variant="outline">
-                                  {messageTranslate("admin.realmAdministrators.remove")}
-                                </AuthenticatedButton>
-                              </span>
-                            }
-                          >
-                            <AuthenticatedButton
-                              disabled={page().pendingId() === `revoke:${admin.userId}`}
-                              icon={directoryRoleIconGet("owner")}
-                              onClick={() => void page().administratorRemove(admin)}
-                              variant="outlineRed"
-                            >
-                              {messageTranslate("admin.realmAdministrators.remove")}
-                            </AuthenticatedButton>
-                          </Show>
-                        }
-                        fields={[
-                          {
-                            label: messageTranslate("admin.realmAdministrators.tableAdded"),
-                            value: <AuthenticatedRelativeTime value={admin.createdAt} />,
-                          },
-                          {
-                            label: messageTranslate("admin.realmAdministrators.tableAddedBy"),
-                            value:
-                              admin.createdBy === undefined ? (
-                                messageTranslate("admin.realmAdministrators.systemAdded")
-                              ) : (
-                                <AuthenticatedCopyableId
-                                  label={messageTranslate("admin.redesign.administratorId")}
-                                  value={admin.createdBy}
-                                />
-                              ),
-                          },
-                        ]}
-                        title={
-                          <span class="flex items-center gap-2">
-                            <AuthenticatedAvatar class="size-6" name={administratorNameGet(admin)} size="sm" />
-                            <span class="grid min-w-0">
-                              <span class="truncate">{administratorNameGet(admin)}</span>
-                            </span>
-                          </span>
-                        }
-                      />
-                    )}
-                  </For>
-                </AuthenticatedRecordList>
+              <AuthenticatedSection label={messageTranslate("admin.realmAdministrators.title")}>
+                <AuthenticatedDataTable
+                  bare
+                  caption={messageTranslate("admin.realmAdministrators.title")}
+                  columns={administratorColumns()}
+                  rowKey={(admin) => admin.userId}
+                  rows={page().administrators()}
+                />
               </AuthenticatedSection>
             </Show>
           </Show>

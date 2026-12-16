@@ -8,16 +8,16 @@ import { For, Show } from "solid-js"
 import { Label } from "#ui/input/label/Label.jsx"
 import { Icon } from "#ui/static/icon/Icon.jsx"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
+import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
-import { AuthenticatedPageBody } from "../../../ui/authenticated/AuthenticatedPageBody.js"
 import { AuthenticatedPageHeader } from "../../../ui/authenticated/AuthenticatedPageHeader.js"
 import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
 import { AuthenticatedSettingsList } from "../../../ui/authenticated/AuthenticatedSettingsList.js"
 import { AuthenticatedSettingsRow } from "../../../ui/authenticated/AuthenticatedSettingsRow.js"
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
+import { AuthenticatedTabs } from "../../../ui/authenticated/AuthenticatedTabs.js"
 import { authenticatedControlClasses } from "../../../ui/authenticated/authenticatedControlClasses.js"
-import { authenticatedNavigationLinkClassGet } from "../../../ui/authenticated/authenticatedNavigationLinkClassGet.js"
 import type { MessageKey } from "../../../ui/i18n/model/messageKeySchema.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
@@ -158,30 +158,27 @@ export function OrganizationAdminLoginPolicyView(props: {
   readonly validationMessage?: string
 }) {
   return (
-    <AuthenticatedPageBody>
+    <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
       <AuthenticatedPageHeader
         title={messageTranslate("admin.configuration.loginTitle")}
         description={messageTranslate("admin.redesign.manageRealmDefaultsAndOrganizationSignInOverrides")}
       />
-      <nav
-        aria-label={messageTranslate("admin.organizations.policy.scopeLabel")}
-        class="flex w-fit flex-wrap gap-0 rounded-control border border-line p-0.5"
-      >
-        <a
-          aria-current={props.policyScope === "realm" ? "page" : undefined}
-          class={`${authenticatedNavigationLinkClassGet(props.policyScope === "realm")}`}
-          href="?scope=realm"
-        >
-          {messageTranslate("admin.organizations.policy.realmDefaults")}
-        </a>
-        <a
-          aria-current={props.policyScope === "organization" ? "page" : undefined}
-          class={`${authenticatedNavigationLinkClassGet(props.policyScope === "organization")}`}
-          href="?scope=organization"
-        >
-          {messageTranslate("admin.organizations.policy.organizationOverrides")}
-        </a>
-      </nav>
+      <AuthenticatedTabs
+        active={props.policyScope}
+        items={[
+          {
+            href: "?scope=realm",
+            label: messageTranslate("admin.organizations.policy.realmDefaults"),
+            value: "realm",
+          },
+          {
+            href: "?scope=organization",
+            label: messageTranslate("admin.organizations.policy.organizationOverrides"),
+            value: "organization",
+          },
+        ]}
+        label={messageTranslate("admin.organizations.policy.scopeLabel")}
+      />
 
       <OrganizationAdminNotice notice={props.notice} />
 
@@ -457,13 +454,12 @@ export function OrganizationAdminLoginPolicyView(props: {
                             {provider.enabled ? messageTranslate("common.disable") : messageTranslate("common.enable")}
                           </AuthenticatedButton>
                           <Show when={provider.enabled}>
-                            <AuthenticatedButton
-                              aria-label={messageTranslate("admin.organizations.providers.disable")}
-                              title={messageTranslate("admin.organizations.providers.disable")}
+                            <AuthenticatedIconButton
                               disabled={props.pendingId === `provider:${provider.id}`}
                               icon={mdiCancel}
+                              label={messageTranslate("admin.organizations.providers.disable")}
                               onClick={() => props.onProviderDisable(provider.id, provider.displayName)}
-                              variant="outlineRed"
+                              tone="danger"
                             />
                           </Show>
                         </div>
@@ -788,6 +784,6 @@ export function OrganizationAdminLoginPolicyView(props: {
           </AuthenticatedSection>
         </div>
       </OrganizationAdminState>
-    </AuthenticatedPageBody>
+    </div>
   )
 }

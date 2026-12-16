@@ -1,22 +1,30 @@
+import { mdiChevronRight } from "@adaptive-ds/mdi/mdiChevronRight.js"
 import { mdiContentSave } from "@adaptive-ds/mdi/mdiContentSave.js"
 import { mdiPlus } from "@adaptive-ds/mdi/mdiPlus.js"
-import { For, Show } from "solid-js"
+import { Show } from "solid-js"
 import { Label } from "#ui/input/label/Label.jsx"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
-import { AuthenticatedCardList } from "../../../ui/authenticated/AuthenticatedCardList.js"
+import { AuthenticatedCopyableId } from "../../../ui/authenticated/AuthenticatedCopyableId.js"
+import { AuthenticatedCopyReveal } from "../../../ui/authenticated/AuthenticatedCopyReveal.js"
+import { AuthenticatedDataTable } from "../../../ui/authenticated/AuthenticatedDataTable.js"
 import { AuthenticatedDialog } from "../../../ui/authenticated/AuthenticatedDialog.js"
+import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { AuthenticatedPageHeader } from "../../../ui/authenticated/AuthenticatedPageHeader.js"
+import { AuthenticatedPageToolbar } from "../../../ui/authenticated/AuthenticatedPageToolbar.js"
 import { AuthenticatedPagination } from "../../../ui/authenticated/AuthenticatedPagination.js"
+import { AuthenticatedRelativeTime } from "../../../ui/authenticated/AuthenticatedRelativeTime.js"
+import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
 import { AuthenticatedSelect } from "../../../ui/authenticated/AuthenticatedSelect.js"
-import { AuthenticatedToolbar } from "../../../ui/authenticated/AuthenticatedToolbar.js"
+import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
+import type { AuthenticatedDataTableColumn } from "../../../ui/authenticated/authenticatedDataTableColumn.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { Organization } from "../public/organizationSchema.js"
-import { OrganizationAdminCard } from "./OrganizationAdminCard.js"
 import { OrganizationAdminNotice } from "./OrganizationAdminNotice.js"
 import { OrganizationAdminState } from "./OrganizationAdminState.js"
 import type { OrganizationAdminStatus } from "./organizationAdminStatusSchema.js"
+import { organizationAdminStatusTone } from "./organizationAdminStatusTone.js"
 
 export function OrganizationAdminListView(props: {
   readonly createName: string
@@ -43,6 +51,63 @@ export function OrganizationAdminListView(props: {
   readonly validationMessage?: string
 }) {
   const statusOptions = () => ["active", "inactive", "all"]
+  const columns = (): AuthenticatedDataTableColumn<Organization>[] => [
+    {
+      cell: (organization) => (
+        <a
+          class="block truncate font-medium text-foreground hover:text-accent hover:underline"
+          href={props.detailHrefBuild(organization.id)}
+        >
+          {organization.name}
+        </a>
+      ),
+      header: messageTranslate("admin.organizations.list.name"),
+      key: "name",
+    },
+    {
+      cell: (organization) => <span class="font-mono text-xs text-muted-foreground">{organization.slug ?? "—"}</span>,
+      header: messageTranslate("admin.teams.slug"),
+      key: "slug",
+    },
+    {
+      cell: (organization) => (
+        <AuthenticatedCopyReveal>
+          <AuthenticatedCopyableId label={messageTranslate("admin.redesign.id")} value={organization.id} />
+        </AuthenticatedCopyReveal>
+      ),
+      header: messageTranslate("admin.redesign.id"),
+      key: "id",
+    },
+    {
+      cell: (organization) => (
+        <AuthenticatedStatus
+          label={messageTranslate(`admin.organizations.statusValue.${organization.status}`)}
+          tone={organizationAdminStatusTone(organization.status)}
+        />
+      ),
+      header: messageTranslate("admin.organizations.status"),
+      key: "status",
+    },
+    {
+      cell: (organization) => <AuthenticatedRelativeTime value={organization.createdAt} />,
+      class: "whitespace-nowrap",
+      header: messageTranslate("admin.organizations.detail.created"),
+      key: "created",
+    },
+    {
+      align: "end",
+      cell: (organization) => (
+        <AuthenticatedIconButton
+          href={props.detailHrefBuild(organization.id)}
+          icon={mdiChevronRight}
+          label={`${messageTranslate("admin.organizations.detailTitle")}: ${organization.name}`}
+        />
+      ),
+      class: "w-0 whitespace-nowrap",
+      header: messageTranslate("admin.redesign.actions"),
+      key: "actions",
+    },
+  ]
   return (
     <section aria-label={messageTranslate("admin.organizations.list.title")} class="grid min-w-0 gap-3 [&>*]:min-w-0">
       <AuthenticatedPageHeader
@@ -90,7 +155,7 @@ export function OrganizationAdminListView(props: {
           </AuthenticatedDialog>
         }
       />
-      <AuthenticatedToolbar label={messageTranslate("admin.organizations.list.title")}>
+      <AuthenticatedPageToolbar label={messageTranslate("admin.organizations.list.title")}>
         <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
           <Label class="sr-only" for="organization-search">
             {messageTranslate("admin.organizations.list.search")}
@@ -117,7 +182,7 @@ export function OrganizationAdminListView(props: {
             }
           />
         </div>
-      </AuthenticatedToolbar>
+      </AuthenticatedPageToolbar>
 
       <OrganizationAdminNotice notice={props.notice} />
 
@@ -128,22 +193,21 @@ export function OrganizationAdminListView(props: {
         reloading={props.reloading}
         status={props.status}
       >
-        <div>
-          <AuthenticatedCardList label={messageTranslate("admin.organizations.list.title")}>
-            <For each={props.organizations}>
-              {(organization) => (
-                <OrganizationAdminCard organization={organization} href={props.detailHrefBuild(organization.id)} />
-              )}
-            </For>
-          </AuthenticatedCardList>
-
+        <AuthenticatedSection>
+          <AuthenticatedDataTable
+            bare
+            caption={messageTranslate("admin.organizations.list.title")}
+            columns={columns()}
+            rowKey={(organization) => organization.id}
+            rows={props.organizations}
+          />
           <AuthenticatedPagination
             nextAvailable={props.nextPageAvailable}
             onNext={props.onNextPage}
             onPrevious={props.onPreviousPage}
             previousAvailable={props.previousPageAvailable}
           />
-        </div>
+        </AuthenticatedSection>
       </OrganizationAdminState>
     </section>
   )

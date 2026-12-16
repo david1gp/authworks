@@ -76,7 +76,7 @@ test("the one-time demo state renders an already issued secret directly from the
 })
 
 test("the redacted demo state never reveals the stored secret", async ({ page }) => {
-  await page.goto(`${clientBase}?state=redacted`)
+  await page.goto(`${clientBase}?tab=credentials&state=redacted`)
 
   await expect(page.locator("[data-secret-redacted]")).toContainText("Stored and hidden")
   await expect(page.locator("[data-secret-value]")).toHaveCount(0)
@@ -99,7 +99,7 @@ test("client settings edit exact redirects, scopes, trust, and consent", async (
 })
 
 test("client secret rotation issues a fresh one-time value", async ({ page }) => {
-  await page.goto(clientBase)
+  await page.goto(`${clientBase}?tab=credentials`)
 
   await expect(page.getByRole("heading", { name: "Client secret", exact: true })).toBeVisible()
   await expect(page.locator("[data-secret-redacted]")).toBeVisible()
@@ -125,6 +125,13 @@ test("client lifecycle changes are reflected immediately", async ({ page }) => {
   await page.goto(clientBase)
 
   await page.getByRole("button", { name: "Deactivate", exact: true }).click()
+  const deactivation = page.getByRole("alertdialog")
+  await expect(deactivation).toContainText("Deactivate this OIDC client?")
+  await deactivation.getByRole("button", { name: "Cancel", exact: true }).click()
+  await expect(page.getByRole("button", { name: "Deactivate", exact: true })).toBeVisible()
+
+  await page.getByRole("button", { name: "Deactivate", exact: true }).click()
+  await deactivation.getByRole("button", { name: "Continue", exact: true }).click()
   await expect(page.getByRole("button", { name: "Activate", exact: true })).toBeVisible()
 })
 
@@ -227,7 +234,8 @@ for (const path of ["/demo/admin/oidc-clients", "/demo/admin/signing-keys", "/de
 }
 
 test("OIDC destinations are reachable from the expanded OIDC navigation group", async ({ page }) => {
-  await page.goto("/demo/admin/users")
+  // The realm scope (selected by the URL, like production) lists the OIDC group.
+  await page.goto("/demo/admin/realm")
 
   const navigation = page.getByRole("navigation", { name: "Administration", exact: true })
   await expect(navigation.getByText("OIDC", { exact: true })).toBeVisible()

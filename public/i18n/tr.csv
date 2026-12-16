@@ -120,6 +120,7 @@ account.access.invitationEmpty,Bu hesap için bekleyen davet yok.
 account.access.invitationFor,{email} için davet
 account.access.invitationMissing,Devam etmek için davet bağlantısının tamamını açın.
 account.access.invitationOpen,Daveti aç
+account.access.invitationAccept,Daveti kabul et
 account.access.invitationReplay,Bu davet zaten kullanıldı veya artık geçerli değil.
 account.access.loadMore,Daha fazla erişim yükle
 account.access.loadMore,Daha fazla erişim yükle
@@ -182,6 +183,7 @@ account.identities.signInAgain,Yeniden oturum aç
 account.identities.stepUpDescription,"Çok faktörlü kimlik doğrulamayla doğrulayın, ardından harici hesap işlemi yeniden denenecek."
 account.identities.unlink,Bağlantıyı kaldır
 account.identities.unlinkConfirm,Bu harici hesabın bağlantısı kaldırılsın mı?
+account.nav.label,Hesap bölümleri
 account.passkeys.add,Geçiş anahtarı ekle
 account.passkeys.created,Oluşturulma: {date}
 account.passkeys.description,"Geçiş anahtarları, güvenli oturum açma için cihazınızın ekran kilidini veya güvenlik anahtarını kullanır."
@@ -403,6 +405,8 @@ account.status.notConfigured,Yapılandırılmadı
 account.status.unavailable,Kullanılamıyor
 account.workspace.devicesTitle,Cihazlar ve uygulamalar
 admin.common.confirmTitle,Bu işlemi onaylayın
+admin.common.deactivateConfirmDescription,Yeniden etkinleştirene kadar çalışmaz.
+admin.common.deactivateConfirmTitle,{name} devre dışı bırakılsın mı?
 admin.common.permission,Bu yönetim verilerini görüntüleme izniniz yok.
 admin.configuration.brandingDescription,"Canlı önizlemeli açık ve koyu renkler, logo ve yasal bağlantılar."
 admin.configuration.brandingFormDescription,"Renkler, logo ve simge URL'leri, varsayılan tema ve yasal bağlantılar."
@@ -452,6 +456,7 @@ admin.configuration.reactivate,Kuruluşu yeniden etkinleştir
 admin.configuration.readOnly,Bu ayarları yalnızca kuruluş sahipleri değiştirebilir.
 admin.configuration.remove,Kuruluşu kaldır
 admin.configuration.removeConfirm,{domain} alan adı kaldırılsın mı? Bunun için kuruluş keşfi anında durur.
+admin.configuration.verificationHeader,DNS doğrulaması
 admin.configuration.removeTitle,Alan adını kaldır
 admin.configuration.signInDescription,Kuruluş oturum açma ve güvenlik politikası formları.
 admin.configuration.signInTitle,Oturum açma ve güvenlik
@@ -529,6 +534,7 @@ admin.machine.assuranceRequired,Makine kullanıcılarını ve kimlik bilgilerini
 admin.machine.assuranceRequiredTitle,Daha güçlü oturum açma gerekli
 admin.machine.created,Oluşturuldu
 admin.machine.credentials.apiKeyCreated,API anahtarı verildi.
+admin.machine.credentials.count,{count} kimlik bilgisi
 admin.machine.credentials.description,"Bir makine kullanıcısının erişim belirteci almak için sunduğu kimlik bilgileri. Yalnızca üst verileri saklanır, değeri asla saklanmaz."
 admin.machine.credentials.empty,Bu makine kullanıcısının henüz kimlik bilgisi yok.
 admin.machine.credentials.expires,Sona eriyor
@@ -977,6 +983,7 @@ admin.projects.lifecycle.removeConfirm,Bu proje kaldırılsın mı?
 admin.projects.lifecycle.removeConfirmAccept,Projeyi kaldır
 admin.projects.lifecycle.removeConfirmTitle,Bu projeyi kaldır
 admin.projects.list.applications,Uygulamalar
+admin.projects.list.count,{count} proje
 admin.projects.list.create,Proje oluştur
 admin.projects.list.description,"Projeler bir kuruluşun uygulamalarını, rollerini ve yetkilerini gruplar."
 admin.projects.list.empty,Bu realm'de henüz proje yok.
@@ -1063,6 +1070,7 @@ admin.realmAdministrators.tableAdded,Eklenme
 admin.realmAdministrators.tableAddedBy,Ekleyen
 admin.realmAdministrators.tableUser,Yönetici
 admin.realmAdministrators.title,Realm yöneticileri
+admin.roles.column.description,Açıklama
 admin.roles.delete,Sil
 admin.roles.description,İki tür rol vardır: kuruluş rolleri kişilerin bu yönetimde neler yapabileceğini belirler; proje rolleri ise uygulamalarınızın belirteçlerde gördükleridir.
 admin.roles.dialog.displayName,Görünen ad
@@ -1163,6 +1171,7 @@ admin.userProfile.membershipEmpty,Bu kullanıcı hiçbir kuruluşun üyesi deği
 admin.userProfile.membershipOrganization,Kuruluş
 admin.userProfile.membershipRoles,Roller
 admin.userProfile.membershipsTitle,Kuruluş üyelikleri
+admin.userProfile.methodDetails,Ayrıntılar
 admin.userProfile.missingId,Bu kullanıcı adresten çözümlenemedi.
 admin.userProfile.never,Asla
 admin.userProfile.notMember,Bu kullanıcı etkin kuruluşun üyesi değil.
@@ -1686,6 +1695,7 @@ demo.nav.account,Hesap
 demo.nav.admin,Yönetim
 demo.nav.compact,Kompakt
 demo.nav.emails,E-postalar
+demo.nav.fixtureBadge,Fixture demosu · canlı çağrı yok
 demo.nav.hub,Ana Sayfa
 demo.nav.label,Demo
 demo.nav.login,Giriş
@@ -2155,3 +2165,16 @@ admin.whatsapp.windowLabel,Son etkinlik penceresi
 demo.admin.scenario.whatsapp_usage.description,Gönderici başına kotaları ve istek ve gönderim sayılarını inceleyin.
 demo.admin.scenario.whatsapp_usage.title,WhatsApp kullanımı
 shell.nav.whatsapp,WhatsApp
+shell.nav.apps,Uygulamalar
+shell.nav.collapseSidebar,Kenar çubuğunu daralt
+shell.nav.expandSidebar,Kenar çubuğunu genişlet
+shell.nav.openNavigation,Gezinmeyi aç
+shell.nav.skipToContent,İçeriğe geç
+shell.nav.userMenu,Kullanıcı menüsü
+ui.authenticated.demo.confirmTitle,Onay iletişim kutusu
+ui.authenticated.demo.confirmDescription,"Yıkıcı eylemler bekleme ve hata durumlarıyla ortak bir onay açar. İlk deneme başarısız olur, ikincisi başarılı olur."
+ui.authenticated.demo.confirmPrompt,Bu kayıt silinsin mi?
+ui.authenticated.demo.confirmBody,Bu işlem geri alınamaz.
+ui.authenticated.demo.confirmAction,Sil
+ui.authenticated.demo.confirmFailed,Silme başarısız oldu. Tekrar deneyin.
+admin.oidc.clients.deactivateConfirm,"Bu OIDC istemcisi devre dışı bırakılsın mı? Onu kullanan uygulamalar, yeniden etkinleştirene kadar oturum açtıramaz."

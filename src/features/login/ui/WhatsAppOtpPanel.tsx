@@ -7,6 +7,7 @@ import { Button } from "#ui/interactive/button/Button.jsx"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { LoginBackLink } from "./LoginBackLink.js"
 import { LoginMessages } from "./LoginMessages.js"
+import { loginLinkButtonClass } from "./loginLinkButtonClass.js"
 import { LoginPanelHeader } from "./LoginPanelHeader.js"
 import { LoginSubmitButton } from "./LoginSubmitButton.js"
 
@@ -46,9 +47,9 @@ export function WhatsAppOtpPanel(props: WhatsAppOtpPanelProps) {
         headingId="login-title"
         title={messageTranslate(props.step === "phone" ? "login.whatsappOtp.title" : "login.whatsappOtp.codeTitle")}
       />
-      <form class="mt-6 grid gap-5 sm:gap-4" novalidate onSubmit={props.onSubmit}>
+      <form class="mt-4 grid gap-3" novalidate onSubmit={props.onSubmit}>
         {props.step === "phone" ? (
-          <div class="grid gap-2">
+          <div class="grid gap-1.5">
             <Label for="whatsapp-otp-phone">{messageTranslate("login.whatsappOtp.phoneNumber")}</Label>
             <Input
               aria-describedby="whatsapp-otp-phone-help"
@@ -71,7 +72,7 @@ export function WhatsAppOtpPanel(props: WhatsAppOtpPanelProps) {
             </p>
           </div>
         ) : (
-          <div class="grid gap-2">
+          <div class="grid gap-1.5">
             <Label for="whatsapp-otp-code">{messageTranslate("login.mfa.verificationCode")}</Label>
             <Input
               aria-describedby="whatsapp-otp-code-help whatsapp-otp-resend-countdown"
@@ -104,10 +105,10 @@ export function WhatsAppOtpPanel(props: WhatsAppOtpPanelProps) {
         />
       </form>
       {props.step === "code" ? (
-        <div class="mt-4 grid gap-2 sm:grid-cols-2">
+        <div class="mt-2 grid gap-1 sm:grid-cols-2">
           <Button
             aria-describedby={props.resendCountdown > 0 ? "whatsapp-otp-resend-countdown" : undefined}
-            class="w-full"
+            class={loginLinkButtonClass}
             disabled={props.pending || !props.resendAllowed}
             onClick={props.onResend}
             type="button"
@@ -115,7 +116,13 @@ export function WhatsAppOtpPanel(props: WhatsAppOtpPanelProps) {
           >
             {messageTranslate("login.whatsappOtp.resend")}
           </Button>
-          <Button class="w-full" disabled={props.pending} onClick={props.onChangePhone} type="button" variant="link">
+          <Button
+            class={loginLinkButtonClass}
+            disabled={props.pending}
+            onClick={props.onChangePhone}
+            type="button"
+            variant="link"
+          >
             {messageTranslate("login.whatsappOtp.differentNumber")}
           </Button>
         </div>

@@ -22,6 +22,7 @@ export function oidcAdminClientListViewStateCreate(options: {
   readonly createOpen: () => boolean
   readonly createOpenSet: (open: boolean) => void
   readonly page: OidcAdminPageState
+  readonly clientHref?: (clientId: string) => string
   readonly clientOpen: (clientId: string) => void
   readonly projectList?: () => Promise<Result<readonly ProjectListItem[]>>
   readonly search: () => string
@@ -167,6 +168,7 @@ export function oidcAdminClientListViewStateCreate(options: {
     applicationId,
     applications: applications.get,
     applicationSelect: (next: string) => applicationId.set(next),
+    clientHref: options.clientHref ?? (() => "#"),
     clientOpen: options.clientOpen,
     clientType,
     createOpen: options.createOpen,

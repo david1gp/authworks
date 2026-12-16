@@ -1,12 +1,12 @@
 import { mdiCancel } from "@adaptive-ds/mdi/mdiCancel.js"
 import { mdiCheckCircle } from "@adaptive-ds/mdi/mdiCheckCircle.js"
-import { For, Match, Switch } from "solid-js"
+import { Match, Switch } from "solid-js"
 import { ButtonIcon } from "#ui/interactive/button/ButtonIcon.jsx"
-import { AuthenticatedPageBody } from "../../../ui/authenticated/AuthenticatedPageBody.js"
-import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { ProductionFocusShell } from "../../../ui/production/ProductionFocusShell.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
+import { loginPrimaryButtonClass } from "../../login/ui/loginPrimaryButtonClass.js"
+import { OidcConsentRequestSummary } from "./OidcConsentRequestSummary.js"
 import type { oidcConsentDemoStateCreate } from "./oidcConsentDemoStateCreate.js"
 
 export function OidcConsentDemoView(props: { readonly state: ReturnType<typeof oidcConsentDemoStateCreate> }) {
@@ -27,73 +27,63 @@ export function OidcConsentDemoView(props: { readonly state: ReturnType<typeof o
           />
         </Match>
         <Match when={props.state.outcome() === "approved"}>
-          <AuthenticatedPageBody>
-            <AuthenticatedSection padded>
-              <div class="grid gap-3">
-                <p class="text-sm">{messageTranslate("demo.consent.approved")}</p>
-                <a class="text-sm font-medium text-accent hover:underline" href="/demo">
-                  {messageTranslate("common.back")}
-                </a>
-              </div>
-            </AuthenticatedSection>
-          </AuthenticatedPageBody>
+          <div class="grid gap-3">
+            <p class="text-sm">{messageTranslate("demo.consent.approved")}</p>
+            <a class="text-sm font-medium text-accent hover:underline" href="/demo">
+              {messageTranslate("common.back")}
+            </a>
+          </div>
         </Match>
         <Match when={props.state.outcome() === "declined"}>
-          <AuthenticatedPageBody>
-            <AuthenticatedSection padded>
-              <div class="grid gap-3">
-                <p class="text-sm">{messageTranslate("demo.consent.declined")}</p>
-                <a class="text-sm font-medium text-accent hover:underline" href="/demo">
-                  {messageTranslate("common.back")}
-                </a>
-              </div>
-            </AuthenticatedSection>
-          </AuthenticatedPageBody>
+          <div class="grid gap-3">
+            <p class="text-sm">{messageTranslate("demo.consent.declined")}</p>
+            <a class="text-sm font-medium text-accent hover:underline" href="/demo">
+              {messageTranslate("common.back")}
+            </a>
+          </div>
         </Match>
         <Match when={true}>
-          <AuthenticatedPageBody>
-            <AuthenticatedSection
-              description={messageTranslate("demo.consent.requestDescription", {
-                application: props.state.fixture().applicationName,
+          <section aria-labelledby="consent-application" class="grid gap-4">
+            <div>
+              <h2 class="text-base font-semibold" id="consent-application">
+                {props.state.fixture().applicationName}
+              </h2>
+              <p class="mt-1 text-sm text-muted-foreground">
+                {messageTranslate("demo.consent.requestDescription", {
+                  application: props.state.fixture().applicationName,
+                })}
+              </p>
+            </div>
+            <OidcConsentRequestSummary
+              clientId={props.state.fixture().clientId}
+              clientIdLabel={messageTranslate("demo.consent.clientId")}
+              redirectDescription={messageTranslate("demo.consent.redirectDescription", {
+                redirectUri: props.state.fixture().redirectUri,
               })}
-              padded
-              title={props.state.fixture().applicationName}
-            >
-              <div class="grid gap-4">
-                <div class="grid gap-1">
-                  <h2 class="text-sm font-semibold">{messageTranslate("demo.consent.scopeTitle")}</h2>
-                  <ul class="flex flex-wrap gap-1.5" aria-label={messageTranslate("demo.consent.scopeTitle")}>
-                    <For each={props.state.fixture().scopes}>
-                      {(scope) => <li class="rounded-control bg-muted px-2 py-1 font-mono text-xs">{scope}</li>}
-                    </For>
-                  </ul>
-                </div>
-                <dl class="grid gap-2 text-xs">
-                  <div>
-                    <dt class="font-semibold text-muted-foreground">{messageTranslate("demo.consent.clientId")}</dt>
-                    <dd class="font-mono">{props.state.fixture().clientId}</dd>
-                  </div>
-                  <div>
-                    <dt class="font-semibold text-muted-foreground">{messageTranslate("demo.consent.redirectUri")}</dt>
-                    <dd class="break-all font-mono">{props.state.fixture().redirectUri}</dd>
-                  </div>
-                </dl>
-                <p class="text-xs text-muted-foreground">
-                  {messageTranslate("demo.consent.redirectDescription", {
-                    redirectUri: props.state.fixture().redirectUri,
-                  })}
-                </p>
-                <div class="flex flex-wrap gap-2">
-                  <ButtonIcon icon={mdiCancel} onClick={props.state.consentDecline} variant="outline">
-                    {messageTranslate("common.decline")}
-                  </ButtonIcon>
-                  <ButtonIcon icon={mdiCheckCircle} onClick={props.state.consentApprove} variant="filledBlue">
-                    {messageTranslate("common.continue")}
-                  </ButtonIcon>
-                </div>
-              </div>
-            </AuthenticatedSection>
-          </AuthenticatedPageBody>
+              redirectUri={props.state.fixture().redirectUri}
+              redirectUriLabel={messageTranslate("demo.consent.redirectUri")}
+              scopeTitle={messageTranslate("demo.consent.scopeTitle")}
+              scopes={props.state.fixture().scopes}
+            />
+            <div class="grid grid-cols-2 gap-2">
+              <ButtonIcon
+                class="h-10 w-full rounded-control border-line px-4 py-0"
+                icon={mdiCancel}
+                onClick={props.state.consentDecline}
+                variant="outline"
+              >
+                {messageTranslate("common.decline")}
+              </ButtonIcon>
+              <ButtonIcon
+                class={loginPrimaryButtonClass}
+                icon={mdiCheckCircle}
+                onClick={props.state.consentApprove}
+                variant="none"
+              >
+                {messageTranslate("common.continue")}
+              </ButtonIcon>
+            </div>
+          </section>
         </Match>
       </Switch>
     </ProductionFocusShell>

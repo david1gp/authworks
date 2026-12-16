@@ -120,6 +120,7 @@ account.access.invitationEmpty,Für dieses Konto liegen keine Einladungen vor.
 account.access.invitationFor,Einladung für {email}
 account.access.invitationMissing,Öffnen Sie den vollständigen Einladungslink.
 account.access.invitationOpen,Einladung öffnen
+account.access.invitationAccept,Einladung annehmen
 account.access.invitationReplay,Diese Einladung wurde bereits verwendet oder ist nicht mehr verfügbar.
 account.access.loadMore,Weitere Zugriffe laden
 account.access.loadMore,Weitere Zugriffe laden
@@ -182,6 +183,7 @@ account.identities.signInAgain,Erneut anmelden
 account.identities.stepUpDescription,"Verifizieren Sie sich mit Multi-Faktor-Authentifizierung, danach wird die Aktion für das externe Konto wiederholt."
 account.identities.unlink,Trennen
 account.identities.unlinkConfirm,Dieses externe Konto trennen?
+account.nav.label,Kontobereiche
 account.passkeys.add,Passkey hinzufügen
 account.passkeys.created,Erstellt am {date}
 account.passkeys.description,Passkeys nutzen die Bildschirmsperre Ihres Geräts oder einen Sicherheitsschlüssel für die sichere Anmeldung.
@@ -403,6 +405,8 @@ account.status.notConfigured,Nicht konfiguriert
 account.status.unavailable,Nicht verfügbar
 account.workspace.devicesTitle,Geräte und Anwendungen
 admin.common.confirmTitle,Diese Aktion bestätigen
+admin.common.deactivateConfirmDescription,Es funktioniert nicht mehr, bis Sie es wieder aktivieren.
+admin.common.deactivateConfirmTitle,{name} deaktivieren?
 admin.common.permission,"Sie haben keine Berechtigung, diese Administrationsdaten anzuzeigen."
 admin.configuration.brandingDescription,"Helle und dunkle Farben, Logo und rechtliche Links mit Live-Vorschau."
 admin.configuration.brandingFormDescription,"Farben, Logo- und Icon-URLs, Standard-Theme und rechtliche Links."
@@ -452,6 +456,7 @@ admin.configuration.reactivate,Organisation reaktivieren
 admin.configuration.readOnly,Nur Organisationseigentümer können diese Einstellungen ändern.
 admin.configuration.remove,Organisation entfernen
 admin.configuration.removeConfirm,Die Domain {domain} entfernen? Die Organisationserkennung dafür stoppt sofort.
+admin.configuration.verificationHeader,DNS-Verifizierung
 admin.configuration.removeTitle,Domain entfernen
 admin.configuration.signInDescription,Anmelde- und Sicherheitsrichtlinien der Organisation.
 admin.configuration.signInTitle,Anmeldung und Sicherheit
@@ -529,6 +534,7 @@ admin.machine.assuranceRequired,"Für die Verwaltung von Maschinenbenutzern und 
 admin.machine.assuranceRequiredTitle,Stärkere Anmeldung erforderlich
 admin.machine.created,Erstellt
 admin.machine.credentials.apiKeyCreated,Der API-Schlüssel wurde ausgestellt.
+admin.machine.credentials.count,{count} Zugangsdaten
 admin.machine.credentials.description,"Anmeldedaten, die ein Maschinenbenutzer vorlegt, um ein Access-Token zu erhalten. Es werden nur deren Metadaten gespeichert, niemals der Wert."
 admin.machine.credentials.empty,Dieser Maschinenbenutzer hat noch keine Anmeldedaten.
 admin.machine.credentials.expires,Läuft ab
@@ -977,6 +983,7 @@ admin.projects.lifecycle.removeConfirm,Dieses Projekt entfernen?
 admin.projects.lifecycle.removeConfirmAccept,Projekt entfernen
 admin.projects.lifecycle.removeConfirmTitle,Dieses Projekt entfernen
 admin.projects.list.applications,Anwendungen
+admin.projects.list.count,{count} Projekte
 admin.projects.list.create,Projekt erstellen
 admin.projects.list.description,"Projekte bündeln die Anwendungen, Rollen und Zuweisungen einer Organisation."
 admin.projects.list.empty,In diesem Realm existieren noch keine Projekte.
@@ -1063,6 +1070,7 @@ admin.realmAdministrators.tableAdded,Hinzugefügt
 admin.realmAdministrators.tableAddedBy,Hinzugefügt von
 admin.realmAdministrators.tableUser,Admin-Benutzer
 admin.realmAdministrators.title,Realm-Administratoren
+admin.roles.column.description,Beschreibung
 admin.roles.delete,Löschen
 admin.roles.description,"Zwei Arten von Rollen: Organisationsrollen steuern, was Personen in dieser Verwaltung tun können; Projektrollen sehen Ihre Anwendungen in Token."
 admin.roles.dialog.displayName,Anzeigename
@@ -1163,6 +1171,7 @@ admin.userProfile.membershipEmpty,Dieser Benutzer ist kein Mitglied einer Organi
 admin.userProfile.membershipOrganization,Organisation
 admin.userProfile.membershipRoles,Rollen
 admin.userProfile.membershipsTitle,Organisationsmitgliedschaften
+admin.userProfile.methodDetails,Details
 admin.userProfile.missingId,Dieser Benutzer konnte anhand der Adresse nicht aufgelöst werden.
 admin.userProfile.never,Nie
 admin.userProfile.notMember,Dieser Benutzer ist kein Mitglied der aktiven Organisation.
@@ -1686,6 +1695,7 @@ demo.nav.account,Konto
 demo.nav.admin,Administration
 demo.nav.compact,Kompakt
 demo.nav.emails,E-Mails
+demo.nav.fixtureBadge,Fixture-Demo · keine Live-Aufrufe
 demo.nav.hub,Übersicht
 demo.nav.label,Demo
 demo.nav.login,Anmeldung
@@ -2155,3 +2165,16 @@ admin.whatsapp.windowLabel,Zeitraum der letzten Aktivität
 demo.admin.scenario.whatsapp_usage.description,Absender-Kontingente und Anfragezahlen sowie aktuelle Sendungen prüfen.
 demo.admin.scenario.whatsapp_usage.title,WhatsApp-Nutzung
 shell.nav.whatsapp,WhatsApp
+shell.nav.apps,Anwendungen
+shell.nav.collapseSidebar,Seitenleiste einklappen
+shell.nav.expandSidebar,Seitenleiste ausklappen
+shell.nav.openNavigation,Navigation öffnen
+shell.nav.skipToContent,Zum Inhalt springen
+shell.nav.userMenu,Benutzermenü
+ui.authenticated.demo.confirmTitle,Bestätigungsdialog
+ui.authenticated.demo.confirmDescription,"Destruktive Aktionen öffnen eine gemeinsame Bestätigung mit Lade- und Fehlerzustand. Der erste Versuch schlägt fehl, der zweite gelingt."
+ui.authenticated.demo.confirmPrompt,Diesen Eintrag löschen?
+ui.authenticated.demo.confirmBody,Diese Aktion kann nicht rückgängig gemacht werden.
+ui.authenticated.demo.confirmAction,Löschen
+ui.authenticated.demo.confirmFailed,Löschen fehlgeschlagen. Bitte erneut versuchen.
+admin.oidc.clients.deactivateConfirm,"Diesen OIDC-Client deaktivieren? Anwendungen, die ihn nutzen, können Personen erst wieder anmelden, wenn Sie ihn erneut aktivieren."

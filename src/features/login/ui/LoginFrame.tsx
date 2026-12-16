@@ -9,6 +9,7 @@ import { loginBackgroundNameGet } from "./loginBackgroundNameGet.js"
 import { loginFrameStateCreate } from "./loginFrameStateCreate.js"
 import { loginLegalSegmentsGet } from "./loginLegalSegmentsGet.js"
 import { type JSX } from "@solidjs/web"
+import "./loginPage.css"
 
 type LoginFrameProps = {
   readonly bootstrap: LoginDiscovery
@@ -66,7 +67,7 @@ export function LoginFrame(props: LoginFrameProps) {
           )}
         </Show>
         <header class="login-controls">
-          <LanguageSelector class="login-language-selector" />
+          <LanguageSelector class="authenticated-language-selector login-language-selector" />
           <LoginThemeToggle disabled={!state.themeSwitchable()} options={state.themeOptions} />
         </header>
       </main>

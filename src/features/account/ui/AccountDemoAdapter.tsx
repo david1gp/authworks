@@ -1,5 +1,5 @@
 import { Match, Switch } from "solid-js"
-import { ConfirmDialog } from "../../../ui/confirm/ConfirmDialog.js"
+import { AccountConfirmDialog } from "./AccountConfirmDialog.js"
 import { AccountDeleteView } from "./AccountDeleteView.js"
 import { AccountPasswordView } from "./AccountPasswordView.js"
 import { AccountProfileView } from "./AccountProfileView.js"
@@ -128,7 +128,7 @@ export function AccountDemoAdapter(props: {
           />
         </Match>
       </Switch>
-      <ConfirmDialog state={page.confirmation} titleKey="account.confirmTitle" />
+      <AccountConfirmDialog state={page.confirmation} />
     </div>
   )
 }

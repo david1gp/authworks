@@ -1,9 +1,10 @@
 import { mdiDownloadOutline } from "@adaptive-ds/mdi/mdiDownloadOutline.js"
 import { Show } from "solid-js"
-import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
+import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
-import { AccountDisclosure } from "./AccountDisclosure.js"
+import { AccountPanel } from "./AccountPanel.js"
+import { AccountRow } from "./AccountRow.js"
 
 export function AccountExportCard(props: {
   readonly exportErrorMessage?: string
@@ -11,28 +12,32 @@ export function AccountExportCard(props: {
   readonly onExportDownload: () => void
 }) {
   return (
-    <AccountDisclosure
+    <AccountPanel
+      class="h-full"
+      description={messageTranslate("account.export.description")}
       icon={mdiDownloadOutline}
-      summary={messageTranslate("account.export.title")}
-      value={messageTranslate("account.export.download")}
-      variant="card"
+      title={messageTranslate("account.export.title")}
     >
-      <p class="mb-3 text-sm text-muted-foreground">{messageTranslate("account.export.description")}</p>
+      <ul class="m-0 mt-1 list-none p-0">
+        <AccountRow
+          actions={
+            <AuthenticatedIconButton
+              disabled={props.exportPending}
+              icon={mdiDownloadOutline}
+              label={messageTranslate("account.export.download")}
+              onClick={() => void props.onExportDownload()}
+            />
+          }
+          title={
+            props.exportPending
+              ? messageTranslate("account.export.downloading")
+              : messageTranslate("account.export.download")
+          }
+        />
+      </ul>
       <Show when={props.exportErrorMessage}>
-        {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
+        {(message) => <AuthenticatedNotice class="m-3 mt-0" message={message()} tone="danger" />}
       </Show>
-      <div class="mt-4">
-        <AuthenticatedButton
-          disabled={props.exportPending}
-          icon={mdiDownloadOutline}
-          onClick={() => void props.onExportDownload()}
-          variant="outline"
-        >
-          {props.exportPending
-            ? messageTranslate("account.export.downloading")
-            : messageTranslate("account.export.download")}
-        </AuthenticatedButton>
-      </div>
-    </AccountDisclosure>
+    </AccountPanel>
   )
 }

@@ -5,7 +5,6 @@ import { AccountSecurityDemoAdapter } from "./AccountSecurityDemoAdapter.js"
 import { AccountWorkspace } from "./AccountWorkspace.js"
 import { AccountWorkspaceAccess } from "./AccountWorkspaceAccess.js"
 import { AccountWorkspaceDevicesApplications } from "./AccountWorkspaceDevicesApplications.js"
-import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { AccountWorkspaceToolbar } from "./AccountWorkspaceToolbar.js"
 import { accountWorkspaceDemoAdapterStateCreate } from "./accountWorkspaceDemoAdapterStateCreate.js"
 
@@ -17,9 +16,9 @@ export function AccountWorkspaceDemoAdapter() {
   }
   return (
     <>
-      <h1 class="sr-only">{messageTranslate("shell.nav.account")}</h1>
       <AccountWorkspace
-        profileActions={<AccountWorkspaceToolbar userLabel={userLabel()} />}
+        headerActions={<AccountWorkspaceToolbar administrationHref="/demo/admin" />}
+        userLabel={userLabel()}
         access={
           <AccountWorkspaceAccess>
             <AccountAccessDemoAdapter screen="organizations" showFixtureHeader={false} />
@@ -27,7 +26,7 @@ export function AccountWorkspaceDemoAdapter() {
           </AccountWorkspaceAccess>
         }
         dangerZone={
-          <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
+          <div class="grid min-w-0 gap-3 lg:grid-cols-2 [&>*]:min-w-0">
             <AccountExportCard
               exportErrorMessage={state.profile.page.exportError.get()}
               exportPending={state.profile.page.exportPending.get()}

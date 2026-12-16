@@ -1,5 +1,6 @@
 import { useLocation } from "@solidjs/router"
 import { createMemo, createSignal } from "solid-js"
+import { messageTranslate } from "../../i18n/model/messageTranslate.js"
 import type { AuthenticatedDataTableSort } from "../authenticatedDataTableSort.js"
 import { authenticatedUrlSearchParamWrite } from "../authenticatedUrlSearchParamWrite.js"
 import type { DemoUiKitTableRow, DemoUiKitTableSection, DemoUiKitTableTab } from "./demoUiKitQuerySchema.js"
@@ -73,6 +74,32 @@ export function authenticatedUiKitDemoStateCreate() {
 
   const menuSelect = (label: string) => setActionMessage(label)
 
+  // Confirm dialog showcase: the first confirmation fails after a short pending phase, the second succeeds.
+  const [confirmOpen, setConfirmOpen] = createSignal(false)
+  const [confirmPending, setConfirmPending] = createSignal(false)
+  const [confirmError, setConfirmError] = createSignal<string | undefined>(undefined)
+  let confirmAttempts = 0
+
+  const confirmOpenSet = () => {
+    confirmAttempts = 0
+    setConfirmError(undefined)
+    setConfirmOpen(true)
+  }
+
+  const confirmRun = () => {
+    setConfirmPending(true)
+    setConfirmError(undefined)
+    confirmAttempts += 1
+    window.setTimeout(() => {
+      setConfirmPending(false)
+      if (confirmAttempts < 2) {
+        setConfirmError(messageTranslate("ui.authenticated.demo.confirmFailed"))
+        return
+      }
+      setConfirmOpen(false)
+    }, 700)
+  }
+
   const toggleLoading = () => {
     setLoading((current) => !current)
   }
@@ -97,6 +124,12 @@ export function authenticatedUiKitDemoStateCreate() {
     sectionSelect,
     roleSelect,
     menuSelect,
+    confirmError,
+    confirmOpen,
+    confirmOpenChange: setConfirmOpen,
+    confirmOpenSet,
+    confirmPending,
+    confirmRun,
     toggleLoading,
     toggleEmpty,
   }

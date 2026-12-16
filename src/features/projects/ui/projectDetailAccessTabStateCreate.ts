@@ -2,6 +2,7 @@ import * as v from "valibot"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { projectGrantCreateRequestSchema } from "../public/projectGrantCreateRequestSchema.js"
+import { projectAdminDeactivateStateCreate } from "./projectAdminDeactivateStateCreate.js"
 import type { ProjectAdminPageState } from "./projectAdminPageStateCreate.js"
 
 /** View state for the access tab: organization grants plus direct user assignments. */
@@ -21,6 +22,12 @@ export function projectAdminAccessTabStateCreate(options: {
   const assignUserId = createSignalObject("")
   const assignRoleKeys = createSignalObject<readonly string[]>([])
   const assignFormError = createSignalObject<string | undefined>(undefined)
+
+  const grantLifecycleSet = (grantId: string, status: "active" | "inactive" | "removed") =>
+    void options.page.grantLifecycleSet(options.projectId(), grantId, status)
+  const deactivate = projectAdminDeactivateStateCreate({
+    onConfirm: (grantId) => grantLifecycleSet(grantId, "inactive"),
+  })
 
   /** Organization grants target other organizations so members inherit project roles. */
   const grantableOrganizations = () => {
@@ -96,8 +103,8 @@ export function projectAdminAccessTabStateCreate(options: {
     assignUserId,
     grantDelete: (grantId: string) => void options.page.grantDelete(options.projectId(), grantId),
     grantFormError: grantFormError.get,
-    grantLifecycleSet: (grantId: string, status: "active" | "inactive" | "removed") =>
-      void options.page.grantLifecycleSet(options.projectId(), grantId, status),
+    deactivate,
+    grantLifecycleSet,
     grantOrganizationId,
     grantOrganizationOpen: options.grantOrganizationOpen,
     grantOrganizationOpenSet: (open: boolean) => {

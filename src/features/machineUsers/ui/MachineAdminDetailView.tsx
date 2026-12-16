@@ -2,18 +2,21 @@ import { mdiAutorenew } from "@adaptive-ds/mdi/mdiAutorenew.js"
 import { mdiCancel } from "@adaptive-ds/mdi/mdiCancel.js"
 import { mdiCheckCircle } from "@adaptive-ds/mdi/mdiCheckCircle.js"
 import { mdiContentSave } from "@adaptive-ds/mdi/mdiContentSave.js"
-import { mdiDelete } from "@adaptive-ds/mdi/mdiDelete.js"
+import { mdiDeleteOutline } from "@adaptive-ds/mdi/mdiDeleteOutline.js"
 import { mdiKeyPlus } from "@adaptive-ds/mdi/mdiKeyPlus.js"
-import { mdiPencil } from "@adaptive-ds/mdi/mdiPencil.js"
-import { For, Show } from "solid-js"
+import { mdiPencilOutline } from "@adaptive-ds/mdi/mdiPencilOutline.js"
+import { Show } from "solid-js"
 import { Label } from "#ui/input/label/Label.jsx"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
-import { AuthenticatedChip } from "../../../ui/authenticated/AuthenticatedChip.js"
+import { AuthenticatedConfirmDialog } from "../../../ui/authenticated/AuthenticatedConfirmDialog.js"
 import { AuthenticatedCopyableId } from "../../../ui/authenticated/AuthenticatedCopyableId.js"
-import { AuthenticatedDetailHeader } from "../../../ui/authenticated/AuthenticatedDetailHeader.js"
+import { AuthenticatedCopyReveal } from "../../../ui/authenticated/AuthenticatedCopyReveal.js"
 import { AuthenticatedDialog } from "../../../ui/authenticated/AuthenticatedDialog.js"
+import { AuthenticatedFieldList } from "../../../ui/authenticated/AuthenticatedFieldList.js"
+import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
+import { AuthenticatedPageHeader } from "../../../ui/authenticated/AuthenticatedPageHeader.js"
 import { AuthenticatedRelativeTime } from "../../../ui/authenticated/AuthenticatedRelativeTime.js"
 import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
@@ -21,22 +24,19 @@ import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { MachineAdminCredentialForm } from "./MachineAdminCredentialForm.js"
 import { MachineAdminCredentialTable } from "./MachineAdminCredentialTable.js"
 import { MachineAdminNotice } from "./MachineAdminNotice.js"
+import { MachineAdminScopeList } from "./MachineAdminScopeList.js"
 import { MachineAdminSecretPanel } from "./MachineAdminSecretPanel.js"
 import { MachineAdminStateBoundary } from "./MachineAdminStateBoundary.js"
 import type { machineAdminDetailViewStateCreate } from "./machineAdminDetailViewStateCreate.js"
 import { machineUserStatusTone } from "./machineUserStatusTone.js"
 
+/** Machine user detail: header with icon actions, a facts grid, the client secret strip, and the credential table. */
 export function MachineAdminDetailView(props: {
   readonly state: ReturnType<typeof machineAdminDetailViewStateCreate>
 }) {
   const state = props.state
   return (
     <section aria-label={messageTranslate("admin.machine.users.detailTitle")} class="grid min-w-0 gap-3 [&>*]:min-w-0">
-      <MachineAdminNotice notice={state.page.notice()} />
-      <Show when={state.page.issuedSecret()}>
-        {(issued) => <MachineAdminSecretPanel issued={issued()} onAcknowledge={state.page.issuedSecretAcknowledge} />}
-      </Show>
-
       <MachineAdminStateBoundary
         emptyDetail={messageTranslate("admin.machine.users.empty")}
         error={state.page.error()}
@@ -47,38 +47,74 @@ export function MachineAdminDetailView(props: {
         <Show when={state.page.machineUser()}>
           {(machineUser) => (
             <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
-              <AuthenticatedDetailHeader
-                title={machineUser().displayName}
-                badges={
+              <AuthenticatedPageHeader
+                actions={
+                  <>
+                    <AuthenticatedIconButton
+                      icon={mdiPencilOutline}
+                      label={messageTranslate("admin.machine.users.edit")}
+                      onClick={() => {
+                        state.editForm.load()
+                        state.editOpenSet(true)
+                      }}
+                    />
+                    <Show when={machineUser().status === "active"}>
+                      <AuthenticatedIconButton
+                        disabled={state.page.pendingId() !== undefined}
+                        icon={mdiCancel}
+                        label={messageTranslate("admin.machine.lifecycle.deactivate")}
+                        onClick={() => state.deactivateOpenSet(true)}
+                      />
+                    </Show>
+                    <Show when={machineUser().status === "inactive"}>
+                      <AuthenticatedIconButton
+                        disabled={state.page.pendingId() !== undefined}
+                        icon={mdiCheckCircle}
+                        label={messageTranslate("admin.machine.lifecycle.activate")}
+                        onClick={() => void state.page.machineUserLifecycleSet(machineUser().id, "active")}
+                      />
+                    </Show>
+                    <AuthenticatedIconButton
+                      disabled={state.page.pendingId() !== undefined}
+                      icon={mdiDeleteOutline}
+                      label={messageTranslate("admin.machine.lifecycle.remove")}
+                      onClick={() => void state.machineUserRemove(machineUser().id)}
+                      tone="danger"
+                    />
+                  </>
+                }
+                meta={
                   <AuthenticatedStatus
                     label={messageTranslate(`admin.machine.statusValue.${machineUser().status}`)}
                     tone={machineUserStatusTone(machineUser().status)}
                   />
                 }
-                actions={
-                  <AuthenticatedButton
-                    icon={mdiPencil}
-                    onClick={() => {
-                      state.editForm.load()
-                      state.editOpenSet(true)
-                    }}
-                    variant="outline"
-                  >
-                    {messageTranslate("admin.machine.users.edit")}
-                  </AuthenticatedButton>
-                }
-                facts={[
+                title={machineUser().displayName}
+              />
+
+              <MachineAdminNotice notice={state.page.notice()} />
+              <Show when={state.page.issuedSecret()}>
+                {(issued) => (
+                  <MachineAdminSecretPanel issued={issued()} onAcknowledge={state.page.issuedSecretAcknowledge} />
+                )}
+              </Show>
+
+              <AuthenticatedFieldList
+                fields={[
                   {
+                    identifier: true,
                     label: messageTranslate("admin.machine.users.userName"),
-                    value: <span class="font-mono text-xs">{machineUser().userName}</span>,
+                    value: machineUser().userName,
                   },
                   {
                     label: messageTranslate("admin.machine.users.identifier"),
                     value: (
-                      <AuthenticatedCopyableId
-                        label={messageTranslate("admin.redesign.machineUserId")}
-                        value={machineUser().id}
-                      />
+                      <AuthenticatedCopyReveal>
+                        <AuthenticatedCopyableId
+                          label={messageTranslate("admin.redesign.machineUserId")}
+                          value={machineUser().id}
+                        />
+                      </AuthenticatedCopyReveal>
                     ),
                   },
                   {
@@ -92,66 +128,30 @@ export function MachineAdminDetailView(props: {
                   {
                     label: messageTranslate("admin.machine.users.scopes"),
                     value: (
-                      <span class="flex flex-wrap gap-1">
-                        <Show
-                          when={machineUser().scopes.length > 0}
-                          fallback={messageTranslate("admin.machine.users.noScopes")}
-                        >
-                          <For each={machineUser().scopes}>
-                            {(scope) => <AuthenticatedChip class="font-mono" label={scope} />}
-                          </For>
-                        </Show>
-                      </span>
+                      <MachineAdminScopeList
+                        empty={messageTranslate("admin.machine.users.noScopes")}
+                        scopes={machineUser().scopes}
+                      />
                     ),
+                    wide: true,
                   },
                 ]}
               />
-              <div class="flex flex-wrap items-center gap-2 rounded-lg border border-line-subtle px-4 py-2 text-xs">
-                <h2 class="font-medium">{messageTranslate("admin.machine.secret.title")}</h2>
+
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-panel border border-border-subtle px-3 py-1.5 text-sm">
+                <h2 class="m-0 text-sm font-medium">{messageTranslate("admin.machine.secret.title")}</h2>
                 <span class="text-muted-foreground" data-secret-redacted>
                   {messageTranslate("admin.machine.secret.redacted")}
                 </span>
-                <AuthenticatedButton
-                  disabled={state.page.pendingId() !== undefined}
-                  icon={mdiAutorenew}
-                  onClick={() => void state.page.clientSecretRotate(machineUser().id)}
-                  variant="outline"
-                >
-                  {messageTranslate("admin.machine.secret.rotate")}
-                </AuthenticatedButton>
-                <span class="ml-auto flex flex-wrap gap-2">
-                  <Show when={machineUser().status === "active"}>
-                    <AuthenticatedButton
-                      disabled={state.page.pendingId() !== undefined}
-                      icon={mdiCancel}
-                      onClick={() => void state.page.machineUserLifecycleSet(machineUser().id, "inactive")}
-                      variant="outline"
-                    >
-                      {messageTranslate("admin.machine.lifecycle.deactivate")}
-                    </AuthenticatedButton>
-                  </Show>
-                  <Show when={machineUser().status === "inactive"}>
-                    <AuthenticatedButton
-                      disabled={state.page.pendingId() !== undefined}
-                      icon={mdiCheckCircle}
-                      onClick={() => void state.page.machineUserLifecycleSet(machineUser().id, "active")}
-                      variant="outline"
-                    >
-                      {messageTranslate("admin.machine.lifecycle.activate")}
-                    </AuthenticatedButton>
-                  </Show>
-                  <AuthenticatedButton
+                <span class="ms-auto">
+                  <AuthenticatedIconButton
                     disabled={state.page.pendingId() !== undefined}
-                    icon={mdiDelete}
-                    onClick={() => void state.machineUserRemove(machineUser().id)}
-                    variant="outlineRed"
-                  >
-                    {messageTranslate("admin.machine.lifecycle.remove")}
-                  </AuthenticatedButton>
+                    icon={mdiAutorenew}
+                    label={messageTranslate("admin.machine.secret.rotate")}
+                    onClick={() => void state.page.clientSecretRotate(machineUser().id)}
+                  />
                 </span>
               </div>
-
-              <MachineAdminEditDialog state={state} />
 
               <AuthenticatedSection
                 actions={
@@ -160,8 +160,8 @@ export function MachineAdminDetailView(props: {
                     onOpenChange={state.issueOpenSet}
                     open={state.issueOpen()}
                     title={messageTranslate("admin.machine.credentials.issue")}
-                    triggerLabel={messageTranslate("admin.machine.credentials.issue")}
                     triggerIcon={mdiKeyPlus}
+                    triggerLabel={messageTranslate("admin.machine.credentials.issue")}
                     variant="filledBlue"
                   >
                     <MachineAdminCredentialForm kindSet={state.issueKindSet} state={state.credentialForm} />
@@ -172,6 +172,17 @@ export function MachineAdminDetailView(props: {
               >
                 <MachineAdminCredentialTable state={state.page} />
               </AuthenticatedSection>
+
+              <MachineAdminEditDialog state={state} />
+              <AuthenticatedConfirmDialog
+                confirmLabel={messageTranslate("admin.machine.lifecycle.deactivate")}
+                description={messageTranslate("admin.common.deactivateConfirmDescription")}
+                destructive
+                onConfirm={() => void state.deactivateConfirm(machineUser().id)}
+                onOpenChange={state.deactivateOpenSet}
+                open={state.deactivateOpen()}
+                title={messageTranslate("admin.common.deactivateConfirmTitle", { name: machineUser().displayName })}
+              />
             </div>
           )}
         </Show>

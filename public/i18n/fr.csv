@@ -120,6 +120,7 @@ account.access.invitationEmpty,Aucune invitation en attente pour ce compte.
 account.access.invitationFor,Invitation pour {email}
 account.access.invitationMissing,Ouvrez le lien d’invitation complet pour continuer.
 account.access.invitationOpen,Ouvrir l'invitation
+account.access.invitationAccept,Accepter l'invitation
 account.access.invitationReplay,Cette invitation a déjà été utilisée ou n’est plus disponible.
 account.access.loadMore,Charger plus d’accès
 account.access.loadMore,Charger plus d’accès
@@ -182,6 +183,7 @@ account.identities.signInAgain,Se reconnecter
 account.identities.stepUpDescription,"Vérifiez votre identité avec l’authentification multifacteur, puis l’action sur le compte externe sera réessayée."
 account.identities.unlink,Dissocier
 account.identities.unlinkConfirm,Dissocier ce compte externe ?
+account.nav.label,Sections du compte
 account.passkeys.add,Ajouter une clé d’accès
 account.passkeys.created,Créée le {date}
 account.passkeys.description,Les clés d’accès utilisent le verrouillage d’écran de votre appareil ou votre clé de sécurité pour une connexion sécurisée.
@@ -403,6 +405,8 @@ account.status.notConfigured,Non configuré
 account.status.unavailable,Indisponible
 account.workspace.devicesTitle,Appareils et applications
 admin.common.confirmTitle,Confirmer cette action
+admin.common.deactivateConfirmDescription,Cela cesse de fonctionner jusqu'à sa réactivation.
+admin.common.deactivateConfirmTitle,Désactiver {name} ?
 admin.common.permission,Vous n'avez pas la permission de voir ces données d'administration.
 admin.configuration.brandingDescription,"Couleurs claires et sombres, logo et liens juridiques avec aperçu en direct."
 admin.configuration.brandingFormDescription,"Couleurs, URL du logo et de l'icône, thème par défaut et liens juridiques."
@@ -452,6 +456,7 @@ admin.configuration.reactivate,Réactiver l'organisation
 admin.configuration.readOnly,Seuls les propriétaires de l'organisation peuvent modifier ces paramètres.
 admin.configuration.remove,Supprimer l'organisation
 admin.configuration.removeConfirm,Supprimer le domaine {domain} ? La découverte de l'organisation s'arrête immédiatement pour celui-ci.
+admin.configuration.verificationHeader,Vérification DNS
 admin.configuration.removeTitle,Supprimer le domaine
 admin.configuration.signInDescription,Formulaires de politique de connexion et de sécurité de l'organisation.
 admin.configuration.signInTitle,Connexion et sécurité
@@ -529,6 +534,7 @@ admin.machine.assuranceRequired,La gestion des utilisateurs machine et de leurs 
 admin.machine.assuranceRequiredTitle,Connexion plus forte requise
 admin.machine.created,Créé
 admin.machine.credentials.apiKeyCreated,La clé d'API a été émise.
+admin.machine.credentials.count,{count} identifiants
 admin.machine.credentials.description,"Identifiants qu'un utilisateur machine présente pour obtenir un jeton d'accès. Seules leurs métadonnées sont stockées, jamais la valeur."
 admin.machine.credentials.empty,Cet utilisateur machine n'a encore aucun identifiant.
 admin.machine.credentials.expires,Expire le
@@ -977,6 +983,7 @@ admin.projects.lifecycle.removeConfirm,Supprimer ce projet ?
 admin.projects.lifecycle.removeConfirmAccept,Retirer le projet
 admin.projects.lifecycle.removeConfirmTitle,Retirer ce projet
 admin.projects.list.applications,Applis
+admin.projects.list.count,{count} projets
 admin.projects.list.create,Créer un projet
 admin.projects.list.description,"Les projets regroupent les applications, les rôles et les attributions d'une organisation."
 admin.projects.list.empty,Aucun projet n'existe encore dans ce realm.
@@ -1063,6 +1070,7 @@ admin.realmAdministrators.tableAdded,Ajouté le
 admin.realmAdministrators.tableAddedBy,Ajouté par
 admin.realmAdministrators.tableUser,Compte admin
 admin.realmAdministrators.title,Administrateurs du realm
+admin.roles.column.description,Description
 admin.roles.delete,Supprimer
 admin.roles.description,Deux types de rôles : les rôles d'organisation contrôlent ce que les personnes peuvent faire dans cette administration ; les rôles de projet sont ce que vos applications voient dans les jetons.
 admin.roles.dialog.displayName,Nom affiché
@@ -1163,6 +1171,7 @@ admin.userProfile.membershipEmpty,Cet utilisateur n'est membre d'aucune organisa
 admin.userProfile.membershipOrganization,Organisation
 admin.userProfile.membershipRoles,Rôles
 admin.userProfile.membershipsTitle,Appartenance aux organisations
+admin.userProfile.methodDetails,Détails
 admin.userProfile.missingId,Cet utilisateur n'a pas pu être identifié depuis l'adresse.
 admin.userProfile.never,Jamais
 admin.userProfile.notMember,Cet utilisateur n'est pas membre de l'organisation active.
@@ -1686,6 +1695,7 @@ demo.nav.account,Compte
 demo.nav.admin,Administration
 demo.nav.compact,Compact
 demo.nav.emails,E-mails
+demo.nav.fixtureBadge,Démo fixtures · aucun appel réel
 demo.nav.hub,Accueil
 demo.nav.label,Démo
 demo.nav.login,Connexion
@@ -2155,3 +2165,16 @@ admin.whatsapp.windowLabel,Fenêtre d'activité récente
 demo.admin.scenario.whatsapp_usage.description,Examinez les quotas par expéditeur et les volumes de demandes et envois récents.
 demo.admin.scenario.whatsapp_usage.title,Utilisation de WhatsApp
 shell.nav.whatsapp,WhatsApp
+shell.nav.apps,Applications
+shell.nav.collapseSidebar,Réduire la barre latérale
+shell.nav.expandSidebar,Développer la barre latérale
+shell.nav.openNavigation,Ouvrir la navigation
+shell.nav.skipToContent,Aller au contenu
+shell.nav.userMenu,Menu utilisateur
+ui.authenticated.demo.confirmTitle,Boîte de confirmation
+ui.authenticated.demo.confirmDescription,"Les actions destructives ouvrent une confirmation partagée avec états d’attente et d’erreur. La première tentative échoue, la seconde réussit."
+ui.authenticated.demo.confirmPrompt,Supprimer cet enregistrement ?
+ui.authenticated.demo.confirmBody,Cette action est irréversible.
+ui.authenticated.demo.confirmAction,Supprimer
+ui.authenticated.demo.confirmFailed,La suppression a échoué. Réessayez.
+admin.oidc.clients.deactivateConfirm,Désactiver ce client OIDC ? Les applications qui l'utilisent ne peuvent plus connecter personne tant que vous ne le réactivez pas.

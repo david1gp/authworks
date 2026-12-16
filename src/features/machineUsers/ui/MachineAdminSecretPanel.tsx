@@ -28,7 +28,7 @@ export function MachineAdminSecretPanel(props: {
   return (
     <article
       aria-live="polite"
-      class="grid min-w-0 gap-4 rounded-panel border border-warning/45 bg-warning-soft px-5 py-4"
+      class="grid min-w-0 gap-3 rounded-panel border border-warning/45 bg-warning-soft p-3"
       data-one-time-secret="machine-credential"
     >
       <div class="grid min-w-0 gap-0.5">
@@ -39,30 +39,34 @@ export function MachineAdminSecretPanel(props: {
         </p>
       </div>
 
-      {/* A client-credentials pair is only usable together, so the identifier is shown alongside. */}
-      <Show when={props.issued.clientId}>
-        {(clientId) => (
-          <div class="grid min-w-0 gap-1">
-            <p class="text-xs font-medium text-muted-foreground">{messageTranslate("admin.machine.secret.clientId")}</p>
-            <code
-              class="block max-w-full break-all rounded-control border border-line bg-surface px-2 py-1.5 font-mono text-xs leading-5"
-              data-client-id
-            >
-              {clientId()}
-            </code>
-          </div>
-        )}
-      </Show>
+      <div class="grid min-w-0 items-start gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:[&:has(>div:only-child)]:grid-cols-1">
+        {/* A client-credentials pair is only usable together, so the identifier is shown alongside. */}
+        <Show when={props.issued.clientId}>
+          {(clientId) => (
+            <div class="grid min-w-0 gap-1">
+              <p class="text-xs font-medium text-muted-foreground">
+                {messageTranslate("admin.machine.secret.clientId")}
+              </p>
+              <code
+                class="block max-w-full break-all rounded-control border border-line bg-background px-2 py-1.5 font-mono text-xs leading-5"
+                data-client-id
+              >
+                {clientId()}
+              </code>
+            </div>
+          )}
+        </Show>
 
-      <div class="grid min-w-0 gap-1">
-        <p class="text-xs font-medium text-muted-foreground">{messageTranslate("admin.machine.secret.value")}</p>
-        {/* The secret wraps rather than widening the page, so it stays fully readable on a phone. */}
-        <code
-          class="block max-w-full break-all rounded-control border border-line bg-surface px-2 py-1.5 font-mono text-xs leading-5"
-          data-secret-value
-        >
-          {props.issued.secret}
-        </code>
+        <div class="grid min-w-0 gap-1">
+          <p class="text-xs font-medium text-muted-foreground">{messageTranslate("admin.machine.secret.value")}</p>
+          {/* The secret wraps rather than widening the page, so it stays fully readable on a phone. */}
+          <code
+            class="block max-w-full break-all rounded-control border border-line bg-background px-2 py-1.5 font-mono text-xs leading-5"
+            data-secret-value
+          >
+            {props.issued.secret}
+          </code>
+        </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">

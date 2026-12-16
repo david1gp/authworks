@@ -302,6 +302,7 @@ export function oidcAdminPageStateCreate(options: OidcAdminPageStateCreateOption
     },
     clientLifecycleSet: async (clientId: string, nextStatus: OidcClientStatus) => {
       if (nextStatus === "removed" && !(await confirmed("admin.oidc.clients.removeConfirm"))) return
+      if (nextStatus === "inactive" && !(await confirmed("admin.oidc.clients.deactivateConfirm"))) return
       const updated = await mutate(`client:${clientId}`, () =>
         adapter.clientLifecycleSet(clientId, { status: nextStatus }),
       )

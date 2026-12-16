@@ -1,9 +1,8 @@
 import { onCleanup } from "solid-js"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 
-/** Local clipboard and removal state; claim lifecycle is owned by the screen. */
+/** Local clipboard state; claim lifecycle is owned by the screen and removal is confirmed by the page state. */
 export function organizationConfigurationDomainsSectionStateCreate() {
-  const removeTarget = createSignalObject<string | undefined>(undefined)
   const copied = createSignalObject(false)
   let copyTimer: ReturnType<typeof setTimeout> | undefined
   onCleanup(() => clearTimeout(copyTimer))
@@ -20,8 +19,5 @@ export function organizationConfigurationDomainsSectionStateCreate() {
         copied.set(false)
       }
     },
-    removeTarget: removeTarget.get,
-    removalOpen: (domain: string) => removeTarget.set(domain),
-    removalClose: () => removeTarget.set(undefined),
   }
 }
