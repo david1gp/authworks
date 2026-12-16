@@ -12,8 +12,8 @@ type ProductionAccountApiEvidence = {
 type ProductionAccountSection = {
   readonly apiEvidence: readonly ProductionAccountApiEvidence[]
   readonly content: string | RegExp
-  /** Collapsed disclosure summary holding the content; clicked open before asserting. */
-  readonly disclosure?: string
+  /** "Manage: <tile>" button of the collapsed tile holding the content; expanded before asserting. */
+  readonly manageButton?: string
   readonly heading: string
   readonly id: string
 }
@@ -35,14 +35,13 @@ const accountSections: readonly ProductionAccountSection[] = [
       { path: /\/me\/security-history$/ },
     ],
     content: "Change password",
-    disclosure: "Password",
     heading: "Security",
     id: "security",
   },
   {
     apiEvidence: [{ path: /\/me\/sessions$/ }, { path: /\/me\/refresh-tokens$/ }, { path: /\/me\/consents$/ }],
     content: "Review devices where your account is signed in and revoke any session you do not recognize.",
-    disclosure: "Sessions and devices",
+    manageButton: "Manage: Sessions and devices",
     heading: "Devices and applications",
     id: "devices-applications",
   },
@@ -50,7 +49,7 @@ const accountSections: readonly ProductionAccountSection[] = [
     apiEvidence: [{ path: /\/me\/organizations$/ }, { path: /\/me\/effective-access$/ }],
     content:
       "Select an organization to view its membership and access. Viewing an organization does not change your active organization.",
-    disclosure: "Organizations",
+    manageButton: "Manage: Organizations",
     heading: "Access",
     id: "access",
   },
@@ -348,9 +347,11 @@ productionAuthTest(
       await page.goto(`${targetOrigin}/account`)
       await expect(page).toHaveURL(`${targetOrigin}/account`)
 
-      // The reworked workspace renders its sections inline: no contextual sidebar and no shell header.
+      // The reworked workspace renders its sections inline: no contextual sidebar and no shell header; the only
+      // header is the page's own compact title bar inside main.
       await expect(page.locator("aside")).toHaveCount(0)
-      await expect(page.locator("header")).toHaveCount(0)
+      await expect(page.locator("header:not(main header)")).toHaveCount(0)
+      await expect(page.locator("main header").getByRole("heading", { name: "Account", exact: true })).toBeVisible()
       await expect(page.getByText("Sign-in details", { exact: true })).toHaveCount(0)
       await diagnostics.flush()
 
@@ -359,9 +360,12 @@ productionAuthTest(
         const permalink = workspaceSection.getByRole("link", { exact: true, name: section.heading })
         await expect(permalink).toHaveAttribute("href", `#${section.id}`)
         await permalink.click()
-        // Section bodies render inside collapsed disclosures; open the holding one first.
-        if (section.disclosure !== undefined)
-          await workspaceSection.locator("summary", { hasText: section.disclosure }).click()
+        // Some section bodies render inside collapsed tiles; expand the holding one first.
+        if (section.manageButton !== undefined) {
+          const manage = workspaceSection.getByRole("button", { name: section.manageButton, exact: true })
+          await manage.click()
+          await expect(manage).toHaveAttribute("aria-expanded", "true")
+        }
         await productionAccountSectionVerify(page, diagnostics, section, accountLoadSequenceBefore)
       }
 
