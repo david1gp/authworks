@@ -1,4 +1,5 @@
 import Popover, { type TriggerProps } from "@corvu-next/popover"
+import { type ComponentProps, type JSX } from "@solidjs/web"
 import { type Accessor, createSignal, omit, untrack } from "solid-js"
 import { classesDisabledDirectly } from "#ui/classes/classesDisabledDirectly.js"
 import { type ButtonCvaProps, buttonCva2 } from "#ui/interactive/button/buttonCva.js"
@@ -9,7 +10,6 @@ import { Icon } from "#ui/static/icon/Icon.jsx"
 import type { MayHaveChildren } from "#ui/utils/MayHaveChildren.js"
 import type { MayHaveClass } from "#ui/utils/MayHaveClass.js"
 import type { MayHaveInnerClass } from "#ui/utils/MayHaveInnerClass.js"
-import { type ComponentProps, type JSX } from "@solidjs/web"
 
 export interface CorvuPopoverProps
   extends Omit<ComponentProps<"button">, "class" | "ref" | "type">,
@@ -23,6 +23,7 @@ export interface CorvuPopoverProps
   iconClass?: string
   isDisabled?: Accessor<boolean>
   buttonChildren?: JSX.Element
+  contentId?: string
 
   open?: boolean
   onOpenChange?: (open: boolean) => void
@@ -42,6 +43,7 @@ export function CorvuPopover(p: CorvuPopoverProps) {
     "iconRight",
     "iconClass",
     "buttonChildren",
+    "contentId",
     "innerClass",
     "children",
     "open",
@@ -76,7 +78,12 @@ export function CorvuPopover(p: CorvuPopoverProps) {
         )}
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content class={classesPopoverContentMerge(p.innerClass)}>{p.children}</Popover.Content>
+        <Popover.Content
+          {...(p.contentId === undefined ? {} : { id: p.contentId })}
+          class={classesPopoverContentMerge(p.innerClass)}
+        >
+          {p.children}
+        </Popover.Content>
       </Popover.Portal>
     </Popover>
   )

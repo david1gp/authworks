@@ -1,6 +1,7 @@
-import Popover from "@corvu-next/popover"
 import { mdiCheck } from "@adaptive-ds/mdi/mdiCheck.js"
-import { For, Show } from "solid-js"
+import Popover from "@corvu-next/popover"
+import { type JSX } from "@solidjs/web"
+import { createUniqueId, For, Show } from "solid-js"
 import type { SelectSingleEntry, SelectSingleGroupEntry } from "#ui/input/select/SelectSingleEntry.js"
 import type { SelectSingleTexts } from "#ui/input/select/SelectSingleTexts.js"
 import { selectSingleTextDefault } from "#ui/input/select/SelectSingleTexts.js"
@@ -19,7 +20,6 @@ import type { MayHaveClass } from "#ui/utils/MayHaveClass.js"
 import type { MayHaveDisabled } from "#ui/utils/MayHaveDisabled.js"
 import type { MayHaveId } from "#ui/utils/MayHaveId.js"
 import type { MayHaveInnerClass } from "#ui/utils/MayHaveInnerClass.js"
-import { type JSX } from "@solidjs/web"
 
 export interface SelectSingleProps
   extends HasValueSignalString,
@@ -41,6 +41,7 @@ export interface SelectSingleProps
 export function SelectSingle(p: SelectSingleProps) {
   const texts = p.texts ?? selectSingleTextDefault
   const open = createSignalObject(p.buttonProps.open ?? false)
+  const contentId = `select-single-${createUniqueId()}`
 
   function handleOpenChange(nextOpen: boolean): void {
     open.set(nextOpen)
@@ -54,6 +55,8 @@ export function SelectSingle(p: SelectSingleProps) {
         open={open.get()}
         onOpenChange={handleOpenChange}
         aria-haspopup="listbox"
+        aria-controls={open.get() ? contentId : undefined}
+        contentId={contentId}
         aria-label={getTriggerLabel(p, texts)}
         buttonChildren={
           <TriggerValue valueSignal={p.valueSignal} valueText={p.valueText} renderItem={p.renderItem} texts={texts} />

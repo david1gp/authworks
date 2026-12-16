@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test"
-import { flush as flushSync, createRoot, createSignal } from "solid-js"
+import { createRoot, createSignal, flush as flushSync } from "solid-js"
 import { createResult, createResultError } from "#result"
+import { productionPageMemory } from "../../../ui/production/productionPageMemory.js"
 import type { EventListResponse } from "../../events/public/eventListResponseSchema.js"
 import type { AdminActivityAdapter } from "./adminActivityAdapter.js"
 import { adminActivityStateCreate } from "./adminActivityStateCreate.js"
@@ -9,6 +10,25 @@ const flush = async () => {
   await Promise.resolve()
   await Promise.resolve()
 }
+
+test("activity does not restore a teams snapshot for the same organization", async () => {
+  productionPageMemory.clear()
+  productionPageMemory.set("r:A", "", { teams: [] })
+  const adapter: AdminActivityAdapter = {
+    organizationList: async () => createResult({ items: [] }),
+    realmList: async () => createResult({ items: [] }),
+  }
+  const scope = createRoot((dispose) => ({
+    dispose,
+    state: adminActivityStateCreate({ adapter, realmId: () => "r", organizationId: () => "A" }),
+  }))
+  await flush()
+  flushSync()
+  expect(scope.state.status()).toBe("empty")
+  expect(scope.state.events()).toEqual([])
+  scope.dispose()
+  productionPageMemory.clear()
+})
 
 test("organization errors never fall back to the IAM feed; changing to IAM loads it", async () => {
   const calls: string[] = []

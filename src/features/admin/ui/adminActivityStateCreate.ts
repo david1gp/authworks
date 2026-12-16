@@ -24,7 +24,7 @@ export function adminActivityStateCreate(options: {
     const id = ++generation
     const realm = options.realmId()
     const organization = options.organizationId()
-    const identity = `${realm}:${organization ?? ""}`
+    const identity = `activity:${realm}:${organization ?? ""}`
     const memoryQuery = token ?? ""
     // A revisit of the same realm or organization and page restores its stored rows at once, then refetches.
     if (!pageReload.shows(identity)) {
