@@ -32,10 +32,15 @@ export function RecentAccountChooser(props: RecentAccountChooserProps) {
           {messageTranslate("login.recent.heading")}
         </p>
       </Show>
-      <ul class={["m-0 mb-3 grid list-none gap-2 p-0", { "mt-4": !props.embedded }]}>
+      <ul
+        class={[
+          "m-0 mb-3 grid list-none p-0",
+          { "gap-2": !props.embedded, "login-recent-list": props.embedded, "mt-4": !props.embedded },
+        ]}
+      >
         <For each={props.accounts}>
           {(account) => (
-            <li>
+            <li class="min-w-0">
               <Button
                 class="w-full min-h-14 min-w-0 justify-start gap-3 rounded-control border-line px-3 py-2 text-left hover:bg-surface-hover"
                 disabled={props.pending}
@@ -47,7 +52,10 @@ export function RecentAccountChooser(props: RecentAccountChooserProps) {
                   {loginRecentAccountInitialsGet(account)}
                 </span>
                 <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span class="overflow-hidden text-ellipsis whitespace-nowrap text-sm font-semibold">
+                  <span
+                    class="overflow-hidden text-ellipsis whitespace-nowrap text-sm font-semibold"
+                    title={account.label ?? account.identifier}
+                  >
                     {account.label ?? account.identifier}
                   </span>
                 </span>
