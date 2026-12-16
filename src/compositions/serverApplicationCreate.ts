@@ -5,6 +5,7 @@ import { directoryServerAppCreate } from "../features/directory/server/directory
 import type { MailDeliveryPort } from "../features/email/domain/mailDeliveryPort.js"
 import { emailDeliveryCallbacksCreate } from "../features/email/server/emailDeliveryCallbacksCreate.js"
 import type { EmailGeneratorServerConfiguration } from "../features/email/server/emailGeneratorServerConfiguration.js"
+import { mailDevelopmentConfigurationCreate } from "../features/email/server/mailDevelopmentConfigurationCreate.js"
 import { emailOtpSecurityNotificationLogCreate } from "../features/emailOtp/server/emailOtpSecurityNotificationLogCreate.js"
 import { emailOtpServerAppCreate } from "../features/emailOtp/server/emailOtpServerAppCreate.js"
 import { eventRealmTypeCount } from "../features/events/server/eventRealmTypeCount.js"
@@ -30,9 +31,9 @@ import { projectServerAppCreate } from "../features/projects/server/projectServe
 import { realmServerAppCreate } from "../features/realms/server/realmServerAppCreate.js"
 import { sessionPasswordCreate } from "../features/sessions/actions/sessionPasswordCreate.js"
 import type { SessionGeoLookupPort } from "../features/sessions/domain/sessionGeoLookupPort.js"
-import { teamServerAppCreate } from "../features/teams/server/teamServerAppCreate.js"
 import { sessionGeoBackfillLifecycleCreate } from "../features/sessions/server/sessionGeoBackfillLifecycleCreate.js"
 import { sessionServerAppCreate } from "../features/sessions/server/sessionServerAppCreate.js"
+import { teamServerAppCreate } from "../features/teams/server/teamServerAppCreate.js"
 import { userProfilePictureImport } from "../features/users/actions/userProfilePictureImport.js"
 import { userProfilePictureCleanupRetryLifecycleCreate } from "../features/users/server/userProfilePictureCleanupRetryLifecycleCreate.js"
 import { userServerAppCreate } from "../features/users/server/userServerAppCreate.js"
@@ -55,6 +56,7 @@ import { whatsappOtpAvailabilityCreate } from "../features/whatsappOtp/server/wh
 import { whatsappOtpServerAppCreate } from "../features/whatsappOtp/server/whatsappOtpServerAppCreate.js"
 import type { R2Configuration } from "../platform/configuration/r2ConfigurationSchema.js"
 import { resultCreate } from "../platform/errors/resultCreate.js"
+import { resultErrorCreate } from "../platform/errors/resultErrorCreate.js"
 import { healthServerAppCreate } from "../platform/http/healthServerAppCreate.js"
 import { httpServerDiagnosticsMiddlewareCreate } from "../platform/http/httpServerDiagnosticsMiddlewareCreate.js"
 import { uiStaticServerAppCreate } from "../platform/http/uiStaticServerAppCreate.js"
@@ -96,6 +98,12 @@ type ServerApplicationCreateOptions = {
 export function serverApplicationCreate(
   options: ServerApplicationCreateOptions,
 ): Result<Hono & { readonly stop: () => void }> {
+  if (options.production === true && (options.mailDelivery === undefined || options.emailGenerator === undefined)) {
+    return resultErrorCreate(
+      "serverApplicationCreate",
+      "Production requires configured email delivery and email generator.",
+    )
+  }
   const whatsappConfigurationEnabled = (options.wahaConfiguration?.endpoints.length ?? 0) > 0
   if (whatsappConfigurationEnabled) {
     const rateLimitSecret = passwordRegistrationRateLimitSecretValidate(options.systemSecret)
@@ -145,18 +153,19 @@ export function serverApplicationCreate(
     () => console.error("The session geo backfill failed."),
   )
   const passkeyRpId = options.passkeyRpId ?? new URL(publicOrigin).hostname
-  const mailDelivery =
-    options.mailDelivery === undefined
-      ? undefined
-      : appleRelayMailDeliveryGuardCreate({ database: database.data, inner: options.mailDelivery })
-  const emailDeliveryCallbacks =
-    options.emailGenerator === undefined || mailDelivery === undefined
-      ? undefined
-      : emailDeliveryCallbacksCreate({
-          emailGenerator: options.emailGenerator,
-          mailDelivery,
-          publicOrigin,
-        })
+  const mailConfiguration =
+    options.mailDelivery === undefined || options.emailGenerator === undefined
+      ? mailDevelopmentConfigurationCreate(publicOrigin)
+      : { mailDelivery: options.mailDelivery, emailGenerator: options.emailGenerator }
+  const mailDelivery = appleRelayMailDeliveryGuardCreate({
+    database: database.data,
+    inner: mailConfiguration.mailDelivery,
+  })
+  const emailDeliveryCallbacks = emailDeliveryCallbacksCreate({
+    emailGenerator: mailConfiguration.emailGenerator,
+    mailDelivery,
+    publicOrigin,
+  })
   const application = new Hono()
   const diagnosticsEnabled = options.httpDiagnostics ?? options.production === true
   application.use("*", httpServerDiagnosticsMiddlewareCreate({ enabled: diagnosticsEnabled }))

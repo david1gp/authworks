@@ -110,18 +110,18 @@ commit it:
 ```dotenv
 AUTHWORKS_PUBLIC_ORIGIN=https://auth.example.com
 AUTHWORKS_SYSTEM_SECRET=replace-with-a-secret
-# Optional transactional email delivery. Disabled unless explicitly set to true.
+# Required transactional email delivery in production (Stalwart).
 AUTHWORKS_EMAIL_DELIVERY_ENABLED=true
-AUTHWORKS_EMAIL_GENERATOR_BASE_URL=https://email-generator.example.com
-AUTHWORKS_EMAIL_SMTP_HOST=mail.example.com
+AUTHWORKS_EMAIL_GENERATOR_BASE_URL=https://email-generator.contentoren.de
+AUTHWORKS_EMAIL_SMTP_HOST=email.contentoren.de
 AUTHWORKS_EMAIL_SMTP_PORT=587
 AUTHWORKS_EMAIL_SMTP_SECURITY=starttls
-AUTHWORKS_EMAIL_SMTP_USERNAME=mailer@example.com
+AUTHWORKS_EMAIL_SMTP_USERNAME=auth@contentoren.de
 AUTHWORKS_EMAIL_SMTP_PASSWORD=replace-with-a-secret
-AUTHWORKS_EMAIL_SMTP_FROM=mailer@example.com
+AUTHWORKS_EMAIL_SMTP_FROM=auth@contentoren.de
 ```
 
-Transactional email is disabled by default. The SMTP settings above are the required production names. When the
+Production refuses to start without transactional email. Outside production, disabled mail is logged to the server console, including sensitive links and codes. The SMTP settings above configure Stalwart and the deployed email generator. When the
 SMTP host is an IP or alias whose certificate belongs to another name, set the optional
 `AUTHWORKS_EMAIL_SMTP_TLS_SERVERNAME` to that certificate name so TLS verification keeps working. The optional
 footer names are `AUTHWORKS_EMAIL_FOOTER_HOMEPAGE_TEXT`, `AUTHWORKS_EMAIL_FOOTER_HOMEPAGE_URL`,
