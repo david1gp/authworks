@@ -44,7 +44,7 @@ test("the login directory lists every scenario group and opens a destination", a
   ])
     await expect(page.getByRole("heading", { name: group, exact: true })).toBeVisible()
 
-  await page.getByRole("link", { name: "Password", exact: true }).first().click()
+  await page.getByRole("link", { name: "Password /login/password", exact: true }).click()
   await expect(page).toHaveURL(/\/demo\/login\/password$/)
 })
 
