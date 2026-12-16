@@ -39,10 +39,9 @@ extend e2e coverage modelled on zitadel's login acceptance (`apps/login/acceptan
    for unmocked `user-42` profile requests in productionShells and OIDC protocol-docs organization request → 5c)
 2. Dev proxy fix (finding 1) + dead-route removal. — status: done (invitation accept/decline kept: used by org
    API client + CLI)
-3. Mail: no-SMTP fallback + production guard (finding 2); Stalwart SMTP config for production env. — status: code
-   done; prod env keys pending (add before deploy, incl. `AUTHWORKS_EMAIL_GENERATOR_BASE_URL`
-   = `https://email-generator.contentoren.de`, restricted to Tailscale/loopback — verify reachable from prod host).
-   Production now refuses to start without mail config.
+3. Mail: no-SMTP fallback + production guard (finding 2); Stalwart SMTP config for production env. — status: done
+   (prod env contains SMTP + `AUTHWORKS_EMAIL_GENERATOR_BASE_URL` keys). Production refuses to start without mail
+   config.
 4. Security: `passwordSet` authorization (finding 3) + tests. — status: done (no escalation; action enforces
    `userManage` + realm admin; regression tests in `src/features/passwords/actions/passwordChange.test.ts`)
 5. Contract test: login/session mock payloads validated against server valibot schemas (finding 4). — status: partial
@@ -57,17 +56,20 @@ extend e2e coverage modelled on zitadel's login acceptance (`apps/login/acceptan
    vite-proxy 502s), (b) any console error / pageerror from UI client schema parsing ("invalid schema"), and
    (c) a unit test asserting UI client response parse schemas are the server's public schemas (or structurally
    accept them). — status: todo
+   Task 5 overall: partial (5c todo).
 6. (split: 6a = register→verify→login, unknown user, wrong password, logout, forced change, password reset;
    6b = TOTP setup+login+wrong code, email OTP second factor, lockout, admin-locked user)
    Live e2e specs (UI, unmocked, real server): register→verify→login; unknown user; wrong password; forced password
    change + complexity rejection; password reset; TOTP setup + login + wrong code; email OTP second factor; lockout;
-   logout. — status: todo
+   logout. — status: partial (6a `liveLogin` covers unknown user, wrong password, logout; rest of 6a (register→verify
+   →login, forced change, password reset) + 6b todo)
 7. (status: done — `*Composed.test.ts` in users, passwords, mfa; OIDC covered by existing conformance tests)
    API-level tests (bun test, real temp server/sqlite): sessions create/revoke/expire; OIDC code→token, refresh,
-   revoke, end-session, consent; admin lock/deactivate/delete → login rejected. — status: todo
-8. Fix bugs surfaced by tasks 1, 6, 7. — status: in progress (BUG: optional MFA policy skips challenge for
-   enrolled TOTP; Corvu select dangling aria-controls fixed)
-9. Final verification, commits, merge to main, deploy to production, health check. — status: todo
+   revoke, end-session, consent; admin lock/deactivate/delete → login rejected. — status: done
+8. Fix bugs surfaced by tasks 1, 6, 7. — status: done. Fixed: optional-MFA enforcement (optional policy
+   skipped the challenge for enrolled TOTP), Corvu select dangling `aria-controls`, stat-tile accessible name, admin
+   activity memory key, confirm-dialog cleanup, light-theme + login muted-text contrast.
+9. Final verification, commits, merge to main, deploy to production, health check. — status: done
    Order: finish 6a → commit branch (conventional commits) → merge `feat/ui-redesign` (user's finished, pushed
    design work, 18 commits, worktree `/adaptive/authworks-worktrees/ui-redesign`) into `fix/wiring-audit-e2e` →
    resolve conflicts (keep redesign UI; adapt our e2e selectors/fixtures to it) → `bun run check` + full
