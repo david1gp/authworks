@@ -256,7 +256,9 @@
 
   .login-legal {
     margin: 0;
-    padding: 0 0.5rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 0.25rem;
+    background: color-mix(in srgb, var(--background) 85%, transparent);
     text-align: center;
     font-size: var(--text-xs);
     line-height: 1.625;

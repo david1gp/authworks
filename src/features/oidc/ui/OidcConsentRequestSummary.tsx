@@ -27,10 +27,12 @@ export function OidcConsentRequestSummary(props: {
         </div>
         <div>
           <dt class="font-semibold text-muted-foreground">{props.redirectUriLabel}</dt>
-          <dd class="break-all font-mono">{props.redirectUri}</dd>
+          <dd class="truncate font-mono" title={props.redirectUri}>
+            {props.redirectUri}
+          </dd>
         </div>
       </dl>
-      <p class="text-xs text-muted-foreground">{props.redirectDescription}</p>
+      <p class="text-xs text-muted-foreground [overflow-wrap:anywhere]">{props.redirectDescription}</p>
     </div>
   )
 }

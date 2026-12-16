@@ -63,3 +63,4 @@ Redesign the whole authworks web UI (admin console, account, invitations, hosted
 ## Status / context
 
 - Recovery remains incomplete: thread activity and shell heredocs were extracted; later shell mutations and nine failed patches need reconciliation, and typecheck, formatting, and unit tests currently fail.
+- QA in progress: full check passed before the consent and legal-text readability fixes; mobile consent and users were inspected, but the complete route and interaction pass remains outstanding.
