@@ -1,5 +1,8 @@
 import type { Page, Route } from "@playwright/test"
 import { expect } from "@playwright/test"
+import { organizationAdminCsrfFixture } from "./fixtures/organizationAdminCsrfFixture.js"
+import { organizationAdminInvitationRevokeFixture } from "./fixtures/organizationAdminInvitationRevokeFixture.js"
+import { organizationAdminSessionRevokeFixture } from "./fixtures/organizationAdminSessionRevokeFixture.js"
 import { e2eBrowserConsoleTest as test } from "./harness/e2eBrowserConsoleTest.js"
 import { productionAdminSessionBootstrap } from "./productionAdminSessionBootstrap.js"
 
@@ -222,7 +225,7 @@ async function realmBackendMock(page: Page, handler: (route: Route, pathname: st
   await page.route(realmApiPath, async (route) => {
     const request = route.request()
     const pathname = new URL(request.url()).pathname
-    if (pathname.endsWith("/sessions/csrf")) return route.fulfill({ json: { csrfToken: "csrf-e2e" } })
+    if (pathname.endsWith("/sessions/csrf")) return route.fulfill({ json: organizationAdminCsrfFixture.body })
     // The per-test handlers below are registered after beforeEach, so the session payloads
     // live here: the user session, its owner membership (slug included), and the tenant list
     // that realm administrators resolve slugs through.
@@ -296,7 +299,7 @@ test("revoking an organization invitation posts to the tenant revoke path", asyn
       return route.fulfill({ json: { items: [invitation] } })
     if (pathname.endsWith(`/invitations/${invitationId}/revoke`)) {
       revokeHadCsrf = route.request().headers()["x-csrf-token"] === "csrf-e2e"
-      return route.fulfill({ json: { revoked: true } })
+      return route.fulfill({ json: organizationAdminInvitationRevokeFixture.body })
     }
     return route.fulfill({ json: { items: [] } })
   })
@@ -330,7 +333,7 @@ test("revoking an administrator session deletes the admin session path", async (
         method: route.request().method(),
         pathname,
       })
-      return route.fulfill({ json: { revoked: true } })
+      return route.fulfill({ json: organizationAdminSessionRevokeFixture.body })
     }
     return route.fulfill({ json: { items: [] } })
   })

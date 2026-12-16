@@ -79,6 +79,9 @@ test("demo account pages are interactive and network-free", async ({ page }) => 
   // A closed select must not reference a listbox id that is absent from the document.
   await expect(genderTrigger).not.toHaveAttribute("aria-controls", /.+/)
   await genderTrigger.click()
+  const controlledId = await genderTrigger.getAttribute("aria-controls")
+  expect(controlledId).toBeTruthy()
+  await expect(page.locator(`[id="${controlledId}"]`).getByRole("listbox")).toBeVisible()
   await page.getByRole("option", { name: "Woman", exact: true }).click()
   await expect(page.getByRole("button", { name: "Woman", exact: true })).not.toHaveAttribute("aria-controls", /.+/)
   await expect(

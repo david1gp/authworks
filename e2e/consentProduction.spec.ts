@@ -1,64 +1,14 @@
 import type { Page, Route } from "@playwright/test"
 import { expect } from "@playwright/test"
+import { consentDiscoveryFixture } from "./fixtures/consentDiscoveryFixture.js"
+import { consentInteractionErrorFixture } from "./fixtures/consentInteractionErrorFixture.js"
+import { consentInteractionFixture } from "./fixtures/consentInteractionFixture.js"
+import { consentRedirectFixtureCreate } from "./fixtures/consentRedirectFixtureCreate.js"
+import { loginCsrfFixture } from "./fixtures/loginCsrfFixture.js"
+import { loginRecentSessionsFixture } from "./fixtures/loginRecentSessionsFixture.js"
 import { e2eBrowserConsoleTest as test } from "./harness/e2eBrowserConsoleTest.js"
 
-const realmId = "018f0000-0000-7000-8000-000000000001"
-const organizationId = "018f0000-0000-7000-8000-000000000002"
-const providerId = "018f0000-0000-7000-8000-000000000003"
 const handle = "a".repeat(43)
-
-const discovery = {
-  branding: {
-    dark: {
-      backgroundColor: "#111827",
-      fontColor: "#f9fafb",
-      logoUrl: "https://assets.example.com/northwind-logo.svg",
-      primaryColor: "#60a5fa",
-      warnColor: "#f87171",
-    },
-    disableWatermark: true,
-    legal: { privacyUrl: "https://acme.example/privacy", termsUrl: "https://acme.example/terms" },
-    light: {
-      backgroundColor: "#f8fafb",
-      fontColor: "#111827",
-      logoUrl: "https://assets.example.com/northwind-logo.svg",
-      primaryColor: "#2563eb",
-      warnColor: "#dc2626",
-    },
-    themeMode: "system",
-  },
-  domain: "acme.example",
-  found: true,
-  organization: { id: organizationId, name: "Northwind Labs", realmId },
-  policy: {
-    allowDomainDiscovery: true,
-    allowEmailOtp: true,
-    allowExternalIdentity: true,
-    allowExternalIdentityAutoLinking: true,
-    allowPassword: true,
-    allowPasswordRecovery: true,
-    allowPasskey: true,
-    allowRegistration: true,
-    allowedFactors: ["totp", "email_otp", "passkey"],
-    minimumStepUpAssurance: "authenticated",
-    preferredFactorOrder: ["totp", "email_otp", "passkey"],
-    providerIds: [providerId],
-    requiredMfa: false,
-    mfaInitSkipLifetimeSeconds: null,
-    secondFactorCheckLifetimeSeconds: null,
-    multiFactorCheckLifetimeSeconds: null,
-    forceMfaLocalOnly: false,
-  },
-  providers: [{ displayName: "GitHub", id: providerId, type: "github" }],
-}
-
-const details = {
-  client_id: "018f0000-0000-7000-8000-000000000004",
-  client_name: "Example app",
-  realm_id: realmId,
-  redirect_uri: "https://client.example/callback",
-  scopes: ["openid", "profile", "mystery-scope"],
-}
 
 type ConsentRouteHandler = (route: Route, pathname: string) => Promise<unknown> | unknown
 
@@ -67,13 +17,13 @@ async function consentBackendMock(page: Page, handler: ConsentRouteHandler, inte
   await page.route(/^https?:\/\/[^/]+\/(?:realms\/|organization-discovery|oauth2\/)/, async (route) => {
     const pathname = new URL(route.request().url()).pathname
     requests.push({ body: route.request().postData() ?? "", pathname })
-    if (pathname === "/organization-discovery") return route.fulfill({ json: discovery })
-    if (pathname.endsWith("/sessions/csrf")) return route.fulfill({ json: { csrfToken: "csrf-e2e" } })
-    if (pathname.endsWith("/sessions/recent")) return route.fulfill({ json: { items: [] } })
+    if (pathname === "/organization-discovery") return route.fulfill({ json: consentDiscoveryFixture.body })
+    if (pathname.endsWith("/sessions/csrf")) return route.fulfill({ json: loginCsrfFixture.body })
+    if (pathname.endsWith("/sessions/recent")) return route.fulfill({ json: loginRecentSessionsFixture.body })
     if (pathname === "/oauth2/interaction")
       return interactionStatus === 200
-        ? route.fulfill({ json: details })
-        : route.fulfill({ json: {}, status: interactionStatus })
+        ? route.fulfill({ json: consentInteractionFixture.body })
+        : route.fulfill({ json: consentInteractionErrorFixture.body, status: interactionStatus })
     return handler(route, pathname)
   })
   return requests
@@ -87,7 +37,7 @@ async function consentRedirectMock(page: Page, decision: "approve" | "deny", sta
       decision === "approve"
         ? `${origin}/rp/callback?code=code-e2e&state=${state}`
         : `${origin}/rp/callback?error=access_denied&state=${state}`
-    return route.fulfill({ json: { redirect } })
+    return route.fulfill({ json: consentRedirectFixtureCreate(redirect).body })
   })
 }
 

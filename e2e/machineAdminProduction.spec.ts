@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test"
 import { expect } from "@playwright/test"
+import { machineAdminFixtures } from "./fixtures/machineAdminFixtures.js"
 import { e2eBrowserConsoleTest as test } from "./harness/e2eBrowserConsoleTest.js"
 import { productionAdminSessionBootstrap } from "./productionAdminSessionBootstrap.js"
 
@@ -8,20 +9,9 @@ const realmId = "018f0000-0000-7000-8000-000000000001"
 const organizationId = "018f0000-0000-7000-8000-000000000002"
 const organizationName = "Northwind Labs"
 const organizationSlug = "northwind-labs"
-const adminUserId = "01900000-0000-7000-8000-0000000000b1"
 const machineUserId = "018f0000-0000-7000-8000-000000000071"
 const credentialId = "018f0000-0000-7000-8000-000000000081"
 const realmApiPath = new RegExp(`/realms/${realmId}/(?!sessions/current(?:\\?|$))`)
-
-const organization = {
-  createdAt: 1,
-  id: organizationId,
-  name: organizationName,
-  realmId,
-  slug: organizationSlug,
-  status: "active",
-  updatedAt: 1,
-}
 
 /**
  * Serves the user session behind the machine specs. Organization slug URLs resolve through
@@ -30,88 +20,27 @@ const organization = {
  * backend route, it wins for the session paths while the backend mock keeps the rest.
  */
 async function machineSessionMock(page: Page): Promise<void> {
+  await page.route(`**/realms/${realmId}/organizations/${organizationId}/users*`, (route) =>
+    route.fulfill({ json: fixtures.directory.body }),
+  )
   await page.route(`**/realms/${realmId}/sessions/current`, (route) =>
     route.fulfill({
-      json: {
-        session: {
-          assurance: "authenticated",
-          authenticationMethod: "password",
-          createdAt: 1,
-          current: true,
-          device: {},
-          expiresAt: 1_700_000_900_000,
-          id: "01900000-0000-7000-8000-0000000000a1",
-          lastUsedAt: 1_700_000_050_000,
-          organizationId,
-          realmId,
-          revokedAt: null,
-          subjectId: adminUserId,
-          subjectType: "user",
-          userId: adminUserId,
-        },
-      },
+      json: fixtures.session.body,
     }),
   )
   await page.route(`**/realms/${realmId}/me/organizations`, (route) =>
     route.fulfill({
-      json: {
-        items: [
-          {
-            membership: {
-              createdAt: 1,
-              id: "018f0000-0000-7000-8000-000000000072",
-              organizationId,
-              realmId,
-              roles: ["owner"],
-              updatedAt: 1,
-              userId: adminUserId,
-            },
-            organization,
-          },
-        ],
-      },
+      json: fixtures.organizations.body,
     }),
   )
   await page.route(`**/realms/${realmId}/me`, (route) =>
     route.fulfill({
-      json: {
-        capabilities: { realmAdministrator: false, realmRead: true },
-        user: {
-          createdAt: 1,
-          email: "admin@customer.example",
-          emailVerified: true,
-          id: adminUserId,
-          profile: { displayName: "Customer admin" },
-          realmId,
-          state: "active",
-          updatedAt: 1,
-          userName: "customer-admin",
-          verificationState: "verified",
-        },
-      },
+      json: fixtures.currentUser.body,
     }),
   )
 }
 
-const machineUser = {
-  createdAt: 1,
-  displayName: "Billing Sync Service",
-  id: machineUserId,
-  realmId,
-  scopes: ["billing.read", "billing.write"],
-  status: "active",
-  updatedAt: 1,
-  userName: "billing-sync",
-}
-const credential = {
-  createdAt: 1,
-  id: credentialId,
-  kind: "personal_access_token",
-  machineUserId,
-  name: "Deployment pipeline token",
-  realmId,
-  scopes: ["billing.read"],
-}
+const fixtures = machineAdminFixtures()
 
 test.beforeEach(async ({ page }) => {
   await productionAdminSessionBootstrap(page, { organizationId, organizationName, realmId })
@@ -122,8 +51,8 @@ test("the production machine user list reads the realm-scoped tenant API", async
   await page.route(realmApiPath, async (route) => {
     const pathname = new URL(route.request().url()).pathname
     requested.push(pathname)
-    if (pathname.endsWith("/machine-users")) return route.fulfill({ json: { items: [machineUser] } })
-    return route.fulfill({ json: { items: [] } })
+    if (pathname.endsWith("/machine-users")) return route.fulfill({ json: fixtures.list.body })
+    return route.fulfill({ json: fixtures.empty.body })
   })
 
   await machineSessionMock(page)
@@ -142,19 +71,15 @@ test("creating a machine user sends a CSRF-protected mutation and shows the cred
   await page.route(realmApiPath, async (route) => {
     const request = route.request()
     const pathname = new URL(request.url()).pathname
-    if (pathname.endsWith("/sessions/csrf")) return route.fulfill({ json: { csrfToken: "csrf-e2e" } })
+    if (pathname.endsWith("/sessions/csrf")) return route.fulfill({ json: fixtures.csrf.body })
     if (pathname.endsWith("/machine-users") && request.method() === "POST") {
       createHadCsrf = request.headers()["x-csrf-token"] !== undefined
       return route.fulfill({
-        json: {
-          clientId: "production-service",
-          clientSecret: "p".repeat(43),
-          machineUser: { ...machineUser, displayName: "Production Service", userName: "production-service" },
-        },
+        json: fixtures.create.body,
       })
     }
-    if (pathname.endsWith("/machine-users")) return route.fulfill({ json: { items: [machineUser] } })
-    return route.fulfill({ json: { items: [] } })
+    if (pathname.endsWith("/machine-users")) return route.fulfill({ json: fixtures.list.body })
+    return route.fulfill({ json: fixtures.empty.body })
   })
 
   await machineSessionMock(page)
@@ -179,16 +104,16 @@ test("rotating a client secret posts to the dedicated path and never re-reads th
   await page.route(realmApiPath, async (route) => {
     const request = route.request()
     const pathname = new URL(request.url()).pathname
-    if (pathname.endsWith("/sessions/csrf")) return route.fulfill({ json: { csrfToken: "csrf-e2e" } })
+    if (pathname.endsWith("/sessions/csrf")) return route.fulfill({ json: fixtures.csrf.body })
     if (pathname.endsWith("/client-secret/rotate")) {
       rotateHadCsrf = request.headers()["x-csrf-token"] !== undefined
       return route.fulfill({
-        json: { clientId: machineUser.userName, clientSecret: "r".repeat(43), machineUser },
+        json: fixtures.rotate.body,
       })
     }
-    if (pathname.endsWith("/credentials")) return route.fulfill({ json: { items: [credential] } })
-    if (pathname.endsWith(`/machine-users/${machineUserId}`)) return route.fulfill({ json: { machineUser } })
-    return route.fulfill({ json: { items: [] } })
+    if (pathname.endsWith("/credentials")) return route.fulfill({ json: fixtures.credentials.body })
+    if (pathname.endsWith(`/machine-users/${machineUserId}`)) return route.fulfill({ json: fixtures.user.body })
+    return route.fulfill({ json: fixtures.empty.body })
   })
 
   await machineSessionMock(page)
@@ -211,16 +136,16 @@ test("client secret rotation is confirmed before the destructive mutation is sen
   let rotateRequested = false
   await page.route(realmApiPath, async (route) => {
     const pathname = new URL(route.request().url()).pathname
-    if (pathname.endsWith("/sessions/csrf")) return route.fulfill({ json: { csrfToken: "csrf-e2e" } })
+    if (pathname.endsWith("/sessions/csrf")) return route.fulfill({ json: fixtures.csrf.body })
     if (pathname.endsWith("/client-secret/rotate")) {
       rotateRequested = true
       return route.fulfill({
-        json: { clientId: machineUser.userName, clientSecret: "r".repeat(43), machineUser },
+        json: fixtures.rotate.body,
       })
     }
-    if (pathname.endsWith("/credentials")) return route.fulfill({ json: { items: [credential] } })
-    if (pathname.endsWith(`/machine-users/${machineUserId}`)) return route.fulfill({ json: { machineUser } })
-    return route.fulfill({ json: { items: [] } })
+    if (pathname.endsWith("/credentials")) return route.fulfill({ json: fixtures.credentials.body })
+    if (pathname.endsWith(`/machine-users/${machineUserId}`)) return route.fulfill({ json: fixtures.user.body })
+    return route.fulfill({ json: fixtures.empty.body })
   })
 
   await machineSessionMock(page)
@@ -242,16 +167,16 @@ test("issuing a personal access token posts to the token path and shows the valu
   await page.route(realmApiPath, async (route) => {
     const request = route.request()
     const pathname = new URL(request.url()).pathname
-    if (pathname.endsWith("/sessions/csrf")) return route.fulfill({ json: { csrfToken: "csrf-e2e" } })
+    if (pathname.endsWith("/sessions/csrf")) return route.fulfill({ json: fixtures.csrf.body })
     if (pathname.endsWith("/personal-access-tokens")) {
       tokenPath = pathname
       return route.fulfill({
-        json: { credential: { ...credential, name: "Pipeline Token" }, secret: "t".repeat(43) },
+        json: fixtures.token.body,
       })
     }
-    if (pathname.endsWith("/credentials")) return route.fulfill({ json: { items: [credential] } })
-    if (pathname.endsWith(`/machine-users/${machineUserId}`)) return route.fulfill({ json: { machineUser } })
-    return route.fulfill({ json: { items: [] } })
+    if (pathname.endsWith("/credentials")) return route.fulfill({ json: fixtures.credentials.body })
+    if (pathname.endsWith(`/machine-users/${machineUserId}`)) return route.fulfill({ json: fixtures.user.body })
+    return route.fulfill({ json: fixtures.empty.body })
   })
 
   await machineSessionMock(page)
@@ -273,19 +198,16 @@ test("issuing an API key posts an expiry to the API key path", async ({ page }) 
   await page.route(realmApiPath, async (route) => {
     const request = route.request()
     const pathname = new URL(request.url()).pathname
-    if (pathname.endsWith("/sessions/csrf")) return route.fulfill({ json: { csrfToken: "csrf-e2e" } })
+    if (pathname.endsWith("/sessions/csrf")) return route.fulfill({ json: fixtures.csrf.body })
     if (pathname.endsWith("/api-keys")) {
       apiKeyBody = request.postDataJSON()
       return route.fulfill({
-        json: {
-          credential: { ...credential, kind: "api_key", name: "Integration Key" },
-          secret: "k".repeat(43),
-        },
+        json: fixtures.key.body,
       })
     }
-    if (pathname.endsWith("/credentials")) return route.fulfill({ json: { items: [credential] } })
-    if (pathname.endsWith(`/machine-users/${machineUserId}`)) return route.fulfill({ json: { machineUser } })
-    return route.fulfill({ json: { items: [] } })
+    if (pathname.endsWith("/credentials")) return route.fulfill({ json: fixtures.credentials.body })
+    if (pathname.endsWith(`/machine-users/${machineUserId}`)) return route.fulfill({ json: fixtures.user.body })
+    return route.fulfill({ json: fixtures.empty.body })
   })
 
   await machineSessionMock(page)
@@ -307,14 +229,14 @@ test("credential revocation is confirmed and posts to the credential path", asyn
   let revokePath = ""
   await page.route(realmApiPath, async (route) => {
     const pathname = new URL(route.request().url()).pathname
-    if (pathname.endsWith("/sessions/csrf")) return route.fulfill({ json: { csrfToken: "csrf-e2e" } })
+    if (pathname.endsWith("/sessions/csrf")) return route.fulfill({ json: fixtures.csrf.body })
     if (pathname.endsWith("/revoke")) {
       revokePath = pathname
-      return route.fulfill({ json: { credential: { ...credential, revokedAt: 2 } } })
+      return route.fulfill({ json: fixtures.revoke.body })
     }
-    if (pathname.endsWith("/credentials")) return route.fulfill({ json: { items: [credential] } })
-    if (pathname.endsWith(`/machine-users/${machineUserId}`)) return route.fulfill({ json: { machineUser } })
-    return route.fulfill({ json: { items: [] } })
+    if (pathname.endsWith("/credentials")) return route.fulfill({ json: fixtures.credentials.body })
+    if (pathname.endsWith(`/machine-users/${machineUserId}`)) return route.fulfill({ json: fixtures.user.body })
+    return route.fulfill({ json: fixtures.empty.body })
   })
 
   await machineSessionMock(page)
@@ -344,14 +266,14 @@ test("machine user removal is confirmed before the lifecycle mutation is sent", 
   await page.route(realmApiPath, async (route) => {
     const request = route.request()
     const pathname = new URL(request.url()).pathname
-    if (pathname.endsWith("/sessions/csrf")) return route.fulfill({ json: { csrfToken: "csrf-e2e" } })
+    if (pathname.endsWith("/sessions/csrf")) return route.fulfill({ json: fixtures.csrf.body })
     if (pathname.endsWith("/lifecycle")) {
       lifecycleBody = request.postDataJSON()
-      return route.fulfill({ json: { machineUser: { ...machineUser, status: "removed" } } })
+      return route.fulfill({ json: fixtures.lifecycle.body })
     }
-    if (pathname.endsWith("/credentials")) return route.fulfill({ json: { items: [credential] } })
-    if (pathname.endsWith(`/machine-users/${machineUserId}`)) return route.fulfill({ json: { machineUser } })
-    return route.fulfill({ json: { items: [] } })
+    if (pathname.endsWith("/credentials")) return route.fulfill({ json: fixtures.credentials.body })
+    if (pathname.endsWith(`/machine-users/${machineUserId}`)) return route.fulfill({ json: fixtures.user.body })
+    return route.fulfill({ json: fixtures.empty.body })
   })
 
   await machineSessionMock(page)
@@ -378,21 +300,11 @@ test("a listed credential never exposes a stored secret value", async ({ page })
     const pathname = new URL(route.request().url()).pathname
     if (pathname.endsWith("/credentials"))
       return route.fulfill({
-        json: {
-          items: [
-            credential,
-            {
-              ...credential,
-              id: `${credentialId.slice(0, -1)}2`,
-              kind: "client_secret",
-              name: "Client secret",
-            },
-          ],
-        },
+        json: fixtures.credentialList.body,
       })
-    if (pathname.endsWith(`/machine-users/${machineUserId}`)) return route.fulfill({ json: { machineUser } })
-    if (pathname.endsWith("/machine-users")) return route.fulfill({ json: { items: [machineUser] } })
-    return route.fulfill({ json: { items: [] } })
+    if (pathname.endsWith(`/machine-users/${machineUserId}`)) return route.fulfill({ json: fixtures.user.body })
+    if (pathname.endsWith("/machine-users")) return route.fulfill({ json: fixtures.list.body })
+    return route.fulfill({ json: fixtures.empty.body })
   })
 
   await machineSessionMock(page)
@@ -407,9 +319,7 @@ test("a listed credential never exposes a stored secret value", async ({ page })
 test("permission, assurance, and tenant failures render distinct inaccessible states", async ({ page }) => {
   await page.route(realmApiPath, async (route) =>
     route.fulfill({
-      json: {
-        error: { code: "machine-users.forbidden", message: "Denied.", op: "machineUserList", status: 403 },
-      },
+      json: fixtures.listDenied.body,
       status: 403,
     }),
   )
@@ -421,9 +331,7 @@ test("permission, assurance, and tenant failures render distinct inaccessible st
 
   await page.route(realmApiPath, async (route) =>
     route.fulfill({
-      json: {
-        error: { code: "machine-users.forbidden", message: "Denied.", op: "machineUserGet", status: 403 },
-      },
+      json: fixtures.getDenied.body,
       status: 403,
     }),
   )
@@ -433,14 +341,7 @@ test("permission, assurance, and tenant failures render distinct inaccessible st
 
   await page.route(realmApiPath, async (route) =>
     route.fulfill({
-      json: {
-        error: {
-          code: "authorization.insufficient-assurance",
-          message: "Step up.",
-          op: "machineUserGet",
-          status: 403,
-        },
-      },
+      json: fixtures.assurance.body,
       status: 403,
     }),
   )
@@ -450,14 +351,7 @@ test("permission, assurance, and tenant failures render distinct inaccessible st
 
   await page.route(realmApiPath, async (route) =>
     route.fulfill({
-      json: {
-        error: {
-          code: "machine-users.tenant-mismatch",
-          message: "Other realm.",
-          op: "machineUserGet",
-          status: 404,
-        },
-      },
+      json: fixtures.tenant.body,
       status: 404,
     }),
   )

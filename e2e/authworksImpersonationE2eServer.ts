@@ -27,7 +27,7 @@ if (!policy.success) {
 clock.now += 1_000
 
 const server = authworksE2eServerCreate({ app: fixture.app, origin: fixture.origin })
-if (fixture.recoveryCode === undefined) {
+if (fixture.recoveryCode === undefined || fixture.loginRecoveryCode === undefined) {
   server.stop()
   await fixture.close()
   console.error("ERROR The E2E recovery code was not created.")
@@ -42,6 +42,7 @@ console.log(
     member: fixture.member,
     origin: fixture.origin,
     recoveryCode: fixture.recoveryCode,
+    loginRecoveryCode: fixture.loginRecoveryCode,
     realm: { id: fixture.realm.id },
     serverOrigin: server.url.origin,
     now: clock.now,

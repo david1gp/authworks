@@ -73,6 +73,12 @@ const localSuites: readonly E2eSuite[] = [
 
 const liveSuites: readonly E2eSuite[] = [
   {
+    files: ["e2e/liveLogin.spec.ts"],
+    kind: "live",
+    name: "liveLogin",
+    targets: ["local"],
+  },
+  {
     files: ["e2e/productionAuthentication.spec.ts"],
     kind: "live",
     name: "productionAuthentication",

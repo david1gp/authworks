@@ -101,6 +101,7 @@ type AuthworksE2eFixture = {
   readonly origin: string
   readonly discoveryDomain: string
   readonly recoveryCode?: string
+  readonly loginRecoveryCode?: string
   readonly administratorRecoveryCode?: string
   readonly administrator: {
     readonly email: string
@@ -206,17 +207,20 @@ export async function authworksE2eFixtureCreate(
     if (!member.success) return await fixtureSetupFailure(databaseDirectory, member.errorMessage)
 
     let recoveryCode: string | undefined
+    let loginRecoveryCode: string | undefined
     let administratorRecoveryCode: string | undefined
     const advancedAuthenticationUsers =
       options.advancedAuthenticationUsers ?? (options.advancedAuthentication === true ? ["member"] : [])
     if (advancedAuthenticationUsers.length > 0) {
       const recoveryCodes = new Map<AuthworksE2eAuthenticationUser, string>()
+      const loginRecoveryCodes = new Map<AuthworksE2eAuthenticationUser, string>()
       const runtime = options.runtime ?? runtimeCreate()
       for (const userKind of advancedAuthenticationUsers) {
         const user = userKind === "administrator" ? administrator.data : member.data
         const mfaSetup = await fixtureUserMfaSetup(fetchFromServer, realm.id, user.email, user.password, runtime)
         if (!mfaSetup.success) return await fixtureSetupFailure(databaseDirectory, mfaSetup.errorMessage)
         recoveryCodes.set(userKind, mfaSetup.data.recoveryCode)
+        loginRecoveryCodes.set(userKind, mfaSetup.data.loginRecoveryCode)
       }
       const mfaPolicy = await clients.mfa.mfaPolicySet(realm.id, {
         lockoutDurationMs: 15 * 60 * 1_000,
@@ -238,6 +242,7 @@ export async function authworksE2eFixtureCreate(
         }
       }
       recoveryCode = recoveryCodes.get("member")
+      loginRecoveryCode = loginRecoveryCodes.get("member")
       administratorRecoveryCode = recoveryCodes.get("administrator")
     }
 
@@ -398,6 +403,7 @@ export async function authworksE2eFixtureCreate(
       project: { id: project.id, name: project.name },
       realm: { domain: realm.domain, id: realm.id, name: realm.name },
       recoveryCode,
+      loginRecoveryCode,
       administratorRecoveryCode,
       close,
     })
@@ -471,7 +477,7 @@ async function fixtureUserMfaSetup(
   email: string,
   password: string,
   runtime: Pick<ReturnType<typeof runtimeCreate>, "now" | "randomBytes">,
-): Promise<Result<{ readonly recoveryCode: string }>> {
+): Promise<Result<{ readonly recoveryCode: string; readonly loginRecoveryCode: string }>> {
   const cookies = new Map<string, string>()
   let csrfToken: string | undefined
   const setupFetch = async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
@@ -519,9 +525,10 @@ async function fixtureUserMfaSetup(
   const generated = await mfa.mfaRecoveryCodesGenerate(realmId)
   if (!generated.success) return resultErrorCreate("fixtureMemberMfaSetup", generated.errorMessage)
   const recoveryCode = generated.data.codes[0]
-  if (recoveryCode === undefined)
-    return resultErrorCreate("fixtureMemberMfaSetup", "No E2E recovery code was returned.")
-  return resultCreate({ recoveryCode })
+  const loginRecoveryCode = generated.data.codes[1]
+  if (recoveryCode === undefined || loginRecoveryCode === undefined)
+    return resultErrorCreate("fixtureMemberMfaSetup", "Two E2E recovery codes were not returned.")
+  return resultCreate({ recoveryCode, loginRecoveryCode })
 }
 
 function e2eEmailGeneratorFetchCreate() {

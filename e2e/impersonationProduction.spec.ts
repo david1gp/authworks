@@ -19,6 +19,7 @@ type E2eServerMetadata = {
   readonly now: number
   readonly origin: string
   readonly recoveryCode: string
+  readonly loginRecoveryCode: string
   readonly realm: { readonly id: string }
   readonly serverOrigin: string
 }
@@ -66,7 +67,7 @@ test("task 17 composed impersonation scenario enforces lifecycle, safeguards, an
       responseBodies,
       requestUrls,
     )
-    await passwordSignIn(permission, fixture.member, "/account#profile")
+    await passwordSignIn(permission, fixture.member, "/account#profile", fixture.loginRecoveryCode)
     const steppedUp = await mfaStepUpComplete(permission, fixture)
     expect(steppedUp.status).toBe(200)
     expect(steppedUp.body).not.toContain(fixture.recoveryCode)
@@ -228,6 +229,7 @@ test("task 17 composed impersonation scenario enforces lifecycle, safeguards, an
         fixture.administrator.password,
         fixture.member.password,
         fixture.recoveryCode,
+        fixture.loginRecoveryCode,
         "authworks-e2e-system-secret",
         "authworks-e2e-external-provider-secret",
       ],
@@ -302,11 +304,18 @@ async function passwordSignIn(
   page: Page,
   user: { readonly email: string; readonly password: string },
   returnTo: string,
+  loginRecoveryCode?: string,
 ): Promise<void> {
   await page.goto(`/login/password?return_to=${encodeURIComponent(returnTo)}`)
   await page.getByLabel("Username or email", { exact: true }).fill(user.email)
   await page.getByLabel("Password", { exact: true }).fill(user.password)
   await page.getByRole("button", { name: "Sign in", exact: true }).click()
+  if (loginRecoveryCode !== undefined) {
+    await expect(page).toHaveURL(/\/login\/mfa/)
+    await page.getByRole("button", { name: /^Recovery code/ }).click()
+    await page.getByLabel("Recovery code", { exact: true }).fill(loginRecoveryCode)
+    await page.getByRole("button", { name: "Verify", exact: true }).click()
+  }
   await expect(page).toHaveURL(new RegExp(`${returnTo.replaceAll("/", "\\/")}$`))
 }
 

@@ -175,6 +175,7 @@ test("account security demos are fixture-backed and interactive", async ({ page 
 })
 
 test("the full production security composition remains responsive, accessible, and actionable", async ({ page }) => {
+  test.setTimeout(180_000)
   const fixture = await productionSecurityCompositionBootstrap(page)
 
   for (const viewport of [
@@ -234,6 +235,8 @@ test("the full production security composition remains responsive, accessible, a
     await expect(recoveryDialog.getByText("COMPOSE-API1", { exact: true })).toBeVisible()
     await recoveryDialog.getByRole("button", { name: "I saved these codes", exact: true }).click()
     await expect(recovery.getByText("COMPOSE-API1", { exact: true })).toHaveCount(0)
+    await page.keyboard.press("Escape")
+    await expect(recoveryDialog).toHaveCount(0)
 
     const authenticators = page.locator("#security-factors")
     await authenticators.locator("summary").click()

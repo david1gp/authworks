@@ -1,10 +1,12 @@
 import type { Page } from "@playwright/test"
+import { loginCsrfFixture } from "./fixtures/loginCsrfFixture.js"
 
 const realmId = "01900000-0000-7000-8000-000000000001"
 const organizationId = "01900000-0000-7000-8000-000000000002"
 const userId = "01900000-0000-7000-8000-0000000000b1"
 
 export async function productionAccountSessionBootstrap(page: Page): Promise<void> {
+  await page.route(`**/realms/${realmId}/sessions/csrf`, (route) => route.fulfill({ json: loginCsrfFixture.body }))
   await page.route("**/organization-discovery**", (route) =>
     route.fulfill({
       json: {
@@ -98,6 +100,7 @@ export async function productionAccountSessionBootstrap(page: Page): Promise<voi
               createdAt: 1_700_000_000_000,
               id: organizationId,
               name: "Customer identity",
+              slug: "customer-identity",
               realmId,
               status: "active",
               updatedAt: 1_700_000_000_000,
@@ -107,6 +110,7 @@ export async function productionAccountSessionBootstrap(page: Page): Promise<voi
       },
     }),
   )
+  await page.route(`**/realms/${realmId}/organizations`, (route) => route.fulfill({ json: { items: [] } }))
   await page.route(`**/realms/${realmId}/me/emails`, (route) =>
     route.fulfill({
       json: {
@@ -157,8 +161,8 @@ export async function productionAccountSessionBootstrap(page: Page): Promise<voi
   await page.route(`**/realms/${realmId}/me/external-identity-providers`, (route) =>
     route.fulfill({ json: { items: [] } }),
   )
-  await page.route(`**/realms/${realmId}/me/refresh-tokens`, (route) => route.fulfill({ json: { items: [] } }))
+  await page.route(`**/realms/${realmId}/me/refresh-tokens**`, (route) => route.fulfill({ json: { items: [] } }))
   await page.route(`**/realms/${realmId}/me/security-history**`, (route) => route.fulfill({ json: { items: [] } }))
-  await page.route(`**/realms/${realmId}/me/effective-access`, (route) => route.fulfill({ json: { items: [] } }))
+  await page.route(`**/realms/${realmId}/me/effective-access**`, (route) => route.fulfill({ json: { items: [] } }))
   await page.route(`**/realms/${realmId}/me/consents`, (route) => route.fulfill({ json: { items: [] } }))
 }

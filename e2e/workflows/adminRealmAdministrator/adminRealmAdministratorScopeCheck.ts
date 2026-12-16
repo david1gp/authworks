@@ -25,6 +25,8 @@ export async function adminRealmAdministratorScopeCheck(setup: AdminRealmAdminis
   // Back to an organization to exercise the all-organizations user scope.
   await page.locator("[data-admin-context-switcher]").click()
   await page.locator('[data-admin-context-option="organization"]').first().click()
+  await expect(page).toHaveURL(/\/orgs\/[^/]+$/, { timeout: 30_000 })
+  await page.getByRole("link", { name: "Users", exact: true }).first().click()
   await expect(page).toHaveURL(/\/orgs\/[^/]+\/users/, { timeout: 30_000 })
   await expect(page.getByRole("heading", { name: "Users" }).first()).toBeVisible()
 
@@ -38,7 +40,8 @@ export async function adminRealmAdministratorScopeCheck(setup: AdminRealmAdminis
   // Searching the candidate username tail keeps the organization panel (which echoes the
   // full org name) out of the match; reload once the URL carries `q`, then assert.
   const candidateTail = "realm-administrator-member"
-  const candidateRow = () => page.locator("table tbody tr", { hasText: candidateTail })
+  const candidateRow = () =>
+    page.getByRole("list", { name: "People" }).getByRole("listitem").filter({ hasText: candidateTail })
   const search = page.getByRole("searchbox", { name: "Search" })
   await search.fill(candidateTail)
   await expect(page).toHaveURL(/[?&]q=/, { timeout: 30_000 })

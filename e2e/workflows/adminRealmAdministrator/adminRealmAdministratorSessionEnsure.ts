@@ -21,6 +21,8 @@ export async function adminRealmAdministratorSessionEnsure(setup: AdminRealmAdmi
   await expect(usersHeading.or(loginMarker)).toBeVisible({ timeout: 30_000 })
   if (/\/login/.test(page.url())) {
     await adminRealmAdministratorSignIn(page, setup)
+    await page.goto("/admin/users")
+    await expect(usersHeading).toBeVisible({ timeout: 30_000 })
     return
   }
   await page.waitForURL(/\/orgs\/[^/]+\/users/, { timeout: 30_000 })

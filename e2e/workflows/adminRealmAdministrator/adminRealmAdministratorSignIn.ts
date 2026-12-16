@@ -3,9 +3,7 @@ import { expect } from "../../harness/e2eExpect.js"
 import type { AdminRealmAdministratorSetup } from "./adminRealmAdministratorSetupCreate.js"
 
 /**
- * Signs the service user in through the hosted login. As a realm administrator whose session
- * organization is Authworks Dev (where the service user is owner) it lands on that org's
- * users page (reached through the removed `/admin/users` deep link).
+ * Signs the service user in through the hosted login and verifies the realm landing page.
  */
 export async function adminRealmAdministratorSignIn(page: Page, setup: AdminRealmAdministratorSetup): Promise<void> {
   // The app may still be settling its own redirect to `/login?return_to=...` from the
@@ -16,6 +14,7 @@ export async function adminRealmAdministratorSignIn(page: Page, setup: AdminReal
   await page.getByLabel("Username or email").fill(setup.context.serviceUsername)
   await page.getByLabel("Password", { exact: true }).fill(setup.context.servicePassword)
   await page.getByRole("button", { name: "Sign in", exact: true }).click()
-  await page.waitForURL(/\/orgs\/[^/]+\/users/, { timeout: 30_000 })
-  await expect(page.getByRole("heading", { name: "Users" }).first()).toBeVisible()
+  await page.waitForURL(/\/realm$/, { timeout: 30_000 })
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+  await expect(page.getByRole("link", { name: "Organizations", exact: true }).first()).toBeVisible()
 }

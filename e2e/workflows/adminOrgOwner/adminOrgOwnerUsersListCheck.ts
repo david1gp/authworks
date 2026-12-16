@@ -15,7 +15,7 @@ export async function adminOrgOwnerUsersListCheck(setup: AdminOrgOwnerSetup): Pr
   await expect(page.getByText(setup.memberUserName).first()).toBeVisible()
   await expect(page.getByText(setup.ownerUserName).first()).toBeVisible()
 
-  const rows = page.locator("table tbody tr")
+  const rows = page.getByRole("list", { name: "People" }).getByRole("listitem")
   await expect(rows.first()).toContainText(setup.ownerUserName)
 
   const memberRow = rows.filter({ hasText: setup.memberUserName })
@@ -29,13 +29,13 @@ export async function adminOrgOwnerUsersListCheck(setup: AdminOrgOwnerSetup): Pr
   // Matching on the `-org-owner-member` tail keeps the organization panel (which echoes the
   // full org name ending in `-org`) out of the match.
   const memberTail = "-org-owner-member"
-  const memberHandleRow = () => page.locator("table tbody tr", { hasText: memberTail })
+  const memberHandleRow = () => rows.filter({ hasText: memberTail })
   const search = page.getByRole("searchbox", { name: "Search" })
   await search.fill(memberTail)
   await expect(page).toHaveURL(/[?&]q=/, { timeout: 30_000 })
   await page.reload()
   await expect(memberHandleRow().first()).toBeVisible({ timeout: 30_000 })
-  await expect(page.locator("table tbody tr", { hasText: `@${setup.ownerUserName}` })).toHaveCount(0)
+  await expect(rows.filter({ hasText: setup.ownerUserName })).toHaveCount(0)
   await search.fill("")
   await expect(page).toHaveURL(/\/orgs\/[^/]+\/users(?!.*[?&]q=)/, { timeout: 30_000 })
   await page.reload()

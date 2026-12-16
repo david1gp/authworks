@@ -1,6 +1,9 @@
 import type { Page, Route } from "@playwright/test"
 import { expect } from "@playwright/test"
 import { sessionBrowserModeHeaderName } from "../src/features/sessions/public/sessionBrowserModeHeaderName.js"
+import { loginCsrfFixture } from "./fixtures/loginCsrfFixture.js"
+import { loginDiscoveryFixture } from "./fixtures/loginDiscoveryFixture.js"
+import { loginRecentSessionsFixture } from "./fixtures/loginRecentSessionsFixture.js"
 import { e2eBrowserConsoleTest as test } from "./harness/e2eBrowserConsoleTest.js"
 
 const realmId = "018f0000-0000-7000-8000-000000000001"
@@ -8,50 +11,7 @@ const organizationId = "018f0000-0000-7000-8000-000000000002"
 const providerId = "018f0000-0000-7000-8000-000000000003"
 const logoUrl = "https://assets.example.com/northwind-logo.svg"
 
-const discovery = {
-  branding: {
-    dark: {
-      backgroundColor: "#111827",
-      fontColor: "#f9fafb",
-      logoUrl,
-      primaryColor: "#60a5fa",
-      warnColor: "#f87171",
-    },
-    disableWatermark: true,
-    legal: { privacyUrl: "https://acme.example/privacy", termsUrl: "https://acme.example/terms" },
-    light: {
-      backgroundColor: "#f8fafc",
-      fontColor: "#111827",
-      logoUrl,
-      primaryColor: "#2563eb",
-      warnColor: "#dc2626",
-    },
-    themeMode: "system",
-  },
-  domain: "acme.example",
-  found: true,
-  organization: { id: organizationId, name: "Northwind Labs", realmId },
-  policy: {
-    allowDomainDiscovery: true,
-    allowEmailOtp: true,
-    allowExternalIdentity: true,
-    allowExternalIdentityAutoLinking: true,
-    allowPassword: true,
-    allowPasswordRecovery: true,
-    allowPasskey: true,
-    allowRegistration: true,
-    allowedFactors: ["passkey", "totp", "email_otp"],
-    minimumStepUpAssurance: "authenticated",
-    preferredFactorOrder: ["passkey", "totp", "email_otp"],
-    providerIds: [providerId],
-    requiredMfa: false,
-    mfaInitSkipLifetimeSeconds: null,
-    secondFactorCheckLifetimeSeconds: null,
-    multiFactorCheckLifetimeSeconds: null,
-    forceMfaLocalOnly: false,
-  },
-  providers: [{ displayName: "GitHub", id: providerId, type: "github" }],
-}
+const discovery = loginDiscoveryFixture.body
 
 const authentication = { authenticatedAt: 1, realmId, userId: "user-1" }
 const whatsappDiscovery = {
@@ -67,8 +27,8 @@ async function loginBackendMock(page: Page, handler: LoginRouteHandler, discover
     const pathname = new URL(route.request().url()).pathname
     requests.push({ body: route.request().postData() ?? "", headers: route.request().headers(), pathname })
     if (pathname === "/organization-discovery") return route.fulfill({ json: discovered })
-    if (pathname.endsWith("/sessions/csrf")) return route.fulfill({ json: { csrfToken: "csrf-e2e" } })
-    if (pathname.endsWith("/sessions/recent")) return route.fulfill({ json: { items: [] } })
+    if (pathname.endsWith("/sessions/csrf")) return route.fulfill({ json: loginCsrfFixture.body })
+    if (pathname.endsWith("/sessions/recent")) return route.fulfill({ json: loginRecentSessionsFixture.body })
     return handler(route, pathname)
   })
   return requests
@@ -594,7 +554,7 @@ test("production logout exchanges a CSRF token before revoking the session", asy
   await page.route(/^https?:\/\/[^/]+\/(?:realms\/|organization-discovery)/, async (route) => {
     const pathname = new URL(route.request().url()).pathname
     if (pathname === "/organization-discovery") return route.fulfill({ json: discovery })
-    if (pathname.endsWith("/sessions/csrf")) return route.fulfill({ json: { csrfToken: "csrf-e2e" } })
+    if (pathname.endsWith("/sessions/csrf")) return route.fulfill({ json: loginCsrfFixture.body })
     if (pathname.endsWith("/sessions/logout")) {
       logoutCsrf = route.request().headers()["x-csrf-token"]
       return route.fulfill({ json: { revoked: true } })

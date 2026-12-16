@@ -1,4 +1,5 @@
 import * as v from "valibot"
+import { organizationSlugSuggest } from "../../../src/features/organizations/domain/organizationSlugSuggest.js"
 import { organizationResponseSchema } from "../../../src/features/organizations/public/organizationResponseSchema.js"
 import { expect } from "../../harness/e2eExpect.js"
 import { e2eTestNameCreate } from "../../harness/e2eTestNameCreate.js"
@@ -20,7 +21,7 @@ export async function adminRealmAdministratorOrganizationDetailCheck(
   await adminRealmAdministratorSessionEnsure(setup)
   let id = e2eWorkflowValueGet(checkpointPath, key)
   if (id === undefined) {
-    await page.goto("/admin/organizations")
+    await page.goto("/realm/organizations")
     await page.getByRole("button", { name: "Create organization" }).click()
     const dialog = page.getByRole("dialog", { name: "Create organization" })
     await dialog.getByLabel("Organization name").fill(name)
@@ -37,7 +38,7 @@ export async function adminRealmAdministratorOrganizationDetailCheck(
     e2eWorkflowEntityRecord(checkpointPath, { createdAt: new Date().toISOString(), id, kind: "organization", name })
     e2eWorkflowValueSet(checkpointPath, key, id)
   }
-  await page.goto(`/admin/organizations/${encodeURIComponent(id)}`)
+  await page.goto(`/orgs/${encodeURIComponent(organizationSlugSuggest(name))}`)
   await expect(page.getByRole("heading", { name, exact: true })).toBeVisible({ timeout: 30_000 })
   await expect(page.getByLabel("Organization name")).toHaveValue(name)
   await expect(page.getByRole("link", { name: "Members and roles" })).toBeVisible()

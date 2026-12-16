@@ -5,15 +5,21 @@ test("the email directory opens each fixture-backed renderer preview", async ({ 
   await page.goto("/demo/emails")
 
   await expect(page.getByRole("heading", { name: "Email previews", exact: true })).toBeVisible()
-  await expect(page.getByText("EmailVerificationRenderRequest", { exact: true })).toBeVisible()
-  await expect(page.getByText("EmailOtpRenderRequest", { exact: true })).toBeVisible()
-  await expect(page.getByText("EmailRecoveryRenderRequest", { exact: true })).toBeVisible()
-  await expect(page.getByText("OrganizationInvitationRenderRequest", { exact: true })).toBeVisible()
-  await expect(page.getByText("EmailOtpSecurityNotificationRenderRequest", { exact: true })).toHaveCount(3)
-  await expect(page.getByText("ImpersonationStartedRenderRequest", { exact: true })).toBeVisible()
-  await expect(page.getByText("ImpersonationEndedRenderRequest", { exact: true })).toBeVisible()
+  for (const name of [
+    "Email verification",
+    "One-time password",
+    "Password recovery",
+    "Organization invitation",
+    "Sign-in verification requested",
+    "Sign-in verification completed",
+    "Sign-in verification failed",
+    "Impersonation started",
+    "Impersonation ended",
+  ]) {
+    await expect(page.getByRole("link", { name, exact: true })).toBeVisible()
+  }
 
-  await page.getByRole("link", { name: "Open preview" }).first().click()
+  await page.getByRole("link", { name: "Email verification", exact: true }).click()
   await expect(page).toHaveURL(/\/demo\/emails\/verification$/)
   await expect(page.getByRole("heading", { name: "Email verification", exact: true })).toBeVisible()
   await expect(page.getByRole("heading", { name: "Text alternative", exact: true })).toBeVisible()

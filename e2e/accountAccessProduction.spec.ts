@@ -3,6 +3,9 @@ import type { AccountEffectiveAccessEntry } from "../src/features/account/public
 import { organizationSlugSuggest } from "../src/features/organizations/domain/organizationSlugSuggest.js"
 import type { OrganizationMe } from "../src/features/organizations/public/organizationMeSchema.js"
 import type { OrganizationRoles } from "../src/features/organizations/public/organizationRolesSchema.js"
+import { accountEffectiveAccessListFixtureCreate } from "./fixtures/accountEffectiveAccessListFixtureCreate.js"
+import { accountOrganizationListFixtureCreate } from "./fixtures/accountOrganizationListFixtureCreate.js"
+import { accountTenantOrganizationsFixtureCreate } from "./fixtures/accountTenantOrganizationsFixtureCreate.js"
 import { e2eBrowserConsoleTest as test } from "./harness/e2eBrowserConsoleTest.js"
 import { productionAccountSessionBootstrap } from "./productionAccountSessionBootstrap.js"
 
@@ -91,7 +94,6 @@ test("production organization access uses a native select above eight membership
     page,
     largeOrganizationItems,
     effectiveAccessItemsCreate(largeOrganizationItems),
-    organizationItems,
   )
   await page.route(`**/realms/${realmId}/me/organizations/switch`, async (route) => {
     switchRequests.push(route.request().url())
@@ -329,11 +331,14 @@ async function accountOrganizationRoutesInstall(
   initialOrganizations: readonly OrganizationMe[] = organizations,
 ): Promise<void> {
   let organizationRequestCount = 0
+  await page.route(`**/realms/${realmId}/organizations`, (route) =>
+    route.fulfill({ json: accountTenantOrganizationsFixtureCreate(organizations).body }),
+  )
   await page.route(`**/realms/${realmId}/me/organizations`, (route) => {
     const items = organizationRequestCount++ === 0 ? initialOrganizations : organizations
-    return route.fulfill({ json: { items } })
+    return route.fulfill({ json: accountOrganizationListFixtureCreate(items).body })
   })
   await page.route(`**/realms/${realmId}/me/effective-access**`, (route) =>
-    route.fulfill({ json: { items: effectiveAccess } }),
+    route.fulfill({ json: accountEffectiveAccessListFixtureCreate(effectiveAccess).body }),
   )
 }

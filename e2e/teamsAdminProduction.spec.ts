@@ -1,5 +1,9 @@
 import type { Page, Route } from "@playwright/test"
 import { expect } from "@playwright/test"
+import { loginCsrfFixture } from "./fixtures/loginCsrfFixture.js"
+import { teamsAdminEmptyAccessFixture } from "./fixtures/teamsAdminEmptyAccessFixture.js"
+import { teamsAdminInvitationsFixture } from "./fixtures/teamsAdminInvitationsFixture.js"
+import { teamsAdminSummaryFixture } from "./fixtures/teamsAdminSummaryFixture.js"
 import { e2eBrowserConsoleTest as test } from "./harness/e2eBrowserConsoleTest.js"
 import { productionAdminSessionBootstrap } from "./productionAdminSessionBootstrap.js"
 
@@ -144,7 +148,7 @@ async function teamsBackendMock(page: Page, state: TeamsMockState) {
     const request = route.request()
     const url = new URL(request.url())
     const pathname = url.pathname
-    if (pathname.endsWith("/sessions/csrf")) return route.fulfill({ json: { csrfToken: "csrf-e2e" } })
+    if (pathname.endsWith("/sessions/csrf")) return route.fulfill({ json: loginCsrfFixture.body })
     // The user session, its owner membership (slug included), and the tenant list that
     // realm administrators resolve slugs through.
     if (pathname === `/realms/${realmId}/me/organizations`)
@@ -223,7 +227,7 @@ async function teamsBackendMock(page: Page, state: TeamsMockState) {
       return route.fulfill({ json: { team: mockTeamPayload(team, assignedCount) } })
     }
     if (pathname.endsWith(`/organizations/${organizationId}/users/summary`)) {
-      return route.fulfill({ json: { roles: { admin: 0, guest: 0, member: 3, owner: 1 }, total: 4 } })
+      return route.fulfill({ json: teamsAdminSummaryFixture.body })
     }
     if (pathname.endsWith(`/organizations/${organizationId}/users`)) {
       const teamFilter = url.searchParams.get("team")
@@ -244,7 +248,7 @@ async function teamsBackendMock(page: Page, state: TeamsMockState) {
       return route.fulfill({ json: { items: visible } })
     }
     if (pathname.endsWith(`/organizations/${organizationId}/invitations`)) {
-      return route.fulfill({ json: { items: [] } })
+      return route.fulfill({ json: teamsAdminInvitationsFixture.body })
     }
     if (pathname.endsWith(`/users/${member.id}/access`)) {
       return route.fulfill({
@@ -271,7 +275,7 @@ async function teamsBackendMock(page: Page, state: TeamsMockState) {
       })
     }
     if (pathname.endsWith("/access")) {
-      return route.fulfill({ json: { memberships: [], projectAssignments: [], realmAdministrator: false } })
+      return route.fulfill({ json: teamsAdminEmptyAccessFixture.body })
     }
     for (const user of allUsers) {
       if (pathname.endsWith(`/users/${user.id}`)) return route.fulfill({ json: { user: mockUserPayload(user) } })
