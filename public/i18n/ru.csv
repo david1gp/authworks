@@ -2178,3 +2178,4 @@ ui.authenticated.demo.confirmBody,Это действие нельзя отме�
 ui.authenticated.demo.confirmAction,Удалить
 ui.authenticated.demo.confirmFailed,Не удалось удалить. Повторите попытку.
 admin.oidc.clients.deactivateConfirm,"Деактивировать этого клиента OIDC? Приложения, использующие его, не смогут входить в систему, пока вы не активируете его снова."
+account.tile.actionFor,{action}: {title}

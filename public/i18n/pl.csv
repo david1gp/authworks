@@ -2178,3 +2178,4 @@ ui.authenticated.demo.confirmBody,Tej czynności nie można cofnąć.
 ui.authenticated.demo.confirmAction,Usuń
 ui.authenticated.demo.confirmFailed,Usuwanie nie powiodło się. Spróbuj ponownie.
 admin.oidc.clients.deactivateConfirm,"Dezaktywować tego klienta OIDC? Aplikacje, które go używają, nie będą mogły logować osób, dopóki go ponownie nie aktywujesz."
+account.tile.actionFor,{action}: {title}

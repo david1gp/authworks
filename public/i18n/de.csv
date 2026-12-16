@@ -2178,3 +2178,4 @@ ui.authenticated.demo.confirmBody,Diese Aktion kann nicht rückgängig gemacht w
 ui.authenticated.demo.confirmAction,Löschen
 ui.authenticated.demo.confirmFailed,Löschen fehlgeschlagen. Bitte erneut versuchen.
 admin.oidc.clients.deactivateConfirm,"Diesen OIDC-Client deaktivieren? Anwendungen, die ihn nutzen, können Personen erst wieder anmelden, wenn Sie ihn erneut aktivieren."
+account.tile.actionFor,{action}: {title}

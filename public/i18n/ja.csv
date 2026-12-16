@@ -2178,3 +2178,4 @@ ui.authenticated.demo.confirmBody,この操作は元に戻せません。
 ui.authenticated.demo.confirmAction,削除
 ui.authenticated.demo.confirmFailed,削除に失敗しました。もう一度お試しください。
 admin.oidc.clients.deactivateConfirm,このOIDCクライアントを無効にしますか？再度有効にするまで、それを使用するアプリケーションはサインインできなくなります。
+account.tile.actionFor,{action}: {title}

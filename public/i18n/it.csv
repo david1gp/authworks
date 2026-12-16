@@ -2178,3 +2178,4 @@ ui.authenticated.demo.confirmBody,Questa azione non può essere annullata.
 ui.authenticated.demo.confirmAction,Elimina
 ui.authenticated.demo.confirmFailed,Eliminazione non riuscita. Riprova.
 admin.oidc.clients.deactivateConfirm,Disattivare questo client OIDC? Le applicazioni che lo usano non possono più far accedere le persone finché non lo riattivi.
+account.tile.actionFor,{action}: {title}

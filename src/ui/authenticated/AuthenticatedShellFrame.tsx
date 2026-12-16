@@ -21,7 +21,7 @@ export function AuthenticatedShellFrame(props: {
   readonly children: JSX.Element
   readonly drawerLabel: string
   readonly shell: AuthenticatedShellState
-  readonly sidebar: (collapsed: boolean) => JSX.Element
+  readonly sidebar: (collapsed: () => boolean) => JSX.Element
   readonly topBarBrand?: JSX.Element
 }) {
   const shell = props.shell
@@ -33,34 +33,26 @@ export function AuthenticatedShellFrame(props: {
       >
         {messageTranslate("shell.nav.skipToContent")}
       </a>
+      <Show when={shell.drawer.open()}>
+        <div class="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={shell.drawer.dismiss} />
+      </Show>
       <aside
+        {...{ [authenticatedShellDrawerAttribute]: "" }}
+        aria-label={props.drawerLabel}
+        aria-modal={shell.drawer.open() ? "true" : undefined}
         class={classMerge(
-          "sticky top-0 hidden h-dvh shrink-0 border-e lg:block",
-          shell.collapsed() ? "w-16" : "w-[220px]",
+          "fixed inset-y-0 z-40 w-[220px] max-w-[85vw] shrink-0 border-e outline-hidden lg:sticky lg:top-0 lg:block lg:h-dvh lg:max-w-none",
+          !shell.drawer.open() && "hidden",
+          shell.collapsed() ? "lg:w-16" : "lg:w-[220px]",
         )}
         data-sidebar={shell.collapsed() ? "collapsed" : "expanded"}
+        id={authenticatedShellDrawerId}
+        ref={shell.drawer.panelSet}
+        role={shell.drawer.open() ? "dialog" : undefined}
+        tabindex={-1}
       >
-        {props.sidebar(shell.collapsed())}
+        {props.sidebar(() => !shell.drawer.open() && shell.collapsed())}
       </aside>
-      <Show when={shell.drawer.open()}>
-        <div
-          class="fixed inset-0 z-40 bg-black/50 lg:hidden"
-          onClick={(event) => event.target === event.currentTarget && shell.drawer.dismiss()}
-        >
-          <aside
-            {...{ [authenticatedShellDrawerAttribute]: "" }}
-            aria-label={props.drawerLabel}
-            aria-modal="true"
-            class="h-full w-[220px] max-w-[85vw] border-e outline-hidden"
-            id={authenticatedShellDrawerId}
-            ref={shell.drawer.panelSet}
-            role="dialog"
-            tabindex={-1}
-          >
-            {props.sidebar(false)}
-          </aside>
-        </div>
-      </Show>
       <div class="flex min-w-0 flex-1 flex-col">
         {props.banner}
         <AuthenticatedShellTopBar

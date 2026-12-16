@@ -2178,3 +2178,4 @@ ui.authenticated.demo.confirmBody,Cette action est irréversible.
 ui.authenticated.demo.confirmAction,Supprimer
 ui.authenticated.demo.confirmFailed,La suppression a échoué. Réessayez.
 admin.oidc.clients.deactivateConfirm,Désactiver ce client OIDC ? Les applications qui l'utilisent ne peuvent plus connecter personne tant que vous ne le réactivez pas.
+account.tile.actionFor,{action}: {title}

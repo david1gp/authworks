@@ -15,6 +15,7 @@ export function AuthenticatedSidebar(props: {
   readonly collapsed: boolean
   readonly footer: JSX.Element
   readonly header: JSX.Element
+  readonly notice?: JSX.Element
   readonly navigationLabel: string
   readonly onCollapseToggle: () => void
   readonly onNavigate: () => void
@@ -49,6 +50,7 @@ export function AuthenticatedSidebar(props: {
           )}
         </For>
       </nav>
+      {props.notice}
       <Show when={props.suiteAppUrls}>
         {(urls) => <AuthenticatedSidebarSuiteApps collapsed={props.collapsed} urls={urls()} />}
       </Show>

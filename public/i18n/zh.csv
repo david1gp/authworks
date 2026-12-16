@@ -2178,3 +2178,4 @@ ui.authenticated.demo.confirmBody,此操作无法撤销。
 ui.authenticated.demo.confirmAction,删除
 ui.authenticated.demo.confirmFailed,删除失败，请重试。
 admin.oidc.clients.deactivateConfirm,停用此 OIDC 客户端？在重新启用之前，使用它的应用无法让用户登录。
+account.tile.actionFor,{action}: {title}
