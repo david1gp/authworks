@@ -18,10 +18,24 @@ export default defineConfig(({ mode }) => {
       port: uiPort,
       strictPort: true,
       proxy: {
-        "/.well-known": `http://127.0.0.1:${apiPort}`,
-        "/api": `http://127.0.0.1:${apiPort}`,
-        "/organization-discovery": `http://127.0.0.1:${apiPort}`,
-        "/realms": `http://127.0.0.1:${apiPort}`,
+        ...Object.fromEntries(
+          [
+            "/.well-known",
+            "/api",
+            "/apple-notifications",
+            "/consents",
+            "/health",
+            "/idps",
+            "/mcp",
+            "/oauth2",
+            "/oidc",
+            "/organization-discovery",
+            "/organization-roles",
+            "/organizations",
+            "/realms",
+            "/system",
+          ].map((prefix) => [`^${prefix.replaceAll(".", "\\.")}(/|$|\\?)`, `http://127.0.0.1:${apiPort}`]),
+        ),
       },
     },
     build: {
