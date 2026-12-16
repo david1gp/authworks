@@ -103,11 +103,15 @@ export function productionAuthenticatedShellStateCreate(
   }
 
   const groups = () => {
-    const scopeFiltered =
+    const candidates =
       kind() === "admin"
-        ? navigationGroups().admin.filter((group) => group.scope === adminScope())
+        ? navigationGroups().admin.filter((group) =>
+            canAccessRealm()
+              ? group.scope !== "organization" || organizationSlug().length > 0
+              : group.scope === "organization",
+          )
         : navigationGroups()[kind()]
-    const visible: ProductionNavigationGroup[] = scopeFiltered
+    const visible: ProductionNavigationGroup[] = candidates
       .map((group) => ({ ...group, items: groupItemsVisible(group) }))
       .filter((group) => group.items.length > 0)
     // Members without admin access only see the member-open destinations (the users
@@ -125,7 +129,7 @@ export function productionAuthenticatedShellStateCreate(
       location.pathname,
     )
 
-  /** Sidebar sections: the visible groups of the active scope with their active row resolved. */
+  /** Sidebar sections: visible groups with their active row resolved from the URL. */
   const sections = (): readonly AuthenticatedSidebarSection[] =>
     groups().map((group, index) => ({
       items: group.items.map((item) => ({

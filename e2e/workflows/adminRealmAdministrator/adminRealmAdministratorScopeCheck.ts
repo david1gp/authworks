@@ -4,8 +4,8 @@ import type { AdminRealmAdministratorSetup } from "./adminRealmAdministratorSetu
 
 /**
  * Verifies the realm-administrator users page: the organization context shows the
- * organization entries without realm links, the administration context switcher
- * reveals the realm, and the scope control switches the people list to
+ * organization and realm entries together, the administration context switcher
+ * navigates to the realm, and the scope control switches the people list to
  * "All organizations".
  */
 export async function adminRealmAdministratorScopeCheck(setup: AdminRealmAdministratorSetup): Promise<void> {
@@ -13,8 +13,8 @@ export async function adminRealmAdministratorScopeCheck(setup: AdminRealmAdminis
   await adminRealmAdministratorSessionEnsure(setup)
   await expect(page.getByRole("heading", { name: "Users" }).first()).toBeVisible()
 
-  // Organization context shows organization entries only.
-  await expect(page.getByRole("link", { name: "Administrators" })).toHaveCount(0)
+  // Realm links remain visible while an organization is selected.
+  await expect(page.getByRole("link", { name: "Administrators" }).first()).toBeVisible()
 
   // Switch to the realm context through the administration context switcher.
   await page.locator("[data-admin-context-switcher]").click()

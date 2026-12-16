@@ -217,7 +217,6 @@ export function adminDemoAppStateCreate() {
 
   const translatedGroups = (): AdminDemoNavGroup[] =>
     (adminActivityDemoAccessPermits(location.search) ? demoNavigationGroups : [])
-      .filter((group) => (group.access === "realm-admin") === (scope() === "realm"))
       .map((group) => ({
         ...group,
         items: group.items

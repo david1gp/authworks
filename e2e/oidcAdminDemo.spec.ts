@@ -233,8 +233,24 @@ for (const path of ["/demo/admin/oidc-clients", "/demo/admin/signing-keys", "/de
   })
 }
 
+test("realm administrators see all navigation sections and the current destination", async ({ page }) => {
+  for (const [path, active] of [
+    ["/demo/admin/users", "Users"],
+    ["/demo/admin/projects/01900000-0000-7000-8000-000000000031", "Projects"],
+    ["/demo/admin/realm", "Overview and settings"],
+    ["/demo/admin/oidc-clients", "OIDC clients"],
+  ] as const) {
+    await page.goto(path)
+    const navigation = page.getByRole("navigation", { name: "Administration", exact: true })
+    for (const label of ["Organization", "Realm", "OIDC", "Security & audit"]) {
+      await expect(navigation.getByText(label, { exact: true })).toBeVisible()
+    }
+    await expect(navigation.getByRole("link", { name: active, exact: true })).toHaveAttribute("aria-current", "page")
+  }
+})
+
 test("OIDC destinations are reachable from the expanded OIDC navigation group", async ({ page }) => {
-  // The realm scope (selected by the URL, like production) lists the OIDC group.
+  // Realm administrators see OIDC destinations regardless of the selected scope.
   await page.goto("/demo/admin/realm")
 
   const navigation = page.getByRole("navigation", { name: "Administration", exact: true })

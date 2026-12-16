@@ -17,10 +17,9 @@ import type { ProductionNavigationGroup } from "./productionNavigationGroup.js"
 
 /**
  * Production administration navigation: the sidebar shows one context at a time.
- * Organization items render when an organization is selected, realm items render
- * when the realm is selected in the administration context switcher (realm
- * administrators only). All groups are always expanded. Organization hrefs carry
- * the current slug; realm hrefs are slug-free.
+ * Realm administrators see both organization and realm groups when an organization
+ * is available; other users see permitted organization items only. All groups are
+ * always expanded. Organization hrefs carry the current slug; realm hrefs are slug-free.
  */
 export function productionShellNavigationGroupsCreate(organizationSlug: string): Readonly<{
   readonly account: readonly ProductionNavigationGroup[]
