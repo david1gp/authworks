@@ -50,9 +50,10 @@ test("production organization tabs keep viewing local without activation", async
   await page.goto("/account#access")
   const accessSection = page.locator("#access")
 
-  const organizationsDisclosure = accessSection.locator("summary").filter({ hasText: "Organizations" })
-  await expect(organizationsDisclosure).toBeVisible()
-  await organizationsDisclosure.click()
+  const organizationsManage = accessSection.getByRole("button", { name: "Manage: Organizations", exact: true })
+  await expect(organizationsManage).toBeVisible()
+  await organizationsManage.click()
+  await expect(organizationsManage).toHaveAttribute("aria-expanded", "true")
   const organizationsTablist = accessSection.getByRole("tablist", { name: "Organization to view", exact: true })
   const organizationTabs = organizationsTablist.getByRole("tab")
   await expect(organizationTabs).toHaveCount(2)
@@ -63,7 +64,12 @@ test("production organization tabs keep viewing local without activation", async
   await expect(organizationPanel.getByText("Active organization", { exact: true })).toBeVisible()
   // The compact profile card renders below the fold once the access section loads its data.
   await accessSection.scrollIntoViewIfNeeded()
-  await expect(page.locator("#profile").locator("summary").filter({ hasText: "Personal information" })).toBeVisible()
+  await expect(
+    page
+      .locator("#profile")
+      .getByRole("region", { name: "Personal information", exact: true })
+      .getByRole("heading", { name: "Personal information", exact: true }),
+  ).toBeVisible()
 
   await organizationTabs.nth(0).focus()
   await organizationTabs.nth(0).press("ArrowRight")
@@ -103,7 +109,7 @@ test("production organization access uses a native select above eight membership
   await page.setViewportSize({ height: 800, width: 1280 })
   await page.goto("/account#access")
   const accessSection = page.locator("#access")
-  await accessSection.locator("summary").filter({ hasText: "Organizations" }).click()
+  await accessSection.getByRole("button", { name: "Manage: Organizations", exact: true }).click()
   const organizationsLabel = accessSection.locator('label[for="account-access-organization-panel-select"]')
   await expect(organizationsLabel).toHaveCount(1)
   const organizationSelect = accessSection.locator("select#account-access-organization-panel-select")
@@ -124,7 +130,7 @@ test("production organization access uses a native select above eight membership
 
   await page.setViewportSize({ height: 844, width: 390 })
   await page.reload()
-  await page.locator("#access summary").filter({ hasText: "Organizations" }).click()
+  await page.locator("#access").getByRole("button", { name: "Manage: Organizations", exact: true }).click()
   await expect(page.locator("#access select#account-access-organization-panel-select")).toHaveCount(1)
   expect(await page.locator("html").evaluate((element) => element.scrollWidth <= window.innerWidth)).toBe(true)
 })
@@ -134,7 +140,7 @@ test("production organization tabs preserve a usable mobile layout", async ({ pa
   await accountOrganizationRoutesInstall(page, organizationItems, effectiveAccessItems)
   await page.setViewportSize({ height: 844, width: 390 })
   await page.goto("/account#access")
-  await page.locator("#access summary").filter({ hasText: "Organizations" }).click()
+  await page.locator("#access").getByRole("button", { name: "Manage: Organizations", exact: true }).click()
 
   const organizationsTablist = page
     .locator("#access")
@@ -226,18 +232,12 @@ test("production consent and invitation adapters expose permission and expiry fa
 
   await page.goto("/account#access")
   const accessSection = page.locator("#access")
-  await accessSection.locator("summary").filter({ hasText: "Application consents" }).click()
-  const consentItem = accessSection
-    .getByRole("list", { name: "Application consents", exact: true })
-    .getByRole("button")
-    .first()
-  await consentItem.click()
-  await page
-    .getByRole("dialog", { name: /Application consent: / })
-    .getByRole("button", { name: "Revoke", exact: true })
-    .click()
+  await accessSection.getByRole("button", { name: "Manage: Application consents", exact: true }).click()
+  const consentList = accessSection.getByRole("list", { name: "Application consents", exact: true })
+  await expect(consentList.getByRole("listitem")).toHaveCount(1)
+  await consentList.getByRole("button", { name: "Revoke", exact: true }).click()
   await expect(page.getByRole("alertdialog")).toBeVisible()
-  await page.getByRole("alertdialog").getByRole("button", { name: "Continue", exact: true }).click()
+  await page.getByRole("alertdialog").getByRole("button", { name: "Revoke", exact: true }).click()
   await expect(page.getByText("You do not have permission to perform this action.")).toBeVisible()
 
   await page.goto("/invitations/accept?token=expired-fixture")

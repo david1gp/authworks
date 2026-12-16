@@ -1,9 +1,17 @@
 import { AxeBuilder } from "@axe-core/playwright"
-import { expect, type Page } from "@playwright/test"
+import { expect, type Locator, type Page } from "@playwright/test"
 import { e2eBrowserConsoleTest as test } from "./harness/e2eBrowserConsoleTest.js"
 import { productionAccountSessionBootstrap } from "./productionAccountSessionBootstrap.js"
 
 const realmId = "01900000-0000-7000-8000-000000000001"
+
+/** Expands a tile's management area unless it is already open (a reload after a mutation remounts it). */
+async function accountPanelOpen(region: Locator, buttonName: string) {
+  const button = region.getByRole("button", { name: buttonName, exact: true })
+  await expect(button).toBeVisible()
+  if ((await button.getAttribute("aria-expanded")) !== "true") await button.click()
+  await expect(button).toHaveAttribute("aria-expanded", "true")
+}
 
 /** Serves the fixture avatar host so the workspace picture renders instead of failing DNS. */
 async function demoAssetHostInstall(page: Page) {
@@ -29,16 +37,16 @@ test("the account demo landing page composes the full example account workspace"
   await expect(page.getByRole("heading", { name: "Profile", exact: true })).toBeVisible()
   await expect(page.getByRole("heading", { name: "Security", exact: true })).toBeVisible()
   const devices = page.getByRole("region", { name: "Devices and applications" })
-  for (const summary of ["Recent security activity", "Sessions and devices", "Applications"])
-    await expect(devices.locator("summary").filter({ hasText: summary })).toBeVisible()
+  for (const title of ["Recent security activity", "Sessions and devices", "Applications"])
+    await expect(devices.getByRole("region", { name: title, exact: true })).toBeVisible()
   await expect(page.getByRole("heading", { name: "Access", exact: true })).toBeVisible()
   await expect(page.getByRole("heading", { name: "Danger zone", exact: true })).toBeVisible()
   await expect(page.getByText("Avery Stone", { exact: true }).first()).toBeVisible()
-  await page.locator("#profile summary").filter({ hasText: "Email addresses" }).click()
+  await page.getByRole("button", { name: "Manage: Email addresses", exact: true }).click()
   await expect(page.getByText("avery.secondary@example.com", { exact: true })).toBeVisible()
-  await devices.locator("summary").filter({ hasText: "Sessions and devices" }).click()
+  await devices.getByRole("button", { name: "Manage: Sessions and devices", exact: true }).click()
   await expect(page.getByText("Firefox on Linux", { exact: true })).toBeVisible()
-  await page.locator("#access summary").filter({ hasText: "Organizations" }).click()
+  await page.getByRole("button", { name: "Manage: Organizations", exact: true }).click()
   await expect(page.getByRole("heading", { name: "Northwind Labs", exact: true })).toBeVisible()
   await expect(page.getByText("Stateless fixture preview", { exact: true })).toHaveCount(0)
   expect(requests).toEqual([])
@@ -54,7 +62,7 @@ test("organization, invitation, and consent demos are interactive and network-fr
   await demoAssetHostInstall(page)
   await page.goto("/demo/account")
   await expect(page.getByRole("navigation", { name: "Fixture state", exact: true })).toHaveCount(0)
-  await page.locator("#access summary").filter({ hasText: "Organizations" }).click()
+  await page.getByRole("button", { name: "Manage: Organizations", exact: true }).click()
   const organizationSection = page.getByRole("tablist", { name: "Organization to view", exact: true })
   const organizationTabs = organizationSection.getByRole("tab")
   await expect(organizationTabs).toHaveCount(2)
@@ -82,23 +90,25 @@ test("organization, invitation, and consent demos are interactive and network-fr
   ).toHaveCount(0)
 
   await page.goto("/demo/account")
-  await page.locator("#access summary").filter({ hasText: "Application consents" }).click()
-  await page.getByRole("list", { name: "Application consents" }).getByRole("button").first().click()
-  await page.getByRole("dialog").getByRole("button", { name: "Revoke" }).click()
-  await page.getByRole("alertdialog").getByRole("button", { name: "Continue", exact: true }).click()
+  await page.getByRole("button", { name: "Manage: Application consents", exact: true }).click()
+  const consentList = page.getByRole("list", { name: "Application consents" })
+  await expect(consentList.getByRole("listitem")).toHaveCount(2)
+  await consentList.getByRole("button", { name: "Revoke", exact: true }).first().click()
+  await page.getByRole("alertdialog").getByRole("button", { name: "Revoke", exact: true }).click()
   await expect(page.locator("#access").getByText(/revoked/)).toBeVisible()
+  await expect(consentList.getByRole("listitem")).toHaveCount(1)
 
   // The overview must lead to the accept destination instead of only describing a missing link.
   await page.goto("/demo/invitations")
   await expect(page.getByText("Open the complete invitation link to continue.")).toHaveCount(0)
   await page.getByRole("link", { name: "Open invitation", exact: true }).click()
   await expect(page).toHaveURL(/\/demo\/invitations\/accept$/)
-  await expect(page.getByRole("button", { name: "Continue" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Accept invitation", exact: true })).toBeVisible()
 
   await page.goto("/demo/invitations/accept?state=expired")
   await expect(page.getByText("This invitation has expired.")).toBeVisible()
   await page.goto("/demo/invitations/accept?state=success")
-  await page.getByRole("button", { name: "Continue" }).click()
+  await page.getByRole("button", { name: "Accept invitation", exact: true }).click()
   await expect(page.getByRole("heading", { name: "Invitation accepted" })).toBeVisible()
 
   expect(requests).toEqual([])
@@ -115,39 +125,51 @@ test("account security demos are fixture-backed and interactive", async ({ page 
   await page.goto("/demo/account")
   await expect(page.getByRole("navigation", { name: "Fixture state", exact: true })).toHaveCount(0)
   const securityGrid = page.locator("#security [data-account-security-grid]")
-  await expect(securityGrid.locator(":scope > div")).toHaveCount(5)
-  for (const detail of ["Password set", "2 passkeys configured", "7 backup codes remaining"])
-    await expect(securityGrid.locator("summary").getByText(detail, { exact: true })).toBeVisible()
-  await expect(securityGrid.locator("summary").filter({ hasText: /[Cc]onfigured/ })).toHaveCount(5)
+  // Five security tiles compose the grid; each one is a labelled region carrying its own status badge.
+  const securityTiles = securityGrid.locator(":scope > [data-account-panel]")
+  await expect(securityTiles).toHaveCount(5)
+  for (const [title, detail] of [
+    ["Password", "Password set"],
+    ["Passkeys", "2 passkeys"],
+    ["Recovery codes", "7 backup codes remaining"],
+  ] as const)
+    await expect(
+      securityGrid.getByRole("region", { name: title, exact: true }).getByText(detail, { exact: true }),
+    ).toBeVisible()
+  await expect(securityGrid.locator("[data-account-tile]").getByText("Configured", { exact: true })).toHaveCount(5)
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 
   await page.goto("/demo/account?state=empty")
   await expect(page.locator("#security [data-account-security-grid]")).toContainText("No password set")
   await expect(
-    page.locator("#security [data-account-security-grid] summary").filter({ hasText: "Not configured" }),
+    page.locator("#security [data-account-security-grid] [data-account-tile]").getByText("Not configured", {
+      exact: true,
+    }),
   ).toHaveCount(5)
 
   await page.goto("/demo/account")
   const devices = page.getByRole("region", { name: "Devices and applications" })
-  await devices.locator("summary").filter({ hasText: "Sessions and devices" }).click()
+  await devices.getByRole("button", { name: "Manage: Sessions and devices", exact: true }).click()
   await expect(devices.getByText("Firefox on Linux", { exact: true })).toBeVisible()
   await devices
     .getByRole("list", { name: "Sessions and devices" })
-    .getByRole("button", { name: /Safari on iPhone/ })
+    .getByRole("listitem")
+    .filter({ hasText: "Safari on iPhone" })
+    .getByRole("button", { name: "Revoke session", exact: true })
     .click()
-  await page.getByRole("dialog").getByRole("button", { name: "Revoke session" }).click()
-  await page.getByRole("alertdialog").getByRole("button", { name: "Continue", exact: true }).click()
+  await page.getByRole("alertdialog").getByRole("button", { name: "Revoke session", exact: true }).click()
   await expect(devices.getByText("Safari on iPhone", { exact: true })).toHaveCount(0)
 
   await page.goto("/demo/account?state=empty")
-  await page.locator("#security summary").filter({ hasText: "Passkeys" }).click()
+  await page.getByRole("button", { name: "Manage: Passkeys", exact: true }).click()
   await expect(page.getByText("No passkeys registered", { exact: true })).toBeVisible()
   await page.goto("/demo/account?state=loading")
   await expect(page.locator("#security").getByRole("status")).toBeVisible()
 
   await page.goto("/demo/account")
-  await expect(page.locator("#security").getByText("1 authenticators", { exact: true })).toBeVisible()
-  await expect(page.locator("#security summary").getByText("Configured", { exact: true }).first()).toBeVisible()
+  const authenticatorTile = page.locator("#security").getByRole("region", { name: "Authenticator", exact: true })
+  await expect(authenticatorTile.getByText("1 authenticator", { exact: true })).toBeVisible()
+  await expect(authenticatorTile.locator("[data-account-tile]").getByText("Configured", { exact: true })).toHaveCount(1)
 
   await page.goto("/demo/account?state=one-time")
   await expect(page.locator('[data-one-time-secret="recovery-codes"]')).toBeVisible()
@@ -155,19 +177,19 @@ test("account security demos are fixture-backed and interactive", async ({ page 
   await expect(page.getByText("AX7K-2QPL", { exact: true })).toHaveCount(0)
 
   await page.goto("/demo/account")
-  await page.locator("#security summary").filter({ hasText: "Linked identities" }).click()
-  await page
-    .getByRole("list", { name: "Linked identities" })
-    .getByRole("button", { name: /GitHub/ })
+  await page.getByRole("button", { name: "Manage: Linked identities", exact: true }).click()
+  const linkedIdentities = page.getByRole("list", { name: "Linked identities" })
+  await linkedIdentities
+    .getByRole("listitem")
+    .filter({ hasText: "GitHub" })
+    .getByRole("button", { name: "Unlink", exact: true })
     .click()
-  await page.getByRole("dialog").getByRole("button", { name: "Unlink" }).click()
-  await page.getByRole("alertdialog").getByRole("button", { name: "Continue", exact: true }).click()
-  await expect(
-    page.getByRole("list", { name: "Linked identities" }).getByRole("button", { name: /GitHub/ }),
-  ).toHaveCount(0)
+  await page.getByRole("alertdialog").getByRole("button", { name: "Unlink", exact: true }).click()
+  await expect(linkedIdentities.getByRole("listitem").filter({ hasText: "GitHub" })).toHaveCount(0)
+  await expect(linkedIdentities.getByRole("listitem").filter({ hasText: "Microsoft" })).toHaveCount(1)
 
   await page.goto("/demo/account")
-  await devices.locator("summary").filter({ hasText: "Recent security activity" }).click()
+  await devices.getByRole("button", { name: "View all: Recent security activity", exact: true }).click()
   await expect(devices.getByText("A session was created", { exact: true })).toBeVisible()
   await devices.getByRole("button", { name: "Load more security activity", exact: true }).click()
   await expect(devices.getByText("An impersonation session started", { exact: true })).toBeVisible()
@@ -179,8 +201,8 @@ test("the full production security composition remains responsive, accessible, a
   const fixture = await productionSecurityCompositionBootstrap(page)
 
   for (const viewport of [
-    { columns: 3, height: 900, name: "desktop", width: 1600 },
-    { columns: 1, height: 844, name: "mobile", width: 390 },
+    { height: 900, name: "desktop", rows: [3, 2], width: 1600 },
+    { height: 844, name: "mobile", rows: [1, 1, 1, 1, 1], width: 390 },
   ] as const) {
     fixture.reset()
     await page.setViewportSize(viewport)
@@ -189,46 +211,80 @@ test("the full production security composition remains responsive, accessible, a
 
     const securitySection = page.locator("#security")
     const securityGrid = securitySection.locator("[data-account-security-grid]")
-    await expect(securityGrid.locator(":scope > div"), viewport.name).toHaveCount(5)
+    await expect(securityGrid.locator(":scope > [data-account-panel]"), viewport.name).toHaveCount(5)
     for (const title of ["Passkeys", "Authenticator", "Linked identities", "Password", "Recovery codes"])
       await expect(
-        securityGrid.locator("summary").filter({ hasText: title }),
+        securityGrid
+          .getByRole("region", { name: title, exact: true })
+          .getByRole("heading", { name: title, exact: true }),
         `${viewport.name}/${title}`,
       ).toBeVisible()
-    await expect(page.locator("#profile summary").filter({ hasText: "Phone numbers" })).toBeVisible()
+    await expect(
+      page.locator("#profile").getByRole("region", { name: "Phone numbers", exact: true }).getByRole("heading"),
+    ).toBeVisible()
 
+    // Desktop lays the five tiles out as 3 + 2 with no empty cell; a phone stacks them in one column.
     await expect
-      .poll(() => securityGrid.evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length))
-      .toBe(viewport.columns)
+      .poll(() =>
+        securityGrid.locator("[data-account-tile]").evaluateAll((tiles) => {
+          const tops = new Map<number, number>()
+          for (const tile of tiles) {
+            const top = Math.round(tile.getBoundingClientRect().top)
+            tops.set(top, (tops.get(top) ?? 0) + 1)
+          }
+          return [...tops.entries()].sort(([left], [right]) => left - right).map(([, count]) => count)
+        }),
+      )
+      .toEqual(viewport.rows)
+    expect(
+      await securityGrid.locator("[data-account-tile]").evaluateAll((tiles) => {
+        const grid = tiles[0]?.parentElement?.parentElement?.getBoundingClientRect()
+        const rows = new Map<number, number>()
+        for (const tile of tiles) {
+          const box = tile.getBoundingClientRect()
+          rows.set(Math.round(box.top), Math.max(rows.get(Math.round(box.top)) ?? 0, Math.round(box.right)))
+        }
+        // Every row ends at the grid's right edge, so no cell stays empty.
+        return [...rows.values()].every((right) => grid !== undefined && Math.abs(right - grid.right) <= 1)
+      }),
+    ).toBe(true)
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
     ).toBe(true)
     expect((await new AxeBuilder({ page }).include("#security").analyze()).violations).toEqual([])
 
-    const passkeys = page.locator("#security-passkeys")
-    await passkeys.locator("summary").click()
-    await passkeys.getByRole("list", { name: "Passkeys" }).getByRole("button").first().click()
-    await page.getByRole("dialog").getByRole("button", { name: "Remove", exact: true }).click()
-    await page.getByRole("alertdialog").getByRole("button", { name: "Continue", exact: true }).click()
-    await expect(passkeys.getByText("0 passkeys configured", { exact: true })).toBeVisible()
-    await passkeys.locator("summary").click()
+    const passkeys = securitySection.getByRole("region", { name: "Passkeys", exact: true })
+    const passkeysTile = passkeys.locator("[data-account-tile]")
+    await passkeys.getByRole("button", { name: "Manage: Passkeys", exact: true }).click()
+    await passkeys
+      .getByRole("list", { name: "Passkeys" })
+      .getByRole("button", { name: "Remove", exact: true })
+      .first()
+      .click()
+    await page.getByRole("alertdialog").getByRole("button", { name: "Remove", exact: true }).click()
+    await expect(passkeysTile.getByText("No passkeys", { exact: true })).toBeVisible()
+    await accountPanelOpen(passkeys, "Manage: Passkeys")
     await passkeys.getByRole("button", { name: "Add passkey", exact: true }).click()
     await page.getByRole("dialog").getByRole("button", { name: "Add passkey", exact: true }).click()
-    await expect(passkeys.getByText("1 passkeys configured", { exact: true })).toBeVisible()
+    await expect(passkeysTile.getByText("1 passkey", { exact: true })).toBeVisible()
 
-    const identities = page.locator("#security-identities")
-    await identities.locator("summary").click()
-    await identities.getByRole("list", { name: "Linked identities" }).getByRole("button").first().click()
-    await page.getByRole("dialog").getByRole("button", { name: "Unlink", exact: true }).click()
-    await page.getByRole("alertdialog").getByRole("button", { name: "Continue", exact: true }).click()
-    await expect(identities.getByText("0 linked identities", { exact: true })).toBeVisible()
-    await identities.locator("summary").click()
+    const identities = securitySection.getByRole("region", { name: "Linked identities", exact: true })
+    const identitiesTile = identities.locator("[data-account-tile]")
+    await identities.getByRole("button", { name: "Manage: Linked identities", exact: true }).click()
+    await identities
+      .getByRole("list", { name: "Linked identities" })
+      .getByRole("button", { name: "Unlink", exact: true })
+      .first()
+      .click()
+    await page.getByRole("alertdialog").getByRole("button", { name: "Unlink", exact: true }).click()
+    await expect(identitiesTile.getByText("No linked identities", { exact: true })).toBeVisible()
+    await accountPanelOpen(identities, "Manage: Linked identities")
     await identities.getByRole("button", { name: "Link an external account", exact: true }).click()
     await expect(page.getByRole("dialog").getByRole("button", { name: "Google", exact: true })).toBeEnabled()
     await page.keyboard.press("Escape")
+    await expect(page.getByRole("dialog", { name: "Link an external account", exact: true })).toHaveCount(0)
 
-    const recovery = page.locator("#security-recovery-codes")
-    await recovery.locator("summary").click()
+    const recovery = securitySection.getByRole("region", { name: "Recovery codes", exact: true })
     await recovery.getByRole("button", { name: "Generate new codes", exact: true }).click()
     const recoveryDialog = page.getByRole("dialog", { name: "Recovery codes", exact: true })
     await recoveryDialog.getByRole("button", { name: "Generate new codes", exact: true }).click()
@@ -238,14 +294,18 @@ test("the full production security composition remains responsive, accessible, a
     await page.keyboard.press("Escape")
     await expect(recoveryDialog).toHaveCount(0)
 
-    const authenticators = page.locator("#security-factors")
-    await authenticators.locator("summary").click()
-    await authenticators.getByRole("button", { name: /Authenticator app Configured/ }).click()
-    const authenticatorDialog = page.getByRole("dialog", { name: "Authenticator app", exact: true })
-    await authenticatorDialog.getByRole("button", { name: "Remove authenticator", exact: true }).click()
-    await page.getByRole("alertdialog").getByRole("button", { name: "Continue", exact: true }).click()
-    await expect(authenticators.locator("summary").getByText("0 authenticators", { exact: true })).toBeVisible()
-    await authenticators.locator("summary").click()
+    const authenticators = securitySection.getByRole("region", { name: "Authenticator", exact: true })
+    const authenticatorsTile = authenticators.locator("[data-account-tile]")
+    await authenticators.getByRole("button", { name: "Manage: Authenticator", exact: true }).click()
+    await authenticators
+      .getByRole("list", { name: "Authenticators" })
+      .getByRole("listitem")
+      .filter({ hasText: "Authenticator app" })
+      .getByRole("button", { name: "Remove authenticator", exact: true })
+      .click()
+    await page.getByRole("alertdialog").getByRole("button", { name: "Remove authenticator", exact: true }).click()
+    await expect(authenticatorsTile.getByText("No authenticator", { exact: true })).toBeVisible()
+    await accountPanelOpen(authenticators, "Manage: Authenticator")
     const trigger = authenticators.getByRole("button", { name: "Add authenticator", exact: true })
     await trigger.click()
     const dialog = page.getByRole("dialog", { name: "Finish authenticator setup", exact: true })
@@ -301,7 +361,9 @@ test("production security history uses the safe newest-first cursor contract", a
 
   await page.goto("/account#devices-applications")
   const devicesApplicationsSection = page.locator("#devices-applications")
-  await devicesApplicationsSection.locator("summary").filter({ hasText: "Recent security activity" }).click()
+  await devicesApplicationsSection
+    .getByRole("button", { name: "View all: Recent security activity", exact: true })
+    .click()
   await expect(devicesApplicationsSection.getByText("A session was created", { exact: true })).toBeVisible()
   await expect(devicesApplicationsSection.getByText("session.created", { exact: true })).toHaveCount(0)
   await devicesApplicationsSection.getByRole("button", { name: "Load more security activity", exact: true }).click()
@@ -358,8 +420,9 @@ test("production authenticator enrollment stays in a resettable accessible dialo
 
   await page.goto("/account#security")
   const securitySection = page.locator("#security")
-  await securitySection.locator("#security-factors summary").click()
-  const trigger = securitySection.getByRole("button", { name: "Add authenticator", exact: true })
+  const authenticators = securitySection.getByRole("region", { name: "Authenticator", exact: true })
+  await authenticators.getByRole("button", { name: "Manage: Authenticator", exact: true }).click()
+  const trigger = authenticators.getByRole("button", { name: "Add authenticator", exact: true })
   await trigger.click()
   const dialog = page.getByRole("dialog", { name: "Finish authenticator setup", exact: true })
   await expect(dialog).toBeVisible()
@@ -385,7 +448,7 @@ test("production authenticator enrollment stays in a resettable accessible dialo
   await code.fill("123456")
   await dialog.getByRole("button", { name: "Confirm", exact: true }).click()
   await expect(dialog).toHaveCount(0)
-  await expect(securitySection.locator("#security-factors summary")).toBeVisible()
+  await expect(authenticators.getByRole("heading", { name: "Authenticator", exact: true })).toBeVisible()
 })
 
 test("production session revocation uses the real account contract and CSRF", async ({ page }) => {
@@ -436,14 +499,15 @@ test("production session revocation uses the real account contract and CSRF", as
 
   await page.goto("/account#devices-applications")
   const devicesApplicationsSection = page.locator("#devices-applications")
-  await devicesApplicationsSection.locator("summary").filter({ hasText: "Sessions and devices" }).click()
+  await devicesApplicationsSection.getByRole("button", { name: "Manage: Sessions and devices", exact: true }).click()
   await expect(devicesApplicationsSection.getByText("Fixture phone", { exact: true })).toBeVisible()
   await devicesApplicationsSection
     .getByRole("list", { name: "Sessions and devices" })
-    .getByRole("button", { name: /Fixture phone/ })
+    .getByRole("listitem")
+    .filter({ hasText: "Fixture phone" })
+    .getByRole("button", { name: "Revoke session", exact: true })
     .click()
-  await page.getByRole("dialog").getByRole("button", { name: "Revoke session" }).click()
-  await page.getByRole("alertdialog").getByRole("button", { name: "Continue", exact: true }).click()
+  await page.getByRole("alertdialog").getByRole("button", { name: "Revoke session", exact: true }).click()
   await expect(devicesApplicationsSection.getByText("Fixture phone", { exact: true })).toHaveCount(0)
   expect(csrfHeader).toBe("deterministic-csrf-token-12345678901234567890")
 })
@@ -476,8 +540,10 @@ test("production recovery codes are fetched with CSRF and displayed once", async
 
   await page.goto("/account#security")
   const securitySection = page.locator("#security")
-  await securitySection.locator("#security-recovery-codes summary").click()
-  await securitySection.getByRole("button", { name: "Generate new codes" }).click()
+  await securitySection
+    .getByRole("region", { name: "Recovery codes", exact: true })
+    .getByRole("button", { name: "Generate new codes", exact: true })
+    .click()
   const recoveryDialog = page.getByRole("dialog", { name: "Recovery codes", exact: true })
   await recoveryDialog.getByRole("button", { name: "Generate new codes" }).click()
   await expect(recoveryDialog.getByText("REAL-API1", { exact: true })).toBeVisible()

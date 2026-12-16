@@ -89,7 +89,9 @@ test("e2e suite registry orders local suites before live specs on both targets",
   expect(kinds.slice(firstLive)).toEqual(kinds.slice(firstLive).filter((kind) => kind === "live"))
   for (const target of ["production", "local"] as const) {
     const filtered = e2eSuiteRegistryTargetFilter(registry, target)
-    expect(filtered.map((suite) => suite.name)).toEqual(registry.map((suite) => suite.name))
+    expect(filtered.map((suite) => suite.name)).toEqual(
+      registry.filter((suite) => suite.targets.includes(target)).map((suite) => suite.name),
+    )
   }
   expect(registry.map((suite) => suite.name)).toEqual([
     "login",
@@ -97,6 +99,7 @@ test("e2e suite registry orders local suites before live specs on both targets",
     "admin-local",
     "task17-advanced",
     "accessibility",
+    "liveLogin",
     "productionAuthentication",
     "productionAccountRegression",
   ])
@@ -125,6 +128,7 @@ test("e2e suite resume skips completed suites in registry order", () => {
     "admin-local",
     "task17-advanced",
     "accessibility",
+    "liveLogin",
     "productionAccountRegression",
   ])
   expect(
