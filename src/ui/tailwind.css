@@ -212,16 +212,17 @@
     --background: #ffffff;
     --foreground: #37352f;
     --muted: #f7f7f5;
-    --muted-foreground: #787774;
+    /* AA-safe on white and surface: muted text, accent links/buttons and danger text all clear 4.5:1. */
+    --muted-foreground: #6b6a66;
     --surface: #f7f7f5;
     --surface-hover: #efefed;
     --border: #e9e9e7;
     --border-subtle: #efefed;
     --border-strong: #d3d3d0;
-    --accent: #2383e2;
-    --accent-hover: #1b6ec2;
+    --accent: #1b6ec2;
+    --accent-hover: #155a9e;
     --accent-contrast: #ffffff;
-    --danger: #e03e3e;
+    --danger: #c93232;
     --panel-shadow: 0 0 #0000;
     --overlay-shadow: 0 12px 40px rgb(25 25 25 / 0.16);
     /* Dark enough that the status pill text still clears 4.5:1 against its own soft tint. */
@@ -231,10 +232,10 @@
     --danger-soft: color-mix(in srgb, var(--danger) 9%, var(--background));
     --success-soft: color-mix(in srgb, var(--success) 10%, var(--background));
     --warning-soft: color-mix(in srgb, var(--warning) 12%, var(--background));
-    --status-action-blue: #2383e2;
+    --status-action-blue: #1b6ec2;
     --status-action-green: #15803d;
     --status-action-sky: #0369a1;
-    --status-action-red: #e03e3e;
+    --status-action-red: #c93232;
     --status-action-yellow: #a16207;
     color-scheme: light;
     font-family: var(--font-sans);
