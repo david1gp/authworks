@@ -22,77 +22,71 @@ test("account destructive actions require keyboard-operable confirmation", async
   await demoAssetHostInstall(page)
   for (const viewport of viewports) {
     await page.setViewportSize(viewport)
-    const consentOpen = async () => {
+    const consentList = page.getByRole("list", { name: "Application consents" })
+    const consentRevokeOpen = async () => {
       await page.goto("/demo/account")
-      await page.locator("#access summary").filter({ hasText: "Application consents" }).click()
-      const item = page.getByRole("list", { name: "Application consents" }).getByRole("button").first()
-      await item.focus()
+      await page.getByRole("button", { name: "Manage: Application consents", exact: true }).click()
+      const item = consentList.getByRole("listitem").filter({ hasText: "analytics-dashboard" })
+      await item.getByRole("button", { name: "Revoke", exact: true }).focus()
       await page.keyboard.press("Enter")
-      const dialog = page.getByRole("dialog")
-      await expect(dialog.getByRole("heading", { name: "Application consent: analytics-dashboard" })).toBeVisible()
-      return dialog
+      const confirmation = page.getByRole("alertdialog")
+      await expect(confirmation).toContainText("Revoke access for analytics-dashboard?")
+      return confirmation
     }
 
-    await (await consentOpen()).getByRole("button", { name: "Revoke", exact: true }).click()
-    await expect(page.getByRole("alertdialog")).toBeVisible()
+    await consentRevokeOpen()
     await page.keyboard.press("Escape")
     await expect(page.getByRole("alertdialog")).toHaveCount(0)
-    await expect(page.getByText("analytics-dashboard", { exact: true }).first()).toBeVisible()
+    await expect(consentList.getByRole("listitem").filter({ hasText: "analytics-dashboard" })).toHaveCount(1)
 
-    await (await consentOpen()).getByRole("button", { name: "Revoke", exact: true }).click()
-    await page.getByRole("alertdialog").getByRole("button", { name: "Continue", exact: true }).click()
-    await expect(
-      page.getByRole("list", { name: "Application consents" }).getByRole("button", { name: /analytics-dashboard/ }),
-    ).toHaveCount(0)
+    await (await consentRevokeOpen()).getByRole("button", { name: "Revoke", exact: true }).click()
+    await expect(consentList.getByRole("listitem").filter({ hasText: "analytics-dashboard" })).toHaveCount(0)
+    await expect(consentList.getByRole("listitem").filter({ hasText: "expense-mobile" })).toHaveCount(1)
 
-    const sessionOpen = async () => {
+    const sessionList = page.getByRole("list", { name: "Sessions and devices" })
+    const sessionRevokeOpen = async () => {
       await page.goto("/demo/account")
       await page
         .getByRole("region", { name: "Devices and applications" })
-        .locator("summary")
-        .filter({ hasText: "Sessions and devices" })
+        .getByRole("button", { name: "Manage: Sessions and devices", exact: true })
         .click()
-      const item = page
-        .getByRole("list", { name: "Sessions and devices" })
-        .getByRole("button", { name: /Safari on iPhone/ })
-      await item.focus()
+      const item = sessionList.getByRole("listitem").filter({ hasText: "Safari on iPhone" })
+      await item.getByRole("button", { name: "Revoke session", exact: true }).focus()
       await page.keyboard.press("Enter")
-      return page.getByRole("dialog")
+      const confirmation = page.getByRole("alertdialog")
+      await expect(confirmation).toBeVisible()
+      return confirmation
     }
 
-    await (await sessionOpen()).getByRole("button", { name: "Revoke session", exact: true }).click()
-    await expect(page.getByRole("alertdialog")).toBeVisible()
+    await sessionRevokeOpen()
     await page.keyboard.press("Escape")
     await expect(page.getByRole("alertdialog")).toHaveCount(0)
     await expect(page.getByText("Safari on iPhone", { exact: true })).toBeVisible()
 
-    await (await sessionOpen()).getByRole("button", { name: "Revoke session", exact: true }).click()
-    await page.getByRole("alertdialog").getByRole("button", { name: "Continue", exact: true }).click()
+    await (await sessionRevokeOpen()).getByRole("button", { name: "Revoke session", exact: true }).click()
     await expect(page.getByText("Safari on iPhone", { exact: true })).toHaveCount(0)
   }
 })
 
 test("account identity unlink and invitation decline confirmations guard fixture mutations", async ({ page }) => {
-  const identityOpen = async () => {
+  const identities = page.getByRole("list", { name: "Linked identities" })
+  const githubIdentity = identities.getByRole("listitem").filter({ hasText: "GitHub" })
+  const identityUnlinkOpen = async () => {
     await page.goto("/demo/account")
-    await page.locator("#security summary").filter({ hasText: "Linked identities" }).click()
-    await page.getByRole("list", { name: "Linked identities" }).getByRole("button").first().click()
-    const dialog = page.getByRole("dialog")
-    await expect(dialog.getByRole("heading", { name: /Manage GitHub/ })).toBeVisible()
-    return dialog
+    await page.getByRole("button", { name: "Manage: Linked identities", exact: true }).click()
+    await githubIdentity.getByRole("button", { name: "Unlink", exact: true }).click()
+    const confirmation = page.getByRole("alertdialog")
+    await expect(confirmation).toBeVisible()
+    return confirmation
   }
 
-  await (await identityOpen()).getByRole("button", { name: "Unlink", exact: true }).click()
-  await expect(page.getByRole("alertdialog")).toBeVisible()
+  await identityUnlinkOpen()
   await page.keyboard.press("Escape")
   await expect(page.getByRole("alertdialog")).toHaveCount(0)
-  await expect(
-    page.getByRole("list", { name: "Linked identities" }).getByRole("button", { name: /GitHub/ }),
-  ).toHaveCount(1)
+  await expect(githubIdentity).toHaveCount(1)
 
-  await (await identityOpen()).getByRole("button", { name: "Unlink", exact: true }).click()
-  await page.getByRole("alertdialog").getByRole("button", { name: "Continue", exact: true }).click()
-  await expect(page.getByRole("heading", { name: /Manage GitHub/ })).toHaveCount(0)
+  await (await identityUnlinkOpen()).getByRole("button", { name: "Unlink", exact: true }).click()
+  await expect(githubIdentity).toHaveCount(0)
 
   await page.goto("/demo/invitations/accept?state=success")
   const decline = page.getByRole("button", { name: "Decline", exact: true })
@@ -104,7 +98,7 @@ test("account identity unlink and invitation decline confirmations guard fixture
   await expect(decline).toBeVisible()
 
   await decline.click()
-  await page.getByRole("alertdialog").getByRole("button", { name: "Continue", exact: true }).click()
+  await page.getByRole("alertdialog").getByRole("button", { name: "Decline", exact: true }).click()
   await expect(page.getByRole("heading", { name: "Invitation declined", exact: true })).toBeVisible()
 })
 
@@ -118,10 +112,15 @@ test("password and consent controls meet text contrast at desktop and mobile siz
     await expect(elementContrastRatioGet(page.locator("main > p"))).resolves.toBeGreaterThanOrEqual(4.5)
 
     await page.goto("/demo/account")
-    await page.locator("#access summary").filter({ hasText: "Application consents" }).click()
-    await page.getByRole("list", { name: "Application consents" }).getByRole("button").first().click()
+    await page.getByRole("button", { name: "Manage: Application consents", exact: true }).click()
+    const revoke = page
+      .getByRole("list", { name: "Application consents" })
+      .getByRole("button", { name: "Revoke", exact: true })
+      .first()
+    await expect(elementContrastRatioGet(revoke)).resolves.toBeGreaterThanOrEqual(4.5)
+    await revoke.click()
     await expect(
-      elementContrastRatioGet(page.getByRole("dialog").getByRole("button", { name: "Revoke", exact: true })),
+      elementContrastRatioGet(page.getByRole("alertdialog").getByRole("button", { name: "Revoke", exact: true })),
     ).resolves.toBeGreaterThanOrEqual(4.5)
   }
 })
@@ -157,24 +156,25 @@ test("Arabic consent is translated, RTL, and usable at desktop and mobile sizes"
     await demoAssetHostInstall(page)
     await page.goto("/demo/account")
     await page.locator("select[aria-label]").selectOption("en")
-    await page.locator("#access summary").filter({ hasText: "Application consents" }).click()
+    await page.getByRole("button", { name: "Manage: Application consents", exact: true }).click()
     await page.locator("select[aria-label]").selectOption("ar")
 
     await expect(page.locator("html")).toHaveAttribute("lang", "ar")
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl")
     await expect(page.getByText("التطبيقات التي يمكنها الوصول إلى معلومات من حسابك.", { exact: true })).toBeVisible()
-    await page.getByRole("list", { name: "أذونات وصول التطبيقات" }).getByRole("button").first().press("Enter")
-    const consentDialog = page.getByRole("dialog")
-    await expect(consentDialog).toBeVisible()
-    await expect(consentDialog.getByText(/الأذونات: openid, profile, email/)).toBeVisible()
-    const revoke = consentDialog.getByRole("button", { name: "إبطال", exact: true })
+    const consentItem = page
+      .getByRole("list", { name: "أذونات وصول التطبيقات" })
+      .getByRole("listitem")
+      .filter({ hasText: "analytics-dashboard" })
+    await expect(consentItem).toContainText("openid")
+    const revoke = consentItem.getByRole("button", { name: "إبطال", exact: true })
     await expect(elementContrastRatioGet(revoke)).resolves.toBeGreaterThanOrEqual(4.5)
 
-    await revoke.click()
+    await revoke.press("Enter")
     await expect(page.getByRole("alertdialog")).toContainText("هل تريد إلغاء وصول التطبيق analytics-dashboard؟")
     await page.keyboard.press("Escape")
     await expect(page.getByRole("alertdialog")).toHaveCount(0)
-    await expect(consentDialog).toBeVisible()
+    await expect(consentItem).toBeVisible()
     const accessibility = await new AxeBuilder({ page }).analyze()
     expect(
       accessibility.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical"),
@@ -187,7 +187,7 @@ test("Arabic consent is translated, RTL, and usable at desktop and mobile sizes"
 
 test("the invitations demo follows the canonical route family and keeps demo navigation isolated", async ({ page }) => {
   await page.goto("/demo/invitations")
-  await expect(page.getByRole("heading", { name: "My invitations", exact: true })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Invitations", exact: true, level: 1 })).toBeVisible()
   const invitationLink = page.getByRole("link", { name: "Open invitation", exact: true })
   await expect(invitationLink).toHaveAttribute("href", "/demo/invitations/accept")
   await invitationLink.click()
@@ -198,7 +198,7 @@ test("the invitations demo follows the canonical route family and keeps demo nav
   await expect(organizationsLink).toHaveAttribute("href", "/demo/account#access")
   await organizationsLink.click()
   await expect(page).toHaveURL(/\/demo\/account#access$/)
-  await page.locator("#access summary").filter({ hasText: "Organizations" }).click()
+  await page.getByRole("button", { name: "Manage: Organizations", exact: true }).click()
   await expect(page.getByRole("heading", { name: "Northwind Labs", exact: true })).toBeVisible()
 })
 

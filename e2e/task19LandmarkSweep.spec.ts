@@ -41,17 +41,25 @@ test("redesigned panels never repeat the page heading as a panel heading", async
 test("account email addresses stay fully readable beside their actions at 390px", async ({ page }) => {
   await page.setViewportSize({ height: 844, width: 390 })
   await page.goto("/demo/account")
-  await page.locator("#profile summary").filter({ hasText: "Email addresses" }).click()
+  await page.getByRole("button", { name: "Manage: Email addresses", exact: true }).click()
   const addresses = page.getByRole("list", { name: "Email addresses" }).getByRole("listitem")
-  await expect(addresses.first()).toBeVisible()
+  await expect(addresses).toHaveCount(2)
 
-  for (const address of await addresses.all()) {
-    const trigger = address.getByRole("button").first()
-    const clipped = await trigger.evaluate((element) => element.scrollWidth > element.clientWidth + 1)
-    expect(clipped, await trigger.innerText()).toBe(false)
+  for (const [index, address] of ["avery.stone@example.com", "avery.secondary@example.com"].entries()) {
+    const item = addresses.nth(index)
+    const text = item.getByText(address, { exact: true })
+    await expect(text).toBeVisible()
+    // The address text is never truncated, and it stays inside its row beside the row's actions.
+    const clipped = await text.evaluate((element) => element.scrollWidth > element.clientWidth + 1)
+    expect(clipped, address).toBe(false)
+    const [textBox, itemBox] = await Promise.all([text.boundingBox(), item.boundingBox()])
+    expect(textBox, address).not.toBeNull()
+    expect(itemBox, address).not.toBeNull()
+    if (textBox !== null && itemBox !== null)
+      expect(textBox.x + textBox.width, address).toBeLessThanOrEqual(itemBox.x + itemBox.width + 1)
+    for (const action of await item.getByRole("button").all()) await expect(action).toBeInViewport()
   }
-  await addresses.first().getByRole("button").first().click()
-  await expect(page.getByRole("dialog").getByRole("button", { name: "Remove", exact: true })).toBeVisible()
+  await expect(addresses.nth(1).getByRole("button", { name: "Remove", exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(
     true,
   )

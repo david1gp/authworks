@@ -1,4 +1,4 @@
-import { expect } from "@playwright/test"
+import { expect, type Page } from "@playwright/test"
 import { e2eBrowserConsoleTest as test } from "./harness/e2eBrowserConsoleTest.js"
 
 test("the email directory opens each fixture-backed renderer preview", async ({ page }) => {
@@ -16,10 +16,10 @@ test("the email directory opens each fixture-backed renderer preview", async ({ 
     "Impersonation started",
     "Impersonation ended",
   ]) {
-    await expect(page.getByRole("link", { name, exact: true })).toBeVisible()
+    await expect(emailPreviewCard(page, name).getByRole("link", { name: "Open preview", exact: true })).toBeVisible()
   }
 
-  await page.getByRole("link", { name: "Email verification", exact: true }).click()
+  await emailPreviewCard(page, "Email verification").getByRole("link", { name: "Open preview", exact: true }).click()
   await expect(page).toHaveURL(/\/demo\/emails\/verification$/)
   await expect(page.getByRole("heading", { name: "Email verification", exact: true })).toBeVisible()
   await expect(page.getByRole("heading", { name: "Text alternative", exact: true })).toBeVisible()
@@ -83,3 +83,11 @@ test("email previews remain usable at a mobile viewport", async ({ page }) => {
   await expect(page.getByText("Preview Administrator invited you", { exact: false })).toBeVisible()
   await expect(page.getByTitle("Organization invitation — HTML preview")).toBeVisible()
 })
+
+/** One directory entry, identified by its exact preview title paragraph. */
+function emailPreviewCard(page: Page, name: string) {
+  return page
+    .getByRole("main")
+    .getByRole("listitem")
+    .filter({ has: page.getByText(name, { exact: true }) })
+}
