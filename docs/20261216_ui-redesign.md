@@ -62,4 +62,4 @@ Redesign the whole authworks web UI (admin console, account, invitations, hosted
 
 ## Status / context
 
-- Rebuild started from main `86f04b32`.
+- Recovery in progress: restored a partial 192-file stash snapshot and replayed some logged writes; later shell mutations, mismatches and validation remain incomplete.

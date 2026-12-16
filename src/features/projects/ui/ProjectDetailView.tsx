@@ -124,6 +124,7 @@ export function ProjectDetailView(props: { readonly state: ProjectDetailScreenSt
               <Show when={project()}>
                 {(current) => (
                   <AuthenticatedFieldList
+                    class="grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(min(100%,12rem),1fr))]"
                     fields={[
                       {
                         label: messageTranslate("admin.projects.detail.organization"),

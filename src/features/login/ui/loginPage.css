@@ -1,0 +1,267 @@
+/*
+ * Hosted login page: a calm centered card on a surface page, in the suite house style.
+ * The organization branding (--brand-background, --brand-font, --brand-primary, --brand-warn) is
+ * mapped onto the shared tokens so every control inside the shell follows the organization colors.
+ */
+@layer components {
+  .login-page-shell {
+    --radius-panel: 8px;
+    --radius-control: 6px;
+    --accent: var(--brand-primary);
+    --accent-hover: color-mix(in srgb, var(--brand-primary) 86%, var(--brand-font));
+    --accent-contrast: var(--brand-background);
+    --background: var(--brand-background);
+    --foreground: var(--brand-font);
+    --border: color-mix(in srgb, var(--brand-font) 13%, var(--brand-background));
+    --border-strong: color-mix(in srgb, var(--brand-font) 26%, var(--brand-background));
+    --border-subtle: color-mix(in srgb, var(--brand-font) 8%, var(--brand-background));
+    --danger: var(--brand-warn);
+    --muted: color-mix(in srgb, var(--brand-font) 5%, var(--brand-background));
+    --muted-foreground: color-mix(in srgb, var(--brand-font) 66%, var(--brand-background));
+    --surface: color-mix(in srgb, var(--brand-font) 4%, var(--brand-background));
+    --surface-hover: color-mix(in srgb, var(--brand-font) 8%, var(--brand-background));
+    position: relative;
+    display: grid;
+    min-width: 320px;
+    min-height: 100dvh;
+    place-items: center;
+    padding: 1.5rem 0.75rem;
+    color: var(--brand-font);
+    background-color: var(--surface);
+  }
+
+  .login-page-shell-fallback {
+    --brand-background: #ffffff;
+    --brand-font: #37352f;
+    --brand-primary: #2383e2;
+    --brand-warn: #e03e3e;
+  }
+
+  :root.dark .login-page-shell-fallback {
+    --brand-background: #191919;
+    --brand-font: #d4d4d4;
+    --brand-primary: #529de9;
+    --brand-warn: #f06a6a;
+  }
+
+  .login-frame {
+    display: flex;
+    width: min(100%, 26rem);
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .login-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .login-language-selector select {
+    color: inherit;
+  }
+
+  .login-theme-toggle {
+    display: flex;
+    min-width: 0;
+    height: 2rem;
+    margin: 0;
+    padding: 2px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    color: inherit;
+    background: var(--background);
+  }
+
+  .login-theme-toggle:disabled {
+    opacity: 0.65;
+  }
+
+  .login-theme-toggle-button {
+    display: inline-flex;
+    width: 1.625rem;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    color: var(--muted-foreground);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .login-theme-toggle-button:hover:not(:disabled, [aria-pressed="true"]) {
+    background: var(--surface-hover);
+  }
+
+  .login-theme-toggle-button[aria-pressed="true"] {
+    color: var(--foreground);
+    background: var(--surface-hover);
+  }
+
+  .login-card {
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-panel);
+    color: var(--brand-font);
+    background: var(--background);
+  }
+
+  .login-card-header {
+    display: flex;
+    min-height: 3rem;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.5rem 1.25rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .login-brand-identity {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+  }
+
+  .login-brand-logo {
+    display: block;
+    width: auto;
+    max-width: 8.75rem;
+    height: 1.75rem;
+    object-fit: contain;
+    object-position: left;
+  }
+
+  .login-organization-name {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .login-card-content {
+    padding: 1.25rem;
+  }
+
+  .login-chooser-groups {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .login-chooser-list {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .login-chooser-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+
+  .login-chooser-divider::before,
+  .login-chooser-divider::after {
+    flex: 1;
+    border-top: 1px solid var(--border);
+    content: "";
+  }
+
+  .login-legal {
+    margin: 0;
+    padding: 0 0.5rem;
+    text-align: center;
+    font-size: var(--text-xs);
+    line-height: 1.625;
+    color: var(--muted-foreground);
+  }
+
+  .login-legal a {
+    color: inherit;
+  }
+
+  .login-legal a:hover {
+    color: var(--brand-font);
+  }
+
+  .login-legal a:focus-visible {
+    border-radius: 2px;
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 2px;
+  }
+
+  /* The language and theme controls float in the page corner once there is room beside the card. */
+  @media (min-width: 640px) {
+    .login-page-shell {
+      padding: 3.5rem 1.25rem;
+    }
+
+    .login-controls {
+      position: absolute;
+      inset-block-start: 0.75rem;
+      inset-inline-end: 1rem;
+    }
+  }
+
+  /* Own-account methods and external providers sit side by side once the card has room for two columns. */
+  @media (min-width: 960px) {
+    .login-frame:has(.login-chooser[data-layout="split"]) {
+      width: min(100%, 44rem);
+    }
+
+    .login-chooser[data-layout="split"] .login-chooser-groups {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+
+    .login-chooser[data-layout="split"] .login-chooser-divider {
+      flex-direction: column;
+    }
+
+    .login-chooser[data-layout="split"] .login-chooser-divider::before,
+    .login-chooser[data-layout="split"] .login-chooser-divider::after {
+      border-top: 0;
+      border-left: 1px solid var(--border);
+    }
+  }
+}
+
+/*
+ * Controls from the vendored `ui/` kit (text inputs, selects) carry fixed utility colors, so they are
+ * restyled here, unlayered, to follow the tokens above. Horizontal padding stays with the component.
+ */
+.login-card :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
+  min-height: 2.5rem;
+  padding-block: 0.5rem;
+  border-color: var(--border-strong);
+  border-radius: var(--radius-control);
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+.login-card :is(input, select, textarea):focus-visible {
+  border-color: var(--accent);
+  outline: 2px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  outline-offset: 0;
+  box-shadow: none;
+}
+
+.login-card label {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
