@@ -444,9 +444,10 @@ test("the profile shows the team and the inviter while unassigned lists everyone
   await page.goto(`/orgs/${organizationSlug}/users/${member.id}?tab=access`)
   await expect(page.getByText("Customer admin", { exact: true }).first()).toBeVisible({ timeout: 30_000 })
   await expect(page.getByText("admin@customer.example", { exact: true }).first()).toBeVisible()
-  await expect(
-    page.getByRole("region", { name: "Team", exact: true }).getByText(teamName, { exact: true }).first(),
-  ).toBeVisible()
+  // The access tab lists the team as a "Team" term with the team name as its definition.
+  const teamTerm = page.getByRole("term").filter({ hasText: /^Team$/ })
+  await expect(teamTerm).toBeVisible()
+  await expect(teamTerm.locator("xpath=following-sibling::dd[1]")).toContainText(teamName)
 
   // The unassigned roster renders in the desktop members table (and the
   // mobile record list below `md`).
