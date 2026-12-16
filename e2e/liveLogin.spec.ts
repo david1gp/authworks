@@ -32,6 +32,10 @@ test("logout revokes the session even after navigating back", async ({ page }) =
   await page.goto("/account")
   await expect(page).toHaveURL(/\/login/)
   await page.goBack()
+  // Going back must never restore the account: let any app redirect settle on a login route first, so the
+  // next navigation is not aborted by that in-flight redirect.
+  await expect(page).toHaveURL(/\/login/)
+  await page.waitForLoadState()
   await page.goto("/account")
   await expect(page).toHaveURL(/\/login/)
 })
