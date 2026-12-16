@@ -151,11 +151,7 @@ export function AdminRealmView(props: {
 
                 <Show when={props.state.realmSummary()}>
                   {(summary) => (
-                    <AuthenticatedCardGrid
-                      class="grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]"
-                      label={messageTranslate("admin.realm.identityTitle")}
-                      size="stat"
-                    >
+                    <AuthenticatedCardGrid label={messageTranslate("admin.realm.identityTitle")} size="stat">
                       <AuthenticatedStatTile
                         label={messageTranslate("shell.nav.organizations")}
                         value={summary().organizations}
@@ -196,7 +192,7 @@ export function AdminRealmView(props: {
                 </Show>
 
                 <AuthenticatedCardGrid
-                  class="items-stretch [&>a]:h-full"
+                  class="items-stretch [&>*]:min-w-[min(100%,220px)] [&>*]:flex-[1_1_220px]"
                   label={messageTranslate("admin.realm.exploreTitle")}
                 >
                   <AuthenticatedLinkCard

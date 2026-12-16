@@ -3,7 +3,7 @@ import { classMerge } from "#ui/utils/classMerge.js"
 import type { AuthenticatedField } from "./authenticatedField.js"
 
 /**
- * Definition-list facts grid for record detail: `auto-fill` columns of at least 12rem with a small label above
+ * Definition-list facts grid for record detail: `auto-fit` columns of at least 12rem with a small label above
  * each value. `wide` fields span two columns (the whole row when only one fits) and wrap; identifiers stay single-line monospace with
  * truncation, so a long value never overflows its cell.
  */
@@ -16,7 +16,7 @@ export function AuthenticatedFieldList(props: {
   return (
     <dl
       class={classMerge(
-        "@container m-0 grid grid-cols-[repeat(auto-fill,minmax(min(100%,12rem),1fr))] gap-x-6 gap-y-3 compact:gap-y-2",
+        "@container m-0 grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-x-6 gap-y-3 compact:gap-y-2",
         props.class,
       )}
     >

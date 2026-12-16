@@ -406,7 +406,7 @@ export function OrganizationAdminLoginPolicyView(props: {
                 {messageTranslate("admin.organizations.providers.create")}
               </AuthenticatedButton>
             }
-            class="col-span-full"
+            class={props.policyScope === "realm" ? "@[80rem]:col-span-full" : "col-span-full @[80rem]:col-span-1"}
             description={messageTranslate("admin.organizations.providers.description")}
             title={messageTranslate("admin.organizations.providers.title")}
           >
@@ -422,7 +422,7 @@ export function OrganizationAdminLoginPolicyView(props: {
             >
               <ul
                 aria-label={messageTranslate("admin.organizations.providers.title")}
-                class="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] items-stretch gap-3 p-4"
+                class="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] items-stretch gap-3 p-4"
               >
                 <For each={props.providers}>
                   {(provider) => (

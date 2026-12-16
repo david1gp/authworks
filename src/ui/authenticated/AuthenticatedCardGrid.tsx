@@ -3,8 +3,9 @@ import { authenticatedCardClasses } from "./authenticatedCardClasses.js"
 import { type JSX } from "@solidjs/web"
 
 /**
- * Responsive grid for cards or stat tiles: `auto-fill` columns of at least 260px (`size="card"`) or 180px
- * (`size="stat"`) that add columns on wide screens and collapse to one on a phone.
+ * Responsive wrapping row of cards or stat tiles: each item is at least 260px (`size="card"`) or 180px
+ * (`size="stat"`) wide and grows, so columns are added on wide screens, collapse to one on a phone, and a short
+ * last row stretches to the full width instead of leaving empty space.
  */
 export function AuthenticatedCardGrid(props: {
   readonly children?: JSX.Element

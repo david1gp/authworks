@@ -297,32 +297,6 @@ export function OidcAdminClientFormFields(props: {
         </AuthenticatedSettingsList>
       </AuthenticatedSettingsCard>
 
-      <AuthenticatedSettingsCard title={messageTranslate("admin.redesign.grantsScopes")}>
-        <AuthenticatedSettingsList>
-          <AuthenticatedSettingsRow label={messageTranslate("admin.oidc.clients.grantTypes")}>
-            <OidcAdminChoiceGroup
-              isChecked={(grant) => props.grants().includes(grant)}
-              onToggle={props.grantToggle}
-              values={props.grantsSupported}
-            />
-          </AuthenticatedSettingsRow>
-          <AuthenticatedSettingsRow label={messageTranslate("admin.oidc.clients.responseTypes")}>
-            <OidcAdminChoiceGroup
-              isChecked={(response) => props.responses().includes(response)}
-              onToggle={props.responseToggle}
-              values={props.responsesSupported}
-            />
-          </AuthenticatedSettingsRow>
-          <AuthenticatedSettingsRow label={messageTranslate("admin.oidc.clients.scopes")}>
-            <OidcAdminChoiceGroup
-              isChecked={(scope) => props.scopes().includes(scope)}
-              onToggle={props.scopeToggle}
-              values={props.scopesSupported}
-            />
-          </AuthenticatedSettingsRow>
-        </AuthenticatedSettingsList>
-      </AuthenticatedSettingsCard>
-
       <AuthenticatedSettingsCard title={messageTranslate("admin.redesign.consentTrust")}>
         <AuthenticatedSettingsList>
           <OidcAdminToggleRow
@@ -345,6 +319,32 @@ export function OidcAdminClientFormFields(props: {
             label={messageTranslate("admin.oidc.clients.devMode")}
             onChange={props.devMode.set}
           />
+        </AuthenticatedSettingsList>
+      </AuthenticatedSettingsCard>
+
+      <AuthenticatedSettingsCard class="@[80rem]:col-span-full" title={messageTranslate("admin.redesign.grantsScopes")}>
+        <AuthenticatedSettingsList>
+          <AuthenticatedSettingsRow label={messageTranslate("admin.oidc.clients.grantTypes")}>
+            <OidcAdminChoiceGroup
+              isChecked={(grant) => props.grants().includes(grant)}
+              onToggle={props.grantToggle}
+              values={props.grantsSupported}
+            />
+          </AuthenticatedSettingsRow>
+          <AuthenticatedSettingsRow label={messageTranslate("admin.oidc.clients.responseTypes")}>
+            <OidcAdminChoiceGroup
+              isChecked={(response) => props.responses().includes(response)}
+              onToggle={props.responseToggle}
+              values={props.responsesSupported}
+            />
+          </AuthenticatedSettingsRow>
+          <AuthenticatedSettingsRow label={messageTranslate("admin.oidc.clients.scopes")}>
+            <OidcAdminChoiceGroup
+              isChecked={(scope) => props.scopes().includes(scope)}
+              onToggle={props.scopeToggle}
+              values={props.scopesSupported}
+            />
+          </AuthenticatedSettingsRow>
         </AuthenticatedSettingsList>
       </AuthenticatedSettingsCard>
     </AuthenticatedSettingsGrid>
