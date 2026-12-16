@@ -41,8 +41,7 @@ const providerTemplateListResponseSchema = v.object({
 })
 
 type ProviderTemplateScope =
-  | { readonly kind: "instance" }
-  | { readonly kind: "organization"; readonly organizationId: string }
+  { readonly kind: "instance" } | { readonly kind: "organization"; readonly organizationId: string }
 
 export type ZitadelApiClientCreateOptions = {
   readonly baseUrl: string

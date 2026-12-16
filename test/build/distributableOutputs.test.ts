@@ -145,7 +145,14 @@ test("built library, server, and CLI outputs are executable", async () => {
   const child = Bun.spawn(["bun", "dist/server/server.js"], {
     env: {
       ...process.env,
-      AUTHWORKS_EMAIL_DELIVERY_ENABLED: "false",
+      AUTHWORKS_EMAIL_DELIVERY_ENABLED: "true",
+      AUTHWORKS_EMAIL_SMTP_HOST: "127.0.0.1",
+      AUTHWORKS_EMAIL_SMTP_PORT: "587",
+      AUTHWORKS_EMAIL_SMTP_SECURITY: "starttls",
+      AUTHWORKS_EMAIL_SMTP_USERNAME: "smoke@example.test",
+      AUTHWORKS_EMAIL_SMTP_PASSWORD: "unused-smoke-password",
+      AUTHWORKS_EMAIL_SMTP_FROM: "smoke@example.test",
+      AUTHWORKS_EMAIL_GENERATOR_BASE_URL: "http://127.0.0.1:1",
       AUTHWORKS_HOST: "127.0.0.1",
       AUTHWORKS_PORT: String(address.port),
       AUTHWORKS_DATABASE_PATH: join(directory, "authworks.sqlite"),
