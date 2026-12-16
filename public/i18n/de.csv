@@ -183,7 +183,6 @@ account.identities.signInAgain,Erneut anmelden
 account.identities.stepUpDescription,"Verifizieren Sie sich mit Multi-Faktor-Authentifizierung, danach wird die Aktion für das externe Konto wiederholt."
 account.identities.unlink,Trennen
 account.identities.unlinkConfirm,Dieses externe Konto trennen?
-account.nav.label,Kontobereiche
 account.passkeys.add,Passkey hinzufügen
 account.passkeys.created,Erstellt am {date}
 account.passkeys.description,Passkeys nutzen die Bildschirmsperre Ihres Geräts oder einen Sicherheitsschlüssel für die sichere Anmeldung.
@@ -405,7 +404,7 @@ account.status.notConfigured,Nicht konfiguriert
 account.status.unavailable,Nicht verfügbar
 account.workspace.devicesTitle,Geräte und Anwendungen
 admin.common.confirmTitle,Diese Aktion bestätigen
-admin.common.deactivateConfirmDescription,Es funktioniert nicht mehr, bis Sie es wieder aktivieren.
+admin.common.deactivateConfirmDescription,"Es funktioniert nicht mehr, bis Sie es wieder aktivieren."
 admin.common.deactivateConfirmTitle,{name} deaktivieren?
 admin.common.permission,"Sie haben keine Berechtigung, diese Administrationsdaten anzuzeigen."
 admin.configuration.brandingDescription,"Helle und dunkle Farben, Logo und rechtliche Links mit Live-Vorschau."
@@ -2179,3 +2178,27 @@ ui.authenticated.demo.confirmAction,Löschen
 ui.authenticated.demo.confirmFailed,Löschen fehlgeschlagen. Bitte erneut versuchen.
 admin.oidc.clients.deactivateConfirm,"Diesen OIDC-Client deaktivieren? Anwendungen, die ihn nutzen, können Personen erst wieder anmelden, wenn Sie ihn erneut aktivieren."
 account.tile.actionFor,{action}: {title}
+account.tile.manage,Verwalten
+account.tile.edit,Bearbeiten
+account.tile.add,Hinzufügen
+account.tile.viewAll,Alle anzeigen
+account.tile.deleteAccount,Konto löschen
+account.security.methodsShow,Methoden anzeigen
+account.security.methodsHide,Methoden ausblenden
+account.facts.nickName,Spitzname: {nickName}
+account.facts.emailPrimary,{email} (primär)
+account.facts.emailMore,{count} weitere
+account.facts.emailPending,{count} ausstehend
+account.facts.phoneNone,Keine Telefonnummer
+account.facts.passkeysNone,Keine Passkeys
+account.facts.passkeyCount,{count} Passkeys
+account.facts.passkeyCountOne,{count} Passkey
+account.facts.authenticatorNone,Kein Authenticator
+account.facts.authenticatorCountOne,{count} Authenticator
+account.facts.identitiesNone,Keine verknüpften Identitäten
+account.facts.identityCountOne,{count} verknüpfte Identität
+account.facts.backupCodeCountOne,{count} Backup-Code übrig
+account.facts.thisDevice,{device} (dieses Gerät)
+account.facts.applicationCount,{count} Anwendungen
+account.facts.applicationCountOne,{count} Anwendung
+account.facts.organizationActive,{name} (aktiv)

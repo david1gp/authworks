@@ -16,6 +16,7 @@ import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNoti
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { UserEmailAddress } from "../../users/public/userEmailAddressSchema.js"
+import { AccountAreaButton } from "./AccountAreaButton.js"
 import { AccountPanel } from "./AccountPanel.js"
 import { AccountRow } from "./AccountRow.js"
 import { accountEmailAddressViewStateCreate } from "./accountEmailAddressViewStateCreate.js"
@@ -47,7 +48,6 @@ export function AccountEmailAddressView(props: AccountEmailAddressViewProps) {
   const state = accountEmailAddressViewStateCreate(() => props.addresses)
   return (
     <AccountPanel
-      class="h-full"
       actions={
         <>
           <AuthenticatedIconButton
@@ -55,7 +55,7 @@ export function AccountEmailAddressView(props: AccountEmailAddressViewProps) {
             label={messageTranslate("account.profile.emailRefresh")}
             onClick={props.onRetry}
           />
-          <AuthenticatedIconButton
+          <AccountAreaButton
             icon={mdiEmailPlusOutline}
             label={messageTranslate("account.profile.emailAdd")}
             onClick={() => props.onAddDialogOpenChange(true)}
@@ -63,9 +63,9 @@ export function AccountEmailAddressView(props: AccountEmailAddressViewProps) {
         </>
       }
       description={messageTranslate("account.profile.emailDescription")}
+      facts={state.summaryFacts()}
       icon={mdiEmailOutline}
-      status={state.summaryStatus()}
-      statusTone={state.summaryTone()}
+      manageLabel={messageTranslate("account.tile.manage")}
       title={messageTranslate("account.profile.emailAddresses")}
     >
       <ul

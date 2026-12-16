@@ -114,6 +114,21 @@ export function accountSecurityProductionStateCreate(options: {
       identities.set(identitiesResult.data.items)
       identityProviders.set(providersResult.data.items)
     }
+    if (screen === "devices") {
+      const [sessionsResult, tokensResult, historyResult] = await Promise.all([
+        api.sessionsList(realmId),
+        api.refreshTokensList(realmId, { pageSize: 10 }),
+        api.securityHistoryList(realmId, { pageSize: 10 }),
+      ])
+      if (!sessionsResult.success) return failed(sessionsResult.errorMessage)
+      if (!tokensResult.success) return failed(tokensResult.errorMessage)
+      if (!historyResult.success) return failed(historyResult.errorMessage)
+      sessions.set(sessionsResult.data.items.filter((session) => session.revokedAt === null))
+      refreshTokens.set(tokensResult.data.items)
+      refreshTokensNextPageToken.set(tokensResult.data.nextPageToken)
+      securityHistory.set(historyResult.data.items)
+      securityHistoryNextPageToken.set(historyResult.data.nextPageToken)
+    }
     if (screen === "sessions") {
       const result = await api.sessionsList(realmId)
       if (!result.success) return failed(result.errorMessage)

@@ -3,18 +3,17 @@ import { mdiPencilOutline } from "@adaptive-ds/mdi/mdiPencilOutline.js"
 import { mdiPhoneOutline } from "@adaptive-ds/mdi/mdiPhoneOutline.js"
 import { mdiPhonePlusOutline } from "@adaptive-ds/mdi/mdiPhonePlusOutline.js"
 import { mdiPhoneRefreshOutline } from "@adaptive-ds/mdi/mdiPhoneRefreshOutline.js"
+import { mdiPlus } from "@adaptive-ds/mdi/mdiPlus.js"
 import { mdiRefresh } from "@adaptive-ds/mdi/mdiRefresh.js"
 import { Show } from "solid-js"
 import { Label } from "#ui/input/label/Label.jsx"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
-import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
 import { AuthenticatedDialog } from "../../../ui/authenticated/AuthenticatedDialog.js"
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
-import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { AccountPanel } from "./AccountPanel.js"
-import { AccountRow } from "./AccountRow.js"
+import { AccountTileAction } from "./AccountTileAction.js"
 import type { AccountPhoneViewStatus } from "./accountPhoneViewStatus.js"
 
 /** The phone panel shows the number inline; changing it runs the OTP flow inside a dialog. */
@@ -38,51 +37,34 @@ export function AccountProfilePhoneSection(props: {
 }) {
   const changeLabel = () =>
     messageTranslate(props.phoneNumber ? "account.profile.phoneChange" : "account.profile.phoneAdd")
+  const facts = () =>
+    props.phoneNumber
+      ? [props.phoneNumber, ...(props.verified ? [] : [messageTranslate("account.profile.verificationPending")])]
+      : [messageTranslate("account.facts.phoneNone")]
   return (
     <AccountPanel
-      class="h-full"
-      actions={
-        <AuthenticatedIconButton
-          icon={props.phoneNumber ? mdiPencilOutline : mdiPhonePlusOutline}
-          label={changeLabel()}
+      facts={facts()}
+      icon={mdiPhoneOutline}
+      notice={
+        <>
+          <Show when={!props.addDialogOpen && props.errorMessage}>
+            {(message) => <AuthenticatedNotice class="mt-1.5" message={message()} tone="danger" />}
+          </Show>
+          <Show when={props.status === "success"}>
+            <AuthenticatedNotice class="mt-1.5" message={messageTranslate("account.profile.phoneSaved")} />
+          </Show>
+        </>
+      }
+      tileAction={
+        <AccountTileAction
+          icon={props.phoneNumber ? mdiPencilOutline : mdiPlus}
+          label={messageTranslate(props.phoneNumber ? "account.tile.edit" : "account.tile.add")}
           onClick={() => props.onAddDialogOpenChange(true)}
+          title={messageTranslate("account.profile.phoneNumbers")}
         />
       }
-      description={messageTranslate("account.profile.phoneDescription")}
-      icon={mdiPhoneOutline}
       title={messageTranslate("account.profile.phoneNumbers")}
     >
-      <ul
-        aria-label={messageTranslate("account.profile.phoneNumbers")}
-        class="m-0 list-none divide-y divide-border-subtle p-0"
-      >
-        <Show
-          when={props.phoneNumber}
-          fallback={
-            <li class="px-3 py-3 text-sm text-muted-foreground">{messageTranslate("account.profile.notSet")}</li>
-          }
-        >
-          {(phoneNumber) => (
-            <AccountRow
-              badges={
-                <Show when={!props.verified}>
-                  <AuthenticatedStatus label={messageTranslate("account.profile.verificationPending")} tone="warning" />
-                </Show>
-              }
-              mono
-              title={phoneNumber()}
-            />
-          )}
-        </Show>
-      </ul>
-      <div class="grid gap-2 px-3 pb-3 empty:hidden">
-        <Show when={!props.addDialogOpen && props.errorMessage}>
-          {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
-        </Show>
-        <Show when={props.status === "success"}>
-          <AuthenticatedNotice message={messageTranslate("account.profile.phoneSaved")} />
-        </Show>
-      </div>
       <AuthenticatedDialog
         description={messageTranslate("account.profile.phoneDescription")}
         onOpenChange={props.onAddDialogOpenChange}

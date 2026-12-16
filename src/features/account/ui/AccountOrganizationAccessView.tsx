@@ -29,6 +29,7 @@ export function AccountOrganizationAccessView(props: {
 }) {
   const state = accountOrganizationAccessViewStateCreate({
     effectiveAccessError: () => props.effectiveAccessError,
+    activeOrganizationId: () => props.activeOrganizationId,
     effectiveAccessStatus: () => props.effectiveAccessStatus,
     organizationError: () => props.organizationError,
     organizationStatus: () => props.organizationStatus,
@@ -38,8 +39,9 @@ export function AccountOrganizationAccessView(props: {
   return (
     <AccountPanel
       description={messageTranslate("account.access.organizationDescription")}
+      facts={state.organizationFacts()}
       icon={mdiOfficeBuildingOutline}
-      summary={state.organizationSummary()}
+      manageLabel={messageTranslate("account.tile.manage")}
       title={messageTranslate("shell.nav.organizations")}
     >
       <AccountStateBoundary

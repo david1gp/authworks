@@ -183,7 +183,6 @@ account.identities.signInAgain,Увійти знову
 account.identities.stepUpDescription,"Підтвердьте особу за допомогою багатофакторної автентифікації, після чого дію із зовнішнім обліковим записом буде повторено."
 account.identities.unlink,Від’єднати
 account.identities.unlinkConfirm,Від’єднати цей зовнішній обліковий запис?
-account.nav.label,Розділи облікового запису
 account.passkeys.add,Додати ключ доступу
 account.passkeys.created,Створено {date}
 account.passkeys.description,Ключі доступу використовують блокування екрана вашого пристрою або ключ безпеки для безпечного входу.
@@ -405,7 +404,7 @@ account.status.notConfigured,Не налаштовано
 account.status.unavailable,Недоступно
 account.workspace.devicesTitle,Пристрої та програми
 admin.common.confirmTitle,Підтвердьте цю дію
-admin.common.deactivateConfirmDescription,Він перестане працювати, доки ви не активуєте його знову.
+admin.common.deactivateConfirmDescription,"Він перестане працювати, доки ви не активуєте його знову."
 admin.common.deactivateConfirmTitle,Деактивувати {name}?
 admin.common.permission,Ви не маєте дозволу переглядати ці адміністративні дані.
 admin.configuration.brandingDescription,"Світлі й темні кольори, логотип і юридичні посилання з живим попереднім переглядом."
@@ -2179,3 +2178,27 @@ ui.authenticated.demo.confirmAction,Видалити
 ui.authenticated.demo.confirmFailed,Не вдалося видалити. Спробуйте ще раз.
 admin.oidc.clients.deactivateConfirm,"Деактивувати цього клієнта OIDC? Застосунки, що його використовують, не зможуть виконувати вхід, доки ви знову його не активуєте."
 account.tile.actionFor,{action}: {title}
+account.tile.manage,Керувати
+account.tile.edit,Змінити
+account.tile.add,Додати
+account.tile.viewAll,Показати все
+account.tile.deleteAccount,Видалити обліковий запис
+account.security.methodsShow,Показати методи
+account.security.methodsHide,Сховати методи
+account.facts.nickName,Псевдонім: {nickName}
+account.facts.emailPrimary,{email} (основна)
+account.facts.emailMore,ще {count}
+account.facts.emailPending,Очікують підтвердження: {count}
+account.facts.phoneNone,Немає номера телефону
+account.facts.passkeysNone,Немає ключів доступу
+account.facts.passkeyCount,Ключів доступу: {count}
+account.facts.passkeyCountOne,{count} ключ доступу
+account.facts.authenticatorNone,Немає застосунку-автентифікатора
+account.facts.authenticatorCountOne,{count} застосунок-автентифікатор
+account.facts.identitiesNone,Немає прив’язаних облікових записів
+account.facts.identityCountOne,{count} прив’язаний обліковий запис
+account.facts.backupCodeCountOne,Залишився {count} резервний код
+account.facts.thisDevice,{device} (цей пристрій)
+account.facts.applicationCount,Застосунків: {count}
+account.facts.applicationCountOne,{count} застосунок
+account.facts.organizationActive,{name} (активна)

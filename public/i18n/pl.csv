@@ -183,7 +183,6 @@ account.identities.signInAgain,Zaloguj się ponownie
 account.identities.stepUpDescription,"Zweryfikuj się przy użyciu uwierzytelniania wieloskładnikowego, a czynność dotycząca konta zewnętrznego zostanie ponowiona."
 account.identities.unlink,Odłącz
 account.identities.unlinkConfirm,Odłączyć to konto zewnętrzne?
-account.nav.label,Sekcje konta
 account.passkeys.add,Dodaj klucz dostępu
 account.passkeys.created,Utworzono {date}
 account.passkeys.description,Klucze dostępu wykorzystują blokadę ekranu urządzenia lub klucz bezpieczeństwa do bezpiecznego logowania.
@@ -405,7 +404,7 @@ account.status.notConfigured,Nieskonfigurowany
 account.status.unavailable,Niedostępny
 account.workspace.devicesTitle,Urządzenia i aplikacje
 admin.common.confirmTitle,Potwierdź tę czynność
-admin.common.deactivateConfirmDescription,Przestanie działać, dopóki nie aktywujesz go ponownie.
+admin.common.deactivateConfirmDescription,"Przestanie działać, dopóki nie aktywujesz go ponownie."
 admin.common.deactivateConfirmTitle,Dezaktywować {name}?
 admin.common.permission,Nie masz uprawnień do wyświetlania tych danych administracyjnych.
 admin.configuration.brandingDescription,"Jasne i ciemne kolory, logo oraz linki prawne z podglądem na żywo."
@@ -2179,3 +2178,27 @@ ui.authenticated.demo.confirmAction,Usuń
 ui.authenticated.demo.confirmFailed,Usuwanie nie powiodło się. Spróbuj ponownie.
 admin.oidc.clients.deactivateConfirm,"Dezaktywować tego klienta OIDC? Aplikacje, które go używają, nie będą mogły logować osób, dopóki go ponownie nie aktywujesz."
 account.tile.actionFor,{action}: {title}
+account.tile.manage,Zarządzaj
+account.tile.edit,Edytuj
+account.tile.add,Dodaj
+account.tile.viewAll,Pokaż wszystko
+account.tile.deleteAccount,Usuń konto
+account.security.methodsShow,Pokaż metody
+account.security.methodsHide,Ukryj metody
+account.facts.nickName,Pseudonim: {nickName}
+account.facts.emailPrimary,{email} (podstawowy)
+account.facts.emailMore,jeszcze {count}
+account.facts.emailPending,Oczekujące: {count}
+account.facts.phoneNone,Brak numeru telefonu
+account.facts.passkeysNone,Brak kluczy dostępu
+account.facts.passkeyCount,Klucze dostępu: {count}
+account.facts.passkeyCountOne,{count} klucz dostępu
+account.facts.authenticatorNone,Brak aplikacji uwierzytelniającej
+account.facts.authenticatorCountOne,{count} aplikacja uwierzytelniająca
+account.facts.identitiesNone,Brak połączonych tożsamości
+account.facts.identityCountOne,{count} połączona tożsamość
+account.facts.backupCodeCountOne,Pozostał {count} kod zapasowy
+account.facts.thisDevice,{device} (to urządzenie)
+account.facts.applicationCount,Aplikacje: {count}
+account.facts.applicationCountOne,{count} aplikacja
+account.facts.organizationActive,{name} (aktywna)

@@ -28,6 +28,21 @@ export function accountPasskeysSectionStateCreate(passkeys: Accessor<readonly Pa
     count,
     dialogOpen,
     dialogOpenChange,
+    /** `2 passkeys · Synced passkey, Device-bound passkey`: the count and the kinds of the registered passkeys. */
+    summaryFacts: () => {
+      if (count() === 0) return [messageTranslate("account.facts.passkeysNone")]
+      const kinds = new Set(
+        passkeys().map((credential) =>
+          messageTranslate(credential.backedUp ? "account.passkeys.synced" : "account.passkeys.deviceBound"),
+        ),
+      )
+      return [
+        messageTranslate(count() === 1 ? "account.facts.passkeyCountOne" : "account.facts.passkeyCount", {
+          count: count(),
+        }),
+        [...kinds].join(", "),
+      ]
+    },
     summaryStatus: () => messageTranslate(count() > 0 ? "account.status.configured" : "account.status.notConfigured"),
     summaryTone: () => (count() > 0 ? ("success" as const) : ("danger" as const)),
     summaryValue: () => messageTranslate("account.securityOverview.passkeyCount", { count: count() }),

@@ -7,6 +7,7 @@ import { AuthenticatedIconButton } from "../../../ui/authenticated/Authenticated
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
 import { localeDateFormat } from "../../../ui/i18n/model/localeDateFormat.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { AccountAreaButton } from "./AccountAreaButton.js"
 import { AccountPanel } from "./AccountPanel.js"
 import { AccountRow } from "./AccountRow.js"
 import { accountRefreshTokenStatusLabelGet } from "./accountRefreshTokenStatusLabelGet.js"
@@ -23,7 +24,7 @@ export function AccountRefreshTokensSection(props: { readonly state: AccountSecu
     <AccountPanel
       actions={
         <Show when={state.canRevokeAll()}>
-          <AuthenticatedIconButton
+          <AccountAreaButton
             disabled={props.state.pendingId() !== undefined}
             icon={mdiKeyRemove}
             label={messageTranslate("account.refreshTokens.revokeAll")}
@@ -32,10 +33,10 @@ export function AccountRefreshTokensSection(props: { readonly state: AccountSecu
           />
         </Show>
       }
-      class="h-full"
       description={messageTranslate("account.refreshTokens.description")}
+      facts={state.summaryFacts()}
       icon={mdiKeyChain}
-      summary={state.summaryValue()}
+      manageLabel={messageTranslate("account.tile.manage")}
       title={messageTranslate("shell.nav.applications")}
     >
       <Show

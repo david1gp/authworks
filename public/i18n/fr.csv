@@ -183,7 +183,6 @@ account.identities.signInAgain,Se reconnecter
 account.identities.stepUpDescription,"Vérifiez votre identité avec l’authentification multifacteur, puis l’action sur le compte externe sera réessayée."
 account.identities.unlink,Dissocier
 account.identities.unlinkConfirm,Dissocier ce compte externe ?
-account.nav.label,Sections du compte
 account.passkeys.add,Ajouter une clé d’accès
 account.passkeys.created,Créée le {date}
 account.passkeys.description,Les clés d’accès utilisent le verrouillage d’écran de votre appareil ou votre clé de sécurité pour une connexion sécurisée.
@@ -2179,3 +2178,27 @@ ui.authenticated.demo.confirmAction,Supprimer
 ui.authenticated.demo.confirmFailed,La suppression a échoué. Réessayez.
 admin.oidc.clients.deactivateConfirm,Désactiver ce client OIDC ? Les applications qui l'utilisent ne peuvent plus connecter personne tant que vous ne le réactivez pas.
 account.tile.actionFor,{action}: {title}
+account.tile.manage,Gérer
+account.tile.edit,Modifier
+account.tile.add,Ajouter
+account.tile.viewAll,Tout afficher
+account.tile.deleteAccount,Supprimer le compte
+account.security.methodsShow,Afficher les méthodes
+account.security.methodsHide,Masquer les méthodes
+account.facts.nickName,Pseudonyme : {nickName}
+account.facts.emailPrimary,{email} (principale)
+account.facts.emailMore,{count} autres
+account.facts.emailPending,{count} en attente
+account.facts.phoneNone,Aucun numéro de téléphone
+account.facts.passkeysNone,Aucune clé d’accès
+account.facts.passkeyCount,{count} clés d’accès
+account.facts.passkeyCountOne,{count} clé d’accès
+account.facts.authenticatorNone,Aucune application d’authentification
+account.facts.authenticatorCountOne,{count} application d’authentification
+account.facts.identitiesNone,Aucune identité associée
+account.facts.identityCountOne,{count} identité associée
+account.facts.backupCodeCountOne,{count} code de secours restant
+account.facts.thisDevice,{device} (cet appareil)
+account.facts.applicationCount,{count} applications actives
+account.facts.applicationCountOne,{count} application active
+account.facts.organizationActive,{name} (actuelle)

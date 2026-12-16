@@ -22,6 +22,7 @@ test("session detail dialogs select one visible session without changing session
     const state = accountSessionsSectionStateCreate(sessions.get)
 
     expect(state.summaryValue()).toBe("2 active sessions")
+    expect(state.summaryFacts()).toEqual(["2 active sessions", "Unknown device (this device)"])
     expect(state.summaryStatus()).toBe("Current session")
     return () => {
       flush()
@@ -77,17 +78,16 @@ test("revoke dispatch requires an open non-current session even when data change
   })()
 })
 
-test("session card keeps detail and revoke controls in a labelled dialog, never for the current session", async () => {
+test("sessions are one summary tile; Manage reveals the rows and only other sessions can be revoked", async () => {
   const source = await Bun.file(new URL("./AccountSessionsSection.tsx", import.meta.url)).text()
   flush()
-  expect(source).toContain("<AccountDisclosure")
+  expect(source).toContain("<AccountPanel")
   expect(source).toContain("icon={mdiDevices}")
-  expect(source).toContain("value={state.summaryValue()}")
-  expect(source.indexOf("<AccountDisclosure")).toBeLessThan(source.indexOf("account.sessions.description"))
-  expect(source).toContain('title={messageTranslate("account.sessions.manage"')
-  expect(source).toContain("open={state.dialogOpen(session.id)}")
+  expect(source).toContain("facts={state.summaryFacts()}")
+  expect(source).toContain('manageLabel={messageTranslate("account.tile.manage")}')
+  expect(source).toContain('description={messageTranslate("account.sessions.description")}')
   expect(source).toContain("<Show when={!session.current}>")
-  expect(source.indexOf("<AuthenticatedDialog")).toBeLessThan(source.indexOf("state.sessionRevoke(session.id"))
-  expect(source.indexOf("state.sessionRevoke(session.id")).toBeLessThan(source.indexOf("</AuthenticatedDialog>"))
+  expect(source).toContain("onClick={() => void props.state.sessionRevoke(session.id)}")
+  expect(source).not.toContain("<AuthenticatedDialog")
   expect(source).not.toContain("AuthenticatedToolbar")
 })

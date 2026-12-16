@@ -12,10 +12,12 @@ import { AuthenticatedIconButton } from "../../../ui/authenticated/Authenticated
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { AccountAreaButton } from "./AccountAreaButton.js"
 import { AccountPanel } from "./AccountPanel.js"
 import { AccountRow } from "./AccountRow.js"
 import { accountIdentitiesSectionStateCreate } from "./accountIdentitiesSectionStateCreate.js"
 import { accountIdentityProviderIconGet } from "./accountIdentityProviderIconGet.js"
+import { accountSecuritySectionIds } from "./accountSecuritySectionIds.js"
 import type { AccountSecurityViewState } from "./accountSecurityViewState.js"
 
 export function AccountIdentitiesSection(props: { readonly state: AccountSecurityViewState }) {
@@ -41,16 +43,18 @@ export function AccountIdentitiesSection(props: { readonly state: AccountSecurit
     <AccountPanel
       actions={
         <Show when={state.linkAvailable()}>
-          <AuthenticatedIconButton
+          <AccountAreaButton
             icon={mdiLinkVariant}
             label={messageTranslate("account.identities.linkTitle")}
             onClick={() => state.linkDialogOpenChange(true)}
           />
         </Show>
       }
-      class="h-full"
       description={messageTranslate("account.identities.description")}
+      facts={state.summaryFacts()}
       icon={mdiLinkVariant}
+      id={accountSecuritySectionIds.identities}
+      manageLabel={messageTranslate("account.tile.manage")}
       status={state.summaryStatus()}
       statusTone={state.summaryTone()}
       title={messageTranslate("shell.nav.linkedIdentities")}

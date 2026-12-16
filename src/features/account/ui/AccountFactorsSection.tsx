@@ -17,9 +17,11 @@ import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { AccountAreaButton } from "./AccountAreaButton.js"
 import { AccountPanel } from "./AccountPanel.js"
 import { AccountRow } from "./AccountRow.js"
 import { accountFactorsSectionStateCreate } from "./accountFactorsSectionStateCreate.js"
+import { accountSecuritySectionIds } from "./accountSecuritySectionIds.js"
 import type { AccountSecurityViewState } from "./accountSecurityViewState.js"
 
 export function AccountFactorsSection(props: { readonly state: AccountSecurityViewState }) {
@@ -27,16 +29,18 @@ export function AccountFactorsSection(props: { readonly state: AccountSecurityVi
   return (
     <AccountPanel
       actions={
-        <AuthenticatedIconButton
+        <AccountAreaButton
           disabled={props.state.pendingId()?.startsWith("totp:")}
           icon={mdiPlus}
           label={messageTranslate("account.factors.addTotp")}
           onClick={() => props.state.totpDialogOpenSet(true)}
         />
       }
-      class="h-full"
       description={messageTranslate("account.factors.description")}
+      facts={state.summaryFacts()}
       icon={mdiCellphoneKey}
+      id={accountSecuritySectionIds.factors}
+      manageLabel={messageTranslate("account.tile.manage")}
       status={messageTranslate(state.enrolled() ? "account.status.configured" : "account.status.notConfigured")}
       statusTone={state.enrolled() ? "success" : "danger"}
       title={messageTranslate("account.factors.authenticator")}

@@ -183,7 +183,6 @@ account.identities.signInAgain,Iniciar sessão novamente
 account.identities.stepUpDescription,Verifique com autenticação multifator e a ação da conta externa será repetida.
 account.identities.unlink,Desvincular
 account.identities.unlinkConfirm,Desvincular esta conta externa?
-account.nav.label,Seções da conta
 account.passkeys.add,Adicionar passkey
 account.passkeys.created,Criada em {date}
 account.passkeys.description,As passkeys usam o bloqueio de ecrã do seu dispositivo ou a chave de segurança para um início de sessão seguro.
@@ -2179,3 +2178,27 @@ ui.authenticated.demo.confirmAction,Eliminar
 ui.authenticated.demo.confirmFailed,Falha ao eliminar. Tente novamente.
 admin.oidc.clients.deactivateConfirm,Desativar este cliente OIDC? As aplicações que o utilizam deixam de poder iniciar sessão até o reativar.
 account.tile.actionFor,{action}: {title}
+account.tile.manage,Gerir
+account.tile.edit,Editar
+account.tile.add,Adicionar
+account.tile.viewAll,Ver tudo
+account.tile.deleteAccount,Eliminar conta
+account.security.methodsShow,Mostrar métodos
+account.security.methodsHide,Ocultar métodos
+account.facts.nickName,Alcunha: {nickName}
+account.facts.emailPrimary,{email} (principal)
+account.facts.emailMore,mais {count}
+account.facts.emailPending,Pendentes: {count}
+account.facts.phoneNone,Sem número de telefone
+account.facts.passkeysNone,Sem passkeys
+account.facts.passkeyCount,{count} passkeys registadas
+account.facts.passkeyCountOne,{count} passkey registada
+account.facts.authenticatorNone,Sem aplicação de autenticação
+account.facts.authenticatorCountOne,{count} aplicação de autenticação
+account.facts.identitiesNone,Sem identidades vinculadas
+account.facts.identityCountOne,{count} identidade vinculada
+account.facts.backupCodeCountOne,Resta {count} código de backup
+account.facts.thisDevice,{device} (este dispositivo)
+account.facts.applicationCount,{count} aplicações
+account.facts.applicationCountOne,{count} aplicação
+account.facts.organizationActive,{name} (ativa)

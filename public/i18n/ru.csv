@@ -183,7 +183,6 @@ account.identities.signInAgain,Войти снова
 account.identities.stepUpDescription,"Подтвердите личность с помощью многофакторной аутентификации, после чего действие с внешней учётной записью будет повторено."
 account.identities.unlink,Отвязать
 account.identities.unlinkConfirm,Отвязать эту внешнюю учётную запись?
-account.nav.label,Разделы аккаунта
 account.passkeys.add,Добавить ключ доступа
 account.passkeys.created,Создано {date}
 account.passkeys.description,Ключи доступа используют блокировку экрана вашего устройства или ключ безопасности для безопасного входа.
@@ -405,7 +404,7 @@ account.status.notConfigured,Не настроено
 account.status.unavailable,Недоступно
 account.workspace.devicesTitle,Устройства и приложения
 admin.common.confirmTitle,Подтвердите это действие
-admin.common.deactivateConfirmDescription,Он перестанет работать, пока вы не активируете его снова.
+admin.common.deactivateConfirmDescription,"Он перестанет работать, пока вы не активируете его снова."
 admin.common.deactivateConfirmTitle,Деактивировать {name}?
 admin.common.permission,У вас нет разрешения просматривать эти административные данные.
 admin.configuration.brandingDescription,"Светлые и тёмные цвета, логотип и юридические ссылки с живым предпросмотром."
@@ -2179,3 +2178,27 @@ ui.authenticated.demo.confirmAction,Удалить
 ui.authenticated.demo.confirmFailed,Не удалось удалить. Повторите попытку.
 admin.oidc.clients.deactivateConfirm,"Деактивировать этого клиента OIDC? Приложения, использующие его, не смогут входить в систему, пока вы не активируете его снова."
 account.tile.actionFor,{action}: {title}
+account.tile.manage,Управление
+account.tile.edit,Изменить
+account.tile.add,Добавить
+account.tile.viewAll,Показать все
+account.tile.deleteAccount,Удалить учётную запись
+account.security.methodsShow,Показать методы
+account.security.methodsHide,Скрыть методы
+account.facts.nickName,Псевдоним: {nickName}
+account.facts.emailPrimary,{email} (основной)
+account.facts.emailMore,ещё {count}
+account.facts.emailPending,Ожидают подтверждения: {count}
+account.facts.phoneNone,Нет номера телефона
+account.facts.passkeysNone,Нет ключей доступа
+account.facts.passkeyCount,Ключей доступа: {count}
+account.facts.passkeyCountOne,{count} ключ доступа
+account.facts.authenticatorNone,Нет приложения-аутентификатора
+account.facts.authenticatorCountOne,{count} приложение-аутентификатор
+account.facts.identitiesNone,Нет привязанных личностей
+account.facts.identityCountOne,{count} привязанная личность
+account.facts.backupCodeCountOne,Остался {count} резервный код
+account.facts.thisDevice,{device} (это устройство)
+account.facts.applicationCount,Приложений: {count}
+account.facts.applicationCountOne,{count} приложение
+account.facts.organizationActive,{name} (активна)

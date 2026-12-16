@@ -183,7 +183,6 @@ account.identities.signInAgain,Yeniden oturum aç
 account.identities.stepUpDescription,"Çok faktörlü kimlik doğrulamayla doğrulayın, ardından harici hesap işlemi yeniden denenecek."
 account.identities.unlink,Bağlantıyı kaldır
 account.identities.unlinkConfirm,Bu harici hesabın bağlantısı kaldırılsın mı?
-account.nav.label,Hesap bölümleri
 account.passkeys.add,Geçiş anahtarı ekle
 account.passkeys.created,Oluşturulma: {date}
 account.passkeys.description,"Geçiş anahtarları, güvenli oturum açma için cihazınızın ekran kilidini veya güvenlik anahtarını kullanır."
@@ -2179,3 +2178,27 @@ ui.authenticated.demo.confirmAction,Sil
 ui.authenticated.demo.confirmFailed,Silme başarısız oldu. Tekrar deneyin.
 admin.oidc.clients.deactivateConfirm,"Bu OIDC istemcisi devre dışı bırakılsın mı? Onu kullanan uygulamalar, yeniden etkinleştirene kadar oturum açtıramaz."
 account.tile.actionFor,{action}: {title}
+account.tile.manage,Yönet
+account.tile.edit,Düzenle
+account.tile.add,Ekle
+account.tile.viewAll,Tümünü görüntüle
+account.tile.deleteAccount,Hesabı sil
+account.security.methodsShow,Yöntemleri göster
+account.security.methodsHide,Yöntemleri gizle
+account.facts.nickName,Takma ad: {nickName}
+account.facts.emailPrimary,{email} (birincil)
+account.facts.emailMore,{count} tane daha
+account.facts.emailPending,{count} beklemede
+account.facts.phoneNone,Telefon numarası yok
+account.facts.passkeysNone,Geçiş anahtarı yok
+account.facts.passkeyCount,{count} geçiş anahtarı
+account.facts.passkeyCountOne,{count} geçiş anahtarı
+account.facts.authenticatorNone,Kimlik doğrulama uygulaması yok
+account.facts.authenticatorCountOne,{count} kimlik doğrulama uygulaması
+account.facts.identitiesNone,Bağlı kimlik yok
+account.facts.identityCountOne,{count} bağlı kimlik
+account.facts.backupCodeCountOne,{count} yedek kod kaldı
+account.facts.thisDevice,{device} (bu cihaz)
+account.facts.applicationCount,{count} uygulama
+account.facts.applicationCountOne,{count} uygulama
+account.facts.organizationActive,{name} (etkin)

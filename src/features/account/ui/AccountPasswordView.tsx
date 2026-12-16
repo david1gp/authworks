@@ -38,14 +38,14 @@ export function AccountPasswordView(props: AccountPasswordViewProps) {
   const submit = () => messageTranslate(hasPassword() ? "account.password.submit" : "account.password.setSubmit")
   const dialog = () => (
     <AuthenticatedDialog
-      class={hasPassword() ? "sm:justify-self-end" : "w-full"}
+      class={props.actionOnly ? undefined : hasPassword() ? "sm:justify-self-end" : "w-full"}
       description={messageTranslate("account.password.description")}
       onOpenChange={props.onDialogOpenChange}
       open={props.dialogOpen}
       title={title()}
       triggerLabel={submit()}
       triggerIcon={mdiLockReset}
-      variant={hasPassword() ? "outline" : "contrast"}
+      variant={hasPassword() || props.actionOnly ? "outline" : "contrast"}
     >
       <Show
         when={saved()}

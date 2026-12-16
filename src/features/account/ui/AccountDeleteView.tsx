@@ -3,13 +3,13 @@ import { Show } from "solid-js"
 import { Label } from "#ui/input/label/Label.jsx"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
 import { AuthenticatedDialog } from "../../../ui/authenticated/AuthenticatedDialog.js"
-import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
 import { AccountPanel } from "./AccountPanel.js"
 import { AccountStateBoundary } from "./AccountStateBoundary.js"
+import { AccountTileAction } from "./AccountTileAction.js"
 import { accountDeleteViewStateCreate } from "./accountDeleteViewStateCreate.js"
 import type { AccountViewStatus } from "./accountViewStatusSchema.js"
 
@@ -47,25 +47,20 @@ export function AccountDeleteView(props: AccountDeleteViewProps) {
         }
       >
         <AccountPanel
-          actions={
-            <AuthenticatedIconButton
+          icon={mdiAccountRemoveOutline}
+          tileAction={
+            <AccountTileAction
               disabled={props.pending}
-              class="text-danger"
               icon={mdiAccountRemoveOutline}
-              label={messageTranslate("account.delete.dangerZoneToggle")}
+              label={messageTranslate("account.tile.deleteAccount")}
               onClick={() => props.onDialogOpenChange(true)}
+              title={messageTranslate("account.delete.title")}
               tone="danger"
             />
           }
-          class="h-full"
-          description={messageTranslate("account.delete.warning")}
-          icon={mdiAccountRemoveOutline}
-          status={messageTranslate("account.delete.dangerZone")}
-          statusTone="danger"
           title={messageTranslate("account.delete.title")}
           tone="danger"
         >
-          <div class="h-3" />
           <AuthenticatedDialog
             description={messageTranslate("account.delete.warning")}
             onOpenChange={props.onDialogOpenChange}
@@ -91,7 +86,7 @@ export function AccountDeleteView(props: AccountDeleteViewProps) {
               </Show>
               <div>
                 <AuthenticatedButton
-                  disabled={props.pending}
+                  disabled={props.pending || !state.confirmationMatches()}
                   icon={mdiAccountRemoveOutline}
                   type="submit"
                   variant="filledRed"

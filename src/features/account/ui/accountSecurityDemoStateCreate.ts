@@ -519,7 +519,24 @@ export function accountSecurityDemoStateCreate(screen: () => AccountSecurityScre
       accountRecoveryCodeAcknowledgementStore.acknowledge(acknowledgementMarker())
       oneTimeCodes.set([])
     },
-    passkeyAdd: () => undefined,
+    passkeyAdd: () => {
+      // Each demo registration adds one more fixture passkey, alternating synced and device-bound ones.
+      const createdAt = Date.now()
+      passkeys.set([
+        ...passkeys.get(),
+        {
+          aaguid: "00000000-0000-0000-0000-000000000003",
+          backedUp: passkeys.get().length % 2 === 0,
+          createdAt,
+          deviceType: passkeys.get().length % 2 === 0 ? "multiDevice" : "singleDevice",
+          id: `passkey-demo-${createdAt}`,
+          lastUsedAt: null,
+          nickname: null,
+          revokedAt: null,
+          transports: ["internal"],
+        },
+      ])
+    },
     passkeyRevoke: async (credentialId: string) => {
       if (
         !(await confirmation.confirm({

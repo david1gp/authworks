@@ -19,10 +19,10 @@ export function AccountSessionsSection(props: { readonly state: AccountSecurityV
   const state = accountSessionsSectionStateCreate(() => props.state.sessions())
   return (
     <AccountPanel
-      class="h-full"
       description={messageTranslate("account.sessions.description")}
+      facts={state.summaryFacts()}
       icon={mdiDevices}
-      summary={state.summaryValue()}
+      manageLabel={messageTranslate("account.tile.manage")}
       title={messageTranslate("shell.nav.sessionsDevices")}
     >
       <Show

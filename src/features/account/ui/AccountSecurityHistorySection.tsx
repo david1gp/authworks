@@ -1,4 +1,5 @@
 import { mdiChevronDown } from "@adaptive-ds/mdi/mdiChevronDown.js"
+import { mdiFormatListBulleted } from "@adaptive-ds/mdi/mdiFormatListBulleted.js"
 import { mdiHistory } from "@adaptive-ds/mdi/mdiHistory.js"
 import { For, Show } from "solid-js"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
@@ -9,6 +10,7 @@ import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { sessionDeviceLocationGet } from "../../sessions/ui/sessionDeviceLocationGet.js"
 import { AccountPanel } from "./AccountPanel.js"
 import { AccountRow } from "./AccountRow.js"
+import { AccountSecurityHistoryPreview } from "./AccountSecurityHistoryPreview.js"
 import { accountSecurityHistoryMessageKeyGet } from "./accountSecurityHistoryMessageKeyGet.js"
 import { accountSecurityHistorySectionStateCreate } from "./accountSecurityHistorySectionStateCreate.js"
 import type { AccountSecurityViewState } from "./accountSecurityViewState.js"
@@ -18,10 +20,18 @@ export function AccountSecurityHistorySection(props: { readonly state: AccountSe
   const state = accountSecurityHistorySectionStateCreate(() => props.state.securityHistory())
   return (
     <AccountPanel
-      class="h-full"
       description={messageTranslate("account.securityHistory.description")}
+      facts={
+        props.state.securityHistory().length === 0 ? [messageTranslate("account.securityHistory.empty")] : undefined
+      }
       icon={mdiHistory}
-      summary={state.summaryValue()}
+      manageIcon={mdiFormatListBulleted}
+      manageLabel={messageTranslate("account.tile.viewAll")}
+      preview={
+        <Show when={props.state.securityHistory().length > 0}>
+          <AccountSecurityHistoryPreview items={props.state.securityHistory().slice(0, 3)} />
+        </Show>
+      }
       title={messageTranslate("shell.nav.securityHistory")}
     >
       <Show

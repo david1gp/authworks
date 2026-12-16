@@ -8,26 +8,34 @@ import { AuthenticatedIconButton } from "../../../ui/authenticated/Authenticated
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { localeDateFormat } from "../../../ui/i18n/model/localeDateFormat.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { AccountAreaButton } from "./AccountAreaButton.js"
 import { AccountPanel } from "./AccountPanel.js"
 import { AccountRoleList } from "./AccountRoleList.js"
 import { AccountRow } from "./AccountRow.js"
 import { accountPasskeysSectionStateCreate } from "./accountPasskeysSectionStateCreate.js"
+import { accountSecuritySectionIds } from "./accountSecuritySectionIds.js"
 import type { AccountSecurityViewState } from "./accountSecurityViewState.js"
 
 export function AccountPasskeysSection(props: { readonly state: AccountSecurityViewState }) {
   const state = accountPasskeysSectionStateCreate(() => props.state.passkeys())
+  const passkeyAdd = async () => {
+    await props.state.passkeyAdd()
+    if (props.state.error() === undefined) state.addDialogOpenChange(false)
+  }
   return (
     <AccountPanel
       actions={
-        <AuthenticatedIconButton
+        <AccountAreaButton
           icon={mdiPlus}
           label={messageTranslate("account.passkeys.add")}
           onClick={() => state.addDialogOpenChange(true)}
         />
       }
-      class="h-full"
       description={messageTranslate("account.passkeys.description")}
+      facts={state.summaryFacts()}
       icon={mdiFingerprint}
+      id={accountSecuritySectionIds.passkeys}
+      manageLabel={messageTranslate("account.tile.manage")}
       status={state.summaryStatus()}
       statusTone={state.summaryTone()}
       title={messageTranslate("shell.nav.passkeys")}
@@ -74,7 +82,7 @@ export function AccountPasskeysSection(props: { readonly state: AccountSecurityV
           <AuthenticatedButton
             disabled={props.state.pendingId() !== undefined}
             icon={mdiFingerprint}
-            onClick={props.state.passkeyAdd}
+            onClick={() => void passkeyAdd()}
             type="button"
           >
             {messageTranslate("account.passkeys.add")}

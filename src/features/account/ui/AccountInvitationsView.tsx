@@ -7,7 +7,7 @@ import { AuthenticatedPageBody } from "../../../ui/authenticated/AuthenticatedPa
 import { localeDateFormat } from "../../../ui/i18n/model/localeDateFormat.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { OrganizationInvitation } from "../../organizations/public/organizationInvitationSchema.js"
-import { AccountPanel } from "./AccountPanel.js"
+import { AccountListCard } from "./AccountListCard.js"
 import { AccountRoleList } from "./AccountRoleList.js"
 import { AccountRow } from "./AccountRow.js"
 import { AccountStateBoundary } from "./AccountStateBoundary.js"
@@ -31,10 +31,9 @@ export function AccountInvitationsView(props: {
   return (
     <AuthenticatedPageBody class="gap-3">
       <AccountStateBoundary detail={boundary().detail} onRetry={props.onRetry} state={boundary().state}>
-        <AccountPanel
+        <AccountListCard
           description={messageTranslate("account.access.invitationDescription")}
           icon={mdiEmailOutline}
-          summary={String(props.invitations.length)}
           title={messageTranslate("shell.nav.invitations")}
         >
           <ul
@@ -81,7 +80,7 @@ export function AccountInvitationsView(props: {
               )}
             </For>
           </ul>
-        </AccountPanel>
+        </AccountListCard>
       </AccountStateBoundary>
 
       <div>

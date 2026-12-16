@@ -183,7 +183,6 @@ account.identities.signInAgain,Iniciar sesión de nuevo
 account.identities.stepUpDescription,Verifica con autenticación multifactor y se reintentará la acción de la cuenta externa.
 account.identities.unlink,Desvincular
 account.identities.unlinkConfirm,¿Desvincular esta cuenta externa?
-account.nav.label,Secciones de la cuenta
 account.passkeys.add,Añadir clave de acceso
 account.passkeys.created,Creada el {date}
 account.passkeys.description,Las claves de acceso usan el bloqueo de pantalla de tu dispositivo o una llave de seguridad para un inicio de sesión seguro.
@@ -2179,3 +2178,27 @@ ui.authenticated.demo.confirmAction,Eliminar
 ui.authenticated.demo.confirmFailed,No se pudo eliminar. Inténtalo de nuevo.
 admin.oidc.clients.deactivateConfirm,¿Desactivar este cliente OIDC? Las aplicaciones que lo usan no podrán iniciar sesión hasta que lo vuelva a activar.
 account.tile.actionFor,{action}: {title}
+account.tile.manage,Gestionar
+account.tile.edit,Editar
+account.tile.add,Añadir
+account.tile.viewAll,Ver todo
+account.tile.deleteAccount,Eliminar cuenta
+account.security.methodsShow,Mostrar métodos
+account.security.methodsHide,Ocultar métodos
+account.facts.nickName,Apodo: {nickName}
+account.facts.emailPrimary,{email} (principal)
+account.facts.emailMore,{count} más
+account.facts.emailPending,Pendientes: {count}
+account.facts.phoneNone,Sin número de teléfono
+account.facts.passkeysNone,Sin claves de acceso
+account.facts.passkeyCount,{count} claves de acceso
+account.facts.passkeyCountOne,{count} clave de acceso
+account.facts.authenticatorNone,Sin autenticador
+account.facts.authenticatorCountOne,{count} autenticador
+account.facts.identitiesNone,Sin identidades vinculadas
+account.facts.identityCountOne,{count} identidad vinculada
+account.facts.backupCodeCountOne,Queda {count} código de respaldo
+account.facts.thisDevice,{device} (este dispositivo)
+account.facts.applicationCount,{count} aplicaciones
+account.facts.applicationCountOne,{count} aplicación
+account.facts.organizationActive,{name} (activa)

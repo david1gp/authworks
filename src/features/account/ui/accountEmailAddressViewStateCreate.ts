@@ -7,13 +7,20 @@ import type { UserEmailAddress } from "../../users/public/userEmailAddressSchema
 export function accountEmailAddressViewStateCreate(addresses: Accessor<readonly UserEmailAddress[]>) {
   const selectedId = createSignalObject<string | undefined>(undefined)
   const primary = () => addresses().find((address) => address.isPrimary)
-  const summaryValue = () => primary()?.email ?? messageTranslate("account.profile.emailMissing")
-  const summaryStatus = () => {
-    const address = primary()
-    if (address === undefined || address.verified) return undefined
-    return messageTranslate("account.profile.verificationPending")
+  /** Primary address, other verified addresses and addresses waiting for verification, e.g. `a@b.c (primary) · 1 pending`. */
+  const summaryFacts = () => {
+    const all = addresses()
+    const primaryAddress = primary()
+    const pending = all.filter((address) => !address.verified).length
+    const more = all.filter((address) => address.verified && address !== primaryAddress).length
+    return [
+      primaryAddress === undefined
+        ? messageTranslate("account.profile.emailMissing")
+        : messageTranslate("account.facts.emailPrimary", { email: primaryAddress.email }),
+      ...(more > 0 ? [messageTranslate("account.facts.emailMore", { count: more })] : []),
+      ...(pending > 0 ? [messageTranslate("account.facts.emailPending", { count: pending })] : []),
+    ]
   }
-  const summaryTone = () => "neutral" as const
   const dialogOpen = (id: string) => selectedId.get() === id && addresses().some((address) => address.id === id)
   const dialogOpenChange = (id: string, open: boolean) => {
     if (open) {
@@ -23,5 +30,5 @@ export function accountEmailAddressViewStateCreate(addresses: Accessor<readonly 
     if (selectedId.get() === id) selectedId.set(undefined)
   }
 
-  return { dialogOpen, dialogOpenChange, summaryStatus, summaryTone, summaryValue }
+  return { dialogOpen, dialogOpenChange, summaryFacts }
 }

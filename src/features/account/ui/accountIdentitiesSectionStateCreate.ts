@@ -140,6 +140,17 @@ export function accountIdentitiesSectionStateCreate(security: Accessor<IdentityS
     linkDialogOpenChange,
     linkProviderLabel: () =>
       providerLabel(security().identityLinkProvider()) ?? messageTranslate("account.identities.externalAccount"),
+    /** `2 linked identities · GitHub, Microsoft`: the count and the linked providers. */
+    summaryFacts: () => {
+      if (count() === 0) return [messageTranslate("account.facts.identitiesNone")]
+      const providers = new Set(security().identities().map(identityLabel))
+      return [
+        messageTranslate(count() === 1 ? "account.facts.identityCountOne" : "account.security.identityCount", {
+          count: count(),
+        }),
+        [...providers].join(", "),
+      ]
+    },
     summaryStatus: () => messageTranslate(count() > 0 ? "account.status.configured" : "account.status.notConfigured"),
     summaryTone: () => (count() > 0 ? ("success" as const) : ("danger" as const)),
     summaryValue: () => messageTranslate("account.security.identityCount", { count: count() }),

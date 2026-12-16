@@ -2,6 +2,7 @@ import * as v from "valibot"
 
 export const accountSecurityScreenSchema = v.picklist([
   "overview",
+  "devices",
   "sessions",
   "passkeys",
   "factors",

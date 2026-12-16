@@ -1,15 +1,14 @@
-import { AuthenticatedPageHeader } from "../../../ui/authenticated/AuthenticatedPageHeader.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { AccountPageHeader } from "./AccountPageHeader.js"
 import { AccountSectionAnchorHeading } from "./AccountSectionAnchorHeading.js"
-import { AccountSectionNav } from "./AccountSectionNav.js"
 import { accountWorkspaceSectionIds } from "./accountWorkspaceSectionIds.js"
 import { type JSX } from "@solidjs/web"
 
-const sectionClass = "grid min-w-0 scroll-mt-28 gap-2.5 [&>*]:min-w-0"
+const sectionClass = "grid min-w-0 scroll-mt-14 gap-2 [&>*]:min-w-0"
 
 /**
- * Full-width account workspace: a compact sticky page header (title, user, language/theme/sign-out), an
- * in-page section tab row, and five anchored sections whose panels flow in responsive card grids.
+ * Full-width account workspace: a compact sticky page header (title, user, language/theme/sign-out) and five
+ * anchored sections, each a small heading over a responsive grid of summary tiles.
  */
 export function AccountWorkspace(props: {
   readonly access: JSX.Element
@@ -22,14 +21,13 @@ export function AccountWorkspace(props: {
 }) {
   return (
     <div class="-mt-4 grid min-w-0 gap-0 pb-8 md:-mt-6 [&>*]:min-w-0" data-account-workspace>
-      <AuthenticatedPageHeader
+      <AccountPageHeader
         actions={props.headerActions}
-        meta={props.userLabel ? <span class="truncate">{props.userLabel}</span> : undefined}
+        meta={props.userLabel}
         title={messageTranslate("shell.nav.account")}
       />
-      <AccountSectionNav />
 
-      <div class="grid min-w-0 gap-6 pt-4 [&>*]:min-w-0">
+      <div class="grid min-w-0 gap-5 pt-4 [&>*]:min-w-0">
         <section
           aria-labelledby="account-workspace-profile-title"
           class={sectionClass}

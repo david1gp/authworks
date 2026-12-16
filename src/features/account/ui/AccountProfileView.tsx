@@ -8,8 +8,6 @@ import { selectSingleTextDefault } from "#ui/input/select/SelectSingleTexts.js"
 import type { SignalObject } from "#ui/utils/createSignalObject.js"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
 import { AuthenticatedDialog } from "../../../ui/authenticated/AuthenticatedDialog.js"
-import { AuthenticatedFieldList } from "../../../ui/authenticated/AuthenticatedFieldList.js"
-import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { AuthenticatedSelect } from "../../../ui/authenticated/AuthenticatedSelect.js"
@@ -22,6 +20,8 @@ import { AccountExportCard } from "./AccountExportCard.js"
 import { AccountProfileIdentityStrip } from "./AccountProfileIdentityStrip.js"
 import { AccountProfilePhoneSection } from "./AccountProfilePhoneSection.js"
 import { AccountStateBoundary } from "./AccountStateBoundary.js"
+import { AccountTileAction } from "./AccountTileAction.js"
+import { AccountTileGrid } from "./AccountTileGrid.js"
 import type { AccountEmailViewStatus } from "./accountEmailViewStatus.js"
 import { accountGenderItemRender } from "./accountGenderItemRender.js"
 import { accountGenderOptionsGet } from "./accountGenderOptionsGet.js"
@@ -101,54 +101,34 @@ type AccountProfileViewProps = {
 }
 
 export function AccountProfileView(props: AccountProfileViewProps) {
-  const notSet = () => messageTranslate("account.profile.notSet")
   const state = accountProfileViewStateCreate({
     status: () => props.status,
     errorMessage: () => props.errorMessage,
     firstName: () => props.firstName,
     lastName: () => props.lastName,
     displayName: () => props.displayName,
+    nickName: () => props.nickName,
+    preferredLanguage: () => props.preferredLanguage.get(),
   })
   const personalInformationCard = () => (
     <AccountPanel
-      actions={
-        <AuthenticatedIconButton
+      facts={state.personalFacts()}
+      icon={mdiAccountDetailsOutline}
+      notice={
+        <Show when={props.status === "success"}>
+          <AuthenticatedNotice class="mt-1.5" message={messageTranslate("account.profile.saved")} />
+        </Show>
+      }
+      tileAction={
+        <AccountTileAction
           icon={mdiPencilOutline}
-          label={messageTranslate("account.profile.edit")}
+          label={messageTranslate("account.tile.edit")}
           onClick={() => props.onProfileDialogOpenChange(true)}
+          title={messageTranslate("account.profile.personalInformation")}
         />
       }
-      class={props.kind === "overview" ? "h-full lg:col-span-2 xl:col-span-1" : "h-full"}
-      icon={mdiAccountDetailsOutline}
       title={messageTranslate("account.profile.personalInformation")}
     >
-      <div class="px-3 py-3">
-        <AuthenticatedFieldList
-          fields={[
-            { label: messageTranslate("account.profile.firstName"), value: props.firstName || notSet() },
-            { label: messageTranslate("account.profile.lastName"), value: props.lastName || notSet() },
-            { label: messageTranslate("account.profile.displayName"), value: props.displayName },
-            { label: messageTranslate("account.profile.nickName"), value: props.nickName || notSet() },
-            {
-              label: messageTranslate("account.profile.gender"),
-              value:
-                accountGenderValueText(props.genderSignal.get()) ||
-                messageTranslate("account.profile.gender.unspecified"),
-            },
-            {
-              label: messageTranslate("account.profile.preferredLanguage"),
-              value:
-                languagesSupported.find((language) => language.code === props.preferredLanguage.get())?.nativeName ??
-                messageTranslate("account.profile.preferredLanguage.unspecified"),
-            },
-          ]}
-        />
-      </div>
-      <Show when={props.status === "success"}>
-        <div class="px-3 pb-3">
-          <AuthenticatedNotice message={messageTranslate("account.profile.saved")} />
-        </div>
-      </Show>
       <AuthenticatedDialog
         description={messageTranslate("account.profile.personalDescription")}
         onOpenChange={props.onProfileDialogOpenChange}
@@ -302,10 +282,9 @@ export function AccountProfileView(props: AccountProfileViewProps) {
       title={state.boundary().title}
     >
       <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
-        {/* Standalone email page: email addresses on the left, phone numbers on the right at
-            desktop widths, stacked below `lg`. Both sections keep their own list and one add dialog. */}
+        {/* Standalone email page: email addresses and phone numbers as two tiles. */}
         <Show when={props.kind === "email"}>
-          <div class="grid min-w-0 items-start gap-3 lg:grid-cols-2 [&>*]:min-w-0">{contactCards()}</div>
+          <AccountTileGrid layout="halves">{contactCards()}</AccountTileGrid>
         </Show>
 
         <Show when={props.kind !== "email"}>
@@ -324,17 +303,13 @@ export function AccountProfileView(props: AccountProfileViewProps) {
             userName={props.userName}
           />
 
-          {/* Workspace overview: identity strip on top, then personal info, email addresses, and
-              phone numbers share one row from `lg` up and stack below it. The standalone profile
-              page keeps the full-width personal information card instead. */}
-          <Show when={props.kind === "overview"} fallback={personalInformationCard()}>
-            <div class="grid min-w-0 gap-3 lg:grid-cols-2 xl:grid-cols-3">
-              {personalInformationCard()}
-              {contactCards()}
-            </div>
-          </Show>
+          {/* Personal information, email addresses and phone numbers: one summary tile each. */}
+          <AccountTileGrid>
+            {personalInformationCard()}
+            {contactCards()}
+          </AccountTileGrid>
         </Show>
-        <Show when={props.kind !== "overview"}>
+        <Show when={props.kind === "profile"}>
           <AccountExportCard
             exportErrorMessage={props.exportErrorMessage}
             exportPending={props.exportPending}

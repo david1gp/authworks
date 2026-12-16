@@ -183,7 +183,6 @@ account.identities.signInAgain,سجّل الدخول مرة أخرى
 account.identities.stepUpDescription,تحقق باستخدام المصادقة متعددة العوامل، ثم ستُعاد محاولة إجراء الحساب الخارجي.
 account.identities.unlink,إلغاء الربط
 account.identities.unlinkConfirm,هل تريد إلغاء ربط هذا الحساب الخارجي؟
-account.nav.label,أقسام الحساب
 account.passkeys.add,إضافة مفتاح مرور
 account.passkeys.created,تم الإنشاء في {date}
 account.passkeys.description,تستخدم مفاتيح المرور قفل شاشة جهازك أو مفتاح الأمان لتسجيل الدخول الآمن.
@@ -2179,3 +2178,27 @@ ui.authenticated.demo.confirmAction,حذف
 ui.authenticated.demo.confirmFailed,فشل الحذف. حاول مرة أخرى.
 admin.oidc.clients.deactivateConfirm,هل تريد إلغاء تنشيط عميل OIDC هذا؟ ستتوقف التطبيقات التي تستخدمه عن تسجيل دخول المستخدمين إلى أن تعيد تنشيطه.
 account.tile.actionFor,{action}: {title}
+account.tile.manage,إدارة
+account.tile.edit,تعديل
+account.tile.add,إضافة
+account.tile.viewAll,عرض الكل
+account.tile.deleteAccount,حذف الحساب
+account.security.methodsShow,إظهار الطرق
+account.security.methodsHide,إخفاء الطرق
+account.facts.nickName,الاسم المستعار: {nickName}
+account.facts.emailPrimary,{email} (أساسي)
+account.facts.emailMore,{count} أخرى
+account.facts.emailPending,قيد الانتظار: {count}
+account.facts.phoneNone,لا يوجد رقم هاتف
+account.facts.passkeysNone,لا توجد مفاتيح مرور
+account.facts.passkeyCount,مفاتيح المرور: {count}
+account.facts.passkeyCountOne,{count} مفتاح مرور
+account.facts.authenticatorNone,لا يوجد تطبيق مصادقة
+account.facts.authenticatorCountOne,{count} تطبيق مصادقة
+account.facts.identitiesNone,لا توجد هويات مرتبطة
+account.facts.identityCountOne,{count} هوية مرتبطة
+account.facts.backupCodeCountOne,تبقى {count} رمز استرداد
+account.facts.thisDevice,{device} (هذا الجهاز)
+account.facts.applicationCount,التطبيقات: {count}
+account.facts.applicationCountOne,{count} تطبيق
+account.facts.organizationActive,{name} (نشطة)

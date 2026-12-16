@@ -183,7 +183,6 @@ account.identities.signInAgain,Opnieuw aanmelden
 account.identities.stepUpDescription,"Verifieer met multifactorauthenticatie, daarna wordt de actie voor het externe account opnieuw geprobeerd."
 account.identities.unlink,Ontkoppelen
 account.identities.unlinkConfirm,Dit externe account ontkoppelen?
-account.nav.label,Accountonderdelen
 account.passkeys.add,Passkey toevoegen
 account.passkeys.created,Aangemaakt op {date}
 account.passkeys.description,Passkeys gebruiken de schermvergrendeling van uw apparaat of een beveiligingssleutel voor veilig aanmelden.
@@ -2179,3 +2178,27 @@ ui.authenticated.demo.confirmAction,Verwijderen
 ui.authenticated.demo.confirmFailed,Verwijderen mislukt. Probeer het opnieuw.
 admin.oidc.clients.deactivateConfirm,Deze OIDC-client deactiveren? Toepassingen die deze gebruiken kunnen niemand meer aanmelden totdat u hem opnieuw activeert.
 account.tile.actionFor,{action}: {title}
+account.tile.manage,Beheren
+account.tile.edit,Bewerken
+account.tile.add,Toevoegen
+account.tile.viewAll,Alles weergeven
+account.tile.deleteAccount,Account verwijderen
+account.security.methodsShow,Methoden tonen
+account.security.methodsHide,Methoden verbergen
+account.facts.nickName,Bijnaam: {nickName}
+account.facts.emailPrimary,{email} (primair)
+account.facts.emailMore,{count} meer
+account.facts.emailPending,{count} in behandeling
+account.facts.phoneNone,Geen telefoonnummer
+account.facts.passkeysNone,Geen passkeys
+account.facts.passkeyCount,{count} geregistreerde passkeys
+account.facts.passkeyCountOne,{count} geregistreerde passkey
+account.facts.authenticatorNone,Geen authenticatie-app
+account.facts.authenticatorCountOne,{count} authenticatie-app
+account.facts.identitiesNone,Geen gekoppelde identiteiten
+account.facts.identityCountOne,{count} gekoppelde identiteit
+account.facts.backupCodeCountOne,{count} resterende back-upcode
+account.facts.thisDevice,{device} (dit apparaat)
+account.facts.applicationCount,{count} toepassingen
+account.facts.applicationCountOne,{count} toepassing
+account.facts.organizationActive,{name} (actief)

@@ -183,7 +183,6 @@ account.identities.signInAgain,Accedi di nuovo
 account.identities.stepUpDescription,"Verifica con l’autenticazione a più fattori, poi l’azione sull’account esterno verrà riprovata."
 account.identities.unlink,Scollega
 account.identities.unlinkConfirm,Scollegare questo account esterno?
-account.nav.label,Sezioni dell'account
 account.passkeys.add,Aggiungi passkey
 account.passkeys.created,Creata il {date}
 account.passkeys.description,Le passkey usano il blocco schermo del tuo dispositivo o una chiave di sicurezza per un accesso sicuro.
@@ -2179,3 +2178,27 @@ ui.authenticated.demo.confirmAction,Elimina
 ui.authenticated.demo.confirmFailed,Eliminazione non riuscita. Riprova.
 admin.oidc.clients.deactivateConfirm,Disattivare questo client OIDC? Le applicazioni che lo usano non possono più far accedere le persone finché non lo riattivi.
 account.tile.actionFor,{action}: {title}
+account.tile.manage,Gestisci
+account.tile.edit,Modifica
+account.tile.add,Aggiungi
+account.tile.viewAll,Mostra tutto
+account.tile.deleteAccount,Elimina account
+account.security.methodsShow,Mostra metodi
+account.security.methodsHide,Nascondi metodi
+account.facts.nickName,Soprannome: {nickName}
+account.facts.emailPrimary,{email} (principale)
+account.facts.emailMore,{count} altri
+account.facts.emailPending,{count} in sospeso
+account.facts.phoneNone,Nessun numero di telefono
+account.facts.passkeysNone,Nessuna passkey
+account.facts.passkeyCount,{count} passkey
+account.facts.passkeyCountOne,{count} passkey registrata
+account.facts.authenticatorNone,Nessuna app di autenticazione
+account.facts.authenticatorCountOne,{count} app di autenticazione
+account.facts.identitiesNone,Nessuna identità collegata
+account.facts.identityCountOne,{count} identità collegata
+account.facts.backupCodeCountOne,{count} codice di backup rimanente
+account.facts.thisDevice,{device} (questo dispositivo)
+account.facts.applicationCount,{count} applicazioni
+account.facts.applicationCountOne,{count} applicazione
+account.facts.organizationActive,{name} (attiva)

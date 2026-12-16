@@ -183,7 +183,6 @@ account.identities.signInAgain,Jelentkezzen be újra
 account.identities.stepUpDescription,"Igazolja magát többtényezős hitelesítéssel, ezután a külső fiókkal végzett művelet újra megkísérlésre kerül."
 account.identities.unlink,Leválasztás
 account.identities.unlinkConfirm,Leválasztja ezt a külső fiókot?
-account.nav.label,Fiók szakaszai
 account.passkeys.add,Passkey hozzáadása
 account.passkeys.created,Létrehozva: {date}
 account.passkeys.description,A passkey-k az eszköz képernyőzárját vagy biztonsági kulcsát használják a biztonságos bejelentkezéshez.
@@ -2179,3 +2178,27 @@ ui.authenticated.demo.confirmAction,Törlés
 ui.authenticated.demo.confirmFailed,A törlés sikertelen. Próbálja újra.
 admin.oidc.clients.deactivateConfirm,"Deaktiválja ezt az OIDC-ügyfelet? Az azt használó alkalmazások nem tudnak bejelentkeztetni, amíg újra nem aktiválja."
 account.tile.actionFor,{action}: {title}
+account.tile.manage,Kezelés
+account.tile.edit,Szerkesztés
+account.tile.add,Hozzáadás
+account.tile.viewAll,Összes megtekintése
+account.tile.deleteAccount,Fiók törlése
+account.security.methodsShow,Módszerek megjelenítése
+account.security.methodsHide,Módszerek elrejtése
+account.facts.nickName,Becenév: {nickName}
+account.facts.emailPrimary,{email} (elsődleges)
+account.facts.emailMore,{count} további
+account.facts.emailPending,{count} függőben
+account.facts.phoneNone,Nincs telefonszám
+account.facts.passkeysNone,Nincsenek passkey-k
+account.facts.passkeyCount,{count} passkey
+account.facts.passkeyCountOne,{count} regisztrált passkey
+account.facts.authenticatorNone,Nincs hitelesítő alkalmazás
+account.facts.authenticatorCountOne,{count} hitelesítő alkalmazás
+account.facts.identitiesNone,Nincsenek kapcsolt identitások
+account.facts.identityCountOne,{count} kapcsolt identitás
+account.facts.backupCodeCountOne,{count} megmaradt tartalékkód
+account.facts.thisDevice,{device} (ez az eszköz)
+account.facts.applicationCount,{count} alkalmazás
+account.facts.applicationCountOne,{count} alkalmazás
+account.facts.organizationActive,{name} (aktív)

@@ -15,25 +15,20 @@ const address = (id: string, isPrimary: boolean, verified: boolean): UserEmailAd
   version: 1,
 })
 
-test("email card summary follows the primary address and its verification state without changing data", () => {
+test("email tile facts follow the primary address, other verified addresses and pending verifications", () => {
   createRoot((dispose) => {
     const addresses = createSignalObject<readonly UserEmailAddress[]>([])
     const state = accountEmailAddressViewStateCreate(addresses.get)
 
-    expect(state.summaryValue()).toBe("Email not set")
-    expect(state.summaryStatus()).toBeUndefined()
-    expect(state.summaryTone()).toBe("neutral")
+    expect(state.summaryFacts()).toEqual(["Email not set"])
     return () => {
       flush()
-      addresses.set([address("first", true, false), address("second", false, true)])
+      addresses.set([address("first", true, true), address("second", false, false)])
       flush()
-      expect(state.summaryValue()).toBe("first@example.com")
-      expect(state.summaryStatus()).toBe("Verification pending")
-      addresses.set([address("first", false, false), address("second", true, true)])
+      expect(state.summaryFacts()).toEqual(["first@example.com (primary)", "1 pending"])
+      addresses.set([address("first", false, false), address("second", true, true), address("third", false, true)])
       flush()
-      expect(state.summaryValue()).toBe("second@example.com")
-      expect(state.summaryStatus()).toBeUndefined()
-      expect(state.summaryTone()).toBe("neutral")
+      expect(state.summaryFacts()).toEqual(["second@example.com (primary)", "1 more", "1 pending"])
       dispose()
     }
   })()

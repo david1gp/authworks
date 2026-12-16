@@ -12,7 +12,7 @@ export function AccountSecurityDemoAdapter(props: {
 }) {
   const state = props.state ?? accountSecurityDemoStateCreate(() => props.screen)
   return (
-    <div class="grid min-w-0 gap-4 [&>*]:min-w-0">
+    <div class="contents">
       <AccountSecurityView passwordAction={props.passwordAction} state={state} />
       <AccountConfirmDialog state={state.confirmation} />
     </div>

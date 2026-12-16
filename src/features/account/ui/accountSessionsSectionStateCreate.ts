@@ -2,6 +2,7 @@ import type { Accessor } from "solid-js"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { SessionMe } from "../../sessions/public/sessionMeSchema.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { sessionDeviceLabelGet } from "../../sessions/ui/sessionDeviceLabelGet.js"
 
 /** Only still-visible sessions can have an open detail dialog. */
 export function accountSessionsSectionStateCreate(sessions: Accessor<readonly SessionMe[]>) {
@@ -28,10 +29,24 @@ export function accountSessionsSectionStateCreate(sessions: Accessor<readonly Se
           : "account.sessions.empty",
     )
 
+  /** `2 active sessions · Firefox on Linux (this device)`: the count and the current device. */
+  const summaryFacts = () => {
+    const current = sessions().find((session) => session.current)
+    return [
+      messageTranslate(sessions().length === 1 ? "account.sessions.countOne" : "account.sessions.count", {
+        count: sessions().length,
+      }),
+      ...(current === undefined
+        ? []
+        : [messageTranslate("account.facts.thisDevice", { device: sessionDeviceLabelGet(current.device) })]),
+    ]
+  }
+
   return {
     dialogOpen,
     dialogOpenChange,
     sessionRevoke,
+    summaryFacts,
     summaryStatus,
     summaryTone: () => (sessions().some((session) => session.current) ? ("success" as const) : ("neutral" as const)),
     summaryValue: () =>

@@ -183,7 +183,6 @@ account.identities.signInAgain,もう一度サインイン
 account.identities.stepUpDescription,多要素認証で確認すると、外部アカウントの操作が再試行されます。
 account.identities.unlink,リンクを解除
 account.identities.unlinkConfirm,この外部アカウントのリンクを解除しますか？
-account.nav.label,アカウントのセクション
 account.passkeys.add,パスキーを追加
 account.passkeys.created,作成日: {date}
 account.passkeys.description,パスキーではデバイスの画面ロックまたはセキュリティキーを使用して安全にサインインします。
@@ -2179,3 +2178,27 @@ ui.authenticated.demo.confirmAction,削除
 ui.authenticated.demo.confirmFailed,削除に失敗しました。もう一度お試しください。
 admin.oidc.clients.deactivateConfirm,このOIDCクライアントを無効にしますか？再度有効にするまで、それを使用するアプリケーションはサインインできなくなります。
 account.tile.actionFor,{action}: {title}
+account.tile.manage,管理
+account.tile.edit,編集
+account.tile.add,追加
+account.tile.viewAll,すべて表示
+account.tile.deleteAccount,アカウントを削除
+account.security.methodsShow,方法を表示
+account.security.methodsHide,方法を非表示
+account.facts.nickName,ニックネーム: {nickName}
+account.facts.emailPrimary,{email}（プライマリ）
+account.facts.emailMore,ほか {count} 件
+account.facts.emailPending,{count} 件が保留中
+account.facts.phoneNone,電話番号なし
+account.facts.passkeysNone,パスキーなし
+account.facts.passkeyCount,パスキー {count} 件
+account.facts.passkeyCountOne,パスキー {count} 件
+account.facts.authenticatorNone,認証アプリなし
+account.facts.authenticatorCountOne,認証アプリ {count} 件
+account.facts.identitiesNone,リンク済みの外部IDなし
+account.facts.identityCountOne,リンク済みの外部ID {count} 件
+account.facts.backupCodeCountOne,残りバックアップコード {count} 件
+account.facts.thisDevice,{device}（このデバイス）
+account.facts.applicationCount,アプリケーション {count} 件
+account.facts.applicationCountOne,アプリケーション {count} 件
+account.facts.organizationActive,{name}（アクティブ）

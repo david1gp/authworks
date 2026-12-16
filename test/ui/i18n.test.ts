@@ -301,6 +301,9 @@ const identicalWordTranslations = new Set([
   ...languagesSupported.filter((entry) => entry.code !== "en").map((entry) => `${entry.code}/shell.nav.oidcGroup`),
   ...languagesSupported.filter((entry) => entry.code !== "en").map((entry) => `${entry.code}/shell.nav.whatsapp`),
   "de/common.theme.system",
+  "de/admin.userProfile.methodDetails",
+  "nl/admin.userProfile.methodDetails",
+  "fr/admin.roles.column.description",
   "pl/common.theme.system",
   "es/demo.fixture.error",
   "it/demo.fixture.crossTenant",
@@ -782,6 +785,8 @@ const identicalAllowlist: readonly string[] = [
   "account.sessions.deviceLabelBrowser",
   // Placeholder-only string, no translatable text.
   "account.sessions.deviceLabelOs",
+  // Placeholder-only template (`{action}: {title}`) for the accessible name of an account tile button.
+  "account.tile.actionFor",
   // Pure time-format string, no words.
   "admin.impersonation.remainingValue",
   // SI unit symbol for seconds (input suffix next to seconds-lifetime fields); identical by standard.

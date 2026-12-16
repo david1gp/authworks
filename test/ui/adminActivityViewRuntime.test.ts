@@ -120,8 +120,11 @@ test("Activity renders scope, readable records, safe disclosures and working cur
     await flush()
     flush()
     expect(root.querySelector("h1")?.textContent).toBe("Activity")
-    expect(root.textContent).toContain("Organization · Northwind Labs")
-    expect(root.querySelector("li h2")?.textContent).toBe("Organization updated")
+    // The compact page header carries the scope as its eyebrow and the context label as meta.
+    expect(root.querySelector("header")?.textContent).toContain("Organization")
+    expect(root.querySelector("header")?.textContent).toContain("Northwind Labs")
+    // Events render as dense table rows (the readable event title is one cell of the row).
+    expect(root.querySelector("tbody tr")?.textContent).toContain("Organization updated")
     expect(root.querySelector("time")?.getAttribute("datetime")).toBe(new Date(event.occurredAt).toISOString())
     expect(root.querySelector("details summary")).not.toBeNull()
     expect(root.textContent).not.toContain("hidden-password")

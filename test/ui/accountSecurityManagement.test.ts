@@ -158,17 +158,22 @@ describe("account security management", () => {
     expect(state.items()[5]?.detail).toBe("+14155552671 verified")
   })
 
-  test("renders five responsive management cards in a three-column desktop grid", async () => {
+  test("renders five security tiles in one 3 + 2 grid that keeps the security grid hook", async () => {
     const management = await Bun.file(
       new URL("../../src/features/account/ui/AccountSecurityManagement.tsx", import.meta.url),
     ).text()
+    const grid = await Bun.file(new URL("../../src/features/account/ui/AccountTileGrid.tsx", import.meta.url)).text()
     const view = await Bun.file(
       new URL("../../src/features/account/ui/AccountSecurityView.tsx", import.meta.url),
     ).text()
 
-    expect(management).toContain("md:grid-cols-2 xl:grid-cols-3")
+    expect(management).toContain('<AccountTileGrid layout="five" securityGrid>')
     expect(management.match(/<Account(Passkeys|Factors|Identities|Password|RecoveryCodes)Section/g)).toHaveLength(5)
     expect(management).not.toContain("AccountSecurityProgress")
+    expect(grid).toContain("data-account-security-grid")
+    expect(grid).toContain("md:grid-cols-2")
+    expect(grid).toContain("xl:grid-cols-6")
+    expect(grid).toContain('props.layout === "five"')
     expect(
       await Bun.file(new URL("../../src/features/account/ui/AccountSecurityProgress.tsx", import.meta.url)).exists(),
     ).toBe(true)
@@ -194,12 +199,11 @@ describe("account security management", () => {
     expect(view).toContain('if (props.state.status() === "error") return "error" as const')
   })
 
-  test("exposes progress semantics and smooth responsive width without nested card chrome", async () => {
+  test("exposes progress semantics and a labelled button that reveals the method list", async () => {
     const progress = await Bun.file(
       new URL("../../src/features/account/ui/AccountSecurityProgress.tsx", import.meta.url),
     ).text()
 
-    expect(progress).toContain("sm:grid-cols-2 xl:grid-cols-3")
     expect(progress).toContain('role="progressbar"')
     expect(progress).toContain("aria-valuemin={0}")
     expect(progress).toContain("aria-valuemax={6}")
@@ -208,39 +212,54 @@ describe("account security management", () => {
     expect(progress).toContain("style={{ width: props.state.width() }}")
     expect(progress).toContain("transition-[width]")
     expect(progress).toContain("motion-reduce:transition-none")
-    expect(progress).toContain("<details")
-    expect(progress).toContain("<summary")
+    expect(progress).toContain("aria-expanded={open.get()")
+    expect(progress).toContain("aria-controls={listId}")
+    expect(progress).toContain("mdiFormatListBulleted")
+    expect(progress).toContain('"account.security.methodsHide" : "account.security.methodsShow"')
+    expect(progress).not.toContain("<details")
     expect(progress).toContain("href={item.href}")
     expect(progress).toContain("props.state.items()")
     expect(progress).toContain('messageTranslate("account.security.recoveryMfa")')
+    expect(progress).toContain("{props.state.text()}")
     expect(progress).not.toContain("AuthenticatedSection")
   })
 
-  test("uses the required card titles and keeps recovery actions without profile list duplication", async () => {
+  test("titles every security tile, shows its status once and keeps one action per tile", async () => {
     const sources = await Promise.all(
       [
         "AccountPasskeysSection",
         "AccountFactorsSection",
         "AccountIdentitiesSection",
+        "AccountPasswordSection",
         "AccountRecoveryCodesSection",
       ].map((name) => Bun.file(new URL(`../../src/features/account/ui/${name}.tsx`, import.meta.url)).text()),
     )
 
-    expect(sources[0]).toContain('summary={messageTranslate("shell.nav.passkeys")}')
-    expect(sources[1]).toContain('summary={messageTranslate("account.factors.authenticator")}')
-    expect(sources[2]).toContain('summary={messageTranslate("shell.nav.linkedIdentities")}')
-    expect(sources[3]).toContain('summary={messageTranslate("shell.nav.recoveryCodes")}')
-    expect(sources[2]).toContain("<AccountDisclosure")
-    expect(sources[3]).toContain("<AccountSecurityStatus")
-    expect(sources[0]).toContain("<AccountDisclosure")
-    expect(sources[1]).toContain("<AccountDisclosure")
-
-    expect(sources[3]).toContain("<AccountDisclosure")
-    expect(sources[3]).toContain("<AuthenticatedDialog")
-    expect(sources[3]).toContain("onClick={props.state.recoveryCodesGenerate}")
-    expect(sources[3]).toContain('data-one-time-secret="recovery-codes"')
-    expect(sources[3]).not.toContain("AccountEmailAddressView")
-    expect(sources[3]).not.toContain("AccountProfilePhoneSection")
+    expect(sources[0]).toContain('title={messageTranslate("shell.nav.passkeys")}')
+    expect(sources[1]).toContain('title={messageTranslate("account.factors.authenticator")}')
+    expect(sources[2]).toContain('title={messageTranslate("shell.nav.linkedIdentities")}')
+    expect(sources[3]).toContain('title={messageTranslate("shell.nav.password")}')
+    expect(sources[4]).toContain('title={messageTranslate("shell.nav.recoveryCodes")}')
+    for (const source of sources) {
+      expect(source).toContain("<AccountPanel")
+      expect(source).toContain("status={")
+      expect(source).toContain("facts={state.summaryFacts()}")
+      expect(source).not.toContain("<AccountDisclosure")
+    }
+    expect(sources[0]).toContain("id={accountSecuritySectionIds.passkeys}")
+    expect(sources[1]).toContain("id={accountSecuritySectionIds.factors}")
+    expect(sources[2]).toContain("id={accountSecuritySectionIds.identities}")
+    expect(sources[3]).toContain("id={accountSecuritySectionIds.password}")
+    expect(sources[4]).toContain("id={accountSecuritySectionIds.recoveryCodes}")
+    for (const source of sources.slice(0, 3))
+      expect(source).toContain('manageLabel={messageTranslate("account.tile.manage")}')
+    expect(sources[3]).toContain("tileAction={props.action}")
+    expect(sources[4]).toContain("tileAction={")
+    expect(sources[4]).toContain("<AuthenticatedDialog")
+    expect(sources[4]).toContain("onClick={props.state.recoveryCodesGenerate}")
+    expect(sources[4]).toContain('data-one-time-secret="recovery-codes"')
+    expect(sources[4]).not.toContain("AccountEmailAddressView")
+    expect(sources[4]).not.toContain("AccountProfilePhoneSection")
   })
 
   test("provides authenticator setup, edit, removal, and step-up dialogs", async () => {
@@ -255,16 +274,12 @@ describe("account security management", () => {
     expect(factors.match(/<AuthenticatedDialog/g)).toHaveLength(3)
     expect(factors).toContain("open={props.state.totpDialogOpen()}")
     expect(factors).toContain("onOpenChange={props.state.totpDialogOpenSet}")
-    expect(factors).toContain('triggerLabel={messageTranslate("account.factors.addTotp")}')
+    // The add action sits in the opened area's header and only opens the setup dialog.
+    expect(factors).toContain('label={messageTranslate("account.factors.addTotp")}')
+    expect(factors).toContain("onClick={() => props.state.totpDialogOpenSet(true)}")
     expect(factors).toContain('disabled={props.state.pendingId()?.startsWith("totp:")}')
     expect(factors.indexOf("props.state.totpSetup()")).toBeGreaterThan(
-      factors.indexOf('triggerLabel={messageTranslate("account.factors.addTotp")}'),
-    )
-    expect(factors.indexOf("props.state.totpSetup()")).toBeLessThan(
-      factors.indexOf(
-        "</AuthenticatedDialog>",
-        factors.indexOf('triggerLabel={messageTranslate("account.factors.addTotp")}'),
-      ),
+      factors.indexOf("open={props.state.totpDialogOpen()}"),
     )
     expect(factors).toContain("{setup().secret}")
     expect(factors).toContain("{setup().otpauthUri}")
@@ -280,14 +295,15 @@ describe("account security management", () => {
     ).toBe(false)
   })
 
-  test("uses prominent configured and missing MDI outline status icons", async () => {
+  test("shows the one status as a state icon with screen reader text", async () => {
     const status = await Bun.file(
-      new URL("../../src/features/account/ui/AccountSecurityStatus.tsx", import.meta.url),
+      new URL("../../src/features/account/ui/AccountPanelStatus.tsx", import.meta.url),
     ).text()
 
     expect(status).toContain("mdiCheckCircleOutline")
     expect(status).toContain("mdiAlertCircleOutline")
     expect(status).toContain('aria-hidden="true"')
+    expect(status).toContain('class="sr-only"')
     expect(status).toContain("text-success")
     expect(status).toContain("text-danger")
   })

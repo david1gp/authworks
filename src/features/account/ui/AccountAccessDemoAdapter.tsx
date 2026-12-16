@@ -13,7 +13,7 @@ export function AccountAccessDemoAdapter(props: {
 }) {
   const state = accountAccessDemoStateCreate(() => props.screen)
   return (
-    <div class="grid min-w-0 gap-4 [&>*]:min-w-0">
+    <div class="contents">
       <Switch>
         <Match when={props.screen === "organizations" || props.screen === "effective-access"}>
           <AccountOrganizationAccessDemoAdapter organizationState={state} />

@@ -45,8 +45,11 @@ describe("confirmation wiring", () => {
   })
 
   test("confirmation and authenticated dialogs use Corvu layers instead of competing manual focus traps", async () => {
-    const confirmation = await sourceRead("../../src/ui/confirm/ConfirmDialog.tsx")
+    const wrapper = await sourceRead("../../src/ui/confirm/ConfirmDialog.tsx")
+    const confirmation = await sourceRead("../../src/ui/authenticated/AuthenticatedConfirmDialog.tsx")
     const underlying = await sourceRead("../../src/ui/authenticated/AuthenticatedDialog.tsx")
+    // The promise-based dialog renders through the shared authenticated confirmation dialog.
+    expect(wrapper).toContain("<AuthenticatedConfirmDialog")
     expect(confirmation).toContain('role="alertdialog"')
     expect(confirmation).toContain("<Dialog.Content")
     expect(confirmation).toContain("confirmDialogStack.enter()")

@@ -22,7 +22,7 @@ export function AccountDemoAdapter(props: {
   const hasPassword = () =>
     typeof props.hasPassword === "function" ? props.hasPassword() : (props.hasPassword ?? true)
   return (
-    <div class="grid min-w-0 gap-4 [&>*]:min-w-0">
+    <div class="contents">
       <Switch>
         <Match when={props.kind === "password"}>
           <AccountPasswordView
