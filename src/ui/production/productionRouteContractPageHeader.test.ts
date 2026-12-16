@@ -21,6 +21,7 @@ const viewSourceByScreenKey: Readonly<Record<string, string>> = {
   "realm-administrators": "../../features/directory/ui/DirectoryRealmAdministratorsView.tsx",
   roles: "../../features/directory/ui/DirectoryRolesView.tsx",
   sessions: "../../features/admin/ui/AdminSessionListView.tsx",
+  "signing-keys": "../../features/oidc/ui/OidcAdminSigningKeysView.tsx",
   impersonation: "../../features/impersonation/ui/ImpersonationAdminView.tsx",
   "user-detail": "../../features/directory/ui/DirectoryUserProfileView.tsx",
   users: "../../features/directory/ui/DirectoryAdminUsersView.tsx",
