@@ -28,7 +28,7 @@ Vendor `./ui` from `../solid-ui`, then port the zitadel-login screens and add an
 - [x] 1. Vendor `./ui` from `../solid-ui/ui`. Add Vite, `index.html`, `#ui` aliases, Tailwind CSS, frontend deps, `dev:ui` / `ui` rsync scripts. Match codeline tsconfig JSX/DOM/`#ui` paths. Do not add login/admin screens yet.
 - [x] 2. Thin web shell: `src/ui/main.tsx`, styles, router. `/demo` shows two cards (administration + login). `/demo/login` and `/demo/admin` placeholders. Serve via Vite; proxy API to the existing Hono server.
 - [x] 3. Login UI port (feature-first): LoginFrame, method chooser, password, email OTP, passkey, IdP, MFA (TOTP/email/passkey only), recovery. Reuse authworks public schemas. Demo scenarios under `/demo/login/...`.
-- [x] 4. Login bootstrap composition: reuse existing `GET /api/v2/bootstrap` (`organizationDiscoveryResponseSchema`) instead of a duplicate read model. Derive primary methods from login policy flags.
+- [x] 4. Login bootstrap composition: reuse existing `GET /organization-discovery` (`organizationDiscoveryResponseSchema`) instead of a duplicate read model. Derive primary methods from login policy flags.
 - [x] 5. Admin UI: sidebar + list/detail for organizations, users, projects (roles nested), events. Reuse `#ui` Table/Button/Input/Dialog/Sidebar/Card. Fake or live data in `/demo/admin`.
 - [x] 6. Public events list API + client (cursor list, no secrets) for the admin events screen.
 - [x] 7. Visual browser check of `/demo`, `/demo/login`, `/demo/admin` and key screens.

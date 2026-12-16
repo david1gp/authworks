@@ -12,8 +12,6 @@ import { secretMatches } from "../../../platform/secrets/secretMatches.js"
 import type { StorageDatabase } from "../../../platform/storage/storageDatabaseOpen.js"
 import type { AuthorizationActorContext } from "../../authorization/public/authorizationActorContextSchema.js"
 import { realmAdministratorContextAuthorize } from "../../realms/actions/realmAdministratorContextAuthorize.js"
-import { realmBootstrapAdminAuthenticate } from "../../realms/actions/realmBootstrapAdminAuthenticate.js"
-import { realmTenantContextResolve } from "../../realms/actions/realmTenantContextResolve.js"
 import { realmSystemContextCreate } from "../../realms/domain/realmSystemContextCreate.js"
 import type { RealmTenantContext } from "../../realms/domain/realmTenantContext.js"
 import type { Session } from "../../sessions/public/sessionSchema.js"
@@ -113,16 +111,6 @@ export function organizationServerAppCreate(options: OrganizationServerAppCreate
       }),
     ),
   )
-  app.get("/api/v2/bootstrap", (context) =>
-    organizationResultResponseCreate(
-      context,
-      organizationDomainDiscover({
-        database: options.database,
-        domain: context.req.query("domain") ?? organizationRequestHostGet(context.req.header("host"), context.req.url),
-      }),
-    ),
-  )
-
   app.get("/system/organization-roles", (context) => {
     const authorization = organizationSystemAuthorizationGet(context.req.header("authorization"), options.systemSecret)
     if (!authorization.success) return organizationErrorResponseCreate(context, authorization)
@@ -802,38 +790,6 @@ export function organizationServerAppCreate(options: OrganizationServerAppCreate
         database: options.database,
         input: input.output,
         realmId: context.req.param("realmId"),
-      }),
-    )
-  })
-
-  app.post("/organizations/switch", async (context) => {
-    const tenant = organizationTenantContextResolve(options.database, context.req.header("host"), context.req.url)
-    if (!tenant.success) return organizationErrorResponseCreate(context, tenant)
-    const authenticated = realmBootstrapAdminAuthenticate({
-      context: tenant.data,
-      database: options.database,
-      secret: organizationBearerTokenGet(context.req.header("authorization")) ?? "",
-    })
-    if (!authenticated.success) return organizationErrorResponseCreate(context, authenticated)
-    const body = await organizationRequestJsonRead(context)
-    if (!body.success) return organizationErrorResponseCreate(context, body)
-    const input = v.safeParse(organizationSwitchRequestSchema, body.data)
-    if (!input.success)
-      return organizationErrorResponseCreate(
-        context,
-        resultErrorCodedCreate(
-          "organizationSwitch",
-          "The organization switch request is invalid.",
-          "organizations.invalid",
-        ),
-      )
-    return organizationResultResponseCreate(
-      context,
-      organizationSwitch({
-        context: authenticated.data,
-        database: options.database,
-        input: input.output,
-        realmId: authenticated.data.realmId,
       }),
     )
   })
@@ -1553,14 +1509,6 @@ function organizationSubjectContextResolve(
       "organizations.forbidden",
     )
   return { data: { actor, actorId: actor.actorId, kind: "tenant", realmId }, success: true }
-}
-
-function organizationTenantContextResolve(database: StorageDatabase, host: string | undefined, requestUrl: string) {
-  const resolvedHost = host ?? new URL(requestUrl).hostname
-  const normalizedHost = resolvedHost.startsWith("[")
-    ? resolvedHost.slice(1, resolvedHost.indexOf("]"))
-    : resolvedHost.split(":")[0]
-  return realmTenantContextResolve({ database, host: normalizedHost ?? "" })
 }
 
 function organizationRequestHostGet(host: string | undefined, requestUrl: string): string {

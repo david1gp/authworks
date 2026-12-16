@@ -708,7 +708,7 @@ test("discovery advertises the introspection endpoint", async () => {
   })
 })
 
-test("introspection is served over both oauth2 and oidc paths", async () => {
+test("introspection is served on the canonical oauth2 path", async () => {
   await withDatabase(async (database, testkit) => {
     const now = 1_700_000_000_000
     const authenticated = await createAuthenticatedSession(database, "introspecthttp.example")
@@ -749,22 +749,22 @@ test("introspection is served over both oauth2 and oidc paths", async () => {
     )
     const app = oidcServerAppCreate({ database, systemSecret: "oidc-config-fixture-secret" })
     const credentials = Buffer.from(`${client.id}:${clientSecret}`).toString("base64")
-    for (const path of ["/oauth2/introspect", "/oidc/introspect"]) {
-      const response = await app.fetch(
-        new Request(`https://introspecthttp.example${path}`, {
-          body: new URLSearchParams({ token: issued.access_token }),
-          headers: {
-            authorization: `Basic ${credentials}`,
-            "content-type": "application/x-www-form-urlencoded",
-            host: "introspecthttp.example",
-          },
-          method: "POST",
-        }),
-      )
-      expect(response.status).toBe(200)
-      const body = (await response.json()) as Record<string, unknown>
-      expect(body).toMatchObject({ active: true, client_id: client.id })
-    }
+    const response = await app.fetch(
+      new Request("https://introspecthttp.example/oauth2/introspect", {
+        body: new URLSearchParams({ token: issued.access_token }),
+        headers: {
+          authorization: `Basic ${credentials}`,
+          "content-type": "application/x-www-form-urlencoded",
+          host: "introspecthttp.example",
+        },
+        method: "POST",
+      }),
+    )
+    expect(response.status).toBe(200)
+    const body = (await response.json()) as Record<string, unknown>
+    expect(body).toMatchObject({ active: true, client_id: client.id })
+    expect((await app.request("https://introspecthttp.example/oidc/introspect", { method: "POST" })).status).toBe(404)
+    expect((await app.request("https://introspecthttp.example/oidc/logout")).status).toBe(404)
   })
 })
 

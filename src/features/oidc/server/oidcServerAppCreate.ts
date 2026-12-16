@@ -58,8 +58,8 @@ import { oidcTokenIntrospect } from "../actions/oidcTokenIntrospect.js"
 import { oidcTokenIssue } from "../actions/oidcTokenIssue.js"
 import { oidcTokenRevoke } from "../actions/oidcTokenRevoke.js"
 import { oidcUserInfoGet } from "../actions/oidcUserInfoGet.js"
-import { oidcClientCorsOriginMatches } from "../domain/oidcClientCorsOriginMatches.js"
 import { oidcBasicCredentialsParse } from "../domain/oidcBasicCredentialsParse.js"
+import { oidcClientCorsOriginMatches } from "../domain/oidcClientCorsOriginMatches.js"
 import { oidcClientSecretMatches } from "../domain/oidcClientSecretMatches.js"
 import { oidcHashCreate } from "../domain/oidcHashCreate.js"
 import { oidcErrorCreate as resultErrorCreate } from "../errors/oidcErrorCreate.js"
@@ -105,7 +105,6 @@ type OidcProtocolCorsEndpoint = {
 const oidcProtocolCorsEndpoints: readonly OidcProtocolCorsEndpoint[] = [
   { kind: "authorization-code-redeem", methods: ["POST"], path: "/oauth2/authorization-code/redeem" },
   { kind: "introspect", methods: ["POST"], path: "/oauth2/introspect" },
-  { kind: "introspect", methods: ["POST"], path: "/oidc/introspect" },
   { kind: "revoke", methods: ["POST"], path: "/oauth2/revoke" },
   { kind: "token", methods: ["POST"], path: "/oauth2/token" },
   { kind: "userinfo", methods: ["GET", "POST"], path: "/oauth2/userinfo" },
@@ -470,7 +469,6 @@ export function oidcServerAppCreate(options: OidcServerAppCreateOptions) {
     return new Response(null, { status: 204 })
   }
   app.get("/oauth2/logout", oidcLogoutRoute)
-  app.get("/oidc/logout", oidcLogoutRoute)
 
   app.post("/oauth2/authorization-code/redeem", async (context) => {
     const realm = oidcPublicRealmResolve(options.database, context.req.header("host"), context.req.url)
@@ -676,7 +674,6 @@ export function oidcServerAppCreate(options: OidcServerAppCreateOptions) {
     return context.json(introspected.data)
   }
   app.post("/oauth2/introspect", oidcIntrospectRoute)
-  app.post("/oidc/introspect", oidcIntrospectRoute)
   return app
 }
 
