@@ -1,0 +1,111 @@
+EOF
+rm AccountOrganizationSelector.tsx.new
+python3 - <<'EOF'
+f="AccountOrganizationSelector.tsx"
+s=open(f).read()
+a=s.index("      {/* Horizontal scrolling")
+b=s.index("    </Show>\n  )\n}")
+new='''      {/* Underline tabs scroll sideways on a narrow viewport instead of wrapping the row. */}
+      <div
+        aria-label={messageTranslate("account.access.organizationSelector")}
+        class="flex min-w-0 gap-1 overflow-x-auto border-b border-border-subtle px-3 [scrollbar-width:none]"
+        role="tablist"
+      >
+        <For each={props.organizations}>
+          {(item) => {
+            const id = () => item.organization.id
+            const selected = () => state.selected(id())
+            return (
+              <Button
+                aria-controls={props.panelId}
+                aria-selected={selected() ? "true" : "false"}
+                class={classMerge(
+                  "-mb-px h-9 shrink-0 gap-1.5 rounded-none border-0 border-b-2 px-2.5 text-sm whitespace-nowrap shadow-none focus-visible:ring-accent",
+                  selected()
+                    ? "border-accent font-medium text-foreground"
+                    : "border-transparent text-muted-foreground hover:text-foreground",
+                )}
+                id={`${props.panelId}-tab-${id()}`}
+                onClick={() => state.tabSelect(id())}
+                onKeyDown={state.tabKeyDown}
+                ref={(element) => state.tabRefSet(id(), element)}
+                role="tab"
+                tabindex={state.tabIndexGet(id())}
+                type="button"
+                variant="none"
+              >
+                <AccountOrganizationBrandMark branding={item.branding} class="size-5 border-0 bg-muted shadow-none" />
+                <span>{item.organization.name}</span>
+                <Show when={props.organizations.length > 1 && id() === props.activeOrganizationId}>
+                  <span class="rounded-full bg-accent-soft px-1.5 text-xs font-medium text-accent">
+                    {messageTranslate("account.access.active")}
+                  </span>
+                </Show>
+              </Button>
+            )
+          }}
+        </For>
+      </div>
+'''
+s=s[:a]+new+s[b:]
+s=s.replace('<label class="grid gap-1" for={`${props.panelId}-select`}>','<label class="grid gap-1 px-3 pt-2.5" for={`${props.panelId}-select`}>')
+open(f,"w").write(s)
+
+f="AccountOrganizationAccessView.tsx"
+s=open(f).read()
+a=s.index("  return (\n    <AccountDisclosure")
+new='''  return (
+    <AccountPanel
+      description={messageTranslate("account.access.organizationDescription")}
+      icon={mdiOfficeBuildingOutline}
+      summary={state.organizationSummary()}
+      title={messageTranslate("shell.nav.organizations")}
+    >
+      <AccountStateBoundary
+        detail={state.organizationBoundary().detail}
+        onRetry={props.onOrganizationRetry}
+        state={state.organizationBoundary().state}
+      >
+        <Show when={props.organizations.length > 1}>
+          <div class="mt-1">
+            <AccountOrganizationSelector
+              activeOrganizationId={props.activeOrganizationId}
+              onSelect={props.onOrganizationSelect}
+              organizations={props.organizations}
+              panelId="account-access-organization-panel"
+              viewedOrganizationId={props.viewedOrganizationId}
+            />
+          </div>
+        </Show>
+
+        <Show
+          when={props.viewedOrganization}
+          fallback={
+            <p class="m-0 px-3 py-3 text-sm text-muted-foreground">
+              {messageTranslate("account.access.organizationEmpty")}
+            </p>
+          }
+        >
+          {(membership) => (
+            <AccountOrganizationPanel
+              active={props.organizations.length > 1 && membership().organization.id === props.activeOrganizationId}
+              effectiveAccessBoundary={state.effectiveAccessBoundary()}
+              effectiveAccessNextPageToken={props.effectiveAccessNextPageToken}
+              effectiveAccessPending={props.effectiveAccessPending}
+              group={props.effectiveAccessGroup}
+              id="account-access-organization-panel"
+              tabPanel={props.organizations.length > 1 && props.organizations.length <= 8}
+              membership={membership()}
+              onEffectiveAccessLoadMore={props.onEffectiveAccessLoadMore}
+              onEffectiveAccessRetry={props.onEffectiveAccessRetry}
+            />
+          )}
+        </Show>
+      </AccountStateBoundary>
+    </AccountPanel>
+  )
+}
+'''
+s=s[:a]+new
+s=s.replace('import { AccountDisclosure } from "./AccountDisclosure.js"\n','import { AccountPanel } from "./AccountPanel.js"\n')
+open(f,"w").write(s)
