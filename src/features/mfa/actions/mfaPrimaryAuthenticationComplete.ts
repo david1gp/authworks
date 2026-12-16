@@ -9,6 +9,7 @@ import type { SessionAuthenticationMethod } from "../../sessions/public/sessionA
 import { mfaPolicyDefaults } from "../domain/mfaPolicyDefaults.js"
 import { mfaRepositoryCreate } from "../persistence/mfaRepositoryCreate.js"
 import type { MfaChallengeResponse } from "../public/mfaChallengeResponseSchema.js"
+import { mfaFactorAvailabilityResolve } from "./mfaFactorAvailabilityResolve.js"
 import { mfaInitSkipGraceActive } from "./mfaInitSkipGraceActive.js"
 import { mfaLoginChallengeStart } from "./mfaLoginChallengeStart.js"
 
@@ -60,10 +61,36 @@ export function mfaPrimaryAuthenticationComplete<TSession>(
     options.primaryAuthenticationMethod === "external_identity"
   )
     required = false
-  if (required || minimumAssuranceRequiresMfa) {
+  let enrolledFactorRequiresMfa = false
+  if (
+    (legacyPolicy.data ?? mfaPolicyDefaults).mode === "optional" &&
+    ["email_otp", "external_identity", "password", "passkey", "whatsapp_otp"].includes(
+      options.primaryAuthenticationMethod,
+    )
+  ) {
+    const available = mfaFactorAvailabilityResolve({
+      executor: options.executor,
+      primaryAuthenticationMethod: options.primaryAuthenticationMethod as
+        | "email_otp"
+        | "external_identity"
+        | "password"
+        | "passkey"
+        | "whatsapp_otp",
+      realmId: options.realmId,
+      userId: options.userId,
+    })
+    if (!available.success) return available
+    const permitted = organizationPolicy?.allowedFactors ?? ["totp"]
+    // Verified email is available as an OTP destination, but is not an enrolled MFA factor.
+    enrolledFactorRequiresMfa = available.data.some(
+      (factor) => (factor === "totp" || factor === "passkey") && permitted.includes(factor),
+    )
+  }
+  if (required || minimumAssuranceRequiresMfa || enrolledFactorRequiresMfa) {
     if (
       required &&
       !minimumAssuranceRequiresMfa &&
+      !enrolledFactorRequiresMfa &&
       organizationPolicy !== null &&
       options.sessionCreate !== undefined
     ) {

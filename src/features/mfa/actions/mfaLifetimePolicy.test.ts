@@ -18,6 +18,8 @@ import { sessionRotate } from "../../sessions/actions/sessionRotate.js"
 import type { SessionAuthenticationMethod } from "../../sessions/public/sessionAuthenticationMethodSchema.js"
 import { userCreate } from "../../users/actions/userCreate.js"
 import { userLifecycleSet } from "../../users/actions/userLifecycleSet.js"
+import { mfaPolicyTable } from "../persistence/mfaPolicyTable.js"
+import { mfaTotpEnrollmentTable } from "../persistence/mfaTotpEnrollmentTable.js"
 import { mfaPrimaryAuthenticationComplete } from "./mfaPrimaryAuthenticationComplete.js"
 
 type Testkit = ReturnType<typeof platformTestkitCreate>
@@ -110,6 +112,52 @@ function primaryComplete(
 }
 
 describe("mfa lifetime policy", () => {
+  test("optional MFA challenges an enrolled TOTP factor for every primary authentication method", async () => {
+    await withTestkit(async (database, testkit) => {
+      const realmId = await realmSeed(database, "optional-methods.example.com")
+      const userId = await userSeed(database, realmId, "optional-user")
+      database.db
+        .insert(mfaPolicyTable)
+        .values({
+          realmId,
+          mode: "optional",
+          lockoutDurationMs: 900_000,
+          maxAttempts: 5,
+          totpWindow: 1,
+          updatedAt: testkit.runtime.now(),
+          version: 1,
+        })
+        .run()
+      database.db
+        .insert(mfaTotpEnrollmentTable)
+        .values({
+          id: "optional-enrollment",
+          realmId,
+          userId,
+          label: "test",
+          status: "active",
+          encryptedSecret: "test",
+          createdAt: testkit.runtime.now(),
+          confirmedAt: testkit.runtime.now(),
+          version: 1,
+        })
+        .run()
+      for (const primaryAuthenticationMethod of [
+        "password",
+        "email_otp",
+        "whatsapp_otp",
+        "external_identity",
+        "passkey",
+      ] as const) {
+        const result = primaryComplete(database, testkit, { primaryAuthenticationMethod, realmId, userId })
+        expect(result.success).toBe(true)
+        if (!result.success) throw new Error(result.errorMessage)
+        expect(result.data.challenge?.challenge.factor).toBe("totp")
+        expect(result.data.session).toBeUndefined()
+      }
+    })
+  })
+
   test("lets a fresh user finish login inside the init-skip lifetime and forces enrollment after it", async () => {
     await withTestkit(async (database, testkit) => {
       const realmId = await realmSeed(database, "skip.example.com")
