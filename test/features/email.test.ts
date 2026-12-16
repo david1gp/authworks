@@ -74,9 +74,15 @@ test("email generator adapter renders callback-compatible delivery fixtures thro
   const otpRequest = requests.find(({ path }) => path.endsWith("signInV1"))
   const recoveryRequest = requests.find(({ path }) => path.endsWith("passwordChangeV1"))
   const invitationRequest = requests.find(({ path }) => path.endsWith("orgInvitationV1"))
-  expect(verificationRequest?.body).toMatchObject({ code: emailVerificationPreviewFixture.delivery.token })
+  expect(verificationRequest?.body).toMatchObject({
+    code: emailVerificationPreviewFixture.delivery.token,
+    subject: "Verify your email address",
+  })
   expect(otpRequest?.body).toMatchObject({ code: emailOtpPreviewFixture.delivery.code })
-  expect(recoveryRequest?.body).toMatchObject({ code: emailRecoveryPreviewFixture.delivery.token })
+  expect(recoveryRequest?.body).toMatchObject({
+    code: emailRecoveryPreviewFixture.delivery.token,
+    subject: "Reset your password",
+  })
   expect(invitationRequest?.body).toMatchObject({
     entity: "organization",
     entityName: organizationInvitationPreviewFixture.delivery.entityName,

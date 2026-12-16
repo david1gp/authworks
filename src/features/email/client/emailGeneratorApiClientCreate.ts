@@ -123,9 +123,11 @@ export function emailGeneratorApiClientCreate(options: EmailGeneratorApiClientCr
         "The email verification render request is invalid.",
       )
       if (!parsed.success) return Promise.resolve(parsed)
+      // The link token is not a short code: keep it out of the subject the template would derive from `code`.
       return request("/renderEmailTemplate/signUpV1", {
         code: parsed.data.delivery.token,
         ...footerWireCreate(parsed.data.footer),
+        subject: "Verify your email address",
         url: parsed.data.url,
       })
     },
@@ -145,9 +147,11 @@ export function emailGeneratorApiClientCreate(options: EmailGeneratorApiClientCr
         "The email recovery render request is invalid.",
       )
       if (!parsed.success) return Promise.resolve(parsed)
+      // The link token is not a short code: keep it out of the subject the template would derive from `code`.
       return request("/renderEmailTemplate/passwordChangeV1", {
         code: parsed.data.delivery.token,
         ...footerWireCreate(parsed.data.footer),
+        subject: "Reset your password",
         url: parsed.data.url,
       })
     },
