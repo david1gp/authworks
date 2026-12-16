@@ -295,13 +295,11 @@ describe("account security management", () => {
     ).toBe(false)
   })
 
-  test("shows the one status as a state icon with screen reader text", async () => {
-    const status = await Bun.file(
-      new URL("../../src/features/account/ui/AccountPanelStatus.tsx", import.meta.url),
-    ).text()
+  test("shows the one status as a badge on the tile icon with screen reader text", async () => {
+    const status = await Bun.file(new URL("../../src/features/account/ui/AccountPanelIcon.tsx", import.meta.url)).text()
 
-    expect(status).toContain("mdiCheckCircleOutline")
-    expect(status).toContain("mdiAlertCircleOutline")
+    expect(status).toContain("mdiCheckCircle")
+    expect(status).toContain("mdiAlertCircle")
     expect(status).toContain('aria-hidden="true"')
     expect(status).toContain('class="sr-only"')
     expect(status).toContain("text-success")

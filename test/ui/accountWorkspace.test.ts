@@ -27,22 +27,20 @@ describe("account workspace", () => {
     expect(new Set(Object.values(accountWorkspaceSectionIds)).size).toBe(5)
   })
 
-  test("renders every area as one summary tile with an accent icon box, one status and one action button", async () => {
+  test("renders every area as one summary tile with a bare accent icon carrying one status badge and one action button", async () => {
     const panel = await Bun.file(new URL("../../src/features/account/ui/AccountPanel.tsx", import.meta.url)).text()
-    const status = await Bun.file(
-      new URL("../../src/features/account/ui/AccountPanelStatus.tsx", import.meta.url),
-    ).text()
+    const status = await Bun.file(new URL("../../src/features/account/ui/AccountPanelIcon.tsx", import.meta.url)).text()
     const facts = await Bun.file(new URL("../../src/features/account/ui/AccountPanelFacts.tsx", import.meta.url)).text()
     const grid = await Bun.file(new URL("../../src/features/account/ui/AccountTileGrid.tsx", import.meta.url)).text()
 
     flush()
-    // 40px accent-tinted icon box with a 24px icon; the danger tile is red.
-    expect(panel).toContain("size-10")
-    expect(panel).toContain('"bg-accent/10 text-accent"')
-    expect(panel).toContain('"bg-danger-soft text-danger"')
-    expect(panel).toContain('class="size-6"')
-    // The status renders once, as an icon with screen reader text, never as a second badge.
-    expect(panel.match(/<AccountPanelStatus/g)).toHaveLength(1)
+    // Bare 32px accent line icon without a tinted box; the danger tile is red.
+    expect(panel).not.toContain("bg-accent/10")
+    expect(status).toContain('"text-danger" : "text-accent"')
+    expect(status).toContain('class="size-8"')
+    // The status renders once, as a badge on the icon with screen reader text, never as a second badge.
+    expect(panel.match(/<AccountPanelIcon/g)).toHaveLength(1)
+    expect(panel).not.toContain("<AccountPanelStatus")
     expect(status).toContain('class="sr-only"')
     // One action button: Manage toggles the area (tune icon, chevron, aria-expanded/controls), anything else is a direct action.
     expect(panel).toContain("mdiTune")

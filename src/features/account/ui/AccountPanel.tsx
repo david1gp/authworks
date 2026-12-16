@@ -2,18 +2,17 @@ import { mdiChevronDown } from "@adaptive-ds/mdi/mdiChevronDown.js"
 import { mdiChevronUp } from "@adaptive-ds/mdi/mdiChevronUp.js"
 import { mdiTune } from "@adaptive-ds/mdi/mdiTune.js"
 import { children, createUniqueId, Show } from "solid-js"
-import { Icon } from "#ui/static/icon/Icon.jsx"
 import { classMerge } from "#ui/utils/classMerge.js"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
 import type { AuthenticatedStatusTone } from "../../../ui/authenticated/authenticatedStatusTone.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { AccountPanelFacts } from "./AccountPanelFacts.js"
-import { AccountPanelStatus } from "./AccountPanelStatus.js"
+import { AccountPanelIcon } from "./AccountPanelIcon.js"
 import { type JSX } from "@solidjs/web"
 
 /**
- * One account area as a compact summary tile: a 40px accent-tinted icon box, the title with one status icon,
+ * One account area as a compact summary tile: a bare large accent icon carrying the one status badge, the title,
  * a single read-only facts line, and the tile's one action button. Changes live behind that button:
  *
  * - `manageLabel` makes it toggle the management area (`children`, with the optional `description` and
@@ -53,7 +52,7 @@ export function AccountPanel(props: {
     <section aria-label={props.title} class="contents" data-account-panel>
       <div
         class={classMerge(
-          "grid min-h-[4.25rem] min-w-0 scroll-mt-28 grid-cols-[2.5rem_minmax(0,1fr)_auto] content-start items-center gap-x-3 gap-y-0.5 rounded-panel border bg-background p-3 transition-colors md:[grid-column:span_var(--account-tile-span-md,1)] xl:[grid-column:span_var(--account-tile-span,2)]",
+          "grid min-h-[4.25rem] min-w-0 scroll-mt-28 grid-cols-[2.25rem_minmax(0,1fr)_auto] content-start items-center gap-x-3 gap-y-0.5 rounded-panel border bg-background p-3 transition-colors md:[grid-column:span_var(--account-tile-span-md,1)] xl:[grid-column:span_var(--account-tile-span,2)]",
           danger() ? "border-danger/35" : open.get() ? "border-accent/60" : "border-border-subtle",
           props.class,
         )}
@@ -61,14 +60,9 @@ export function AccountPanel(props: {
         data-open={open.get() ? "" : undefined}
         id={props.id}
       >
-        <span
-          class={classMerge(
-            "col-start-1 row-span-2 row-start-1 grid size-10 place-items-center self-start rounded-control",
-            danger() ? "bg-danger-soft text-danger" : "bg-accent/10 text-accent",
-          )}
-        >
-          <Icon aria-hidden="true" class="size-6" path={props.icon} />
-        </span>
+        <div class="col-start-1 row-span-2 row-start-1 self-start">
+          <AccountPanelIcon icon={props.icon} status={props.status} statusTone={props.statusTone} tone={props.tone} />
+        </div>
         <div
           class={classMerge(
             "col-start-2 row-start-1 flex min-w-0 items-center gap-1.5",
@@ -76,9 +70,6 @@ export function AccountPanel(props: {
           )}
         >
           <h3 class="m-0 min-w-0 break-words text-sm font-semibold">{props.title}</h3>
-          <Show when={props.status}>
-            {(status) => <AccountPanelStatus label={status()} tone={props.statusTone ?? "neutral"} />}
-          </Show>
         </div>
         <div
           class={classMerge(
