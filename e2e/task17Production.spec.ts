@@ -344,6 +344,50 @@ test("task 17 protocol scenario resumes external login through OIDC consent with
   }
 })
 
+test("task 17 consent sign-in link resumes the interaction after login and approves to the client redirect", async ({
+  baseURL,
+  page,
+}) => {
+  test.setTimeout(240_000)
+  const server = await e2eServerStart()
+  const fixture = server.metadata
+  if (baseURL === undefined) throw new Error("The browser base URL is required.")
+  const browserOrigin = new URL(baseURL).origin
+
+  try {
+    await composedApiProxyInstall(page, fixture)
+    const state = "e2e-consent-signin-state"
+    const interaction = await oidcAuthorizationStart(page, browserOrigin, fixture.oidcClients.approve.id, state)
+    expect(new URL(page.url()).pathname).toBe("/login")
+
+    // The consent page is reached without a session, so it offers its own sign-in link.
+    await page.goto(`/login/consent?interaction=${interaction}`)
+    await expect(page.getByRole("heading", { name: "Sign-in required" })).toBeVisible()
+    await page.getByRole("button", { name: "Sign in", exact: true }).click()
+    await expect(page).toHaveURL(new RegExp(`/login\\?interaction=${interaction}`))
+
+    await page.goto(`/login/password?interaction=${interaction}`)
+    await page.getByLabel("Username or email").fill(fixture.member.email)
+    await page.getByLabel("Password", { exact: true }).fill(fixture.member.password)
+    await page.getByRole("button", { name: "Sign in", exact: true }).click()
+
+    // The resumed authorization request must reach consent, not an "interaction is invalid" error.
+    await expect(page).toHaveURL(/\/consent\?interaction=/)
+    expect(new URL(page.url()).searchParams.get("interaction")).toBe(interaction)
+    await expect(page.getByText("The OIDC interaction is invalid.")).toHaveCount(0)
+    await page.getByRole("button", { name: "Approve", exact: true }).click()
+    await page.waitForURL((url) => url.pathname === "/callback")
+    const approved = new URL(page.url())
+    expect(approved.origin).toBe(browserOrigin)
+    expect(approved.searchParams.get("code")).toBeTruthy()
+    expect(approved.searchParams.get("error")).toBeNull()
+    expect(approved.searchParams.get("state")).toBe(state)
+  } finally {
+    await page.close()
+    await e2eServerStop(server.process)
+  }
+})
+
 test("task 17 composed production scenario displays and revokes machine secrets, delivers an invitation, and reloads its deep link", async ({
   context,
   page,

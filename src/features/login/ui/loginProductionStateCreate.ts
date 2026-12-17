@@ -3,6 +3,7 @@ import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { loginChallengeTokenSelect } from "../model/loginChallengeTokenSelect.js"
 import { loginEmailOtpChallengeIdSelect } from "../model/loginEmailOtpChallengeIdSelect.js"
 import { loginInteractionHandleSelect } from "../model/loginInteractionHandleSelect.js"
+import { loginInteractionResumeUrlCreate } from "../model/loginInteractionResumeUrlCreate.js"
 import { loginPathResolve } from "../model/loginPathResolve.js"
 import { loginPostAuthDestinationResolve } from "../model/loginPostAuthDestinationResolve.js"
 import type { LoginDiscovery } from "./loginAdapter.js"
@@ -49,11 +50,7 @@ export function loginProductionStateCreate() {
         void returnPathAsync().then((destination) => window.location.assign(destination))
         return
       }
-      void returnPathAsync().then((destination) =>
-        window.location.assign(
-          `/oauth2/authorize?interaction=${encodeURIComponent(handle)}&return_to=${encodeURIComponent(destination)}`,
-        ),
-      )
+      window.location.assign(loginInteractionResumeUrlCreate(handle, explicitReturn()))
     },
   })
 
