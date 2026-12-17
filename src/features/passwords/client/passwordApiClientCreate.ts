@@ -250,10 +250,15 @@ export function passwordApiClientCreate(options: PasswordApiClientCreateOptions)
         schema: passwordMeChangeResponseSchema,
       })
     },
+    /**
+     * The anonymous tenant read of the realm password policy, the same one the hosted register page uses. It
+     * deliberately omits cookies: with a session cookie the endpoint becomes the realm-administrator read, which
+     * answers 403 to an ordinary member, so the account page would silently fall back to the default rules.
+     */
     passwordPolicyGet(realmId: string): Promise<Result<PasswordPolicyResponse>> {
       return request(
         `/realms/${encodeURIComponent(realmId)}/password-policy`,
-        { method: "GET" },
+        { credentials: "omit", method: "GET" },
         passwordPolicyResponseSchema,
       )
     },
