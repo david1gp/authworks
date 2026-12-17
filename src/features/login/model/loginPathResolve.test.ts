@@ -24,6 +24,11 @@ describe("hosted login path resolution", () => {
     })
   })
 
+  test("resolves the emailed email OTP sign-in link to the code screen", () => {
+    expect(loginPathResolve("/login/email-otp/code", "/login")).toEqual({ screen: "email-otp-code" })
+    expect(loginPathResolve("/login/otp", "/login")).toBeUndefined()
+  })
+
   test("requires an exact base path or a child path boundary", () => {
     for (const basePath of ["/login", "/demo/login"]) {
       expect(loginPathResolve(basePath, basePath)).toEqual({ screen: "chooser" })

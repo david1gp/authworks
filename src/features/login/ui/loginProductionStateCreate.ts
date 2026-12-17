@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from "@solidjs/router"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { loginChallengeTokenSelect } from "../model/loginChallengeTokenSelect.js"
+import { loginEmailOtpChallengeIdSelect } from "../model/loginEmailOtpChallengeIdSelect.js"
 import { loginInteractionHandleSelect } from "../model/loginInteractionHandleSelect.js"
 import { loginPathResolve } from "../model/loginPathResolve.js"
 import { loginPostAuthDestinationResolve } from "../model/loginPostAuthDestinationResolve.js"
@@ -66,6 +67,8 @@ export function loginProductionStateCreate() {
     },
     navigate: (path) => navigate(`${path}${window.location.search}`),
     initialMfaChallengeToken: mfaChallengeToken,
+    initialEmailOtpChallengeId: () =>
+      loginEmailOtpChallengeIdSelect(new URLSearchParams(window.location.search).get("challenge_id")),
     initialProviderId: () => loginPathResolve(location.pathname, loginBasePath)?.providerId,
     initialProviderSubroute: () => loginPathResolve(location.pathname, loginBasePath)?.providerSubroute,
     initialMfaSetupUnavailable: () =>
@@ -78,6 +81,13 @@ export function loginProductionStateCreate() {
   const initialSearch = new URLSearchParams(window.location.search)
   const seededChallengeToken = loginChallengeTokenSelect(initialSearch.get("mfa_challenge"))
   if (seededChallengeToken !== undefined) adapter.mfaChallengeTokenSet?.(seededChallengeToken)
+  if (initialSearch.has("challenge_id")) {
+    // The emailed code step seeds its challenge id into page state above; drop it from the URL so it is not
+    // carried into history or later navigations.
+    const next = new URL(window.location.href)
+    next.searchParams.delete("challenge_id")
+    window.history.replaceState(window.history.state, "", `${next.pathname}${next.search}${next.hash}`)
+  }
   if (initialSearch.has("mfa_challenge")) {
     // The challenge token is seeded into page state above, so drop it from the URL immediately.
     // Keeping a bearer MFA token in history, logs, or later navigations would only widen exposure.

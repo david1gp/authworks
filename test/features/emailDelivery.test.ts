@@ -6,6 +6,7 @@ import { serverApplicationCreate } from "../../src/compositions/serverApplicatio
 import { mailDeliveryPortFakeCreate } from "../../src/features/email/domain/mailDeliveryPortFakeCreate.js"
 import { emailPreviewFooterFixture } from "../../src/features/email/fixtures/emailPreviewFooterFixture.js"
 import { emailOtpApiClientCreate } from "../../src/features/emailOtp/client/emailOtpApiClientCreate.js"
+import { loginPathResolve } from "../../src/features/login/model/loginPathResolve.js"
 import { organizationApiClientCreate } from "../../src/features/organizations/client/organizationApiClientCreate.js"
 import { passwordApiClientCreate } from "../../src/features/passwords/client/passwordApiClientCreate.js"
 import { realmApiClientCreate } from "../../src/features/realms/client/realmApiClientCreate.js"
@@ -89,10 +90,17 @@ test("composed server renders and delivers verification, recovery, OTP, and invi
     expect(fakeMail.messages[1]?.to).toBe("member@example.com")
 
     const emailOtp = emailOtpApiClientCreate({ baseUrl, fetch: fetchFromServer })
-    expect((await emailOtp.emailOtpStart(realm.data.realm.id, { email: "member@example.com" })).success).toBe(true)
+    const otpStart = await emailOtp.emailOtpStart(realm.data.realm.id, { email: "member@example.com" })
+    expect(otpStart.success).toBe(true)
+    if (!otpStart.success) return
     await queuedDeliveryFlush()
     expect(requests[2]?.path).toBe("/renderEmailTemplate/signInV1")
-    expect(requests[2]?.body.url).toBe(`https://${domain}/login/otp?realmId=${realm.data.realm.id}`)
+    expect(requests[2]?.body.url).toBe(
+      `https://${domain}/login/email-otp/code?challenge_id=${otpStart.data.challengeId}`,
+    )
+    const otpLink = new URL(String(requests[2]?.body.url))
+    expect(loginPathResolve(otpLink.pathname, "/login")).toEqual({ screen: "email-otp-code" })
+    expect(otpLink.searchParams.get("challenge_id")).toBe(otpStart.data.challengeId)
     expect(fakeMail.messages[2]?.to).toBe("member@example.com")
 
     const organizations = organizationApiClientCreate(system)

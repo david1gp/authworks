@@ -1,5 +1,6 @@
 import type { Result } from "#result"
 import type { EmailOtpDelivery } from "../../emailOtp/public/emailOtpDeliverySchema.js"
+import type { MfaEmailOtpDelivery } from "../../mfa/public/mfaEmailOtpDeliverySchema.js"
 import type { OrganizationInvitationDelivery } from "../../organizations/public/organizationInvitationDeliverySchema.js"
 import type { PasswordRecoveryDelivery } from "../../passwords/public/passwordRecoveryDeliverySchema.js"
 import type { PasswordRegistrationDelivery } from "../../passwords/public/passwordRegistrationDeliverySchema.js"
@@ -85,7 +86,29 @@ export function emailDeliveryCallbacksCreate(options: EmailDeliveryCallbacksCrea
         renderer.emailOtpRender({
           delivery,
           footer,
-          url: emailDeliveryUrlCreate(options.publicOrigin, "/login/otp", { realmId: delivery.realmId }),
+          url: emailDeliveryUrlCreate(options.publicOrigin, "/login/email-otp/code", {
+            challenge_id: delivery.challengeId,
+          }),
+        }),
+        options.mailDelivery,
+      )
+    },
+    onMfaEmailOtpDelivery(delivery: MfaEmailOtpDelivery): void {
+      // Same template as passwordless email OTP. The MFA challenge token is a login credential, so the mail links only to the login page.
+      emailDeliverySend(
+        delivery.email,
+        renderer.emailOtpRender({
+          delivery: {
+            challengeId: delivery.challengeId,
+            code: delivery.code,
+            email: delivery.email,
+            expiresAt: delivery.expiresAt,
+            purpose: "sign_in",
+            realmId: delivery.realmId,
+            userId: delivery.userId,
+          },
+          footer,
+          url: emailDeliveryUrlCreate(options.publicOrigin, "/login", {}),
         }),
         options.mailDelivery,
       )
