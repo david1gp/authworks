@@ -75,7 +75,7 @@ coverage already exists: `liveLogin`, `liveRegistration`, `liveLoginFlows`, `liv
 7. Harness fixes (orchestrator test order, lock-before-fresh, purge discarded checkpoints, registry coverage test)
    — status: done. Final: `bun run check`, full `bun run test:e2e`, fix, commits, merge to main, deploy, health.
    — status: check + full e2e green (fixed: realm-admin org list only loaded first page; service-user login 429
-   retry in e2e workflow client); commits/merge/deploy todo
+   retry in e2e workflow client); merged to main, deployed to production, health ok
 
 ## Current context
 
