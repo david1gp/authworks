@@ -12,6 +12,8 @@ import type { StorageTransaction } from "../../../platform/storage/storageSchema
 import { storageTransactionRun } from "../../../platform/storage/storageTransactionRun.js"
 import { eventSecurityEventAppend } from "../../events/server/eventSecurityEventAppend.js"
 import { organizationLoginPolicyEnforce } from "../../organizations/actions/organizationLoginPolicyEnforce.js"
+import { organizationLoginPolicyResolve } from "../../organizations/actions/organizationLoginPolicyResolve.js"
+import { organizationMembershipBaseGrant } from "../../organizations/server/organizationMembershipBaseGrant.js"
 import { realmGet } from "../../realms/actions/realmGet.js"
 import type { RealmSystemContext } from "../../realms/domain/realmSystemContext.js"
 import type { RealmTenantContext } from "../../realms/domain/realmTenantContext.js"
@@ -131,6 +133,16 @@ export function passwordRegister(options: PasswordRegisterOptions): Result<Passw
   })
   if (!loginPolicy.success)
     return resultErrorCreate(op, "Password registration is disabled for this organization.", "passwords.forbidden")
+  if (parsed.output.organizationId !== undefined) {
+    // Registration into an organization also grants its base membership, so the policy must allow it.
+    const organizationPolicy = organizationLoginPolicyResolve({
+      database: options.database,
+      organizationId: parsed.output.organizationId,
+      realmId: options.realmId,
+    })
+    if (!organizationPolicy.success || !organizationPolicy.data.allowRegistration)
+      return resultErrorCreate(op, "Registration is disabled for this organization.", "passwords.forbidden")
+  }
   if (verificationMethod === "whatsapp") {
     const whatsappPolicy = organizationLoginPolicyEnforce({
       database: options.database,
@@ -205,6 +217,7 @@ export function passwordRegister(options: PasswordRegisterOptions): Result<Passw
       userId,
       code: code?.data,
       challengeId,
+      organizationId: parsed.output.organizationId,
     }),
   )
   if (!committed.success) return committed
@@ -248,6 +261,7 @@ type PasswordRegisterTransactionOptions = {
   readonly identityHash?: string
   readonly method: "email" | "whatsapp"
   readonly now: number
+  readonly organizationId?: string
   readonly phoneNumber: string | null
   readonly profile: { readonly [K in keyof UserProfile]?: UserProfile[K] | null }
   readonly rateLimitSecret?: Secret | string
@@ -313,6 +327,19 @@ function passwordRegisterTransaction(options: PasswordRegisterTransactionOptions
     if (!concurrentDuplicate.data)
       return resultErrorCreate(op, "The registration could not be completed.", "passwords.write-failed")
     return passwordRegisterDuplicateCommit(repository, options)
+  }
+  if (options.organizationId !== undefined) {
+    const granted = organizationMembershipBaseGrant({
+      commandIndex: 3,
+      correlationId: options.correlationId,
+      database: options.database,
+      occurredAt: options.now,
+      organizationId: options.organizationId,
+      realmId: options.realmId,
+      runtime: options.runtime,
+      userId: options.userId,
+    })
+    if (!granted.success) return granted
   }
   if (options.method === "whatsapp") {
     const deliveryLimited = passwordRegistrationRateLimitConsume(options.database, {
