@@ -12,14 +12,15 @@ import { userCurrentResponseSchema } from "../../features/users/public/userCurre
 import { resultCreate } from "../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate } from "../../platform/errors/resultErrorCodedCreate.js"
 import { httpApiClientRequest } from "../../platform/http/httpApiClientRequest.js"
+import { listPageSizeMax } from "../../platform/http/listPageSizeMax.js"
 import { organizationBrandingIconUrlSelect } from "./organizationBrandingIconUrlSelect.js"
 import type { ProductionApiContextValue } from "./productionApiContextValue.js"
 import { productionApiFetch } from "./productionApiFetch.js"
 import { productionBootstrapHandoff } from "./productionBootstrapHandoff.js"
-import { productionPageMemory } from "./productionPageMemory.js"
-import { productionDiscoveryPrime } from "./productionDiscoveryPrime.js"
 import type { ProductionContextOption } from "./productionContextOption.js"
+import { productionDiscoveryPrime } from "./productionDiscoveryPrime.js"
 import { productionOrganizationOptionUpdate } from "./productionOrganizationOptionUpdate.js"
+import { productionPageMemory } from "./productionPageMemory.js"
 import type { ProductionRouteGuardContext } from "./productionRouteGuardContext.js"
 import type { ProductionSessionContextValue } from "./productionSessionContextValue.js"
 import { productionShellAccessResolve } from "./productionShellAccessResolve.js"
@@ -88,13 +89,7 @@ export async function productionApplicationContextsCreate(): Promise<{
     const realmAdministratorSession =
       session.subjectType === "bootstrap_admin" ||
       (session.subjectType === "user" && loadedUser?.capabilities?.realmAdministrator === true)
-    return realmAdministratorSession
-      ? productionJsonGet(
-          `/realms/${encodeURIComponent(realmId)}/organizations`,
-          organizationListResponseSchema,
-          "productionOrganizationTenantList",
-        )
-      : undefined
+    return realmAdministratorSession ? productionOrganizationTenantListGet(realmId) : undefined
   })
   const [user, memberships, realm, allOrganizations] = await Promise.all([
     userRequest,
@@ -269,6 +264,29 @@ export async function productionApplicationContextsCreate(): Promise<{
       realms: [{ id: realmId, label: realm?.realm.name ?? realmId }],
     },
   })
+}
+
+// The tenant list is paged; the slug lookup for `/orgs/{slug}` URLs and the organization switcher need every
+// organization, so later pages are followed (bounded, so a runaway token chain cannot loop forever).
+const productionOrganizationTenantListPageMax = 50
+
+async function productionOrganizationTenantListGet(realmId: string) {
+  const path = `/realms/${encodeURIComponent(realmId)}/organizations`
+  const first = await productionJsonGet(path, organizationListResponseSchema, "productionOrganizationTenantList")
+  if (first === undefined) return undefined
+  const items = [...first.items]
+  let pageToken = first.nextPageToken
+  for (let page = 1; pageToken !== undefined && page < productionOrganizationTenantListPageMax; page += 1) {
+    const next = await productionJsonGet(
+      `${path}?pageSize=${listPageSizeMax}&pageToken=${encodeURIComponent(pageToken)}`,
+      organizationListResponseSchema,
+      "productionOrganizationTenantList",
+    )
+    if (next === undefined) break
+    items.push(...next.items)
+    pageToken = next.nextPageToken
+  }
+  return { ...first, items }
 }
 
 async function productionJsonGet<T>(

@@ -830,6 +830,106 @@ describe("production application contexts", () => {
     expect(requests).not.toContain(`/realms/${realmId}/me/organizations/switch`)
   })
 
+  test("follows the paged tenant list so an organization beyond the first page still resolves from its slug", async () => {
+    const requests: string[] = []
+    const pageTwoToken = "page-two-token"
+    const organizationRowCreate = (id: string, slug: string) => ({
+      createdAt: 1,
+      id,
+      name: slug,
+      realmId,
+      slug,
+      status: "active",
+      updatedAt: 1,
+    })
+    const responses: Record<string, unknown> = {
+      "/organization-discovery": {
+        branding: {
+          dark: { backgroundColor: "#111827", fontColor: "#f9fafb", primaryColor: "#60a5fa", warnColor: "#f87171" },
+          disableWatermark: true,
+          light: { backgroundColor: "#f8fafc", fontColor: "#111827", primaryColor: "#2563eb", warnColor: "#dc2626" },
+          themeMode: "system",
+        },
+        domain: "customer.example",
+        found: true,
+        organization: { id: organizationId, name: "Owner organization", realmId },
+        policy: {
+          allowDomainDiscovery: true,
+          allowEmailOtp: true,
+          allowExternalIdentity: true,
+          allowExternalIdentityAutoLinking: true,
+          allowPassword: true,
+          allowPasswordRecovery: true,
+          allowPasskey: true,
+          allowRegistration: true,
+          providerIds: [],
+          requiredMfa: false,
+          allowedFactors: ["totp", "email_otp", "passkey"],
+          preferredFactorOrder: ["totp", "email_otp", "passkey"],
+          minimumStepUpAssurance: "authenticated",
+          mfaInitSkipLifetimeSeconds: null,
+          secondFactorCheckLifetimeSeconds: null,
+          multiFactorCheckLifetimeSeconds: null,
+          forceMfaLocalOnly: false,
+        },
+        providers: [],
+      },
+      [`/realms/${realmId}/sessions/current`]: {
+        session: {
+          assurance: "authenticated",
+          authenticationMethod: "bootstrap_admin",
+          createdAt: 1,
+          current: true,
+          device: {},
+          expiresAt: 2,
+          id: "session-1",
+          lastUsedAt: 1,
+          realmId,
+          revokedAt: null,
+          subjectId: "bootstrap-admin-id",
+          subjectType: "bootstrap_admin",
+        },
+      },
+      [`/realms/${realmId}`]: {
+        realm: {
+          createdAt: 1,
+          domain: "customer.example",
+          domains: ["customer.example"],
+          id: realmId,
+          name: "customer",
+          status: "active",
+          updatedAt: 1,
+        },
+      },
+      [`/realms/${realmId}/organizations`]: {
+        items: [organizationRowCreate(organizationId, "owner-organization")],
+        nextPageToken: pageTwoToken,
+      },
+    }
+    Object.defineProperty(globalThis, "fetch", {
+      configurable: true,
+      value: async (input: string | URL | Request) => {
+        const url = new URL(String(input), "https://auth.example")
+        const path = url.pathname
+        requests.push(url.pathname + url.search)
+        const body =
+          path === `/realms/${realmId}/organizations` && url.searchParams.get("pageToken") === pageTwoToken
+            ? { items: [organizationRowCreate("223456789012345678", "late-organization")] }
+            : responses[path]
+        return body === undefined ? Response.json({}, { status: 404 }) : Response.json(body)
+      },
+    })
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: { location: { href: "https://auth.example/orgs/late-organization/users" } },
+    })
+
+    const contexts = await productionApplicationContextsCreate()
+
+    expect(contexts.session.organizations.map((item) => item.slug)).toEqual(["owner-organization", "late-organization"])
+    expect(requests.some((request) => request.includes(`pageToken=${pageTwoToken}`))).toBe(true)
+  })
+
   test("ignores the legacy organization query parameter when selecting the default organization", async () => {
     const fixture = productionOrganizationSlugResolutionFixtureInstall(
       "https://auth.example/account?organization=12345678901234567891",
