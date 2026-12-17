@@ -15,6 +15,8 @@ type E2eSuiteRegistryListOptions = {
   readonly workflowExists?: (workflowName: string) => boolean
 }
 
+// "local" suites drive the vite UI on 127.0.0.1 with page.route mocks and in-process fixture servers. They never
+// reach production, so they are registered for the local target only; production runs "live" suites.
 const localSuites: readonly E2eSuite[] = [
   {
     files: [
@@ -25,13 +27,13 @@ const localSuites: readonly E2eSuite[] = [
     ],
     kind: "local",
     name: "login",
-    targets: ["production", "local"],
+    targets: ["local"],
   },
   {
     files: ["e2e/accountDemo.spec.ts", "e2e/accountProfilePages.spec.ts", "e2e/accountAccessProduction.spec.ts"],
     kind: "local",
     name: "account",
-    targets: ["production", "local"],
+    targets: ["local"],
   },
   {
     files: [
@@ -45,7 +47,7 @@ const localSuites: readonly E2eSuite[] = [
     ],
     kind: "local",
     name: "admin-local",
-    targets: ["production", "local"],
+    targets: ["local"],
   },
   {
     files: [
@@ -56,7 +58,7 @@ const localSuites: readonly E2eSuite[] = [
     ],
     kind: "local",
     name: "task17-advanced",
-    targets: ["production", "local"],
+    targets: ["local"],
   },
   {
     files: [
@@ -67,7 +69,7 @@ const localSuites: readonly E2eSuite[] = [
     ],
     kind: "local",
     name: "accessibility",
-    targets: ["production", "local"],
+    targets: ["local"],
   },
 ]
 
@@ -103,6 +105,12 @@ const liveSuites: readonly E2eSuite[] = [
     targets: ["local"],
   },
   {
+    files: ["e2e/zitadelParityMfa.spec.ts"],
+    kind: "live",
+    name: "zitadelParityMfa",
+    targets: ["local"],
+  },
+  {
     files: [
       "e2e/liveRegisterPasswordPolicy.spec.ts",
       "e2e/liveVerifyEmailResend.spec.ts",
@@ -111,6 +119,12 @@ const liveSuites: readonly E2eSuite[] = [
     ],
     kind: "live",
     name: "liveAuthHardening",
+    targets: ["local"],
+  },
+  {
+    files: ["e2e/zitadelParityPassword.spec.ts"],
+    kind: "live",
+    name: "zitadelParityPassword",
     targets: ["local"],
   },
   {

@@ -102,9 +102,31 @@ test("e2e suite registry orders local suites before live specs on both targets",
     "liveLogin",
     "liveRegistration",
     "liveLoginFlows",
+    "livePasskey",
+    "liveTotpMfa",
+    "zitadelParityMfa",
+    "liveAuthHardening",
+    "zitadelParityPassword",
     "productionAuthentication",
     "productionAccountRegression",
   ])
+})
+
+test("e2e production target selects only live suites", () => {
+  const registry = e2eSuiteRegistryList({ workflowExists: () => true })
+  const production = e2eSuiteRegistryTargetFilter(registry, "production")
+  expect(production.length).toBeGreaterThan(0)
+  expect(production.every((suite) => suite.kind === "live")).toBe(true)
+  expect(production.map((suite) => suite.name)).toEqual([
+    "productionAuthentication",
+    "productionAccountRegression",
+    "adminOrgOwner",
+    "adminMemberDenied",
+    "adminOrgAdminLimits",
+    "adminRealmAdministrator",
+  ])
+  const local = e2eSuiteRegistryTargetFilter(registry, "local")
+  expect(local.some((suite) => suite.kind === "local")).toBe(true)
 })
 
 test("e2e suite registry excludes live workflow suites whose folder is missing", () => {
@@ -133,6 +155,11 @@ test("e2e suite resume skips completed suites in registry order", () => {
     "liveLogin",
     "liveRegistration",
     "liveLoginFlows",
+    "livePasskey",
+    "liveTotpMfa",
+    "zitadelParityMfa",
+    "liveAuthHardening",
+    "zitadelParityPassword",
     "productionAccountRegression",
   ])
   expect(
@@ -245,7 +272,7 @@ test("e2e run checkpoints persist suite progress across orchestrator restarts", 
     e2eSuiteRegistryTargetFilter(e2eSuiteRegistryList({ workflowExists: () => false }), "production"),
     checkpoint.completedSuites,
   )
-  expect(pending[0]?.name).toBe("account")
+  expect(pending[0]?.name).toBe("productionAuthentication")
 })
 
 async function e2eOrchestratorTestDirCreate(): Promise<string> {
