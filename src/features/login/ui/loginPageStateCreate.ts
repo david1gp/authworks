@@ -12,18 +12,21 @@ import { mfaCodeNormalize } from "../../mfa/model/mfaCodeNormalize.js"
 import type { MfaFactor } from "../../mfa/model/mfaFactorSchema.js"
 import type { MfaEmailOtpStage } from "../../mfa/ui/mfaEmailOtpStageSchema.js"
 import type { PasskeyAuthenticationStatus } from "../../passkeys/public/passkeyAuthenticationStatusSchema.js"
+import { passwordPolicyDefaults } from "../../passwords/public/passwordPolicyDefaults.js"
+import type { PasswordPolicy } from "../../passwords/public/passwordPolicySchema.js"
 import { userPhoneNumberSchema } from "../../users/public/userPhoneNumberSchema.js"
 import { loginIdentifierNormalize } from "../model/loginIdentifierNormalize.js"
+import { loginPasswordPolicyViolationGet } from "../model/loginPasswordPolicyViolationGet.js"
 import { loginPreferenceLoad } from "../model/loginPreferenceLoad.js"
 import { loginPreferenceSave } from "../model/loginPreferenceSave.js"
 import type { LoginPreference } from "../model/loginPreferenceSchema.js"
 import { loginPrimaryMethodsGet } from "../model/loginPrimaryMethodsGet.js"
 import { loginProviderPathGet } from "../model/loginProviderPathGet.js"
-import { loginServerErrorKeyGet } from "../model/loginServerErrorKeyGet.js"
 import type { LoginRecentAccount } from "../model/loginRecentAccountSchema.js"
 import { loginRetryAfterSecondsGet } from "../model/loginRetryAfterSecondsGet.js"
 import { loginScreenPathGet } from "../model/loginScreenPathGet.js"
 import type { LoginScreen } from "../model/loginScreenSchema.js"
+import { loginServerErrorKeyGet } from "../model/loginServerErrorKeyGet.js"
 import type { LoginAdapter, LoginAuthenticationOutcome, LoginDiscovery } from "./loginAdapter.js"
 import type { LoginViewStatus } from "./loginViewStatusSchema.js"
 
@@ -33,6 +36,7 @@ type LoginPageStateOptions = {
   readonly clearToken?: () => void
   readonly defaultPreference?: () => LoginPreference
   readonly initialDiscovery?: () => LoginDiscovery | undefined
+  readonly initialEmailOtpChallengeId?: () => string | undefined
   readonly initialEmailOtpNotice?: () => string | undefined
   readonly initialErrorMessage?: () => string | undefined
   readonly initialPasskeyStatus?: () => PasskeyAuthenticationStatus | undefined
@@ -74,12 +78,18 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
   const code = createSignalObject("")
   const newPassword = createSignalObject("")
   const confirmPassword = createSignalObject("")
+  const passwordPolicy = createSignalObject<PasswordPolicy>(passwordPolicyDefaults)
+  // Identifier and user of the primary sign-in that required a rotation. The rotation endpoint is
+  // unauthenticated, so it needs the outcome's user, and the re-login needs the same identifier.
+  const forcedPasswordChange = createSignalObject<{ readonly identifier: string; readonly userId: string } | undefined>(
+    undefined,
+  )
   const recoveryResetStep = createSignalObject<"loading" | "ready" | "invalid-link" | "complete">(
     untrack(() => options.recoveryResetInitialStep?.() ?? "ready"),
   )
   const displayName = createSignalObject("")
   const userName = createSignalObject("")
-  const challengeId = createSignalObject("")
+  const challengeId = createSignalObject(untrack(() => options.initialEmailOtpChallengeId?.() ?? ""))
   const challengeToken = createSignalObject(untrack(() => options.initialMfaChallengeToken?.() ?? ""))
   const selectedProviderId = createSignalObject<string | undefined>(untrack(() => options.initialProviderId?.()))
   const resendAt = createSignalObject(0)
@@ -317,6 +327,22 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     const key = loginServerErrorKeyGet(result.code)
     return key === undefined ? undefined : messageTranslate(key)
   }
+  const passwordPolicyLoad = async () => {
+    const policy = await options.adapter.passwordPolicy()
+    passwordPolicy.set(policy.success ? policy.data : passwordPolicyDefaults)
+  }
+  const passwordPolicyMessage = (password: string) => {
+    const policy = passwordPolicy.get()
+    const violation = loginPasswordPolicyViolationGet(password, policy)
+    if (violation === undefined) return undefined
+    if (violation === "too-short")
+      return messageTranslate("login.error.passwordTooShort", { minimumLength: policy.minimumLength })
+    return messageTranslate("login.recovery.policyRejected")
+  }
+  // `passwords.invalid` is also returned for verification-token and registration request errors, so
+  // it is only read as a policy rejection inside the password-setting submits that use this.
+  const passwordSetFailureMessage = (result: ResultErr) =>
+    result.code === "passwords.invalid" ? messageTranslate("login.recovery.policyRejected") : undefined
   const run = async <T>(
     operation: () => Promise<Result<T>>,
     failureMessage?: (result: ResultErr) => string | undefined,
@@ -353,11 +379,12 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     )
   }
 
-  const authenticationApply = (outcome: LoginAuthenticationOutcome) => {
+  const authenticationApply = (outcome: LoginAuthenticationOutcome, identifier?: string) => {
     // A forced rotation outranks second-factor selection: the password must change before the
     // interaction can resume, and any pending challenge token is kept for the MFA step after it.
     if (outcome.challenge !== undefined) challengeToken.set(outcome.challenge.token)
     if (outcome.passwordChangeRequired === true) {
+      if (identifier !== undefined) forcedPasswordChange.set({ identifier, userId: outcome.userId })
       go("password-change-required")
       return
     }
@@ -373,6 +400,7 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     if (alreadyDiscovered !== undefined && !force) {
       status.set("ready")
       preferenceLoad(alreadyDiscovered.organization.id)
+      void passwordPolicyLoad()
       errorMessage.set(options.initialErrorMessage?.())
       emailOtpNotice.set(options.initialEmailOtpNotice?.())
       const recent = await options.adapter.recentAccounts()
@@ -393,6 +421,7 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     }
     discovery.set(result.data)
     preferenceLoad(result.data.organization.id)
+    void passwordPolicyLoad()
     errorMessage.set(options.initialErrorMessage?.())
     emailOtpNotice.set(options.initialEmailOtpNotice?.())
     status.set("ready")
@@ -442,39 +471,57 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
       return
     }
     const submittedPassword = password.get()
-    password.set("")
     preferenceSchedule()
     const outcome = await run(() => options.adapter.passwordLogin(normalizedIdentifier, submittedPassword))
+    // The password stays in the field after a failed attempt so the user can correct it.
     if (outcome === undefined) {
       queueMicrotask(() => passwordInput?.focus())
       return
     }
-    if (outcome !== undefined) authenticationApply(outcome)
+    password.set("")
+    authenticationApply(outcome, normalizedIdentifier)
   }
   const passwordChangeSubmit = async (event: SubmitEvent) => {
     event.preventDefault()
+    const forced = forcedPasswordChange.get()
+    if (forced === undefined) {
+      // Reached without a primary sign-in in this page (reload or direct link): sign in again first.
+      go("password")
+      return
+    }
     if (password.get().length === 0) return invalid(messageTranslate("login.password.currentRequired"))
     if (newPassword.get().length === 0) return invalid(messageTranslate("login.error.newPasswordRequired"))
-    if (newPassword.get().length < 8) return invalid(messageTranslate("login.error.passwordTooShort"))
+    const policyMessage = passwordPolicyMessage(newPassword.get())
+    if (policyMessage !== undefined) return invalid(policyMessage)
     if (newPassword.get() !== confirmPassword.get()) return invalid(messageTranslate("login.error.passwordMismatch"))
     const submittedCurrentPassword = password.get()
     const submittedNewPassword = newPassword.get()
-    const changed = await run(() => options.adapter.passwordChange(submittedCurrentPassword, submittedNewPassword))
+    const changed = await run(
+      () => options.adapter.passwordChange(forced.userId, submittedCurrentPassword, submittedNewPassword),
+      passwordSetFailureMessage,
+    )
+    if (changed === undefined) return
     password.set("")
     newPassword.set("")
     confirmPassword.set("")
-    // A rotation that was forced alongside a second-factor challenge still owes that factor:
-    // the token was recorded when the primary outcome applied, so continue there when present.
-    if (changed !== undefined) {
-      if (challengeToken.get().length > 0) go("mfa")
-      else interactionContinue()
+    // The rotation starts no session. Signing in again with the new password runs the normal session
+    // and second-factor branching, so the pending interaction continues from that outcome.
+    const outcome = await run(() => options.adapter.passwordLogin(forced.identifier, submittedNewPassword))
+    forcedPasswordChange.set(undefined)
+    if (outcome === undefined) {
+      const message = errorMessage.get()
+      go("password")
+      errorMessage.set(message)
+      return
     }
+    authenticationApply(outcome, forced.identifier)
   }
   const registerSubmit = async (event: SubmitEvent) => {
     event.preventDefault()
     if (!email.get().includes("@")) return invalid(messageTranslate("login.error.emailRequired"))
     if (displayName.get().trim().length === 0) return invalid(messageTranslate("login.error.nameRequired"))
-    if (newPassword.get().length < 8) return invalid(messageTranslate("login.error.passwordTooShort"))
+    const policyMessage = passwordPolicyMessage(newPassword.get())
+    if (policyMessage !== undefined) return invalid(policyMessage)
     if (newPassword.get() !== confirmPassword.get()) return invalid(messageTranslate("login.error.passwordMismatch"))
     const registered = await run(() =>
       options.adapter.register({
@@ -557,7 +604,9 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     emailOtpNotice.set(messageTranslate("login.emailOtp.resent"))
     queueMicrotask(() => emailOtpCodeInput?.focus())
   }
-  const emailOtpResendAllowed = () => challengeId.get().length > 0 && resendCountdown.get() === 0 && !pending.get()
+  // A challenge opened from the emailed link has no email typed in this browser, so resend stays off until one is known.
+  const emailOtpResendAllowed = () =>
+    challengeId.get().length > 0 && email.get().length > 0 && resendCountdown.get() === 0 && !pending.get()
   const whatsappOtpPhoneNumberValid = () => v.safeParse(userPhoneNumberSchema, phoneNumber.get().trim()).success
   const whatsappOtpCodeValid = () => /^\d{6}$/.test(code.get())
   const whatsappOtpStartAllowed = () => whatsappOtpStartRetryCountdown.get() === 0 && !pending.get()
@@ -848,7 +897,8 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
       return invalid(messageTranslate("login.recovery.invalidLinkError"))
     }
     if (newPassword.get().length === 0) return invalid(messageTranslate("login.error.newPasswordRequired"))
-    if (newPassword.get().length < 8) return invalid(messageTranslate("login.error.passwordTooShort"))
+    const policyMessage = passwordPolicyMessage(newPassword.get())
+    if (policyMessage !== undefined) return invalid(policyMessage)
     if (newPassword.get() !== confirmPassword.get()) return invalid(messageTranslate("login.error.passwordMismatch"))
     const completed = await run(
       () => options.adapter.recoveryComplete(token, newPassword.get()),

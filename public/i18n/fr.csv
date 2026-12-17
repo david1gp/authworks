@@ -1769,6 +1769,7 @@ login.emailOtp.title,Se connecter avec un code e-mail
 login.emailOtp.verify,Vérifier le code
 login.emailOtp.verifying,Vérification en cours...
 login.error.codeInvalid,Le code est incorrect ou a expiré.
+login.error.organizationAccessDenied,Vous n'avez pas accès à cette organisation.
 login.error.codeRequired,Saisissez le code de vérification à six chiffres.
 login.error.credentialsInvalid,Nom d’utilisateur ou mot de passe incorrect.
 login.error.credentialsRequired,Saisissez votre nom d’utilisateur et votre mot de passe.
@@ -1780,7 +1781,7 @@ login.error.nameRequired,Saisissez le nom à afficher sur votre compte.
 login.error.newPasswordRequired,Saisissez un nouveau mot de passe.
 login.error.passwordMismatch,Les mots de passe ne correspondent pas.
 login.error.passwordRequired,Saisissez votre mot de passe.
-login.error.passwordTooShort,Le mot de passe doit comporter au moins 8 caractères.
+login.error.passwordTooShort,Le mot de passe doit comporter au moins {minimumLength} caractères.
 login.error.recoveryCodeRequired,Saisissez l’un de vos codes de récupération enregistrés.
 login.error.rateLimited,Trop de tentatives. Réessayez dans un instant.
 login.error.tokenMissing,Ouvrez le lien complet reçu par e-mail pour continuer.

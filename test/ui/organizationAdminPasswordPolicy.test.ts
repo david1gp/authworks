@@ -49,7 +49,7 @@ const { organizationAdminDemoAdapterCreate } = await import(
 const { organizationAdminPageStateCreate } = await import(
   "../../src/features/organizations/ui/organizationAdminPageStateCreate.js"
 )
-const { passwordPolicyDefaults } = await import("../../src/features/passwords/domain/passwordPolicyDefaults.js")
+const { passwordPolicyDefaults } = await import("../../src/features/passwords/public/passwordPolicyDefaults.js")
 
 describe("organization administration password policy validation", () => {
   test("accepts the default realm password policy", () => {

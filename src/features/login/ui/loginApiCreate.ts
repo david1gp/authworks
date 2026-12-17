@@ -18,9 +18,13 @@ import {
 import type { PasskeyAuthenticationCompleteRequest } from "../../passkeys/public/passkeyAuthenticationCompleteRequestSchema.js"
 import { passkeyAuthenticationCompleteResponseSchema } from "../../passkeys/public/passkeyAuthenticationCompleteResponseSchema.js"
 import { passkeyAuthenticationStartResponseSchema } from "../../passkeys/public/passkeyAuthenticationStartResponseSchema.js"
+import { passwordChangeResponseSchema } from "../../passwords/public/passwordChangeResponseSchema.js"
 import { passwordEmailVerificationResponseSchema } from "../../passwords/public/passwordEmailVerificationResponseSchema.js"
 import { passwordLoginResponseSchema } from "../../passwords/public/passwordLoginResponseSchema.js"
-import { passwordMeChangeResponseSchema } from "../../passwords/public/passwordMeChangeResponseSchema.js"
+import {
+  type PasswordPolicyResponse,
+  passwordPolicyResponseSchema,
+} from "../../passwords/public/passwordPolicyResponseSchema.js"
 import { passwordRecoveryCompleteResponseSchema } from "../../passwords/public/passwordRecoveryCompleteResponseSchema.js"
 import { passwordRecoveryResponseSchema } from "../../passwords/public/passwordRecoveryResponseSchema.js"
 import type { PasswordRegistrationRequest } from "../../passwords/public/passwordRegistrationRequestSchema.js"
@@ -150,13 +154,22 @@ export function loginApiCreate(options: { readonly baseUrl: string; readonly fet
         { identifier, password, ...(organizationId === undefined ? {} : { organizationId }) },
         passwordLoginResponseSchema,
       ),
-    passwordMeChange: (realmId: string, currentPassword: string, newPassword: string) =>
-      guarded(
-        realmId,
-        `${realmPath(realmId)}/me/password`,
+    passwordChange: (realmId: string, userId: string, currentPassword: string, newPassword: string) =>
+      post(
+        `${realmPath(realmId)}/users/${encodeURIComponent(userId)}/password`,
         { currentPassword, newPassword },
-        passwordMeChangeResponseSchema,
+        passwordChangeResponseSchema,
       ),
+    // Anonymous on purpose: the public policy read must not depend on a session cookie being present.
+    passwordPolicyGet: (realmId: string): Promise<Result<PasswordPolicyResponse>> =>
+      httpApiClientRequest({
+        baseUrl: options.baseUrl,
+        fetch: options.fetch,
+        init: { credentials: "omit", method: "GET" },
+        op: "loginPasswordPolicyGet",
+        path: `${realmPath(realmId)}/password-policy`,
+        schema: passwordPolicyResponseSchema,
+      }),
     providerStart: (
       realmId: string,
       providerId: string,

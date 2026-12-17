@@ -1769,6 +1769,7 @@ login.emailOtp.title,Войдите с помощью кода электрон�
 login.emailOtp.verify,Подтвердите код
 login.emailOtp.verifying,Проверка...
 login.error.codeInvalid,Код неверный или срок его действия истёк.
+login.error.organizationAccessDenied,У вас нет доступа к этой организации.
 login.error.codeRequired,Введите шестизначный код подтверждения.
 login.error.credentialsInvalid,Неверное имя пользователя или пароль.
 login.error.credentialsRequired,Введите свое имя пользователя и пароль.
@@ -1780,7 +1781,7 @@ login.error.nameRequired,"Введите имя, которое будет от�
 login.error.newPasswordRequired,Введите новый пароль.
 login.error.passwordMismatch,Пароли не совпадают.
 login.error.passwordRequired,Введите пароль.
-login.error.passwordTooShort,Пароль должен содержать не менее 8 символов.
+login.error.passwordTooShort,Пароль должен содержать не менее {minimumLength} символов.
 login.error.recoveryCodeRequired,Введите один из сохраненных кодов восстановления.
 login.error.rateLimited,Слишком много попыток. Повторите попытку через минуту.
 login.error.tokenMissing,"Откройте полную ссылку из письма, чтобы продолжить."

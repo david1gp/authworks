@@ -5,6 +5,7 @@ import type { DemoFixtureState } from "../../demo/demoFixtureStateSchema.js"
 import { demoLoginBootstrap } from "../../demo/demoLoginBootstrap.js"
 import { demoLoginRecentAccounts } from "../../demo/demoLoginRecentAccounts.js"
 import type { PasskeyAuthenticationStatus } from "../../passkeys/public/passkeyAuthenticationStatusSchema.js"
+import { passwordPolicyDefaults } from "../../passwords/public/passwordPolicyDefaults.js"
 import type { LoginAdapter } from "./loginAdapter.js"
 
 const fixtureNow = Date.UTC(2026, 7, 21, 9, 30)
@@ -174,6 +175,7 @@ export function loginDemoAdapterCreate(options: {
       if (failing()) return fail("loginDemoPasswordChange", "The password could not be updated.", "passwords.invalid")
       return resultCreate({ changed: true as const })
     },
+    passwordPolicy: async () => resultCreate(passwordPolicyDefaults),
     passwordLogin: async () => {
       await passwordLoginWait()
       if (failing())

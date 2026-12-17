@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { demoLoginBootstrap } from "../../demo/demoLoginBootstrap.js"
+import { passwordPolicyDefaults } from "../../passwords/public/passwordPolicyDefaults.js"
 import type { LoginDiscovery } from "./loginAdapter.js"
 import { loginProductionAdapterCreate } from "./loginProductionAdapterCreate.js"
 
@@ -86,6 +87,23 @@ describe("loginProductionAdapterCreate login-MFA transports", () => {
       ["mfaEmailOtpChallengeStart", realmId],
       ["mfaEmailOtpChallengeStart", realmId],
       ["mfaChallengeComplete", realmId],
+    ])
+  })
+
+  test("a forced rotation posts to the user-scoped endpoint and reads the public realm policy", async () => {
+    const { adapter, calls, realmId } = adapterCreate({
+      passwordChange: async () => resultCreate({ changed: true as const }),
+      passwordPolicyGet: async () => resultCreate({ policy: { ...passwordPolicyDefaults, minimumLength: 16 } }),
+    })
+
+    const changed = await adapter.passwordChange("user-1", "old-password", "new-password-1")
+    const policy = await adapter.passwordPolicy()
+
+    expect(changed).toMatchObject({ data: { changed: true }, success: true })
+    expect(policy).toMatchObject({ data: { minimumLength: 16 }, success: true })
+    expect(calls).toEqual([
+      { args: [realmId, "user-1", "old-password", "new-password-1"], method: "passwordChange" },
+      { args: [realmId], method: "passwordPolicyGet" },
     ])
   })
 

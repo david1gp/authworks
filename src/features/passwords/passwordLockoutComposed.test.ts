@@ -5,7 +5,7 @@ import { join } from "node:path"
 import { serverApplicationCreate } from "../../compositions/serverApplicationCreate.js"
 import { realmApiClientCreate } from "../realms/client/realmApiClientCreate.js"
 import { userApiClientCreate } from "../users/client/userApiClientCreate.js"
-import { passwordPolicyDefaults } from "./domain/passwordPolicyDefaults.js"
+import { passwordPolicyDefaults } from "./public/passwordPolicyDefaults.js"
 
 test("password lockout conceals account existence and administrator unlock restores login", async () => {
   const directory = await mkdtemp(join(tmpdir(), "authworks-lockout-api-"))

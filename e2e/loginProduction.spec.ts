@@ -652,10 +652,15 @@ test("a direct register route returns to the chooser when the policy forbids reg
 })
 
 test("a forced password change routes to the change-required screen and resumes sign-in", async ({ page }) => {
+  let signIns = 0
   const requests = await loginBackendMock(page, (route, pathname) => {
-    if (pathname.endsWith("/password/login"))
-      return route.fulfill({ json: { authentication, passwordChangeRequired: true } })
-    if (pathname.endsWith("/me/password")) return route.fulfill({ json: { changed: true } })
+    if (pathname.endsWith("/password/login")) {
+      signIns += 1
+      return route.fulfill({
+        json: signIns === 1 ? { authentication, passwordChangeRequired: true } : { authentication },
+      })
+    }
+    if (pathname.endsWith("/users/user-1/password")) return route.fulfill({ json: { changed: true } })
     return route.fulfill({ json: { authentication } })
   })
 
@@ -673,27 +678,33 @@ test("a forced password change routes to the change-required screen and resumes 
   await page.getByRole("button", { name: "Change password", exact: true }).click()
 
   await expect(page).toHaveURL(/\/account$/)
-  const change = requests.find((request) => request.pathname.endsWith("/me/password"))
+  const change = requests.find((request) => request.pathname.endsWith("/users/user-1/password"))
   expect(JSON.parse(change?.body ?? "{}")).toMatchObject({
     currentPassword: "old-password",
     newPassword: "new-password-1",
   })
+  const signInsAfterChange = requests.filter((request) => request.pathname.endsWith("/password/login"))
+  expect(JSON.parse(signInsAfterChange.at(-1)?.body ?? "{}")).toMatchObject({
+    identifier: "alex@acme.example",
+    password: "new-password-1",
+  })
 })
 
 test("a forced password change with a pending challenge continues to MFA", async ({ page }) => {
+  let signIns = 0
   await loginBackendMock(page, (route, pathname) => {
-    if (pathname.endsWith("/password/login"))
+    if (pathname.endsWith("/password/login")) {
+      signIns += 1
+      const challenge = {
+        challenge: { expiresAt: 600_000, id: "challenge-1", purpose: "login", requiredAssurance: "multi_factor" },
+        token: "t".repeat(43),
+      }
       return route.fulfill({
-        json: {
-          authentication,
-          challenge: {
-            challenge: { expiresAt: 600_000, id: "challenge-1", purpose: "login", requiredAssurance: "multi_factor" },
-            token: "t".repeat(43),
-          },
-          passwordChangeRequired: true,
-        },
+        json:
+          signIns === 1 ? { authentication, challenge, passwordChangeRequired: true } : { authentication, challenge },
       })
-    if (pathname.endsWith("/me/password")) return route.fulfill({ json: { changed: true } })
+    }
+    if (pathname.endsWith("/users/user-1/password")) return route.fulfill({ json: { changed: true } })
     if (pathname.endsWith("/mfa/challenge/complete")) return route.fulfill({ json: { authentication } })
     return route.fulfill({ json: { authentication } })
   })

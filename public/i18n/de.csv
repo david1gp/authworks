@@ -1769,6 +1769,7 @@ login.emailOtp.title,Mit einem E-Mail-Code anmelden
 login.emailOtp.verify,Code bestätigen
 login.emailOtp.verifying,Wird überprüft...
 login.error.codeInvalid,Der Code ist falsch oder abgelaufen.
+login.error.organizationAccessDenied,Sie haben keinen Zugriff auf diese Organisation.
 login.error.codeRequired,Geben Sie den sechsstelligen Bestätigungscode ein.
 login.error.credentialsInvalid,Benutzername oder Passwort ist falsch.
 login.error.credentialsRequired,Geben Sie Ihren Benutzernamen und Ihr Passwort ein.
@@ -1780,7 +1781,7 @@ login.error.nameRequired,"Geben Sie den Namen ein, der in Ihrem Konto angezeigt 
 login.error.newPasswordRequired,Geben Sie ein neues Passwort ein.
 login.error.passwordMismatch,Die Passwörter stimmen nicht überein.
 login.error.passwordRequired,Geben Sie Ihr Passwort ein.
-login.error.passwordTooShort,Das Passwort muss mindestens 8 Zeichen enthalten.
+login.error.passwordTooShort,Das Passwort muss mindestens {minimumLength} Zeichen enthalten.
 login.error.recoveryCodeRequired,Geben Sie einen Ihrer gespeicherten Wiederherstellungscodes ein.
 login.error.rateLimited,Zu viele Versuche. Versuchen Sie es gleich erneut.
 login.error.tokenMissing,"Öffnen Sie den vollständigen Link aus Ihrer E-Mail, um fortzufahren."

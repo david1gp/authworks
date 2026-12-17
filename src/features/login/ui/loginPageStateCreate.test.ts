@@ -1,11 +1,12 @@
-import { flush } from "solid-js"
 import { afterAll, afterEach, beforeAll, describe, expect, mock, test } from "bun:test"
 import { Window } from "happy-dom"
+import { flush } from "solid-js"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
 import { englishCatalog } from "../../../ui/i18n/model/englishCatalog.js"
 import type { DemoFixtureState } from "../../demo/demoFixtureStateSchema.js"
 import { demoLoginBootstrap } from "../../demo/demoLoginBootstrap.js"
+import { passwordPolicyDefaults } from "../../passwords/public/passwordPolicyDefaults.js"
 import type { LoginScreen } from "../model/loginScreenSchema.js"
 import type { LoginAdapter, LoginDiscovery } from "./loginAdapter.js"
 import { loginDemoAdapterCreate } from "./loginDemoAdapterCreate.js"
@@ -739,6 +740,36 @@ describe("loginPageStateCreate lifecycle focus", () => {
   })
 })
 
+type SignInResult = Awaited<ReturnType<LoginAdapter["passwordLogin"]>>
+
+// Each call returns the next scripted outcome; the last one repeats. Models a forced rotation that is
+// followed by a normal sign-in with the new password.
+const signInSequence = (...results: readonly SignInResult[]): LoginAdapter["passwordLogin"] => {
+  let call = 0
+  return async () => {
+    const result = results[Math.min(call, results.length - 1)]
+    call += 1
+    if (result === undefined) throw new Error("signInSequence requires at least one outcome")
+    return result
+  }
+}
+
+const submitForcedChange = async (state: ReturnType<typeof stateCreate>, newPassword: string) => {
+  flush()
+  state.identifier.set("alex@acme.example")
+  flush()
+  state.password.set("old-password")
+  flush()
+  await state.passwordSubmit({ preventDefault: () => {} } as SubmitEvent)
+  flush()
+  state.password.set("old-password")
+  state.newPassword.set(newPassword)
+  state.confirmPassword.set(newPassword)
+  flush()
+  await state.passwordChangeSubmit({ preventDefault: () => {} } as SubmitEvent)
+  flush()
+}
+
 describe("loginPageStateCreate item-26 polish", () => {
   test("routes a forced password change to the change-required screen instead of resuming", async () => {
     const [route] = createSignal<LoginScreen>("password")
@@ -781,7 +812,8 @@ describe("loginPageStateCreate item-26 polish", () => {
       () => resumed.push("resumed"),
       "success",
       {
-        passwordLogin: async () =>
+        passwordLogin: signInSequence(
+          resultCreate({ passwordChangeRequired: true as const, userId: "user-1" }),
           resultCreate({
             challenge: {
               challenge: {
@@ -792,9 +824,9 @@ describe("loginPageStateCreate item-26 polish", () => {
               },
               token: loginChallengeToken,
             },
-            passwordChangeRequired: true as const,
             userId: "user-1",
           }),
+        ),
       },
       demoLoginBootstrap,
       (path) => navigated.push(path),
@@ -833,7 +865,10 @@ describe("loginPageStateCreate item-26 polish", () => {
       () => resumed.push("resumed"),
       "success",
       {
-        passwordLogin: async () => resultCreate({ passwordChangeRequired: true as const, userId: "user-1" }),
+        passwordLogin: signInSequence(
+          resultCreate({ passwordChangeRequired: true as const, userId: "user-1" }),
+          resultCreate({ userId: "user-1" }),
+        ),
       },
       demoLoginBootstrap,
     )
@@ -858,6 +893,112 @@ describe("loginPageStateCreate item-26 polish", () => {
 
     flush()
     expect(resumed).toEqual(["resumed"])
+  })
+
+  test("rotates the password for the outcome's user, then signs in again with the new password", async () => {
+    const [route] = createSignal<LoginScreen>("password")
+    const resumed: string[] = []
+    const rotations: string[][] = []
+    const logins: string[][] = []
+    const state = stateCreate(
+      route,
+      "ready",
+      () => resumed.push("resumed"),
+      "success",
+      {
+        passwordChange: async (userId, currentPassword, newPassword) => {
+          rotations.push([userId, currentPassword, newPassword])
+          return resultCreate({ changed: true as const })
+        },
+        passwordLogin: async (identifier, password) => {
+          logins.push([identifier, password])
+          return logins.length === 1
+            ? resultCreate({ passwordChangeRequired: true as const, userId: "user-1" })
+            : resultCreate({ userId: "user-1" })
+        },
+      },
+      demoLoginBootstrap,
+    )
+    await flushEffects()
+
+    await submitForcedChange(state, "new-password-1")
+
+    expect(rotations).toEqual([["user-1", "old-password", "new-password-1"]])
+    expect(logins).toEqual([
+      ["alex@acme.example", "old-password"],
+      ["alex@acme.example", "new-password-1"],
+    ])
+    expect(resumed).toEqual(["resumed"])
+  })
+
+  test("keeps the typed password after a failed sign-in attempt", async () => {
+    const [route] = createSignal<LoginScreen>("password")
+    const state = stateCreate(route, "ready", undefined, "success", {
+      passwordLogin: async () => resultErrorCodedCreate("loginPasswordLogin", "Incorrect", "passwords.unauthorized"),
+    })
+    await flushEffects()
+
+    flush()
+    state.identifier.set("alex@acme.example")
+    state.password.set("wrong-password")
+    flush()
+    await state.passwordSubmit({ preventDefault: () => {} } as SubmitEvent)
+    flush()
+
+    expect(state.password.get()).toBe("wrong-password")
+    expect(state.errorMessage()).toBe(englishCatalog["login.error.credentialsInvalid"])
+  })
+
+  test("validates a rotated password against the fetched realm minimum length", async () => {
+    const [route] = createSignal<LoginScreen>("password")
+    const rotations: string[][] = []
+    const state = stateCreate(
+      route,
+      "ready",
+      undefined,
+      "success",
+      {
+        passwordChange: async (...args) => {
+          rotations.push([...args])
+          return resultCreate({ changed: true as const })
+        },
+        passwordLogin: signInSequence(resultCreate({ passwordChangeRequired: true as const, userId: "user-1" })),
+        passwordPolicy: async () => resultCreate({ ...passwordPolicyDefaults, minimumLength: 16 }),
+      },
+      demoLoginBootstrap,
+    )
+    await flushEffects()
+
+    await submitForcedChange(state, "fourteen-chars")
+
+    expect(state.validationMessage()).toBe("The password must contain at least 16 characters.")
+    expect(rotations).toEqual([])
+  })
+
+  test("falls back to the server default minimum length when the policy cannot be fetched", async () => {
+    const [route] = createSignal<LoginScreen>("password")
+    const rotations: string[][] = []
+    const state = stateCreate(
+      route,
+      "ready",
+      undefined,
+      "success",
+      {
+        passwordChange: async (...args) => {
+          rotations.push([...args])
+          return resultCreate({ changed: true as const })
+        },
+        passwordLogin: signInSequence(resultCreate({ passwordChangeRequired: true as const, userId: "user-1" })),
+        passwordPolicy: async () => resultErrorCodedCreate("loginPasswordPolicy", "unavailable", "platform.internal"),
+      },
+      demoLoginBootstrap,
+    )
+    await flushEffects()
+
+    await submitForcedChange(state, "eleven-char")
+
+    expect(state.validationMessage()).toBe("The password must contain at least 12 characters.")
+    expect(rotations).toEqual([])
   })
 
   test("returns a direct register route to the chooser when the policy forbids registration", async () => {

@@ -1769,6 +1769,7 @@ login.emailOtp.title,メールコードでログイン
 login.emailOtp.verify,コードを確認
 login.emailOtp.verifying,確認中...
 login.error.codeInvalid,コードが正しくないか、有効期限が切れています。
+login.error.organizationAccessDenied,この組織にアクセスする権限がありません。
 login.error.codeRequired,6桁の確認コードを入力してください。
 login.error.credentialsInvalid,ユーザー名またはパスワードが正しくありません。
 login.error.credentialsRequired,ユーザー名とパスワードを入力してください。
@@ -1780,7 +1781,7 @@ login.error.nameRequired,アカウントに表示する名前を入力してく�
 login.error.newPasswordRequired,新しいパスワードを入力してください。
 login.error.passwordMismatch,パスワードが一致しません。
 login.error.passwordRequired,パスワードを入力してください。
-login.error.passwordTooShort,パスワードは8文字以上で入力してください。
+login.error.passwordTooShort,パスワードは{minimumLength}文字以上で入力してください。
 login.error.recoveryCodeRequired,保存した復旧コードのいずれかを入力してください。
 login.error.rateLimited,試行回数が多すぎます。しばらくしてからもう一度お試しください。
 login.error.tokenMissing,続行するには、メールに記載された完全なリンクを開いてください。

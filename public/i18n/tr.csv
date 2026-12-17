@@ -1769,6 +1769,7 @@ login.emailOtp.title,Bir e-posta koduyla oturum açın
 login.emailOtp.verify,Kodu doğrula
 login.emailOtp.verifying,Doğrulanıyor...
 login.error.codeInvalid,Kod hatalı veya süresi dolmuş.
+login.error.organizationAccessDenied,Bu kuruluşa erişiminiz yok.
 login.error.codeRequired,Altı haneli doğrulama kodunu girin.
 login.error.credentialsInvalid,Kullanıcı adı veya şifre yanlış.
 login.error.credentialsRequired,Kullanıcı adınızı ve şifrenizi girin.
@@ -1780,7 +1781,7 @@ login.error.nameRequired,Hesabınızda gösterilecek adı girin.
 login.error.newPasswordRequired,Yeni bir şifre girin.
 login.error.passwordMismatch,Şifreler eşleşmiyor.
 login.error.passwordRequired,Şifrenizi girin.
-login.error.passwordTooShort,Şifre en az 8 karakter içermelidir.
+login.error.passwordTooShort,Şifre en az {minimumLength} karakter içermelidir.
 login.error.recoveryCodeRequired,Kaydedilen kurtarma kodlarınızdan birini girin.
 login.error.rateLimited,Çok fazla deneme. Bir dakika sonra tekrar deneyin.
 login.error.tokenMissing,Devam etmek için e-postanızdaki bağlantının tamamını açın.

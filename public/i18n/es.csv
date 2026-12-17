@@ -1769,6 +1769,7 @@ login.emailOtp.title,Iniciar sesión con un código de correo
 login.emailOtp.verify,Verificar código
 login.emailOtp.verifying,Verificando...
 login.error.codeInvalid,El código es incorrecto o ha caducado.
+login.error.organizationAccessDenied,No tiene acceso a esta organización.
 login.error.codeRequired,Introduzca el código de verificación de seis dígitos.
 login.error.credentialsInvalid,El nombre de usuario o la contraseña no son correctos.
 login.error.credentialsRequired,Introduzca su nombre de usuario y contraseña.
@@ -1780,7 +1781,7 @@ login.error.nameRequired,Introduzca el nombre que se mostrará en su cuenta.
 login.error.newPasswordRequired,Introduzca una contraseña nueva.
 login.error.passwordMismatch,Las contraseñas no coinciden.
 login.error.passwordRequired,Introduzca su contraseña.
-login.error.passwordTooShort,La contraseña debe contener al menos 8 caracteres.
+login.error.passwordTooShort,La contraseña debe contener al menos {minimumLength} caracteres.
 login.error.recoveryCodeRequired,Introduzca uno de sus códigos de recuperación guardados.
 login.error.rateLimited,Demasiados intentos. Inténtelo de nuevo en un momento.
 login.error.tokenMissing,Abra el enlace completo de su correo para continuar.

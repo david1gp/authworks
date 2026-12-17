@@ -5,9 +5,9 @@ import type { StorageDatabase } from "../../../platform/storage/storageDatabaseO
 import { realmGet } from "../../realms/actions/realmGet.js"
 import type { RealmSystemContext } from "../../realms/domain/realmSystemContext.js"
 import type { RealmTenantContext } from "../../realms/domain/realmTenantContext.js"
-import { passwordPolicyDefaults } from "../domain/passwordPolicyDefaults.js"
 import { passwordPolicyViewCreate } from "../domain/passwordPolicyViewCreate.js"
 import { passwordRepositoryCreate } from "../persistence/passwordRepositoryCreate.js"
+import { passwordPolicyDefaults } from "../public/passwordPolicyDefaults.js"
 import type { PasswordPolicy } from "../public/passwordPolicySchema.js"
 
 type PasswordPolicyGetOptions = {

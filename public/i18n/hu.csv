@@ -1769,6 +1769,7 @@ login.emailOtp.title,Jelentkezzen be egy e-mail kóddal
 login.emailOtp.verify,Ellenőrizze a kódot
 login.emailOtp.verifying,Ellenőrzés...
 login.error.codeInvalid,A kód helytelen vagy lejárt.
+login.error.organizationAccessDenied,Nincs hozzáférése ehhez a szervezethez.
 login.error.codeRequired,Írja be a hatjegyű ellenőrző kódot.
 login.error.credentialsInvalid,Helytelen felhasználónév vagy jelszó.
 login.error.credentialsRequired,Adja meg felhasználónevét és jelszavát.
@@ -1780,7 +1781,7 @@ login.error.nameRequired,Adja meg a fiókjában megjelenítendő nevet.
 login.error.newPasswordRequired,Adjon meg új jelszót.
 login.error.passwordMismatch,A jelszavak nem egyeznek.
 login.error.passwordRequired,Adja meg jelszavát.
-login.error.passwordTooShort,A jelszónak legalább 8 karakterből kell állnia.
+login.error.passwordTooShort,A jelszónak legalább {minimumLength} karakterből kell állnia.
 login.error.recoveryCodeRequired,Adja meg az egyik mentett helyreállítási kódot.
 login.error.rateLimited,Túl sok próbálkozás. Próbálja újra egy pillanat múlva.
 login.error.tokenMissing,A folytatáshoz nyissa meg az e-mailben található teljes linket.

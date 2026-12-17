@@ -7,7 +7,7 @@ import { productionPageReloadStateCreate } from "../../../ui/production/producti
 import type { ExternalIdentityProviderCreateRequest } from "../../externalIdentities/public/externalIdentityProviderCreateRequestSchema.js"
 import type { ExternalIdentityProvider } from "../../externalIdentities/public/externalIdentityProviderSchema.js"
 import type { ExternalIdentityProviderUpdateRequest } from "../../externalIdentities/public/externalIdentityProviderUpdateRequestSchema.js"
-import { passwordPolicyDefaults } from "../../passwords/domain/passwordPolicyDefaults.js"
+import { passwordPolicyDefaults } from "../../passwords/public/passwordPolicyDefaults.js"
 import type { PasswordPolicy } from "../../passwords/public/passwordPolicySchema.js"
 import type { PasswordPolicySetRequest } from "../../passwords/public/passwordPolicySetRequestSchema.js"
 import { organizationBrandingDefaultCreate } from "../domain/organizationBrandingDefaultCreate.js"

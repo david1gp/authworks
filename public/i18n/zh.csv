@@ -1769,6 +1769,7 @@ login.emailOtp.title,使用电子邮件代码登录
 login.emailOtp.verify,验证代码
 login.emailOtp.verifying,正在验证...
 login.error.codeInvalid,验证码不正确或已过期。
+login.error.organizationAccessDenied,您无权访问此组织。
 login.error.codeRequired,请输入六位数验证码。
 login.error.credentialsInvalid,用户名或密码不正确。
 login.error.credentialsRequired,请输入用户名和密码。
@@ -1780,7 +1781,7 @@ login.error.nameRequired,请输入要在帐户中显示的姓名。
 login.error.newPasswordRequired,请输入新密码。
 login.error.passwordMismatch,两次密码不一致。
 login.error.passwordRequired,请输入密码。
-login.error.passwordTooShort,密码必须至少包含8个字符。
+login.error.passwordTooShort,密码必须至少包含{minimumLength}个字符。
 login.error.recoveryCodeRequired,请输入您保存的恢复代码之一。
 login.error.rateLimited,尝试次数过多，请稍后再试。
 login.error.tokenMissing,请打开电子邮件中的完整链接以继续。

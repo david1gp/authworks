@@ -1769,6 +1769,7 @@ login.emailOtp.title,Inloggen con un code de e-mail
 login.emailOtp.verify,Verificar code
 login.emailOtp.verifying,Bezig met verifiëren...
 login.error.codeInvalid,De code is onjuist of verlopen.
+login.error.organizationAccessDenied,U hebt geen toegang tot deze organisatie.
 login.error.codeRequired,Voer in el code de verificatie de seis dígitos.
 login.error.credentialsInvalid,Onjuiste gebruikersnaam of wachtwoord.
 login.error.credentialsRequired,Voer in uw nombre de usuario y contraseña.
@@ -1780,7 +1781,7 @@ login.error.nameRequired,Voer in el nombre que se mostrará en uw account.
 login.error.newPasswordRequired,Voer een nieuw wachtwoord in.
 login.error.passwordMismatch,Las contraseñas no coinciden.
 login.error.passwordRequired,Voer uw wachtwoord in.
-login.error.passwordTooShort,La contraseña debe contener al menos 8 caracteres.
+login.error.passwordTooShort,Het wachtwoord moet minimaal {minimumLength} tekens bevatten.
 login.error.recoveryCodeRequired,Voer in uno de sus codes de recuperación guardados.
 login.error.rateLimited,Te veel pogingen. Probeer het zo opnieuw.
 login.error.tokenMissing,Abra el enlace completo de uw e-mail para continuar.

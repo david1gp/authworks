@@ -217,10 +217,10 @@ export function loginProductionAdapterCreate(options: LoginProductionAdapterOpti
       )
     },
     passkeySupported: passkeyCapabilityCheck,
-    passwordChange: async (currentPassword, newPassword) => {
+    passwordChange: async (userId, currentPassword, newPassword) => {
       const realm = realmId()
       if (realm === undefined) return notDiscovered("loginPasswordChange")
-      const result = await api.passwordMeChange(realm, currentPassword, newPassword)
+      const result = await api.passwordChange(realm, userId, currentPassword, newPassword)
       if (!result.success) return result
       return resultCreate({ changed: true as const })
     },
@@ -236,6 +236,13 @@ export function loginProductionAdapterCreate(options: LoginProductionAdapterOpti
           userId: result.data.authentication.userId,
         }),
       )
+    },
+    passwordPolicy: async () => {
+      const realm = realmId()
+      if (realm === undefined) return notDiscovered("loginPasswordPolicy")
+      const result = await api.passwordPolicyGet(realm)
+      if (!result.success) return result
+      return resultCreate(result.data.policy)
     },
     providerStart: async (providerId) => {
       const realm = realmId()

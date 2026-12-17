@@ -1769,6 +1769,7 @@ login.emailOtp.title,تسجيل الدخول باستخدام رمز البري�
 login.emailOtp.verify,التحقق من الرمز
 login.emailOtp.verifying,جارٍ التحقق...
 login.error.codeInvalid,الرمز غير صحيح أو انتهت صلاحيته.
+login.error.organizationAccessDenied,ليس لديك صلاحية الوصول إلى هذه المنظمة.
 login.error.codeRequired,أدخل رمز التحقق المكوّن من ستة أرقام.
 login.error.credentialsInvalid,اسم المستخدم أو كلمة المرور غير صحيحة.
 login.error.credentialsRequired,أدخل اسم المستخدم وكلمة المرور.
@@ -1780,7 +1781,7 @@ login.error.nameRequired,أدخل الاسم الذي سيظهر في حسابك
 login.error.newPasswordRequired,أدخل كلمة مرور جديدة.
 login.error.passwordMismatch,كلمتا المرور غير متطابقتين.
 login.error.passwordRequired,أدخل كلمة المرور.
-login.error.passwordTooShort,يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.
+login.error.passwordTooShort,يجب أن تتكون كلمة المرور من {minimumLength} أحرف على الأقل.
 login.error.recoveryCodeRequired,أدخل أحد رموز الاسترداد المحفوظة.
 login.error.rateLimited,محاولات كثيرة جدًا. حاول مرة أخرى بعد قليل.
 login.error.tokenMissing,افتح الرابط الكامل من بريدك الإلكتروني للمتابعة.

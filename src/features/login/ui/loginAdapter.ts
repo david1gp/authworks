@@ -4,6 +4,7 @@ import type { MfaChallengeResponse } from "../../mfa/public/mfaChallengeResponse
 import type { MfaTotpEnrollmentStartResponse } from "../../mfa/public/mfaTotpEnrollmentStartResponseSchema.js"
 import type { OrganizationDiscoveryResponse } from "../../organizations/public/organizationDiscoveryResponseSchema.js"
 import type { PasskeyAuthenticationStatus } from "../../passkeys/public/passkeyAuthenticationStatusSchema.js"
+import type { PasswordPolicy } from "../../passwords/public/passwordPolicySchema.js"
 import type { WhatsappOtpResendResponse } from "../../whatsappOtp/public/whatsappOtpResendResponseSchema.js"
 import type { WhatsappOtpStartResponse } from "../../whatsappOtp/public/whatsappOtpStartResponseSchema.js"
 import type { LoginRecentAccount } from "../model/loginRecentAccountSchema.js"
@@ -53,8 +54,18 @@ export type LoginAdapter = {
     readonly statusSet?: (status: PasskeyAuthenticationStatus) => void
   }) => Promise<Result<LoginAuthenticationOutcome>>
   readonly passkeySupported: () => boolean
-  readonly passwordChange: (currentPassword: string, newPassword: string) => Promise<Result<{ readonly changed: true }>>
+  /**
+   * Rotates a credential that the primary login flagged as required. Unauthenticated: the login
+   * outcome's `userId` and the current password prove the caller, so no session exists yet.
+   */
+  readonly passwordChange: (
+    userId: string,
+    currentPassword: string,
+    newPassword: string,
+  ) => Promise<Result<{ readonly changed: true }>>
   readonly passwordLogin: (identifier: string, password: string) => Promise<Result<LoginAuthenticationOutcome>>
+  /** Public realm password policy used to validate new passwords before submission. */
+  readonly passwordPolicy: () => Promise<Result<PasswordPolicy>>
   readonly providerStart: (providerId: string) => Promise<Result<{ readonly authorizationUrl: string }>>
   readonly recentAccounts: () => Promise<Result<readonly LoginRecentAccount[]>>
   readonly recentAccountResume: (sessionId: string) => Promise<Result<{ readonly resumed: true }>>
