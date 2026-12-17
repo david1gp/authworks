@@ -6,13 +6,13 @@ import { organizationApiClientCreate } from "../../src/features/organizations/cl
 import { passwordApiClientCreate } from "../../src/features/passwords/client/passwordApiClientCreate.js"
 import { realmApiClientCreate } from "../../src/features/realms/client/realmApiClientCreate.js"
 import { userApiClientCreate } from "../../src/features/users/client/userApiClientCreate.js"
-import { e2eDevEnvironmentPort } from "./e2eDevEnvironmentPort.js"
 import type { E2eDevEnvironmentCredentials } from "./e2eDevEnvironmentCredentials.js"
 import {
   e2eDevEnvironmentEnvFileParse,
   e2eDevEnvironmentEnvFileSerialize,
   e2eDevEnvironmentPasswordCreate,
 } from "./e2eDevEnvironmentCredentials.js"
+import { e2eDevEnvironmentPort } from "./e2eDevEnvironmentPort.js"
 import { e2eSecretFileWrite } from "./e2eSecretFileWrite.js"
 import { e2eServiceUserEnsure, e2eServiceUserIdentityGet } from "./e2eServiceUserEnsure.js"
 

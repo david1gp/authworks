@@ -48,10 +48,37 @@ async function e2eRunScriptMain(): Promise<number> {
     return 2
   }
   const baseUrl = resolved.data.baseUrl
+  // The run lock is claimed before the shared checkpoint is read, cleared or rewritten (--fresh included): a
+  // concurrent invocation must never touch the checkpoint of the run that holds the lock.
+  const lockPath = `${stateDir.data.replace(/\/+$/, "")}/${target}/run.lock`
+  const lock = e2eRunLockAcquire(lockPath)
+  if (!lock.success) {
+    process.stderr.write(`${lock.errorMessage}\n`)
+    return 2
+  }
+  process.stdout.write(`E2E run lock acquired for ${target} (pid ${lock.data.pid}).\n`)
+  try {
+    return await e2eRunLocked({ baseUrl, fresh, only, rebuildUi, stateDir: stateDir.data, target })
+  } finally {
+    e2eRunLockRelease(lockPath)
+  }
+}
+
+type E2eRunLockedInput = {
+  readonly baseUrl: string
+  readonly fresh: boolean
+  readonly only: string | undefined
+  readonly rebuildUi: boolean
+  readonly stateDir: string
+  readonly target: E2eTarget
+}
+
+async function e2eRunLocked(input: E2eRunLockedInput): Promise<number> {
+  const { baseUrl, fresh, only, rebuildUi, stateDir, target } = input
   // Production service credentials live in .env/.env.production, not the shell. Merge them once so the
   // in-process cleanup (stale-run purge and the finally hook) authenticates the same way spawned suites do.
   const runEnvironment = target === "production" ? e2eProductionEnvironmentMerged(process.env, target) : process.env
-  const checkpointPath = e2eCheckpointPathGet(stateDir.data, target)
+  const checkpointPath = e2eCheckpointPathGet(stateDir, target)
   const read = e2eCheckpointRead(checkpointPath)
   if (!read.success) {
     process.stderr.write(`${read.errorMessage}\n`)
@@ -60,6 +87,7 @@ async function e2eRunScriptMain(): Promise<number> {
   const existing = "checkpoint" in read.data ? read.data.checkpoint : undefined
   const decision = fresh ? "new" : e2eRunResumeDecide({ baseUrl, checkpoint: existing, target })
   let checkpoint: E2eCheckpoint
+  let discarded: E2eCheckpoint | undefined
   if (decision === "resume" && existing !== undefined) {
     checkpoint = existing
     process.stdout.write(
@@ -68,14 +96,8 @@ async function e2eRunScriptMain(): Promise<number> {
     )
   } else {
     if (existing !== undefined && (decision === "stale" || fresh)) {
-      const cleanup = await e2eCleanupRun({
-        baseUrl,
-        checkpoint: existing,
-        environment: runEnvironment,
-        outcome: "interrupted",
-        target,
-      })
-      if (!cleanup.success) process.stderr.write(`Stale-run cleanup reported: ${cleanup.errorMessage}\n`)
+      // Purged below, once the target is reachable (the dev server is only ensured after this block).
+      discarded = existing
       process.stdout.write(
         decision === "stale" && !fresh
           ? `Previous E2E checkpoint for ${target} is stale; starting a new run.\n`
@@ -111,25 +133,42 @@ async function e2eRunScriptMain(): Promise<number> {
   }
   process.on("SIGINT", markInterrupted)
   process.on("SIGTERM", markInterrupted)
-  const lockPath = `${stateDir.data.replace(/\/+$/, "")}/${target}/run.lock`
-  const lock = e2eRunLockAcquire(lockPath)
-  if (!lock.success) {
-    process.stderr.write(`${lock.errorMessage}\n`)
-    return 2
-  }
-  process.stdout.write(`E2E run lock acquired for ${target} (pid ${lock.data.pid}).\n`)
   try {
     if (target === "local") {
-      const ensured = await e2eDevEnvironmentEnsure({ rebuild: rebuildUi, stateDir: stateDir.data })
+      const ensured = await e2eDevEnvironmentEnsure({ rebuild: rebuildUi, stateDir: stateDir })
       if (!ensured.success) {
         process.stderr.write(`${ensured.errorMessage}\n`)
         return 1
       }
-      const status = e2eDevEnvironmentStatusGet(stateDir.data)
+      const status = e2eDevEnvironmentStatusGet(stateDir)
       process.stdout.write(
         `Dev target ready at ${ensured.data.baseUrl} (pid ${status.pid ?? "unknown"}; ${ensured.data.started ? "started by this run" : "already running"}).\n`,
       )
       if (ensured.data.started) devStop = ensured.data.stop
+    }
+    if (discarded !== undefined) {
+      // A discarded checkpoint (--fresh or stale) is never resumed, so its entities are purged like a finished run
+      // ("success" selects the run's own users/organizations/projects, not only the >24h stale ones). The run lock
+      // is held, so no other invocation can still be using them.
+      const purge = await e2eCleanupRun({
+        baseUrl,
+        checkpoint: discarded,
+        environment: runEnvironment,
+        outcome: "success",
+        stateDir,
+        target,
+      })
+      if (!purge.success) process.stderr.write(`Stale-run cleanup reported: ${purge.errorMessage}\n`)
+      else
+        process.stdout.write(
+          `Discarded run ${discarded.runId} cleanup removed ${purge.data.users} users, ` +
+            `${purge.data.organizations} organizations, ${purge.data.projects} projects.\n`,
+        )
+      const rewritten = e2eCheckpointWrite(checkpointPath, checkpoint)
+      if (!rewritten.success) {
+        process.stderr.write(`${rewritten.errorMessage}\n`)
+        return 1
+      }
     }
 
     const registry = e2eSuiteRegistryTargetFilter(e2eSuiteRegistryList(), target)
@@ -154,7 +193,7 @@ async function e2eRunScriptMain(): Promise<number> {
           break
         }
         if (target === "local" && suite.kind === "live") {
-          const reensured = await e2eDevEnvironmentEnsure({ rebuild: rebuildUi, stateDir: stateDir.data })
+          const reensured = await e2eDevEnvironmentEnsure({ rebuild: rebuildUi, stateDir: stateDir })
           if (!reensured.success) {
             process.stderr.write(
               `Dev server re-ensure before suite "${suite.name}" failed: ${reensured.errorMessage}\n`,
@@ -162,13 +201,13 @@ async function e2eRunScriptMain(): Promise<number> {
             allPassed = false
             break
           }
-          const status = e2eDevEnvironmentStatusGet(stateDir.data)
+          const status = e2eDevEnvironmentStatusGet(stateDir)
           process.stdout.write(
             `Dev target ready before suite "${suite.name}" (pid ${status.pid ?? "unknown"}; ${reensured.data.started ? "started by this run" : "already running"}).\n`,
           )
           if (reensured.data.started && devStop === undefined) devStop = reensured.data.stop
         }
-        const suiteResult = await e2eSuiteRun({ baseUrl, checkpointPath, stateDir: stateDir.data, suite, target })
+        const suiteResult = await e2eSuiteRun({ baseUrl, checkpointPath, stateDir: stateDir, suite, target })
         if (suiteResult.interrupted) {
           outcome = "interrupted"
           allPassed = false
@@ -215,7 +254,7 @@ async function e2eRunScriptMain(): Promise<number> {
       checkpoint: finalCheckpoint,
       environment: runEnvironment,
       outcome,
-      stateDir: stateDir.data,
+      stateDir: stateDir,
       target,
     })
     if (!cleanup.success) {
@@ -232,7 +271,6 @@ async function e2eRunScriptMain(): Promise<number> {
     } else if (target === "local") {
       process.stdout.write("Dev server left running (it was already running before this run).\n")
     }
-    e2eRunLockRelease(lockPath)
   }
 }
 

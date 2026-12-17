@@ -21,6 +21,16 @@ type E2eWorkflowApiSession = {
  * Minimal cookie-session API client for E2E data setup: password login in browser mode, realm
  * discovery, and an authenticated fetch (session cookie + CSRF header) for tenant routes.
  */
+function rateLimitRetryAfterRead(body: unknown): number | undefined {
+  if (typeof body !== "object" || body === null || !("error" in body)) return undefined
+  const error = (body as { error: unknown }).error
+  if (typeof error !== "object" || error === null || !("details" in error)) return undefined
+  const details = (error as { details: unknown }).details
+  if (typeof details !== "object" || details === null || !("retryAfterSeconds" in details)) return undefined
+  const seconds = (details as { retryAfterSeconds: unknown }).retryAfterSeconds
+  return typeof seconds === "number" && Number.isFinite(seconds) && seconds > 0 && seconds <= 65 ? seconds : undefined
+}
+
 export function e2eWorkflowApiClientCreate(options: E2eWorkflowApiClientCreateOptions) {
   const op = "e2eWorkflowApiClient"
   const baseUrl = options.baseUrl.replace(/\/+$/, "")
@@ -47,12 +57,29 @@ export function e2eWorkflowApiClientCreate(options: E2eWorkflowApiClientCreateOp
     cookie = pairs.join("; ")
   }
 
+  // The service user signs in once per live fixture, so back-to-back suites can exhaust the per-identifier login
+  // window (20 per minute). Setup calls honour the server's `retryAfterSeconds` instead of failing the test.
+  const rateLimitRetryMax = 3
   const request = async <T>(
     path: string,
     init: RequestInit,
     schema: v.GenericSchema<T>,
     operation: string,
   ): Promise<T> => {
+    for (let attempt = 0; ; attempt++) {
+      const rateLimited = await requestOnce(path, init, schema, operation, attempt < rateLimitRetryMax)
+      if (!("retryAfterSeconds" in rateLimited)) return rateLimited.value
+      await new Promise((resolve) => setTimeout(resolve, (rateLimited.retryAfterSeconds + 1) * 1_000))
+    }
+  }
+
+  const requestOnce = async <T>(
+    path: string,
+    init: RequestInit,
+    schema: v.GenericSchema<T>,
+    operation: string,
+    retryRateLimit: boolean,
+  ): Promise<{ readonly value: T } | { readonly retryAfterSeconds: number }> => {
     const headers = new Headers(init.headers)
     headers.set("accept", "application/json")
     if (init.body !== undefined && !headers.has("content-type")) headers.set("content-type", "application/json")
@@ -80,6 +107,8 @@ export function e2eWorkflowApiClientCreate(options: E2eWorkflowApiClientCreateOp
       throw new Error(`${operation}: the response from ${path} was not JSON (status ${response.status}).`)
     }
     if (!response.ok) {
+      const retryAfterSeconds = retryRateLimit && response.status === 429 ? rateLimitRetryAfterRead(body) : undefined
+      if (retryAfterSeconds !== undefined) return { retryAfterSeconds }
       const message =
         typeof body === "object" && body !== null && "error" in body
           ? JSON.stringify((body as { error: unknown }).error)
@@ -88,7 +117,7 @@ export function e2eWorkflowApiClientCreate(options: E2eWorkflowApiClientCreateOp
     }
     const parsed = v.safeParse(schema, body)
     if (!parsed.success) throw new Error(`${operation}: the response from ${path} did not validate.`)
-    return parsed.output
+    return { value: parsed.output }
   }
 
   const authenticated = <T>(
