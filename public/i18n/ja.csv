@@ -1776,12 +1776,17 @@ login.error.credentialsRequired,ユーザー名とパスワードを入力して
 login.error.emailRecoveryRequired,アカウントのメールアドレスを入力してください。
 login.error.emailRequired,有効なメールアドレスを入力してください。
 login.error.enrollmentMissing,コードを確認する前に認証アプリの設定を開始してください。
+login.error.mfaEnrollmentRequired,組織では2段階認証が必須ですが、利用できる方法がありません。管理者にお問い合わせください。
 login.error.identifierRequired,ユーザー名またはメールアドレスを入力してください。
 login.error.nameRequired,アカウントに表示する名前を入力してください。
 login.error.newPasswordRequired,新しいパスワードを入力してください。
 login.error.passwordMismatch,パスワードが一致しません。
 login.error.passwordRequired,パスワードを入力してください。
 login.error.passwordTooShort,パスワードは{minimumLength}文字以上で入力してください。
+login.error.passwordMissingUppercase,パスワードには大文字を含めてください。
+login.error.passwordMissingLowercase,パスワードには小文字を含めてください。
+login.error.passwordMissingNumber,パスワードには数字を含めてください。
+login.error.passwordMissingSymbol,パスワードには記号（例: ! や -）を含めてください。
 login.error.recoveryCodeRequired,保存した復旧コードのいずれかを入力してください。
 login.error.rateLimited,試行回数が多すぎます。しばらくしてからもう一度お試しください。
 login.error.tokenMissing,続行するには、メールに記載された完全なリンクを開いてください。
@@ -1944,11 +1949,12 @@ login.totpEnroll.qrLabel,認証アプリ設定用QRコード
 login.totpEnroll.scanDescription,認証アプリでQRコードをスキャンし、表示された6桁のコードを入力してください。
 login.totpEnroll.setupKeyLabel,設定キー（スキャンできない場合）
 login.totpEnroll.showSetupKey,設定キーを表示
-login.totpEnroll.start,設定キーを表示
+login.totpEnroll.start,認証アプリの設定を開始
 login.totpEnroll.submit,設定を完了
 login.totpEnroll.title,認証アプリを設定
 login.totpEnroll.unavailableDescription,ここでは認証アプリの設定を準備できませんでした。再読み込み後に設定の詳細を復元することはできません。
 login.verify.description,アカウントのメールアドレスを確認してください。
+login.verify.invalidLink,この確認リンクは無効か、有効期限が切れています。
 login.verify.submit,メールアドレスを確認
 login.verify.title,メールアドレスを確認
 login.verify.verifiedDescription,{email} を確認しました。これでログインできます。

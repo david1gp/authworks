@@ -30,8 +30,11 @@ export type LoginAdapter = {
   readonly interactionResume: () => void
   readonly logout: () => Promise<Result<{ readonly revoked: boolean }>>
   readonly mfaComplete: (token: string, code: string) => Promise<Result<LoginAuthenticationOutcome>>
-  /** Tracks the active login challenge token so token-scoped second factors can complete it. */
-  readonly mfaChallengeTokenSet?: (token: string) => void
+  /**
+   * Tracks the active login challenge token so token-scoped second factors can complete it. `enroll` marks a
+   * challenge issued because MFA is required but no factor is enrolled: it only permits TOTP enrollment.
+   */
+  readonly mfaChallengeTokenSet?: (token: string, purpose?: "enroll") => void
   /**
    * Optional MFA email transport. Production binds start, resend, verify, and enroll against the
    * tracked login challenge token: the challenge start delivers a code to the verified account
@@ -48,6 +51,10 @@ export type LoginAdapter = {
   readonly mfaPasskeyAuthenticate?: (options?: {
     readonly statusSet?: (status: PasskeyAuthenticationStatus) => void
   }) => Promise<Result<LoginAuthenticationOutcome>>
+  /**
+   * TOTP setup. With an active enrollment challenge these use the challenge-token endpoints and confirming also
+   * issues the session; otherwise they use the signed-in account session.
+   */
   readonly mfaTotpEnrollConfirm: (enrollmentId: string, code: string) => Promise<Result<{ readonly confirmed: true }>>
   readonly mfaTotpEnrollStart: () => Promise<Result<MfaTotpEnrollmentStartResponse>>
   readonly passkeyAuthenticate: (options?: {

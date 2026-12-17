@@ -80,7 +80,12 @@ export function loginProductionStateCreate() {
   })
   const initialSearch = new URLSearchParams(window.location.search)
   const seededChallengeToken = loginChallengeTokenSelect(initialSearch.get("mfa_challenge"))
-  if (seededChallengeToken !== undefined) adapter.mfaChallengeTokenSet?.(seededChallengeToken)
+  if (seededChallengeToken !== undefined)
+    // The forced-enrollment screen is only linked to with an enrollment challenge (external identity sign-in).
+    adapter.mfaChallengeTokenSet?.(
+      seededChallengeToken,
+      loginPathResolve(location.pathname, loginBasePath)?.screen === "mfa-enroll" ? "enroll" : undefined,
+    )
   if (initialSearch.has("challenge_id")) {
     // The emailed code step seeds its challenge id into page state above; drop it from the URL so it is not
     // carried into history or later navigations.

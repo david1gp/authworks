@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
+import { resultErrorCodedCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
 import { demoLoginBootstrap } from "../../demo/demoLoginBootstrap.js"
 import { passwordPolicyDefaults } from "../../passwords/public/passwordPolicyDefaults.js"
 import type { LoginDiscovery } from "./loginAdapter.js"
@@ -43,6 +44,11 @@ const loginChallenge = (token: string) => ({
   token,
 })
 
+const factorChallenge = (token: string, factor: "email_otp" | "passkey" | "totp") => ({
+  challenge: { ...loginChallenge(token).challenge, factor },
+  token,
+})
+
 const authentication = { authenticatedAt: 1, realmId: demoLoginBootstrap.organization.realmId, userId: "user-1" }
 
 describe("loginProductionAdapterCreate login-MFA transports", () => {
@@ -70,6 +76,8 @@ describe("loginProductionAdapterCreate login-MFA transports", () => {
         expect(code).toBe("123456")
         return resultCreate({ authentication })
       },
+      mfaChallengeFactorSelect: async (_realm: string, token: string, factor: string) =>
+        resultCreate({ challenge: { ...loginChallenge(token).challenge, factor }, token }),
       mfaEmailOtpChallengeStart: async (_realm: string, token: string) => {
         expect(token).toBe(seed)
         return resultCreate({ accepted: true as const, challengeId: "mfa-email-1", expiresAt: 2, retryAt: 0 })
@@ -83,10 +91,87 @@ describe("loginProductionAdapterCreate login-MFA transports", () => {
     expect(resent?.success).toBe(true)
     const verified = await adapter.mfaEmailOtpVerify?.("mfa-email-1", "123456")
     expect(verified).toMatchObject({ data: { userId: "user-1" }, success: true })
+    // The factor is selected once; resend and verify must not re-select (that would discard the pending code).
     expect(calls.map((call) => [call.method, call.args[0]])).toEqual([
+      ["mfaChallengeFactorSelect", realmId],
       ["mfaEmailOtpChallengeStart", realmId],
       ["mfaEmailOtpChallengeStart", realmId],
       ["mfaChallengeComplete", realmId],
+    ])
+    expect(calls[0]?.args).toEqual([realmId, seed, "email_otp"])
+  })
+
+  test("a user-picked email code is selected when the challenge starts on another factor", async () => {
+    const token = "f".repeat(43)
+    const { adapter, calls, realmId } = adapterCreate({
+      mfaChallengeComplete: async () => resultCreate({ authentication }),
+      mfaChallengeFactorSelect: async (_realm: string, selectedToken: string, factor: "email_otp" | "totp") =>
+        resultCreate(factorChallenge(selectedToken, factor)),
+      mfaEmailOtpChallengeStart: async () =>
+        resultCreate({ accepted: true as const, challengeId: "mfa-email-1", expiresAt: 2, retryAt: 0 }),
+      passwordLogin: async () =>
+        resultCreate({
+          authentication,
+          challenge: factorChallenge(token, "totp"),
+        }),
+    })
+
+    await adapter.passwordLogin("alex@acme.example", "correct-horse")
+    expect((await adapter.mfaEmailOtpStart?.())?.success).toBe(true)
+    // Switching back to the authenticator app selects it again; repeating it does not.
+    expect((await adapter.mfaComplete(token, "123456")).success).toBe(true)
+    expect((await adapter.mfaComplete(token, "123456")).success).toBe(true)
+    expect(calls.map((call) => call.method)).toEqual([
+      "passwordLogin",
+      "mfaChallengeFactorSelect",
+      "mfaEmailOtpChallengeStart",
+      "mfaChallengeFactorSelect",
+      "mfaChallengeComplete",
+      "mfaChallengeComplete",
+    ])
+    expect(calls[1]?.args).toEqual([realmId, token, "email_otp"])
+    expect(calls[3]?.args).toEqual([realmId, token, "totp"])
+  })
+
+  test("the current factor is not re-selected and recovery codes skip selection", async () => {
+    const token = "g".repeat(43)
+    const { adapter, calls } = adapterCreate({
+      mfaChallengeComplete: async () => resultCreate({ authentication }),
+      mfaChallengeFactorSelect: async () => resultCreate(factorChallenge(token, "totp")),
+      passwordLogin: async () => resultCreate({ authentication, challenge: factorChallenge(token, "passkey") }),
+    })
+
+    await adapter.passwordLogin("alex@acme.example", "correct-horse")
+    expect((await adapter.mfaComplete(token, "ABCD-EFGH-IJKL")).success).toBe(true)
+    expect((await adapter.mfaComplete(token, "123456")).success).toBe(true)
+    expect((await adapter.mfaComplete(token, "654321")).success).toBe(true)
+    expect(calls.map((call) => call.method)).toEqual([
+      "passwordLogin",
+      "mfaChallengeComplete",
+      "mfaChallengeFactorSelect",
+      "mfaChallengeComplete",
+      "mfaChallengeComplete",
+    ])
+  })
+
+  test("a rejected factor selection stops the factor start", async () => {
+    const seed = "h".repeat(43)
+    const { adapter, calls } = adapterCreate({
+      mfaChallengeFactorSelect: async () =>
+        resultErrorCodedCreate("mfaChallengeFactorSelect", "The MFA factor is disabled.", "mfa.factor-disabled"),
+    })
+    adapter.mfaChallengeTokenSet?.(seed)
+    const statuses: string[] = []
+
+    expect((await adapter.mfaEmailOtpStart?.())?.success).toBe(false)
+    expect((await adapter.mfaComplete(seed, "123456")).success).toBe(false)
+    const passkey = await adapter.mfaPasskeyAuthenticate?.({ statusSet: (status) => void statuses.push(status) })
+    expect(passkey?.success).toBe(false)
+    expect(statuses).toEqual(["pending", "failure"])
+    expect(calls.map((call) => call.method)).toEqual([
+      "mfaChallengeFactorSelect",
+      "mfaChallengeFactorSelect",
+      "mfaChallengeFactorSelect",
     ])
   })
 
@@ -123,6 +208,8 @@ describe("loginProductionAdapterCreate login-MFA transports", () => {
   test("email second-factor enrollment reuses the login challenge start transport", async () => {
     const seed = "e".repeat(43)
     const { adapter, calls, realmId } = adapterCreate({
+      mfaChallengeFactorSelect: async (_realm: string, token: string, factor: string) =>
+        resultCreate({ challenge: { ...loginChallenge(token).challenge, factor }, token }),
       mfaEmailOtpChallengeStart: async (_realm: string, token: string) => {
         expect(token).toBe(seed)
         return resultCreate({ accepted: true as const, challengeId: "mfa-email-enroll-1", expiresAt: 2, retryAt: 0 })
@@ -132,7 +219,10 @@ describe("loginProductionAdapterCreate login-MFA transports", () => {
 
     const enrolled = await adapter.mfaEmailOtpEnroll?.()
     expect(enrolled?.success).toBe(true)
-    expect(calls.map((call) => [call.method, call.args[0]])).toEqual([["mfaEmailOtpChallengeStart", realmId]])
+    expect(calls.map((call) => [call.method, call.args[0]])).toEqual([
+      ["mfaChallengeFactorSelect", realmId],
+      ["mfaEmailOtpChallengeStart", realmId],
+    ])
   })
 
   test("a primary login challenge is recorded for later second factors", async () => {
@@ -155,6 +245,87 @@ describe("loginProductionAdapterCreate login-MFA transports", () => {
 })
 
 const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
+
+describe("loginProductionAdapterCreate forced MFA enrollment", () => {
+  const enrollChallenge = (token: string) => ({
+    challenge: {
+      ...loginChallenge(token).challenge,
+      availableFactors: ["totp" as const],
+      factor: "totp" as const,
+      purpose: "enroll" as const,
+    },
+    token,
+  })
+  const enrollmentStart = {
+    enrollment: {
+      confirmedAt: null,
+      id: "enrollment-1",
+      label: "Authenticator app",
+      status: "pending" as const,
+      userId: "user-1",
+    },
+    otpauthUri: "otpauth://totp/acme:user-1?secret=ABCDEFGHIJKLMNOP",
+    secret: "ABCDEFGHIJKLMNOP",
+  }
+
+  test("an enrollment challenge sets up TOTP through the challenge-token endpoints", async () => {
+    const token = "e".repeat(43)
+    const { adapter, calls, realmId } = adapterCreate({
+      mfaChallengeTotpEnrollConfirm: async () => resultCreate({ authentication }),
+      mfaChallengeTotpEnrollStart: async () => resultCreate(enrollmentStart),
+      passwordLogin: async () => resultCreate({ authentication, challenge: enrollChallenge(token) }),
+    })
+
+    const login = await adapter.passwordLogin("alex@acme.example", "correct-horse")
+    expect(login).toMatchObject({ data: { challenge: { challenge: { purpose: "enroll" } } }, success: true })
+    expect((await adapter.mfaTotpEnrollStart()).success).toBe(true)
+    const confirmed = await adapter.mfaTotpEnrollConfirm("enrollment-1", "123456")
+    expect(confirmed).toMatchObject({ data: { confirmed: true }, success: true })
+    expect(calls.map((call) => [call.method, ...call.args])).toEqual([
+      ["passwordLogin", realmId, "alex@acme.example", "correct-horse", demoLoginBootstrap.organization.id],
+      ["mfaChallengeTotpEnrollStart", realmId, token],
+      ["mfaChallengeTotpEnrollConfirm", realmId, token, "enrollment-1", "123456"],
+    ])
+    // The challenge is consumed by the confirmation: a later setup must not reuse its token.
+    expect((await adapter.mfaEmailOtpStart?.())?.success).toBe(false)
+  })
+
+  test("a seeded enrollment challenge token is used for setup; a plain login challenge keeps the session endpoints", async () => {
+    const token = "k".repeat(43)
+    const { adapter, calls, realmId } = adapterCreate({
+      mfaChallengeTotpEnrollStart: async () => resultCreate(enrollmentStart),
+      mfaTotpEnrollStart: async () => resultCreate(enrollmentStart),
+    })
+
+    adapter.mfaChallengeTokenSet?.(token, "enroll")
+    expect((await adapter.mfaTotpEnrollStart()).success).toBe(true)
+    adapter.mfaChallengeTokenSet?.(token)
+    expect((await adapter.mfaTotpEnrollStart()).success).toBe(true)
+    expect(calls.map((call) => [call.method, ...call.args])).toEqual([
+      ["mfaChallengeTotpEnrollStart", realmId, token],
+      ["mfaTotpEnrollStart", realmId],
+    ])
+  })
+
+  test("a failed token confirmation keeps the enrollment challenge for another attempt", async () => {
+    const token = "r".repeat(43)
+    let confirmations = 0
+    const { adapter, calls } = adapterCreate({
+      mfaChallengeTotpEnrollConfirm: async () => {
+        confirmations += 1
+        return confirmations === 1
+          ? resultErrorCodedCreate("loginMfaTotpEnrollConfirm", "The TOTP code is invalid.", "mfa.invalid")
+          : resultCreate({ authentication })
+      },
+      passwordLogin: async () => resultCreate({ authentication, challenge: enrollChallenge(token) }),
+    })
+
+    await adapter.passwordLogin("alex@acme.example", "correct-horse")
+    expect((await adapter.mfaTotpEnrollConfirm("enrollment-1", "000000")).success).toBe(false)
+    expect((await adapter.mfaTotpEnrollConfirm("enrollment-1", "123456")).success).toBe(true)
+    expect(calls.filter((call) => call.method === "mfaChallengeTotpEnrollConfirm")).toHaveLength(2)
+  })
+})
 
 describe("loginProductionAdapterCreate discovery reads", () => {
   test("starts recent sessions while WhatsApp availability is still pending", async () => {

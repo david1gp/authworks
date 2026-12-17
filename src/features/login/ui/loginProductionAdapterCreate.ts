@@ -2,6 +2,7 @@ import * as v from "valibot"
 import type { Result } from "#result"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
+import type { MfaFactor } from "../../mfa/public/mfaFactorSchema.js"
 import { passkeyAuthenticationRun } from "../../passkeys/ui/passkeyAuthenticationRun.js"
 import { passkeyCapabilityCheck } from "../../passkeys/ui/passkeyCapabilityCheck.js"
 import type { LoginRecentAccount } from "../model/loginRecentAccountSchema.js"
@@ -35,9 +36,27 @@ export function loginProductionAdapterCreate(options: LoginProductionAdapterOpti
   // Recent sessions are read alongside WhatsApp availability during discovery; the page consumes this once.
   let recentPending: Promise<Result<readonly LoginRecentAccount[]>> | undefined
   let challengeToken: string | undefined
+  // Factor the server currently has selected for the active challenge; undefined when not yet known.
+  let challengeFactor: MfaFactor | undefined
+  // An enrollment challenge (required MFA, no enrolled factor) only authorises token-scoped TOTP setup.
+  let challengeEnrollment = false
   const challengeRecord = (outcome: LoginAuthenticationOutcome): LoginAuthenticationOutcome => {
-    if (outcome.challenge !== undefined) challengeToken = outcome.challenge.token
+    if (outcome.challenge !== undefined) {
+      if (outcome.challenge.token !== challengeToken) challengeFactor = outcome.challenge.challenge.factor
+      challengeToken = outcome.challenge.token
+      challengeEnrollment = outcome.challenge.challenge.purpose === "enroll"
+    }
     return outcome
+  }
+  // The server fixes a challenge's factor at creation (first of the policy order), so the factor the user
+  // picked must be selected before starting or completing it. Skipped when it is already current: selecting
+  // email OTP again would discard its pending code.
+  const challengeFactorEnsure = async (realm: string, token: string, factor: MfaFactor): Promise<Result<true>> => {
+    if (token === challengeToken && challengeFactor === factor) return resultCreate(true as const)
+    const selected = await api.mfaChallengeFactorSelect(realm, token, factor)
+    if (!selected.success) return selected
+    if (token === challengeToken) challengeFactor = selected.data.challenge.factor ?? factor
+    return resultCreate(true as const)
   }
   const challengeTokenRequired = (op: string): Result<string> =>
     challengeToken === undefined
@@ -108,8 +127,10 @@ export function loginProductionAdapterCreate(options: LoginProductionAdapterOpti
       if (!result.success) return result
       return resultCreate({ revoked: true })
     },
-    mfaChallengeTokenSet: (token: string) => {
+    mfaChallengeTokenSet: (token: string, purpose?: "enroll") => {
+      if (token !== challengeToken) challengeFactor = undefined
       challengeToken = token
+      challengeEnrollment = purpose === "enroll"
     },
     mfaEmailOtpEnroll: async () => {
       const realm = realmId()
@@ -119,6 +140,8 @@ export function loginProductionAdapterCreate(options: LoginProductionAdapterOpti
       // Enrolling an email second factor is the same login-scoped challenge start as verifying:
       // it delivers a code to the verified account email, and completing the challenge proves
       // control of that address. No separate enroll contract exists on the backend.
+      const selected = await challengeFactorEnsure(realm, token.data, "email_otp")
+      if (!selected.success) return selected
       return api.mfaEmailOtpChallengeStart(realm, token.data)
     },
     mfaEmailOtpResend: async () => {
@@ -135,6 +158,8 @@ export function loginProductionAdapterCreate(options: LoginProductionAdapterOpti
       if (realm === undefined) return notDiscovered("loginMfaEmailOtpStart")
       const token = challengeTokenRequired("loginMfaEmailOtpStart")
       if (!token.success) return token
+      const selected = await challengeFactorEnsure(realm, token.data, "email_otp")
+      if (!selected.success) return selected
       return api.mfaEmailOtpChallengeStart(realm, token.data)
     },
     mfaEmailOtpVerify: async (_challengeId, code) => {
@@ -157,6 +182,11 @@ export function loginProductionAdapterCreate(options: LoginProductionAdapterOpti
         return token
       }
       passkeyOptions?.statusSet?.("pending")
+      const selected = await challengeFactorEnsure(realm, token.data, "passkey")
+      if (!selected.success) {
+        passkeyOptions?.statusSet?.("failure")
+        return selected
+      }
       const start = await api.mfaPasskeyLoginStart(realm, token.data)
       if (!start.success) {
         passkeyOptions?.statusSet?.("failure")
@@ -177,6 +207,11 @@ export function loginProductionAdapterCreate(options: LoginProductionAdapterOpti
     mfaComplete: async (token, code) => {
       const realm = realmId()
       if (realm === undefined) return notDiscovered("loginMfaComplete")
+      // Six-digit codes are authenticator-app codes; longer recovery codes are accepted under any factor.
+      if (/^\d{6}$/.test(code)) {
+        const selected = await challengeFactorEnsure(realm, token, "totp")
+        if (!selected.success) return selected
+      }
       const result = await api.mfaChallengeComplete(realm, token, code)
       if (!result.success) return result
       return resultCreate(
@@ -186,6 +221,15 @@ export function loginProductionAdapterCreate(options: LoginProductionAdapterOpti
     mfaTotpEnrollConfirm: async (enrollmentId, code) => {
       const realm = realmId()
       if (realm === undefined) return notDiscovered("loginMfaTotpEnrollConfirm")
+      if (challengeEnrollment && challengeToken !== undefined) {
+        // Confirming the factor consumes the challenge and sets the session cookie, like a completed MFA step.
+        const result = await api.mfaChallengeTotpEnrollConfirm(realm, challengeToken, enrollmentId, code)
+        if (!result.success) return result
+        challengeToken = undefined
+        challengeEnrollment = false
+        challengeFactor = undefined
+        return resultCreate({ confirmed: true as const })
+      }
       const result = await api.mfaTotpEnrollConfirm(realm, enrollmentId, code)
       if (!result.success) return result
       return resultCreate({ confirmed: true as const })
@@ -193,6 +237,11 @@ export function loginProductionAdapterCreate(options: LoginProductionAdapterOpti
     mfaTotpEnrollStart: async () => {
       const realm = realmId()
       if (realm === undefined) return notDiscovered("loginMfaTotpEnrollStart")
+      if (challengeEnrollment) {
+        const token = challengeTokenRequired("loginMfaTotpEnrollStart")
+        if (!token.success) return token
+        return api.mfaChallengeTotpEnrollStart(realm, token.data)
+      }
       return api.mfaTotpEnrollStart(realm)
     },
     passkeyAuthenticate: async (passkeyOptions) => {

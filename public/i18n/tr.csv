@@ -1776,12 +1776,17 @@ login.error.credentialsRequired,Kullanıcı adınızı ve şifrenizi girin.
 login.error.emailRecoveryRequired,Hesabınızın e-posta adresini girin.
 login.error.emailRequired,Geçerli bir e-posta adresi girin.
 login.error.enrollmentMissing,Bir kodu onaylamadan önce kimlik doğrulama kurulumunu başlatın.
+login.error.mfaEnrollmentRequired,Kuruluşunuz iki adımlı doğrulama gerektiriyor ancak kullanabileceğiniz bir yöntem yok. Yöneticinizle iletişime geçin.
 login.error.identifierRequired,Kullanıcı adınızı veya e-posta adresinizi girin.
 login.error.nameRequired,Hesabınızda gösterilecek adı girin.
 login.error.newPasswordRequired,Yeni bir şifre girin.
 login.error.passwordMismatch,Şifreler eşleşmiyor.
 login.error.passwordRequired,Şifrenizi girin.
 login.error.passwordTooShort,Şifre en az {minimumLength} karakter içermelidir.
+login.error.passwordMissingUppercase,Parola bir büyük harf içermelidir.
+login.error.passwordMissingLowercase,Parola bir küçük harf içermelidir.
+login.error.passwordMissingNumber,Parola bir rakam içermelidir.
+login.error.passwordMissingSymbol,Parola bir sembol içermelidir (örneğin ! veya -).
 login.error.recoveryCodeRequired,Kaydedilen kurtarma kodlarınızdan birini girin.
 login.error.rateLimited,Çok fazla deneme. Bir dakika sonra tekrar deneyin.
 login.error.tokenMissing,Devam etmek için e-postanızdaki bağlantının tamamını açın.
@@ -1944,11 +1949,12 @@ login.totpEnroll.qrLabel,Kimlik doğrulayıcı uygulama kurulumu için QR kodu
 login.totpEnroll.scanDescription,QR kodunu kimlik doğrulayıcı uygulamanızla tarayın ve gösterilen altı haneli kodu girin.
 login.totpEnroll.setupKeyLabel,Kurulum anahtarı (tarayamıyorsanız)
 login.totpEnroll.showSetupKey,Kurulum anahtarını göster
-login.totpEnroll.start,Kurulum anahtarını göster
+login.totpEnroll.start,Kimlik doğrulama uygulaması kurulumunu başlat
 login.totpEnroll.submit,Kurulumu bitir
 login.totpEnroll.title,Bir kimlik doğrulayıcı uygulaması kurun
 login.totpEnroll.unavailableDescription,Kimlik doğrulayıcı kurulumu burada hazırlanamadı. Kurulum ayrıntıları yeniden yüklemeden sonra geri yüklenemez.
 login.verify.description,Hesabınızın e-posta adresini onaylayın.
+login.verify.invalidLink,Bu doğrulama bağlantısı geçersiz veya süresi dolmuş.
 login.verify.submit,E
 login.verify.title,E-posta adresinizi doğrulayın
 login.verify.verifiedDescription,{email} onaylandı. Şimdi oturum açabilirsiniz.

@@ -1776,12 +1776,17 @@ login.error.credentialsRequired,Введите свое имя пользова�
 login.error.emailRecoveryRequired,Введите адрес электронной почты аккаунта.
 login.error.emailRequired,Введите действительный адрес электронной почты.
 login.error.enrollmentMissing,Запустите настройку аутентификатора перед подтверждением кода.
+login.error.mfaEnrollmentRequired,"Ваша организация требует двухэтапную проверку, но нет доступного для вас способа. Обратитесь к администратору."
 login.error.identifierRequired,Введите имя пользователя или адрес электронной почты.
 login.error.nameRequired,"Введите имя, которое будет отображаться в вашей учетной записи."
 login.error.newPasswordRequired,Введите новый пароль.
 login.error.passwordMismatch,Пароли не совпадают.
 login.error.passwordRequired,Введите пароль.
 login.error.passwordTooShort,Пароль должен содержать не менее {minimumLength} символов.
+login.error.passwordMissingUppercase,Пароль должен содержать заглавную букву.
+login.error.passwordMissingLowercase,Пароль должен содержать строчную букву.
+login.error.passwordMissingNumber,Пароль должен содержать цифру.
+login.error.passwordMissingSymbol,"Пароль должен содержать символ (например, ! или -)."
 login.error.recoveryCodeRequired,Введите один из сохраненных кодов восстановления.
 login.error.rateLimited,Слишком много попыток. Повторите попытку через минуту.
 login.error.tokenMissing,"Откройте полную ссылку из письма, чтобы продолжить."
@@ -1944,11 +1949,12 @@ login.totpEnroll.qrLabel,QR-код для настройки приложени�
 login.totpEnroll.scanDescription,Отсканируйте QR-код приложением-аутентификатором и введите показанный шестизначный код.
 login.totpEnroll.setupKeyLabel,Ключ настройки (если сканирование невозможно)
 login.totpEnroll.showSetupKey,Показать ключ настройки
-login.totpEnroll.start,Показать ключ настройки
+login.totpEnroll.start,Начать настройку приложения-аутентификатора
 login.totpEnroll.submit,Завершить настройку
 login.totpEnroll.title,Настройте приложение для аутентификации
 login.totpEnroll.unavailableDescription,Не удалось подготовить настройку аутентификатора. Данные настройки нельзя восстановить после перезагрузки.
 login.verify.description,Подтвердите адрес электронной почты для вашей учетной записи.
+login.verify.invalidLink,Эта ссылка для подтверждения недействительна или срок её действия истёк.
 login.verify.submit,Подтвердите адрес электронной почты
 login.verify.title,Подтвердите свой адрес электронной почты
 login.verify.verifiedDescription,{email} подтвержден. Вы можете войти в систему сейчас.

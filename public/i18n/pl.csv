@@ -1776,12 +1776,17 @@ login.error.credentialsRequired,Wprowadź swoją nazwę użytkownika i hasło.
 login.error.emailRecoveryRequired,Wpisz adres e-mail swojego konta.
 login.error.emailRequired,Wpisz prawidłowy adres e-mail.
 login.error.enrollmentMissing,Rozpocznij konfigurację modułu uwierzytelniającego przed potwierdzeniem kodu.
+login.error.mfaEnrollmentRequired,"Twoja organizacja wymaga weryfikacji dwuetapowej, ale nie jest dostępna żadna metoda, z której możesz skorzystać. Skontaktuj się z administratorem."
 login.error.identifierRequired,Wpisz nazwę użytkownika lub adres e-mail.
 login.error.nameRequired,"Wpisz nazwę, która będzie wyświetlana na Twoim koncie."
 login.error.newPasswordRequired,Wpisz nowe hasło.
 login.error.passwordMismatch,Hasła nie pasują.
 login.error.passwordRequired,Wpisz hasło.
 login.error.passwordTooShort,Hasło musi zawierać co najmniej {minimumLength} znaków.
+login.error.passwordMissingUppercase,Hasło musi zawierać wielką literę.
+login.error.passwordMissingLowercase,Hasło musi zawierać małą literę.
+login.error.passwordMissingNumber,Hasło musi zawierać cyfrę.
+login.error.passwordMissingSymbol,Hasło musi zawierać symbol (na przykład ! lub -).
 login.error.recoveryCodeRequired,Wpisz jeden z zapisanych kodów odzyskiwania.
 login.error.rateLimited,Zbyt wiele prób. Spróbuj ponownie za chwilę.
 login.error.tokenMissing,"Aby kontynuować, otwórz cały link z wiadomości e-mail."
@@ -1944,11 +1949,12 @@ login.totpEnroll.qrLabel,Kod QR do konfiguracji aplikacji uwierzytelniającej
 login.totpEnroll.scanDescription,"Zeskanuj kod QR aplikacją uwierzytelniającą, a następnie wpisz wyświetlony sześciocyfrowy kod."
 login.totpEnroll.setupKeyLabel,Klucz konfiguracji (jeśli nie możesz zeskanować)
 login.totpEnroll.showSetupKey,Pokaż klucz konfiguracji
-login.totpEnroll.start,Pokaż klucz konfiguracji
+login.totpEnroll.start,Rozpocznij konfigurację aplikacji uwierzytelniającej
 login.totpEnroll.submit,Zakończ konfigurację
 login.totpEnroll.title,Skonfiguruj aplikację uwierzytelniającą
 login.totpEnroll.unavailableDescription,Konfiguracji aplikacji uwierzytelniającej nie można tutaj przygotować. Szczegółów konfiguracji nie da się odzyskać po ponownym załadowaniu.
 login.verify.description,Potwierdź adres e-mail swojego konta.
+login.verify.invalidLink,Ten link weryfikacyjny jest nieprawidłowy lub wygasł.
 login.verify.submit,Potwierdź adres e-mail
 login.verify.title,Zweryfikuj swój adres e-mail
 login.verify.verifiedDescription,{email} został potwierdzony. Możesz się już zalogować.

@@ -1776,12 +1776,17 @@ login.error.credentialsRequired,Введіть ім’я користувача 
 login.error.emailRecoveryRequired,Введіть адресу електронної пошти облікового запису.
 login.error.emailRequired,Введіть дійсну адресу електронної пошти.
 login.error.enrollmentMissing,Почніть налаштування автентифікатора перед підтвердженням коду.
+login.error.mfaEnrollmentRequired,"Ваша організація вимагає двоетапну перевірку, але немає доступного для вас способу. Зверніться до адміністратора."
 login.error.identifierRequired,Введіть ім’я користувача або адресу електронної пошти.
 login.error.nameRequired,"Введіть ім’я, яке буде показано у вашому обліковому записі."
 login.error.newPasswordRequired,Введіть новий пароль.
 login.error.passwordMismatch,Паролі не збігаються.
 login.error.passwordRequired,Введіть пароль.
 login.error.passwordTooShort,Пароль має містити щонайменше {minimumLength} символів.
+login.error.passwordMissingUppercase,Пароль має містити велику літеру.
+login.error.passwordMissingLowercase,Пароль має містити малу літеру.
+login.error.passwordMissingNumber,Пароль має містити цифру.
+login.error.passwordMissingSymbol,"Пароль має містити символ (наприклад, ! або -)."
 login.error.recoveryCodeRequired,Введіть один зі збережених кодів відновлення.
 login.error.rateLimited,Забагато спроб. Спробуйте ще раз за мить.
 login.error.tokenMissing,"Відкрийте повне посилання з електронного листа, щоб продовжити."
@@ -1944,11 +1949,12 @@ login.totpEnroll.qrLabel,QR-код для налаштування програ�
 login.totpEnroll.scanDescription,"Відскануйте QR-код програмою автентифікатора, а потім введіть показаний шестизначний код."
 login.totpEnroll.setupKeyLabel,Ключ налаштування (якщо сканування неможливе)
 login.totpEnroll.showSetupKey,Показати ключ налаштування
-login.totpEnroll.start,Показати ключ налаштування
+login.totpEnroll.start,Почати налаштування застосунку-автентифікатора
 login.totpEnroll.submit,Завершити налаштування
 login.totpEnroll.title,Налаштувати застосунок-автентифікатор
 login.totpEnroll.unavailableDescription,Не вдалося підготувати налаштування автентифікатора. Деталі налаштування не можна відновити після перезавантаження.
 login.verify.description,Підтвердьте адресу електронної пошти свого облікового запису.
+login.verify.invalidLink,Це посилання для підтвердження недійсне або термін його дії минув.
 login.verify.submit,Підтвердити адресу електронної пошти
 login.verify.title,Підтвердьте адресу електронної пошти
 login.verify.verifiedDescription,{email} підтверджено. Тепер можна ввійти.

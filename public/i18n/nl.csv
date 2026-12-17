@@ -1776,12 +1776,17 @@ login.error.credentialsRequired,Voer in uw nombre de usuario y contraseña.
 login.error.emailRecoveryRequired,Voer het e-mailadres van uw account in.
 login.error.emailRequired,Voer in una adres de e-mail válida.
 login.error.enrollmentMissing,Inicie la configuración de la aplicación de autenticación antes de confirmar un code.
+login.error.mfaEnrollmentRequired,"Je organisatie vereist verificatie in twee stappen, maar er is geen methode beschikbaar die je kunt gebruiken. Neem contact op met je beheerder."
 login.error.identifierRequired,Voer uw gebruikersnaam of e-mailadres in.
 login.error.nameRequired,Voer in el nombre que se mostrará en uw account.
 login.error.newPasswordRequired,Voer een nieuw wachtwoord in.
 login.error.passwordMismatch,Las contraseñas no coinciden.
 login.error.passwordRequired,Voer uw wachtwoord in.
 login.error.passwordTooShort,Het wachtwoord moet minimaal {minimumLength} tekens bevatten.
+login.error.passwordMissingUppercase,Het wachtwoord moet een hoofdletter bevatten.
+login.error.passwordMissingLowercase,Het wachtwoord moet een kleine letter bevatten.
+login.error.passwordMissingNumber,Het wachtwoord moet een cijfer bevatten.
+login.error.passwordMissingSymbol,Het wachtwoord moet een symbool bevatten (bijvoorbeeld ! of -).
 login.error.recoveryCodeRequired,Voer in uno de sus codes de recuperación guardados.
 login.error.rateLimited,Te veel pogingen. Probeer het zo opnieuw.
 login.error.tokenMissing,Abra el enlace completo de uw e-mail para continuar.
@@ -1944,11 +1949,12 @@ login.totpEnroll.qrLabel,QR-code voor het instellen van de authenticator-app
 login.totpEnroll.scanDescription,Scan de QR-code met uw authenticator-app en voer daarna de getoonde zescijferige code in.
 login.totpEnroll.setupKeyLabel,Instelsleutel (als u niet kunt scannen)
 login.totpEnroll.showSetupKey,Instelsleutel tonen
-login.totpEnroll.start,Mostrar clave de configuración
+login.totpEnroll.start,Instelling van de authenticator-app starten
 login.totpEnroll.submit,Finalizar configuración
 login.totpEnroll.title,Configurar una aplicación de autenticación
 login.totpEnroll.unavailableDescription,De authenticator kon hier niet worden ingesteld. De instelgegevens kunnen na opnieuw laden niet worden hersteld.
 login.verify.description,Confirme la adres de e-mail de uw account.
+login.verify.invalidLink,Deze verificatielink is ongeldig of verlopen.
 login.verify.submit,Confirmar adres de e-mail
 login.verify.title,Verificar uw adres de e-mail
 login.verify.verifiedDescription,{email} está confirmada. Ya puede inloggen.

@@ -1776,12 +1776,17 @@ login.error.credentialsRequired,请输入用户名和密码。
 login.error.emailRecoveryRequired,请输入账户的电子邮件地址。
 login.error.emailRequired,请输入有效的电子邮件地址。
 login.error.enrollmentMissing,请先开始设置验证器，再确认代码。
+login.error.mfaEnrollmentRequired,您的组织要求两步验证，但没有可供您使用的方式。请联系管理员。
 login.error.identifierRequired,请输入用户名或电子邮件地址。
 login.error.nameRequired,请输入要在帐户中显示的姓名。
 login.error.newPasswordRequired,请输入新密码。
 login.error.passwordMismatch,两次密码不一致。
 login.error.passwordRequired,请输入密码。
 login.error.passwordTooShort,密码必须至少包含{minimumLength}个字符。
+login.error.passwordMissingUppercase,密码必须包含大写字母。
+login.error.passwordMissingLowercase,密码必须包含小写字母。
+login.error.passwordMissingNumber,密码必须包含数字。
+login.error.passwordMissingSymbol,密码必须包含符号（例如 ! 或 -）。
 login.error.recoveryCodeRequired,请输入您保存的恢复代码之一。
 login.error.rateLimited,尝试次数过多，请稍后再试。
 login.error.tokenMissing,请打开电子邮件中的完整链接以继续。
@@ -1944,11 +1949,12 @@ login.totpEnroll.qrLabel,用于设置验证器应用的二维码
 login.totpEnroll.scanDescription,使用验证器应用扫描二维码，然后输入显示的六位代码。
 login.totpEnroll.setupKeyLabel,设置密钥（无法扫描时使用）
 login.totpEnroll.showSetupKey,显示设置密钥
-login.totpEnroll.start,显示设置密钥
+login.totpEnroll.start,开始设置身份验证器应用
 login.totpEnroll.submit,完成设置
 login.totpEnroll.title,设置验证器应用
 login.totpEnroll.unavailableDescription,无法在此准备验证器设置。重新加载后无法恢复设置详情。
 login.verify.description,确认您帐户的电子邮件地址。
+login.verify.invalidLink,此验证链接无效或已过期。
 login.verify.submit,确认电子邮件地址
 login.verify.title,验证电子邮件地址
 login.verify.verifiedDescription,{email} 已确认。您现在可以登录。

@@ -1776,12 +1776,17 @@ login.error.credentialsRequired,Adja meg felhasználónevét és jelszavát.
 login.error.emailRecoveryRequired,Adja meg a fiókjához tartozó e-mail-címet.
 login.error.emailRequired,Adjon meg egy érvényes e-mail címet.
 login.error.enrollmentMissing,A kód megerősítése előtt indítsa el a hitelesítő beállítását.
+login.error.mfaEnrollmentRequired,"A szervezete kétlépéses ellenőrzést ír elő, de nem érhető el az Ön számára használható módszer. Forduljon a rendszergazdához."
 login.error.identifierRequired,Adja meg felhasználónevét vagy e-mail-címét.
 login.error.nameRequired,Adja meg a fiókjában megjelenítendő nevet.
 login.error.newPasswordRequired,Adjon meg új jelszót.
 login.error.passwordMismatch,A jelszavak nem egyeznek.
 login.error.passwordRequired,Adja meg jelszavát.
 login.error.passwordTooShort,A jelszónak legalább {minimumLength} karakterből kell állnia.
+login.error.passwordMissingUppercase,A jelszónak tartalmaznia kell nagybetűt.
+login.error.passwordMissingLowercase,A jelszónak tartalmaznia kell kisbetűt.
+login.error.passwordMissingNumber,A jelszónak tartalmaznia kell számot.
+login.error.passwordMissingSymbol,A jelszónak tartalmaznia kell szimbólumot (például ! vagy -).
 login.error.recoveryCodeRequired,Adja meg az egyik mentett helyreállítási kódot.
 login.error.rateLimited,Túl sok próbálkozás. Próbálja újra egy pillanat múlva.
 login.error.tokenMissing,A folytatáshoz nyissa meg az e-mailben található teljes linket.
@@ -1944,11 +1949,12 @@ login.totpEnroll.qrLabel,QR-kód a hitelesítő alkalmazás beállításához
 login.totpEnroll.scanDescription,"Olvassa be a QR-kódot a hitelesítő alkalmazással, majd adja meg a megjelenő hatjegyű kódot."
 login.totpEnroll.setupKeyLabel,Beállítási kulcs (ha nem tudja beolvasni)
 login.totpEnroll.showSetupKey,A beállítási kulcs megjelenítése
-login.totpEnroll.start,Beállítási kulcs megjelenítése
+login.totpEnroll.start,Hitelesítő alkalmazás beállításának indítása
 login.totpEnroll.submit,Fejezze be a beállítást
 login.totpEnroll.title,Állítson be egy hitelesítő alkalmazást
 login.totpEnroll.unavailableDescription,A hitelesítő beállítása itt nem készíthető elő. Az adatok újratöltés után nem állíthatók helyre.
 login.verify.description,Erősítse meg fiókja e-mail címét.
+login.verify.invalidLink,Ez az ellenőrző hivatkozás érvénytelen vagy lejárt.
 login.verify.submit,Erősítse meg az e-mail címet
 login.verify.title,Igazolja e-mail címét
 login.verify.verifiedDescription,{email} megerősítve. Most már bejelentkezhet.

@@ -1776,12 +1776,17 @@ login.error.credentialsRequired,Saisissez votre nom d’utilisateur et votre mot
 login.error.emailRecoveryRequired,Saisissez l’adresse e-mail de votre compte.
 login.error.emailRequired,Saisissez une adresse e-mail valide.
 login.error.enrollmentMissing,Commencez la configuration de l’application d’authentification avant de confirmer un code.
+login.error.mfaEnrollmentRequired,"Votre organisation exige la vérification en deux étapes, mais aucune méthode utilisable n’est disponible. Contactez votre administrateur."
 login.error.identifierRequired,Saisissez votre nom d’utilisateur ou votre adresse e-mail.
 login.error.nameRequired,Saisissez le nom à afficher sur votre compte.
 login.error.newPasswordRequired,Saisissez un nouveau mot de passe.
 login.error.passwordMismatch,Les mots de passe ne correspondent pas.
 login.error.passwordRequired,Saisissez votre mot de passe.
 login.error.passwordTooShort,Le mot de passe doit comporter au moins {minimumLength} caractères.
+login.error.passwordMissingUppercase,Le mot de passe doit contenir une lettre majuscule.
+login.error.passwordMissingLowercase,Le mot de passe doit contenir une lettre minuscule.
+login.error.passwordMissingNumber,Le mot de passe doit contenir un chiffre.
+login.error.passwordMissingSymbol,Le mot de passe doit contenir un symbole (par exemple ! ou -).
 login.error.recoveryCodeRequired,Saisissez l’un de vos codes de récupération enregistrés.
 login.error.rateLimited,Trop de tentatives. Réessayez dans un instant.
 login.error.tokenMissing,Ouvrez le lien complet reçu par e-mail pour continuer.
@@ -1944,11 +1949,12 @@ login.totpEnroll.qrLabel,Code QR pour configurer l’application d’authentific
 login.totpEnroll.scanDescription,"Scannez le code QR avec votre application d’authentification, puis saisissez le code à six chiffres affiché."
 login.totpEnroll.setupKeyLabel,Clé de configuration (si vous ne pouvez pas scanner)
 login.totpEnroll.showSetupKey,Afficher la clé de configuration
-login.totpEnroll.start,Afficher la clé de configuration
+login.totpEnroll.start,Démarrer la configuration de l’application d’authentification
 login.totpEnroll.submit,Terminer la configuration
 login.totpEnroll.title,Configurer une application d’authentification
 login.totpEnroll.unavailableDescription,La configuration de l’authentificateur n’a pas pu être préparée ici. Les détails de configuration ne peuvent pas être restaurés après un rechargement.
 login.verify.description,Confirmez l’adresse e-mail de votre compte.
+login.verify.invalidLink,Ce lien de vérification est invalide ou a expiré.
 login.verify.submit,Confirmer l’adresse e-mail
 login.verify.title,Vérifier votre adresse e-mail
 login.verify.verifiedDescription,{email} est confirmée. Vous pouvez maintenant vous connecter.

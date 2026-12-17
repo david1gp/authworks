@@ -91,6 +91,15 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
   const userName = createSignalObject("")
   const challengeId = createSignalObject(untrack(() => options.initialEmailOtpChallengeId?.() ?? ""))
   const challengeToken = createSignalObject(untrack(() => options.initialMfaChallengeToken?.() ?? ""))
+  // Factors the user may set up from the active enrollment challenge (required MFA, no enrolled factor). Defined
+  // only while such a challenge is active: the enroll screen then lists just these, and setup runs token-scoped.
+  const enrollmentFactors = createSignalObject<readonly MfaFactor[] | undefined>(
+    untrack(() =>
+      (options.initialMfaChallengeToken?.() ?? "").length > 0 && selectedScreen === "mfa-enroll"
+        ? enrollmentFactorsSupported(undefined)
+        : undefined,
+    ),
+  )
   const selectedProviderId = createSignalObject<string | undefined>(untrack(() => options.initialProviderId?.()))
   const resendAt = createSignalObject(0)
   const resendCountdown = createSignalObject(0)
@@ -337,7 +346,10 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     if (violation === undefined) return undefined
     if (violation === "too-short")
       return messageTranslate("login.error.passwordTooShort", { minimumLength: policy.minimumLength })
-    return messageTranslate("login.recovery.policyRejected")
+    if (violation === "missing-uppercase") return messageTranslate("login.error.passwordMissingUppercase")
+    if (violation === "missing-lowercase") return messageTranslate("login.error.passwordMissingLowercase")
+    if (violation === "missing-number") return messageTranslate("login.error.passwordMissingNumber")
+    return messageTranslate("login.error.passwordMissingSymbol")
   }
   // `passwords.invalid` is also returned for verification-token and registration request errors, so
   // it is only read as a policy rejection inside the password-setting submits that use this.
@@ -389,6 +401,13 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
       return
     }
     if (outcome.challenge !== undefined) {
+      if (outcome.challenge.challenge.purpose === "enroll") {
+        // Required MFA without an enrolled factor: no session exists yet, so set a factor up first.
+        enrollmentFactors.set(enrollmentFactorsSupported(outcome.challenge.challenge.availableFactors))
+        go("mfa-enroll")
+        return
+      }
+      enrollmentFactors.set(undefined)
       go("mfa")
       return
     }
@@ -537,7 +556,11 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     event.preventDefault()
     const token = options.verificationToken?.() ?? ""
     if (token.length === 0) return invalid(messageTranslate("login.error.tokenMissing"))
-    const verified = await run(() => options.adapter.verifyEmail(token))
+    const verified = await run(
+      () => options.adapter.verifyEmail(token),
+      // The server's raw "token is invalid" text is not localized; a bad or old link gets the catalog message.
+      (result) => (result.code === "passwords.invalid" ? messageTranslate("login.verify.invalidLink") : undefined),
+    )
     if (verified !== undefined) {
       options.clearToken?.()
       email.set(verified.email)
@@ -816,6 +839,8 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
   // availability. Recovery codes stay appended as the per-user emergency fallback — the server
   // verifies them on the challenge even when no policy factor is selected for it.
   const mfaFactors = (): readonly MfaFactor[] => {
+    const forced = enrollmentFactors.get()
+    if (forced !== undefined) return forced
     const policy = discovery.get()?.policy
     const order = policy?.preferredFactorOrder ?? (["totp", "email_otp", "passkey"] as const)
     const allowed = new Set<MfaFactor>(policy?.allowedFactors ?? order)
@@ -1092,6 +1117,7 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
         : options.screen() === "mfa-email-otp-code"
           ? "code"
           : "send",
+    mfaEnrollmentForced: () => enrollmentFactors.get() !== undefined,
     mfaFactors,
     mfaFactorAvailability,
     mfaMode,
@@ -1199,3 +1225,11 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
 }
 
 export type LoginPageState = ReturnType<typeof loginPageStateCreate>
+
+/**
+ * Factors an enrollment challenge can set up before any session exists. The challenge may list more, but only
+ * authenticator-app setup has a challenge-token transport, so nothing else is offered on the forced screen.
+ */
+function enrollmentFactorsSupported(factors: readonly MfaFactor[] | undefined): readonly MfaFactor[] {
+  return (factors ?? ["totp"]).filter((factor) => factor === "totp")
+}

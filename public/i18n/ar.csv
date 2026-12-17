@@ -1776,12 +1776,17 @@ login.error.credentialsRequired,أدخل اسم المستخدم وكلمة ال
 login.error.emailRecoveryRequired,أدخل عنوان البريد الإلكتروني لحسابك.
 login.error.emailRequired,أدخل عنوان بريد إلكتروني صالحًا.
 login.error.enrollmentMissing,ابدأ إعداد تطبيق المصادقة قبل تأكيد الرمز.
+login.error.mfaEnrollmentRequired,تتطلب مؤسستك التحقق بخطوتين، ولكن لا تتوفر طريقة يمكنك استخدامها. تواصل مع المسؤول.
 login.error.identifierRequired,أدخل اسم المستخدم أو عنوان بريدك الإلكتروني.
 login.error.nameRequired,أدخل الاسم الذي سيظهر في حسابك.
 login.error.newPasswordRequired,أدخل كلمة مرور جديدة.
 login.error.passwordMismatch,كلمتا المرور غير متطابقتين.
 login.error.passwordRequired,أدخل كلمة المرور.
 login.error.passwordTooShort,يجب أن تتكون كلمة المرور من {minimumLength} أحرف على الأقل.
+login.error.passwordMissingUppercase,يجب أن تحتوي كلمة المرور على حرف كبير.
+login.error.passwordMissingLowercase,يجب أن تحتوي كلمة المرور على حرف صغير.
+login.error.passwordMissingNumber,يجب أن تحتوي كلمة المرور على رقم.
+login.error.passwordMissingSymbol,يجب أن تحتوي كلمة المرور على رمز (مثل ! أو -).
 login.error.recoveryCodeRequired,أدخل أحد رموز الاسترداد المحفوظة.
 login.error.rateLimited,محاولات كثيرة جدًا. حاول مرة أخرى بعد قليل.
 login.error.tokenMissing,افتح الرابط الكامل من بريدك الإلكتروني للمتابعة.
@@ -1944,11 +1949,12 @@ login.totpEnroll.qrLabel,رمز QR لإعداد تطبيق المصادقة
 login.totpEnroll.scanDescription,امسح رمز QR باستخدام تطبيق المصادقة ثم أدخل الرمز المكون من ستة أرقام الظاهر فيه.
 login.totpEnroll.setupKeyLabel,مفتاح الإعداد (إذا تعذر المسح)
 login.totpEnroll.showSetupKey,إظهار مفتاح الإعداد
-login.totpEnroll.start,إظهار مفتاح الإعداد
+login.totpEnroll.start,بدء إعداد تطبيق المصادقة
 login.totpEnroll.submit,إنهاء الإعداد
 login.totpEnroll.title,إعداد تطبيق المصادقة
 login.totpEnroll.unavailableDescription,تعذر إعداد تطبيق المصادقة هنا. لا يمكن استعادة تفاصيل الإعداد بعد إعادة التحميل.
 login.verify.description,أكد عنوان البريد الإلكتروني لحسابك.
+login.verify.invalidLink,رابط التحقق هذا غير صالح أو انتهت صلاحيته.
 login.verify.submit,تأكيد عنوان البريد الإلكتروني
 login.verify.title,التحقق من عنوان البريد الإلكتروني
 login.verify.verifiedDescription,تم تأكيد {email}. يمكنك تسجيل الدخول الآن.

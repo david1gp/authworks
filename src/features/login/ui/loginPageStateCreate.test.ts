@@ -1076,6 +1076,132 @@ describe("loginPageStateCreate item-26 polish", () => {
     expect(state.mfaFactors()).toEqual(["passkey", "totp", "email_otp", "recovery_code"])
   })
 
+  test("navigates to the enrollment screen on an enrollment challenge and lists only enrollable factors", async () => {
+    const [route] = createSignal<LoginScreen>("password")
+    const navigated: string[] = []
+    const resumed: string[] = []
+    const state = stateCreate(
+      route,
+      "ready",
+      () => resumed.push("resumed"),
+      "success",
+      {
+        passwordLogin: async () =>
+          resultCreate({
+            challenge: {
+              challenge: {
+                availableFactors: ["totp" as const, "passkey" as const],
+                expiresAt: 2,
+                factor: "totp" as const,
+                id: "challenge-1",
+                purpose: "enroll" as const,
+                requiredAssurance: "multi_factor" as const,
+              },
+              token: "e".repeat(43),
+            },
+            userId: "user-1",
+          }),
+      },
+      demoLoginBootstrap,
+      (path) => navigated.push(path),
+    )
+    await flushEffects()
+
+    flush()
+    state.identifier.set("alex@acme.example")
+    flush()
+    state.password.set("correct-horse")
+    flush()
+    await state.passwordSubmit({ preventDefault: () => {} } as SubmitEvent)
+
+    flush()
+    expect(state.screen()).toBe("mfa-enroll")
+    expect(navigated).toEqual(["/demo/login/mfa/enroll"])
+    expect(resumed).toEqual([])
+    expect(state.mfaEnrollmentForced()).toBe(true)
+    // Passkey setup has no challenge-token transport and recovery codes are not a setup method.
+    expect(state.mfaFactors()).toEqual(["totp"])
+  })
+
+  test("a regular MFA challenge keeps the verification screen and the full roster", async () => {
+    const [route] = createSignal<LoginScreen>("password")
+    const navigated: string[] = []
+    const state = stateCreate(
+      route,
+      "ready",
+      undefined,
+      "success",
+      {
+        passwordLogin: async () =>
+          resultCreate({
+            challenge: {
+              challenge: {
+                expiresAt: 2,
+                factor: "totp" as const,
+                id: "challenge-1",
+                purpose: "login" as const,
+                requiredAssurance: "multi_factor" as const,
+              },
+              token: "l".repeat(43),
+            },
+            userId: "user-1",
+          }),
+      },
+      demoLoginBootstrap,
+      (path) => navigated.push(path),
+    )
+    await flushEffects()
+
+    flush()
+    state.identifier.set("alex@acme.example")
+    flush()
+    state.password.set("correct-horse")
+    flush()
+    await state.passwordSubmit({ preventDefault: () => {} } as SubmitEvent)
+
+    flush()
+    expect(navigated).toEqual(["/demo/login/mfa"])
+    expect(state.mfaEnrollmentForced()).toBe(false)
+    expect(state.mfaFactors()).toContain("recovery_code")
+  })
+
+  test("a redirect-seeded enrollment route lists only authenticator setup", async () => {
+    const [route] = createSignal<LoginScreen>("mfa-enroll")
+    const state = stateCreate(route, "ready", undefined, "success", {}, demoLoginBootstrap, undefined, undefined, () =>
+      "s".repeat(43),
+    )
+    await flushEffects()
+
+    flush()
+    expect(state.mfaEnrollmentForced()).toBe(true)
+    expect(state.mfaFactors()).toEqual(["totp"])
+  })
+
+  test("renders the localized enrollment-required message when the server still refuses", async () => {
+    const [route] = createSignal<LoginScreen>("password")
+    const state = stateCreate(route, "ready", undefined, "success", {
+      passwordLogin: async () =>
+        resultErrorCodedCreate(
+          "loginPasswordLogin",
+          "No permitted MFA factor is currently enrolled.",
+          "mfa.enrollment-required",
+        ),
+    })
+    await flushEffects()
+
+    flush()
+    state.identifier.set("alex@acme.example")
+    flush()
+    state.password.set("correct-horse")
+    flush()
+    await state.passwordSubmit({ preventDefault: () => {} } as SubmitEvent)
+
+    flush()
+    expect(state.errorMessage()).toBe(
+      "Your organization requires 2-step verification, but no method you can use is available. Contact your administrator.",
+    )
+  })
+
   test("renders a mapped catalog message for a stable server error code", async () => {
     const [route] = createSignal<LoginScreen>("password")
     const state = stateCreate(route, "ready", undefined, "success", {

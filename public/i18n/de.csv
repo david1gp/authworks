@@ -1776,12 +1776,17 @@ login.error.credentialsRequired,Geben Sie Ihren Benutzernamen und Ihr Passwort e
 login.error.emailRecoveryRequired,Geben Sie die E-Mail-Adresse Ihres Kontos ein.
 login.error.emailRequired,Geben Sie eine gültige E-Mail-Adresse ein.
 login.error.enrollmentMissing,"Starten Sie die Einrichtung der Authenticator-App, bevor Sie einen Code bestätigen."
+login.error.mfaEnrollmentRequired,"Ihre Organisation verlangt die Bestätigung in zwei Schritten, aber es ist keine für Sie nutzbare Methode verfügbar. Wenden Sie sich an Ihre Administratorin oder Ihren Administrator."
 login.error.identifierRequired,Geben Sie Ihren Benutzernamen oder Ihre E-Mail-Adresse ein.
 login.error.nameRequired,"Geben Sie den Namen ein, der in Ihrem Konto angezeigt werden soll."
 login.error.newPasswordRequired,Geben Sie ein neues Passwort ein.
 login.error.passwordMismatch,Die Passwörter stimmen nicht überein.
 login.error.passwordRequired,Geben Sie Ihr Passwort ein.
 login.error.passwordTooShort,Das Passwort muss mindestens {minimumLength} Zeichen enthalten.
+login.error.passwordMissingUppercase,Das Passwort muss einen Großbuchstaben enthalten.
+login.error.passwordMissingLowercase,Das Passwort muss einen Kleinbuchstaben enthalten.
+login.error.passwordMissingNumber,Das Passwort muss eine Ziffer enthalten.
+login.error.passwordMissingSymbol,Das Passwort muss ein Sonderzeichen enthalten (zum Beispiel ! oder -).
 login.error.recoveryCodeRequired,Geben Sie einen Ihrer gespeicherten Wiederherstellungscodes ein.
 login.error.rateLimited,Zu viele Versuche. Versuchen Sie es gleich erneut.
 login.error.tokenMissing,"Öffnen Sie den vollständigen Link aus Ihrer E-Mail, um fortzufahren."
@@ -1944,11 +1949,12 @@ login.totpEnroll.qrLabel,QR-Code zur Einrichtung der Authenticator-App
 login.totpEnroll.scanDescription,Scannen Sie den QR-Code mit Ihrer Authenticator-App und geben Sie anschließend den angezeigten sechsstelligen Code ein.
 login.totpEnroll.setupKeyLabel,Einrichtungsschlüssel (wenn Scannen nicht möglich ist)
 login.totpEnroll.showSetupKey,Einrichtungsschlüssel anzeigen
-login.totpEnroll.start,Einrichtungsschlüssel anzeigen
+login.totpEnroll.start,Einrichtung der Authenticator-App starten
 login.totpEnroll.submit,Einrichtung abschließen
 login.totpEnroll.title,Authenticator-App einrichten
 login.totpEnroll.unavailableDescription,Die Authenticator-Einrichtung konnte hier nicht vorbereitet werden. Die Einrichtungsdaten können nach einem Neuladen nicht wiederhergestellt werden.
 login.verify.description,Bestätigen Sie die E-Mail-Adresse Ihres Kontos.
+login.verify.invalidLink,Dieser Bestätigungslink ist ungültig oder abgelaufen.
 login.verify.submit,E-Mail-Adresse bestätigen
 login.verify.title,E-Mail-Adresse bestätigen
 login.verify.verifiedDescription,{email} ist bestätigt. Sie können sich jetzt anmelden.

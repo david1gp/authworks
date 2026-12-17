@@ -387,7 +387,7 @@ export function LoginScreenView(props: { readonly state: LoginPageState }) {
                 <MfaTotpEnrollPanel
                   code={state.code.get()}
                   errorMessage={state.errorMessage()}
-                  onBack={() => state.go("mfa")}
+                  onBack={() => state.go(state.mfaEnrollmentForced() ? "mfa-enroll" : "mfa")}
                   onCode={state.mfaCodeSet}
                   onStart={() => void state.totpEnrollStart()}
                   onSubmit={state.totpEnrollSubmit}

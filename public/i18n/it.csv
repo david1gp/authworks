@@ -1776,12 +1776,17 @@ login.error.credentialsRequired,Inserisca il suo nombre de usuario y contraseña
 login.error.emailRecoveryRequired,Inserisci l'indirizzo email del tuo account.
 login.error.emailRequired,Inserisca una indirizzo de e-mail válida.
 login.error.enrollmentMissing,Inicie la configuración de la aplicación de autenticación antes de confirmar un codice.
+login.error.mfaEnrollmentRequired,La tua organizzazione richiede la verifica in due passaggi ma nessun metodo utilizzabile è disponibile. Contatta il tuo amministratore.
 login.error.identifierRequired,Inserisci il nome utente o l'indirizzo email.
 login.error.nameRequired,Inserisca el nombre que se mostrará en il suo account.
 login.error.newPasswordRequired,Inserisci una nuova password.
 login.error.passwordMismatch,Las contraseñas no coinciden.
 login.error.passwordRequired,Inserisci la password.
 login.error.passwordTooShort,La password deve contenere almeno {minimumLength} caratteri.
+login.error.passwordMissingUppercase,La password deve contenere una lettera maiuscola.
+login.error.passwordMissingLowercase,La password deve contenere una lettera minuscola.
+login.error.passwordMissingNumber,La password deve contenere un numero.
+login.error.passwordMissingSymbol,La password deve contenere un simbolo (ad esempio ! o -).
 login.error.recoveryCodeRequired,Inserisca uno de sus codices de recuperación guardados.
 login.error.rateLimited,Troppi tentativi. Riprova tra un momento.
 login.error.tokenMissing,Abra el enlace completo de il suo e-mail para continuar.
@@ -1944,11 +1949,12 @@ login.totpEnroll.qrLabel,Codice QR per configurare l'app di autenticazione
 login.totpEnroll.scanDescription,"Scansiona il codice QR con l'app di autenticazione, poi inserisci il codice di sei cifre mostrato."
 login.totpEnroll.setupKeyLabel,Chiave di configurazione (se non puoi scansionare)
 login.totpEnroll.showSetupKey,Mostra chiave di configurazione
-login.totpEnroll.start,Mostrar clave de configuración
+login.totpEnroll.start,Avvia la configurazione dell’app di autenticazione
 login.totpEnroll.submit,Finalizar configuración
 login.totpEnroll.title,Configurar una aplicación de autenticación
 login.totpEnroll.unavailableDescription,La configurazione dell'autenticatore non può essere preparata qui. I dettagli non possono essere ripristinati dopo un ricaricamento.
 login.verify.description,Confirme la indirizzo de e-mail de il suo account.
+login.verify.invalidLink,Questo link di verifica non è valido o è scaduto.
 login.verify.submit,Confirmar indirizzo de e-mail
 login.verify.title,Verificar il suo indirizzo de e-mail
 login.verify.verifiedDescription,{email} está confirmada. Ya puede accedere.

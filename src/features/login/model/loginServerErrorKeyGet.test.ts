@@ -10,6 +10,7 @@ describe("loginServerErrorKeyGet", () => {
     expect(loginServerErrorKeyGet("passwords.rate-limited")).toBe("login.error.rateLimited")
     expect(loginServerErrorKeyGet("whatsapp-otp.rate-limited")).toBe("login.error.rateLimited")
     expect(loginServerErrorKeyGet("mfa.unauthorized")).toBe("login.error.codeInvalid")
+    expect(loginServerErrorKeyGet("mfa.enrollment-required")).toBe("login.error.mfaEnrollmentRequired")
     expect(loginServerErrorKeyGet("mfa.factor-disabled")).toBe("login.mfa.factorUnavailable")
     expect(loginServerErrorKeyGet("mfa.factor-unavailable")).toBe("login.mfa.factorUnavailable")
   })
