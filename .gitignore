@@ -105,3 +105,6 @@ AGENTS.md
 /public-images
 /public-image-versions
 bun.lock
+
+# e2e harness state
+.e2e-state*/

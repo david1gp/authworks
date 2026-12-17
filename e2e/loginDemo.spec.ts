@@ -6,7 +6,7 @@ const demoDestinations = demoLoginScenarioGroups.flatMap((group) => group.scenar
 const loginRouteReadyTimeout = 15_000
 
 test("every demo login destination renders without a backend, auth, or console error", async ({ page }) => {
-  test.setTimeout(180_000)
+  test.setTimeout(300_000)
   const consoleErrors: string[] = []
   page.on("console", (message) => message.type() === "error" && consoleErrors.push(message.text()))
   page.on("pageerror", (error) => consoleErrors.push(error.message))

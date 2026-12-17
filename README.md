@@ -60,6 +60,8 @@ checks. Its test commands pass `--max-concurrency=1`.
 
 To direct live suites to an already-running server, set `AUTHWORKS_E2E_BASE_URL` when invoking the local runner, for example `AUTHWORKS_E2E_BASE_URL=http://127.0.0.1:5180 bun run test:e2e`. The runner still provisions the local harness and its credentials; the target server must accept those credentials. Use `-- --only <suite>` to select a suite.
 
+Suites are either `local` (vite UI on `127.0.0.1:5174` with `page.route` mocks and in-process fixture servers) or `live` (real server). Only live suites run with `--target production`; local suites never reach production and run on the local target only. The vite webServer proxies unmocked API calls to the harness API (port 5190, override with `AUTHWORKS_E2E_API_PORT`) and refuses to reuse a server already on its port unless `AUTHWORKS_E2E_REUSE_SERVER=1`.
+
 ## Deploying the CLI
 
 The `authworks` CLI can be installed per user or once per machine. Targets come
