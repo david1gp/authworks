@@ -73,11 +73,10 @@ zitadel `apps/login/acceptance` (username-password, register, email-verify, pass
        password login → code from sink → session; wrong code rejected); logout → protected page requires login. —
        status: done (suite `liveLoginFlows`; logout already in `liveLogin`)
 6. Final verification: `bun run check`, full `bun run test:e2e`, fix, commits, merge to main, deploy, health. — status:
-   verification done (check + all 15 e2e suites green); commits/merge/deploy in progress
+   done (merged `5af1e70c`, deployed to production, health ok, production e2e green)
 
 ## Current context
 
-- Worktree: `/tmp/authworks-wt-ss7b`, branch `fix/login-wiring-e2e` (from main `716d01c3`). Deps installed.
-- Parallel agents share the worktree: edit only files in your scope; do not run `bun run check` or the full e2e suite.
-  Use targeted tests (`bun --conditions=browser test <file>`), `bun run typecheck`, `bunx biome check <files>`.
-- E2E only when the task says so: `bun scripts/e2eRun.ts --target local --only <suite>`.
+- All tasks done; merged to main and deployed (`5af1e70c`). Live suites: `liveRegistration`, `liveLoginFlows`.
+- Open follow-ups (not in scope): no password-changed / lockout notification mails; external-identity JIT users get no
+  org membership; `ops/prod/install.bash` does not check `AUTHWORKS_SYSTEM_SECRET` (server refuses at boot instead).
