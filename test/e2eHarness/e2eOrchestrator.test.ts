@@ -100,6 +100,8 @@ test("e2e suite registry orders local suites before live specs on both targets",
     "task17-advanced",
     "accessibility",
     "liveLogin",
+    "liveRegistration",
+    "liveLoginFlows",
     "productionAuthentication",
     "productionAccountRegression",
   ])
@@ -129,6 +131,8 @@ test("e2e suite resume skips completed suites in registry order", () => {
     "task17-advanced",
     "accessibility",
     "liveLogin",
+    "liveRegistration",
+    "liveLoginFlows",
     "productionAccountRegression",
   ])
   expect(
