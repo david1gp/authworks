@@ -31,6 +31,7 @@ import { projectServerAppCreate } from "../features/projects/server/projectServe
 import { realmServerAppCreate } from "../features/realms/server/realmServerAppCreate.js"
 import { sessionPasswordCreate } from "../features/sessions/actions/sessionPasswordCreate.js"
 import type { SessionGeoLookupPort } from "../features/sessions/domain/sessionGeoLookupPort.js"
+import { sessionBrowserModeOriginMiddlewareCreate } from "../features/sessions/server/sessionBrowserModeOriginMiddlewareCreate.js"
 import { sessionGeoBackfillLifecycleCreate } from "../features/sessions/server/sessionGeoBackfillLifecycleCreate.js"
 import { sessionServerAppCreate } from "../features/sessions/server/sessionServerAppCreate.js"
 import { teamServerAppCreate } from "../features/teams/server/teamServerAppCreate.js"
@@ -174,6 +175,7 @@ export function serverApplicationCreate(
   const application = new Hono()
   const diagnosticsEnabled = options.httpDiagnostics ?? options.production === true
   application.use("*", httpServerDiagnosticsMiddlewareCreate({ enabled: diagnosticsEnabled }))
+  application.use("*", sessionBrowserModeOriginMiddlewareCreate({ browserMode: options.browserMode, publicOrigin }))
   const wahaRepository = wahaHealthCandidateRepositoryCreate(database.data.db)
   const wahaSendAttemptRepository = wahaSendAttemptRepositoryCreate(database.data.db)
   const wahaCandidateReader = wahaHealthCandidateReaderCreate({
