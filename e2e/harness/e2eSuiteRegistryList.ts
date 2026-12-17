@@ -20,6 +20,7 @@ type E2eSuiteRegistryListOptions = {
 const localSuites: readonly E2eSuite[] = [
   {
     files: [
+      "e2e/e2eLocalApiGuard.spec.ts",
       "e2e/loginDemo.spec.ts",
       "e2e/loginParity.spec.ts",
       "e2e/loginProduction.spec.ts",
@@ -42,6 +43,7 @@ const localSuites: readonly E2eSuite[] = [
       "e2e/oidcAdminDemo.spec.ts",
       "e2e/oidcAdminProduction.spec.ts",
       "e2e/organizationAdminProduction.spec.ts",
+      "e2e/teamsAdminProduction.spec.ts",
       "e2e/impersonationAdmin.spec.ts",
       "e2e/productionShells.spec.ts",
     ],
@@ -125,6 +127,36 @@ const liveSuites: readonly E2eSuite[] = [
     files: ["e2e/zitadelParityPassword.spec.ts"],
     kind: "live",
     name: "zitadelParityPassword",
+    targets: ["local"],
+  },
+  {
+    files: ["e2e/liveOidcBrowser.spec.ts"],
+    kind: "live",
+    name: "liveOidcBrowser",
+    targets: ["local"],
+  },
+  {
+    files: ["e2e/liveRealmAdmin.spec.ts"],
+    kind: "live",
+    name: "liveRealmAdmin",
+    targets: ["local"],
+  },
+  {
+    files: ["e2e/liveOrgAdminUsers.spec.ts", "e2e/liveOrgAdminPolicy.spec.ts"],
+    kind: "live",
+    name: "liveOrgAdmin",
+    targets: ["local"],
+  },
+  {
+    files: ["e2e/liveAccount.spec.ts"],
+    kind: "live",
+    name: "liveAccount",
+    targets: ["local"],
+  },
+  {
+    files: ["e2e/liveMachineTeams.spec.ts"],
+    kind: "live",
+    name: "liveMachineTeams",
     targets: ["local"],
   },
   {

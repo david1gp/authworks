@@ -107,6 +107,11 @@ test("e2e suite registry orders local suites before live specs on both targets",
     "zitadelParityMfa",
     "liveAuthHardening",
     "zitadelParityPassword",
+    "liveOidcBrowser",
+    "liveRealmAdmin",
+    "liveOrgAdmin",
+    "liveAccount",
+    "liveMachineTeams",
     "productionAuthentication",
     "productionAccountRegression",
   ])
@@ -160,6 +165,11 @@ test("e2e suite resume skips completed suites in registry order", () => {
     "zitadelParityMfa",
     "liveAuthHardening",
     "zitadelParityPassword",
+    "liveOidcBrowser",
+    "liveRealmAdmin",
+    "liveOrgAdmin",
+    "liveAccount",
+    "liveMachineTeams",
     "productionAccountRegression",
   ])
   expect(
