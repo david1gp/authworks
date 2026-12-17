@@ -91,6 +91,29 @@ const liveSuites: readonly E2eSuite[] = [
     targets: ["local"],
   },
   {
+    files: ["e2e/livePasskey.spec.ts"],
+    kind: "live",
+    name: "livePasskey",
+    targets: ["local"],
+  },
+  {
+    files: ["e2e/liveTotpMfa.spec.ts"],
+    kind: "live",
+    name: "liveTotpMfa",
+    targets: ["local"],
+  },
+  {
+    files: [
+      "e2e/liveRegisterPasswordPolicy.spec.ts",
+      "e2e/liveVerifyEmailResend.spec.ts",
+      "e2e/livePasswordResetResend.spec.ts",
+      "e2e/livePasswordLockout.spec.ts",
+    ],
+    kind: "live",
+    name: "liveAuthHardening",
+    targets: ["local"],
+  },
+  {
     files: ["e2e/productionAuthentication.spec.ts"],
     kind: "live",
     name: "productionAuthentication",

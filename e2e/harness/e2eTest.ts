@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto"
 import type { Page } from "@playwright/test"
 import { e2eBrowserConsoleTest as base } from "./e2eBrowserConsoleTest.js"
 
@@ -23,7 +24,25 @@ function e2ePageErrorsCollect(page: Page, pageErrors: Error[]): void {
   })
 }
 
+/**
+ * Live local runs reach the harness server through a trusted proxy address (see
+ * `e2eDevEnvironmentEnsure.ts`), so each test presents its own client IP. The per-IP password and
+ * recovery rate limits then never leak between back-to-back tests or suites.
+ */
+function e2eTestClientIpCreate(): string {
+  const bytes = randomBytes(3)
+  return `10.${bytes[0]}.${bytes[1]}.${((bytes[2] ?? 0) % 254) + 1}`
+}
+
+const e2eTestClientIpPerTest =
+  process.env.AUTHWORKS_E2E_SUITE_KIND === "live" && process.env.AUTHWORKS_E2E_TARGET === "local"
+
 export const e2eTest = base.extend<E2ePageErrorFixtures>({
+  extraHTTPHeaders: async ({ extraHTTPHeaders }, use) => {
+    await use(
+      e2eTestClientIpPerTest ? { ...extraHTTPHeaders, "x-forwarded-for": e2eTestClientIpCreate() } : extraHTTPHeaders,
+    )
+  },
   pageErrors: [
     async ({ browserName: _browserName }, use) => {
       await use([])

@@ -198,7 +198,7 @@ test("the authenticator enrollment key is only shown after the setup is started"
 
   const secretValue = page.locator('p[aria-describedby="totp-secret-label"]')
   await expect(secretValue).toBeHidden()
-  await page.getByRole("button", { name: "Show setup key", exact: true }).click()
+  await page.getByRole("button", { name: "Start authenticator setup", exact: true }).click()
   await expect(page.getByRole("button", { name: "Show setup key", exact: true })).toBeVisible()
   await expect(secretValue).toBeHidden()
   await page.getByRole("button", { name: "Show setup key", exact: true }).click()

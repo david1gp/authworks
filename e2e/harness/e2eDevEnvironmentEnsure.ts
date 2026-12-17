@@ -460,6 +460,9 @@ async function e2eDevServerStart(options: E2eDevServerStartOptions): Promise<Res
     AUTHWORKS_PORT: String(e2eDevEnvironmentPort),
     AUTHWORKS_PUBLIC_ORIGIN: options.baseUrl,
     AUTHWORKS_SYSTEM_SECRET: options.credentials.systemSecret,
+    // The local harness is only reachable from this machine: trusting loopback lets each e2e test present its own
+    // client IP via `x-forwarded-for`, which keeps the per-IP rate limits from leaking between back-to-back tests.
+    AUTHWORKS_TRUSTED_PROXY_ADDRESSES: "127.0.0.1,::1",
     NODE_ENV: "development",
   }
   let child: Subprocess

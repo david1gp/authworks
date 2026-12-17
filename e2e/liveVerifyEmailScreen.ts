@@ -7,5 +7,9 @@ export function liveVerifyEmailScreen(page: Page) {
     expectConfirmed: async () => {
       await expect(page.getByRole("heading", { name: "Email address confirmed" })).toBeVisible()
     },
+    expectRejected: async (message: string) => {
+      await expect(page.getByRole("alert")).toContainText(message)
+      await expect(page.getByRole("heading", { name: "Verify your email address" })).toBeVisible()
+    },
   }
 }

@@ -29,9 +29,31 @@ async function loginBackendMock(page: Page, handler: LoginRouteHandler, discover
     if (pathname === "/organization-discovery") return route.fulfill({ json: discovered })
     if (pathname.endsWith("/sessions/csrf")) return route.fulfill({ json: loginCsrfFixture.body })
     if (pathname.endsWith("/sessions/recent")) return route.fulfill({ json: loginRecentSessionsFixture.body })
+    // The server fixes a challenge's factor at creation; the login UI selects the user-picked one first.
+    if (pathname.endsWith("/mfa/challenge/factor")) {
+      const body = JSON.parse(route.request().postData() ?? "{}") as { factor?: string; token?: string }
+      return route.fulfill({
+        json: {
+          challenge: {
+            expiresAt: 600_000,
+            factor: body.factor,
+            id: "mfa-challenge",
+            purpose: "login",
+            requiredAssurance: "multi_factor",
+          },
+          token: body.token,
+        },
+      })
+    }
     return handler(route, pathname)
   })
   return requests
+}
+
+function factorSelections(requests: readonly { body: string; pathname: string }[]) {
+  return requests
+    .filter((request) => request.pathname.endsWith("/mfa/challenge/factor"))
+    .map((request) => JSON.parse(request.body) as { factor: string; token: string })
 }
 
 test("production sign-in discovers the realm at runtime and never hardcodes an identifier", async ({ page }) => {
@@ -454,7 +476,7 @@ test("a second-factor challenge advances the production sign-in to verification"
 test("an IdP MFA challenge in the login URL seeds verification without another sign-in", async ({ page }) => {
   const challengeToken = "u".repeat(43)
   let completedToken: string | undefined
-  await loginBackendMock(page, (route, pathname) => {
+  const requests = await loginBackendMock(page, (route, pathname) => {
     if (pathname.endsWith("/mfa/challenge/complete")) {
       completedToken = (JSON.parse(route.request().postData() ?? "{}") as { token?: string }).token
       return route.fulfill({ json: { authentication } })
@@ -472,13 +494,100 @@ test("an IdP MFA challenge in the login URL seeds verification without another s
   await page.getByRole("button", { name: "Verify", exact: true }).click()
   await expect(page).toHaveURL(/\/account$/)
   expect(completedToken).toBe(challengeToken)
+  expect(factorSelections(requests)).toEqual([{ factor: "totp", token: challengeToken }])
+})
+
+const enrollmentStart = {
+  enrollment: {
+    confirmedAt: null,
+    id: "enrollment-1",
+    label: "Authenticator app",
+    status: "pending",
+    userId: "user-1",
+  },
+  otpauthUri: "otpauth://totp/acme:user-1?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=acme",
+  secret: "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",
+}
+
+test("required MFA without a factor sets up an authenticator app and signs in with the enrollment challenge", async ({
+  page,
+}) => {
+  const enrollToken = "n".repeat(43)
+  const enrollRequests: { body: unknown; pathname: string }[] = []
+  await loginBackendMock(page, (route, pathname) => {
+    if (pathname.endsWith("/password/login"))
+      return route.fulfill({
+        json: {
+          authentication,
+          challenge: {
+            challenge: {
+              availableFactors: ["totp"],
+              expiresAt: 600_000,
+              factor: "totp",
+              id: "challenge-enroll",
+              purpose: "enroll",
+              requiredAssurance: "multi_factor",
+            },
+            token: enrollToken,
+          },
+        },
+      })
+    if (pathname.endsWith("/mfa/challenge/totp/enroll") || pathname.endsWith("/mfa/challenge/totp/confirm")) {
+      enrollRequests.push({ body: JSON.parse(route.request().postData() ?? "{}"), pathname })
+      return route.fulfill({ json: pathname.endsWith("/enroll") ? enrollmentStart : { authentication } })
+    }
+    return route.fulfill({ json: { authentication } })
+  })
+
+  await page.goto("/login/password")
+  await page.getByLabel("Username or email").fill("alex@acme.example")
+  await page.getByLabel("Password", { exact: true }).fill("correct-horse")
+  await page.getByRole("button", { name: "Sign in", exact: true }).click()
+
+  await expect(page).toHaveURL(/\/login\/mfa\/enroll$/)
+  await expect(page.getByRole("heading", { name: "Set up 2-step verification" })).toBeVisible()
+  // Only the factor the enrollment challenge permits is offered: no passkey, email code, or recovery code.
+  await expect(page.getByRole("button", { name: /Set up/ })).toHaveCount(1)
+  await page.getByRole("button", { name: "Set up Authenticator app" }).click()
+  await page.getByRole("button", { name: "Start authenticator setup", exact: true }).click()
+  await page.getByLabel("Verification code").fill("123456")
+  await page.getByRole("button", { name: "Finish setup", exact: true }).click()
+  await expect(page).toHaveURL(/\/account$/)
+
+  expect(enrollRequests.map((request) => request.pathname.split("/mfa/")[1])).toEqual([
+    "challenge/totp/enroll",
+    "challenge/totp/confirm",
+  ])
+  expect(enrollRequests[0]?.body).toEqual({ token: enrollToken })
+  expect(enrollRequests[1]?.body).toEqual({ code: "123456", enrollmentId: "enrollment-1", token: enrollToken })
+})
+
+test("an IdP enrollment challenge in the login URL seeds forced authenticator setup", async ({ page }) => {
+  const enrollToken = "q".repeat(43)
+  const enrollRequests: unknown[] = []
+  await loginBackendMock(page, (route, pathname) => {
+    if (pathname.endsWith("/mfa/challenge/totp/enroll")) {
+      enrollRequests.push(JSON.parse(route.request().postData() ?? "{}"))
+      return route.fulfill({ json: enrollmentStart })
+    }
+    return route.fulfill({ json: { authentication } })
+  })
+
+  await page.goto(`/login/mfa/enroll?mfa_challenge=${enrollToken}`)
+
+  await expect(page).toHaveURL(/\/login\/mfa\/enroll$/)
+  await expect(page.getByRole("button", { name: /Set up/ })).toHaveCount(1)
+  await page.getByRole("button", { name: "Set up Authenticator app" }).click()
+  await page.getByRole("button", { name: "Start authenticator setup", exact: true }).click()
+  await expect(page.getByLabel("Verification code")).toBeVisible()
+  expect(enrollRequests).toEqual([{ token: enrollToken }])
 })
 
 test("an IdP MFA challenge can complete with an emailed code instead of another sign-in", async ({ page }) => {
   const challengeToken = "e".repeat(43)
   let startedToken: string | undefined
   let completedBody: { code?: string; token?: string } = {}
-  await loginBackendMock(page, (route, pathname) => {
+  const requests = await loginBackendMock(page, (route, pathname) => {
     if (pathname.endsWith("/mfa/challenge/email-otp/start")) {
       startedToken = (JSON.parse(route.request().postData() ?? "{}") as { token?: string }).token
       return route.fulfill({
@@ -501,13 +610,15 @@ test("an IdP MFA challenge can complete with an emailed code instead of another 
   await page.getByRole("button", { name: /Email code/ }).click()
   await expect(page).toHaveURL(/\/login\/mfa\/email-otp$/)
   await page.getByRole("button", { name: "Send code" }).click()
-  expect(startedToken).toBe(challengeToken)
+  await expect.poll(() => startedToken).toBe(challengeToken)
 
   await expect(page).toHaveURL(/\/login\/mfa\/email-otp\/code$/)
   await page.getByLabel("Verification code").fill("123456")
   await page.getByRole("button", { name: "Verify", exact: true }).click()
   await expect(page).toHaveURL(/\/account$/)
   expect(completedBody).toMatchObject({ code: "123456", token: challengeToken })
+  // Email OTP is selected before its code is sent, and not re-selected for verification.
+  expect(factorSelections(requests)).toEqual([{ factor: "email_otp", token: challengeToken }])
 })
 
 test("an OIDC interaction resumes at the authorization endpoint with its opaque handle", async ({ page }) => {

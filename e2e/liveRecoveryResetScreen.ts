@@ -15,6 +15,10 @@ export function liveRecoveryResetScreen(page: Page) {
       await expect(page.getByRole("alert")).toContainText(message)
       await expect(page.getByRole("heading", { name: "Choose a new password" })).toBeVisible()
     },
+    expectInvalidLink: async (message: string) => {
+      await expect(page.getByRole("alert")).toContainText(message)
+      await expect(page.getByRole("heading", { name: "This reset link is no longer valid" })).toBeVisible()
+    },
     expectComplete: async () => {
       await expect(page.getByRole("heading", { name: "Your password was changed" })).toBeVisible()
     },
