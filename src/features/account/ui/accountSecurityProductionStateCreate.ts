@@ -90,8 +90,9 @@ export function accountSecurityProductionStateCreate(options: {
     error.set(message)
     status.set("error")
   }
-  const load = async () => {
-    status.set("loading")
+  const load = async (loadOptions: { readonly silent?: boolean } = {}) => {
+    // A silent refresh keeps the rendered tiles (and any open dialog, such as a password change's success notice).
+    if (loadOptions.silent !== true) status.set("loading")
     error.set(undefined)
     const realmId = options.realmId()
     const screen = options.screen()
@@ -609,7 +610,7 @@ export function accountSecurityProductionStateCreate(options: {
       oneTimeCodes.set([...result.data.codes])
       await load()
     },
-    reload: () => void load(),
+    reload: () => void load({ silent: status.get() === "ready" }),
     refreshTokenRevoke: async (familyId: string) => {
       if (
         !(await confirmation.confirm({
