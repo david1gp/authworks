@@ -14,9 +14,9 @@ import type { MfaEmailOtpStage } from "../../mfa/ui/mfaEmailOtpStageSchema.js"
 import type { PasskeyAuthenticationStatus } from "../../passkeys/public/passkeyAuthenticationStatusSchema.js"
 import { passwordPolicyDefaults } from "../../passwords/public/passwordPolicyDefaults.js"
 import type { PasswordPolicy } from "../../passwords/public/passwordPolicySchema.js"
+import { passwordPolicyViolationMessageGet } from "../../passwords/ui/passwordPolicyViolationMessageGet.js"
 import { userPhoneNumberSchema } from "../../users/public/userPhoneNumberSchema.js"
 import { loginIdentifierNormalize } from "../model/loginIdentifierNormalize.js"
-import { loginPasswordPolicyViolationGet } from "../model/loginPasswordPolicyViolationGet.js"
 import { loginPreferenceLoad } from "../model/loginPreferenceLoad.js"
 import { loginPreferenceSave } from "../model/loginPreferenceSave.js"
 import type { LoginPreference } from "../model/loginPreferenceSchema.js"
@@ -340,21 +340,15 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     const policy = await options.adapter.passwordPolicy()
     passwordPolicy.set(policy.success ? policy.data : passwordPolicyDefaults)
   }
-  const passwordPolicyMessage = (password: string) => {
-    const policy = passwordPolicy.get()
-    const violation = loginPasswordPolicyViolationGet(password, policy)
-    if (violation === undefined) return undefined
-    if (violation === "too-short")
-      return messageTranslate("login.error.passwordTooShort", { minimumLength: policy.minimumLength })
-    if (violation === "missing-uppercase") return messageTranslate("login.error.passwordMissingUppercase")
-    if (violation === "missing-lowercase") return messageTranslate("login.error.passwordMissingLowercase")
-    if (violation === "missing-number") return messageTranslate("login.error.passwordMissingNumber")
-    return messageTranslate("login.error.passwordMissingSymbol")
-  }
+  const passwordPolicyMessage = (password: string) => passwordPolicyViolationMessageGet(password, passwordPolicy.get())
   // `passwords.invalid` is also returned for verification-token and registration request errors, so
   // it is only read as a policy rejection inside the password-setting submits that use this.
   const passwordSetFailureMessage = (result: ResultErr) =>
     result.code === "passwords.invalid" ? messageTranslate("login.recovery.policyRejected") : undefined
+  // `email-otp.invalid` is ambiguous on the start request, but on code verification it is always a wrong,
+  // expired, or already used code.
+  const emailOtpVerifyFailureMessage = (result: ResultErr) =>
+    result.code === "email-otp.invalid" ? messageTranslate("login.error.codeInvalid") : undefined
   const run = async <T>(
     operation: () => Promise<Result<T>>,
     failureMessage?: (result: ResultErr) => string | undefined,
@@ -605,7 +599,10 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     }
     const submittedCode = code.get()
     code.set("")
-    const outcome = await run(() => options.adapter.emailOtpVerify(challengeId.get(), submittedCode))
+    const outcome = await run(
+      () => options.adapter.emailOtpVerify(challengeId.get(), submittedCode),
+      emailOtpVerifyFailureMessage,
+    )
     if (outcome === undefined) {
       queueMicrotask(() => emailOtpCodeInput?.focus())
       return

@@ -1221,6 +1221,29 @@ describe("loginPageStateCreate item-26 polish", () => {
     expect(state.errorMessage()).toBe("Choose a password that meets the requirements.")
   })
 
+  test("renders the localized invalid-code message when email code verification is refused", async () => {
+    const [route, routeSet] = createSignal<LoginScreen>("email-otp")
+    const state = stateCreate(route, "ready", undefined, "success", {
+      emailOtpVerify: async () =>
+        resultErrorCodedCreate("loginEmailOtpVerify", "The email OTP code is invalid.", "email-otp.invalid"),
+    })
+    await flushEffects()
+
+    flush()
+    state.email.set("alex@acme.example")
+    flush()
+    await state.emailOtpSubmit({ preventDefault: () => {} } as SubmitEvent)
+    flush()
+    routeSet("email-otp-code")
+    flush()
+    state.code.set("123456")
+    flush()
+    await state.emailOtpSubmit({ preventDefault: () => {} } as SubmitEvent)
+
+    flush()
+    expect(state.errorMessage()).toBe("The code is incorrect or has expired.")
+  })
+
   test("keeps the raw server message for error codes without a catalog mapping", async () => {
     const [route] = createSignal<LoginScreen>("password")
     const state = stateCreate(route, "ready", undefined, "success", {
