@@ -10,7 +10,7 @@ export const mfaEventPayloadSchema = v.strictObject({
   locked: v.optional(v.boolean()),
   mode: v.optional(v.picklist(["disabled", "optional", "required"])),
   previousLabel: v.optional(v.pipe(v.string(), v.minLength(1), v.maxLength(128))),
-  purpose: v.optional(v.picklist(["login", "step_up"])),
+  purpose: v.optional(v.picklist(["login", "step_up", "enroll"])),
   userId: v.optional(v.pipe(v.string(), v.minLength(1))),
 })
 

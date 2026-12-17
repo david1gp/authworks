@@ -112,6 +112,8 @@ export function mfaPrimaryAuthenticationComplete<TSession>(
     const challenge = mfaLoginChallengeStart({
       actorId: options.actorId,
       deviceMetadata: options.deviceMetadata,
+      // Required MFA without an enrolled factor yields an enrollment challenge rather than a refusal.
+      enrollmentAllowed: true,
       executor: options.executor,
       organizationId: options.organizationId,
       policyDatabase: options.policyDatabase,

@@ -177,7 +177,10 @@ describe("mfa lifetime policy", () => {
       testkit.advance(2 * 3_600 * 1_000)
       expect(
         primaryComplete(database, testkit, { primaryAuthenticationMethod: "password", realmId, userId }),
-      ).toMatchObject({ code: "mfa.enrollment-required", success: false })
+      ).toMatchObject({
+        data: { challenge: { challenge: { availableFactors: ["totp"], factor: "totp", purpose: "enroll" } } },
+        success: true,
+      })
     })
   })
 
@@ -271,7 +274,10 @@ describe("mfa lifetime policy", () => {
 
       expect(
         primaryComplete(database, testkit, { primaryAuthenticationMethod: "password", realmId, userId }),
-      ).toMatchObject({ code: "mfa.enrollment-required", success: false })
+      ).toMatchObject({
+        data: { challenge: { challenge: { availableFactors: ["totp"], factor: "totp", purpose: "enroll" } } },
+        success: true,
+      })
     })
   })
 
@@ -305,7 +311,10 @@ describe("mfa lifetime policy", () => {
           realmId,
           userId,
         }),
-      ).toMatchObject({ code: "mfa.enrollment-required", success: false })
+      ).toMatchObject({
+        data: { challenge: { challenge: { availableFactors: ["totp"], factor: "totp", purpose: "enroll" } } },
+        success: true,
+      })
       const realmLogin = primaryComplete(database, testkit, {
         primaryAuthenticationMethod: "password",
         realmId,

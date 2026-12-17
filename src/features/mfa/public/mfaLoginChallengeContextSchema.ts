@@ -8,7 +8,7 @@ export const mfaLoginChallengeContextSchema = v.strictObject({
   factor: mfaFactorSchema,
   organizationId: v.optional(v.pipe(v.string(), v.minLength(1))),
   primaryAuthenticationMethod: v.picklist(["email_otp", "external_identity", "password", "passkey", "whatsapp_otp"]),
-  purpose: v.picklist(["login", "step_up"]),
+  purpose: v.picklist(["login", "step_up", "enroll"]),
   realmId: v.pipe(v.string(), v.minLength(1)),
   userId: v.pipe(v.string(), v.minLength(1)),
 })

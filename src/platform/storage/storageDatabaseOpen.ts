@@ -4,6 +4,7 @@ import { type Result } from "#result"
 import { resultCreate } from "../errors/resultCreate.js"
 import { resultErrorCreate } from "../errors/resultErrorCreate.js"
 import { runtimeCreate } from "../runtime/runtimeCreate.js"
+import { storageMfaChallengePurposeWiden } from "./storageMfaChallengePurposeWiden.js"
 import { storagePragmasVerify } from "./storagePragmasVerify.js"
 import { storageProviderTypeCheckWiden } from "./storageProviderTypeCheckWiden.js"
 import { type StorageClient, storageSchema } from "./storageSchema.js"
@@ -38,6 +39,12 @@ export function storageDatabaseOpen(
     if (!widened.success) {
       sqlite.close()
       return widened
+    }
+
+    const purposeWidened = storageMfaChallengePurposeWiden(sqlite)
+    if (!purposeWidened.success) {
+      sqlite.close()
+      return purposeWidened
     }
 
     const db = drizzle(sqlite, { schema: storageSchema })

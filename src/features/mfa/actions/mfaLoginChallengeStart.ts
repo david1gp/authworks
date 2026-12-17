@@ -34,6 +34,11 @@ type MfaLoginChallengeStartOptions = {
     readonly ipAddress?: string
     readonly userAgent?: string
   }
+  /**
+   * Login only. When MFA is required but no permitted factor is enrolled, issue an enrollment-scoped challenge
+   * (purpose `enroll`) instead of refusing, so the user can set a factor up before any session exists.
+   */
+  readonly enrollmentAllowed?: boolean
   readonly executor?: StorageTransaction
   readonly factor?: MfaPolicyFactor
   readonly organizationId?: string
@@ -72,6 +77,7 @@ type MfaLoginChallengeStartTransactionOptions = {
   readonly actorId?: string | null
   readonly correlationId: string
   readonly deviceMetadata?: MfaLoginChallengeStartOptions["deviceMetadata"]
+  readonly enrollmentAllowed?: boolean
   readonly executor: StorageTransaction
   readonly factor?: MfaPolicyFactor
   readonly organizationId?: string
@@ -217,6 +223,17 @@ function mfaLoginChallengeStartTransaction(
   const orderedFactors =
     organizationPolicy?.preferredFactorOrder ?? (available.data.includes("totp") ? (["totp"] as const) : ([] as const))
   if (orderedFactors.length === 0) {
+    const enrollable = mfaEnrollableFactorsGet(options, permittedFactors, organizationRequiresMfa, legacyPolicy.mode)
+    const enrollFactor = enrollable[0]
+    if (enrollFactor !== undefined)
+      return mfaLoginChallengeCreate(options, repository, {
+        factor: enrollFactor,
+        legacyMaxAttempts: legacyPolicy.maxAttempts,
+        orderedFactors: enrollable,
+        organizationId,
+        primaryMethod,
+        purpose: "enroll",
+      })
     return resultErrorCreate(
       "mfaLoginChallengeStart",
       "No permitted MFA factor is currently enrolled.",
@@ -256,6 +273,43 @@ function mfaLoginChallengeStartTransaction(
       "The requested MFA factor is unavailable.",
       "mfa.factor-unavailable",
     )
+  return mfaLoginChallengeCreate(options, repository, {
+    factor,
+    legacyMaxAttempts: legacyPolicy.maxAttempts,
+    orderedFactors,
+    organizationId,
+    primaryMethod,
+    purpose: options.purpose,
+  })
+}
+
+/** Factors a user without any enrolled factor can set up from a challenge token. Only TOTP is token-enrollable. */
+function mfaEnrollableFactorsGet(
+  options: MfaLoginChallengeStartTransactionOptions,
+  permittedFactors: readonly MfaPolicyFactor[],
+  organizationRequiresMfa: boolean,
+  legacyMode: string | undefined,
+): readonly MfaPolicyFactor[] {
+  if (options.enrollmentAllowed !== true || options.purpose !== "login") return []
+  if (!organizationRequiresMfa && legacyMode !== "required") return []
+  return permittedFactors.includes("totp") ? ["totp"] : []
+}
+
+type MfaLoginChallengeCreateOptions = {
+  readonly factor: MfaPolicyFactor
+  readonly legacyMaxAttempts: number
+  readonly orderedFactors: readonly MfaPolicyFactor[]
+  readonly organizationId: string | undefined
+  readonly primaryMethod: "email_otp" | "external_identity" | "password" | "passkey" | "whatsapp_otp"
+  readonly purpose: "login" | "step_up" | "enroll"
+}
+
+function mfaLoginChallengeCreate(
+  options: MfaLoginChallengeStartTransactionOptions,
+  repository: ReturnType<typeof mfaRepositoryCreate>,
+  challengeOptions: MfaLoginChallengeCreateOptions,
+): Result<MfaChallengeResponse> {
+  const { factor, legacyMaxAttempts, orderedFactors, organizationId, primaryMethod, purpose } = challengeOptions
   const tokenBytes = options.runtime.randomBytes(32)
   const token = Buffer.from(tokenBytes).toString("base64url")
   const challengeId = uuidv7Create(options.runtime)
@@ -275,10 +329,10 @@ function mfaLoginChallengeStartTransaction(
     id: challengeId,
     realmId: options.realmId,
     ipAddress: options.deviceMetadata?.ipAddress ?? null,
-    maxAttempts: legacyPolicy.maxAttempts,
+    maxAttempts: legacyMaxAttempts,
     organizationId: organizationId ?? null,
     primaryAuthenticationMethod: primaryMethod,
-    purpose: options.purpose,
+    purpose,
     requiredAssurance: "multi_factor",
     sessionId: options.sessionId ?? null,
     tokenHash: mfaChallengeTokenHashCreate(token),
@@ -287,7 +341,7 @@ function mfaLoginChallengeStartTransaction(
     version: 1,
   })
   if (!created.success) return created
-  const payload = v.safeParse(mfaEventPayloadSchema, { challengeId, purpose: options.purpose, userId: options.userId })
+  const payload = v.safeParse(mfaEventPayloadSchema, { challengeId, purpose, userId: options.userId })
   if (!payload.success)
     return resultErrorCreate("mfaLoginChallengeStart", "The MFA event payload is invalid.", "mfa.event-invalid")
   const event = eventSecurityEventAppend(

@@ -13,7 +13,11 @@ import { mfaLoginChallengeContextSchema } from "../public/mfaLoginChallengeConte
 type MfaLoginChallengeContextGetOptions = {
   readonly executor: StorageExecutor
   readonly expectedFactor?: "totp" | "email_otp" | "passkey"
-  readonly expectedPurpose?: "login" | "step_up"
+  /**
+   * Enrollment challenges only authorise TOTP setup, so every other consumer rejects them unless it asks for
+   * the `enroll` purpose explicitly.
+   */
+  readonly expectedPurpose?: "login" | "step_up" | "enroll"
   readonly now: number
   readonly realmId: string
   readonly token: string
@@ -32,7 +36,8 @@ export function mfaLoginChallengeContextGet(
     challenge.data === null ||
     challenge.data.consumedAt !== null ||
     challenge.data.expiresAt <= options.now ||
-    (options.expectedPurpose !== undefined && challenge.data.purpose !== options.expectedPurpose)
+    (options.expectedPurpose !== undefined && challenge.data.purpose !== options.expectedPurpose) ||
+    (challenge.data.purpose === "enroll" && options.expectedPurpose !== "enroll")
   )
     return resultErrorCreate(op, "The MFA challenge is invalid.", "mfa.invalid")
   const context = organizationLoginContextValidate({

@@ -18,6 +18,8 @@ import { sessionProtectedMiddlewareCreate } from "../../sessions/server/sessionP
 import { mfaChallengeComplete } from "../actions/mfaChallengeComplete.js"
 import { mfaChallengeFactorSelect } from "../actions/mfaChallengeFactorSelect.js"
 import { mfaEmailOtpStart } from "../actions/mfaEmailOtpStart.js"
+import { mfaEnrollmentChallengeTotpConfirm } from "../actions/mfaEnrollmentChallengeTotpConfirm.js"
+import { mfaEnrollmentChallengeTotpStart } from "../actions/mfaEnrollmentChallengeTotpStart.js"
 import { mfaPolicyGet } from "../actions/mfaPolicyGet.js"
 import { mfaPolicySet } from "../actions/mfaPolicySet.js"
 import { mfaRecoveryCodesAdministratorInvalidate } from "../actions/mfaRecoveryCodesAdministratorInvalidate.js"
@@ -35,11 +37,13 @@ import { mfaChallengeCompleteRequestSchema } from "../public/mfaChallengeComplet
 import { mfaChallengeFactorSelectRequestSchema } from "../public/mfaChallengeFactorSelectRequestSchema.js"
 import type { MfaEmailOtpDelivery } from "../public/mfaEmailOtpDeliverySchema.js"
 import { mfaEmailOtpStartRequestSchema } from "../public/mfaEmailOtpStartRequestSchema.js"
+import { mfaEnrollmentChallengeTotpConfirmRequestSchema } from "../public/mfaEnrollmentChallengeTotpConfirmRequestSchema.js"
+import { mfaEnrollmentChallengeTotpStartRequestSchema } from "../public/mfaEnrollmentChallengeTotpStartRequestSchema.js"
 import { mfaPolicySetRequestSchema } from "../public/mfaPolicySetRequestSchema.js"
 import { mfaTotpEnrollmentConfirmRequestSchema } from "../public/mfaTotpEnrollmentConfirmRequestSchema.js"
-import { mfaTotpEnrollmentStartRequestSchema } from "../public/mfaTotpEnrollmentStartRequestSchema.js"
 import { mfaTotpEnrollmentRemoveRequestSchema } from "../public/mfaTotpEnrollmentRemoveRequestSchema.js"
 import { mfaTotpEnrollmentRenameRequestSchema } from "../public/mfaTotpEnrollmentRenameRequestSchema.js"
+import { mfaTotpEnrollmentStartRequestSchema } from "../public/mfaTotpEnrollmentStartRequestSchema.js"
 
 type MfaServerAppCreateOptions = {
   readonly allowDevelopmentFallback?: boolean
@@ -411,6 +415,46 @@ export function mfaServerAppCreate(options: MfaServerAppCreateOptions) {
         onDelivery: options.onEmailOtpDelivery,
         realmId: context.req.param("realmId"),
       }),
+    )
+  })
+
+  // Enrollment-scoped login challenges (required MFA, no enrolled factor): the challenge token alone authorises
+  // setting up a TOTP factor, and confirming it issues the session exactly like a completed login challenge.
+  app.post("/realms/:realmId/mfa/challenge/totp/enroll", async (context) => {
+    const body = await mfaJsonRead(context)
+    if (!body.success) return mfaErrorResponseCreate(context, body.errorMessage, "mfa.invalid")
+    const input = v.safeParse(mfaEnrollmentChallengeTotpStartRequestSchema, body.data)
+    if (!input.success) return mfaErrorResponseCreate(context, "The TOTP enrollment request is invalid.", "mfa.invalid")
+    return mfaResultResponseCreate(
+      context,
+      mfaEnrollmentChallengeTotpStart({
+        allowDevelopmentFallback,
+        database: options.database,
+        encryptionSecret,
+        input: input.output,
+        realmId: context.req.param("realmId"),
+      }),
+    )
+  })
+
+  app.post("/realms/:realmId/mfa/challenge/totp/confirm", async (context) => {
+    const body = await mfaJsonRead(context)
+    if (!body.success) return mfaErrorResponseCreate(context, body.errorMessage, "mfa.invalid")
+    const input = v.safeParse(mfaEnrollmentChallengeTotpConfirmRequestSchema, body.data)
+    if (!input.success)
+      return mfaErrorResponseCreate(context, "The TOTP confirmation request is invalid.", "mfa.invalid")
+    const completed = mfaEnrollmentChallengeTotpConfirm({
+      allowDevelopmentFallback,
+      database: options.database,
+      encryptionSecret,
+      input: input.output,
+      realmId: context.req.param("realmId"),
+    })
+    return mfaResultResponseCreate(
+      context,
+      sessionBrowserModeRequested(context, options.browserMode)
+        ? sessionBrowserCredentialResponseCreate(context, completed)
+        : completed,
     )
   })
 

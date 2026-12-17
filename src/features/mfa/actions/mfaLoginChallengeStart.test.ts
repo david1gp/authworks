@@ -9,8 +9,8 @@ import { realmCreate } from "../../realms/actions/realmCreate.js"
 import { realmSystemContextCreate } from "../../realms/domain/realmSystemContextCreate.js"
 import { userCreate } from "../../users/actions/userCreate.js"
 import { userLifecycleSet } from "../../users/actions/userLifecycleSet.js"
-import { mfaPolicySet } from "./mfaPolicySet.js"
 import { mfaLoginChallengeStart } from "./mfaLoginChallengeStart.js"
+import { mfaPolicySet } from "./mfaPolicySet.js"
 
 async function withDatabase<T>(operation: (database: StorageDatabase) => Promise<T>) {
   const directory = await mkdtemp(join(tmpdir(), "authworks-mfa-mode-"))
@@ -126,6 +126,54 @@ describe("mfaLoginChallengeStart legacy mode", () => {
         userId,
       })
       expect(enrolled.success).toBe(true)
+    })
+  })
+
+  test("issues an enrollment-scoped challenge only when enrollment is allowed and MFA is required", async () => {
+    await withDatabase(async (database) => {
+      const { realmId, userId } = await seedRealmUser(database, "mfa-mode-enroll.example.com")
+      policySet(database, realmId, "required")
+      const enroll = mfaLoginChallengeStart({
+        database,
+        enrollmentAllowed: true,
+        primaryAuthenticationMethod: "password",
+        purpose: "login",
+        realmId,
+        userId,
+      })
+      expect(enroll.success).toBe(true)
+      if (!enroll.success) return
+      expect(enroll.data.challenge).toMatchObject({ availableFactors: ["totp"], factor: "totp", purpose: "enroll" })
+      expect(enroll.data.token).toHaveLength(43)
+      expect(enroll.data.challenge.expiresAt).toBeGreaterThan(0)
+
+      // An enrolled factor always wins over enrollment.
+      const enrolled = mfaLoginChallengeStart({
+        database,
+        enrollmentAllowed: true,
+        primaryAuthenticationMethod: "password",
+        purpose: "login",
+        realmId,
+        runtimeAvailableFactors: ["totp"],
+        userId,
+      })
+      expect(enrolled.success).toBe(true)
+      if (!enrolled.success) return
+      expect(enrolled.data.challenge.purpose).toBe("login")
+
+      // Optional mode never forces enrollment.
+      policySet(database, realmId, "optional")
+      const optional = mfaLoginChallengeStart({
+        database,
+        enrollmentAllowed: true,
+        primaryAuthenticationMethod: "password",
+        purpose: "login",
+        realmId,
+        userId,
+      })
+      expect(optional.success).toBe(false)
+      if (optional.success) return
+      expect(optional.code).toBe("mfa.enrollment-required")
     })
   })
 

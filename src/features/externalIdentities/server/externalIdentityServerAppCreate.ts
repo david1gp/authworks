@@ -149,6 +149,7 @@ export function externalIdentityServerAppCreate(options: ExternalIdentityServerA
         resumePath.data,
         options.publicOrigin,
         externalIdentityChallengeTokenGet(callback),
+        externalIdentityChallengeMfaPathGet(callback),
       )
     }
     if (browserMode) {
@@ -164,7 +165,10 @@ export function externalIdentityServerAppCreate(options: ExternalIdentityServerA
       // the hosted login can complete verification instead of dropping the sign-in.
       const challengeToken = externalIdentityChallengeTokenGet(callback)
       if (challengeToken !== undefined)
-        return context.redirect(`/login/mfa?mfa_challenge=${encodeURIComponent(challengeToken)}`, 302)
+        return context.redirect(
+          `${externalIdentityChallengeMfaPathGet(callback)}?mfa_challenge=${encodeURIComponent(challengeToken)}`,
+          302,
+        )
       if (callback.success && callback.data.kind === "authenticated") return context.redirect("/login", 302)
       return context.redirect(`/login/idp/${encodeURIComponent(input.providerId)}/failure`, 302)
     }
@@ -1118,6 +1122,13 @@ function externalIdentityChallengeTokenGet(callback: Result<ExternalIdentityCall
   return externalIdentityChallengeTokenPattern.test(challenge.token) ? challenge.token : undefined
 }
 
+/** Enrollment-scoped challenges (required MFA, no enrolled factor) continue on the forced-enrollment screen. */
+function externalIdentityChallengeMfaPathGet(callback: Result<ExternalIdentityCallbackResponse>): string {
+  const purpose =
+    callback.success && callback.data.kind === "authenticated" ? callback.data.challenge?.challenge.purpose : undefined
+  return purpose === "enroll" ? "/login/mfa/enroll" : "/login/mfa"
+}
+
 const externalIdentityChallengeTokenPattern = /^[A-Za-z0-9_-]{43,128}$/
 
 function externalIdentityLoginRedirectCreate(
@@ -1126,6 +1137,7 @@ function externalIdentityLoginRedirectCreate(
   resumePath: string,
   publicOrigin: string | undefined,
   challengeToken?: string,
+  mfaPath = "/login/mfa",
 ) {
   if (publicOrigin === undefined)
     return externalIdentityErrorResponseCreate(context, {
@@ -1137,7 +1149,7 @@ function externalIdentityLoginRedirectCreate(
   const params = `interaction=${encodeURIComponent(interactionHandle)}&return_to=${encodeURIComponent(resumePath)}`
   if (challengeToken !== undefined) {
     const challenged = sessionReturnPathValidate(
-      `/login/mfa?${params}&mfa_challenge=${encodeURIComponent(challengeToken)}`,
+      `${mfaPath}?${params}&mfa_challenge=${encodeURIComponent(challengeToken)}`,
       publicOrigin,
     )
     if (challenged.success) return context.redirect(challenged.data, 302)
