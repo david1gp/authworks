@@ -55,6 +55,8 @@ export async function passkeyAuthenticationStart(
     return resultErrorCreate(op, "The passkey timestamp is invalid.", "passkeys.invalid-timestamp")
   let organizationId: string | undefined
   let mfaChallengeId: string | undefined
+  // Only a login-purpose challenge token authorizes the ceremony without a session; step-up always needs one.
+  let sessionless = false
   let userId = options.userId
   if (options.purpose === "mfa" && options.mfaChallengeToken !== undefined) {
     let challenge = mfaLoginChallengeContextGet({
@@ -82,6 +84,7 @@ export async function passkeyAuthenticationStart(
     userId = challenge.data.userId
     organizationId = challenge.data.organizationId
     mfaChallengeId = challenge.data.challengeId
+    sessionless = challenge.data.purpose === "login"
     const available = mfaFactorAvailabilityResolve({
       executor: options.database.db,
       primaryAuthenticationMethod: challenge.data.primaryAuthenticationMethod,
@@ -130,7 +133,7 @@ export async function passkeyAuthenticationStart(
     return resultErrorCreate(op, "The passwordless passkey request is invalid.", "passkeys.invalid")
   if (
     options.purpose !== "passwordless" &&
-    !(options.purpose === "mfa" && mfaChallengeId !== undefined) &&
+    !(options.purpose === "mfa" && sessionless) &&
     (userId === undefined || options.sessionId === undefined)
   )
     return resultErrorCreate(op, "The passkey session is required.", "passkeys.unauthorized")
@@ -143,67 +146,71 @@ export async function passkeyAuthenticationStart(
     if (!found.success) return found
     if (found.data.every((credential) => credential.revokedAt !== null))
       return resultErrorCreate(op, "An active passkey credential is required.", "passkeys.unauthorized")
-    const session = options.database.db
-      .select()
-      .from(sessionTable)
-      .where(
-        and(
-          eq(sessionTable.realmId, options.realmId),
-          eq(sessionTable.id, options.sessionId!),
-          eq(sessionTable.userId, userId),
-        ),
+    // A login-scoped MFA challenge token authorizes the ceremony without a session: the user has no session yet.
+    if (!sessionless || options.sessionId !== undefined) {
+      const session = options.database.db
+        .select()
+        .from(sessionTable)
+        .where(
+          and(
+            eq(sessionTable.realmId, options.realmId),
+            eq(sessionTable.id, options.sessionId!),
+            eq(sessionTable.userId, userId),
+          ),
+        )
+        .get()
+      if (
+        session === undefined ||
+        session.revokedAt !== null ||
+        session.expiresAt <= (options.runtime ?? options.database.runtime).now() ||
+        session.assurance === "none"
       )
-      .get()
-    if (
-      session === undefined ||
-      session.revokedAt !== null ||
-      session.expiresAt <= (options.runtime ?? options.database.runtime).now() ||
-      session.assurance === "none"
-    )
-      return resultErrorCreate(op, "The passkey session is invalid.", "passkeys.invalid")
-    const loginContext = organizationLoginContextValidate({
-      context: {
-        ...(session.organizationId === null ? {} : { organizationId: session.organizationId }),
-        realmId: session.realmId,
-      },
-      executor: options.database.db,
-      ...(options.organizationId === undefined ? {} : { expectedOrganizationId: options.organizationId }),
-      expectedRealmId: options.realmId,
-    })
-    if (!loginContext.success) return resultErrorCreate(op, "The passkey session is invalid.", "passkeys.invalid")
-    organizationId = loginContext.data.organizationId
-    if (options.purpose === "step_up" && organizationId !== undefined) {
-      const membership = organizationMembershipContextValidate({
+        return resultErrorCreate(op, "The passkey session is invalid.", "passkeys.invalid")
+      const loginContext = organizationLoginContextValidate({
+        context: {
+          ...(session.organizationId === null ? {} : { organizationId: session.organizationId }),
+          realmId: session.realmId,
+        },
         executor: options.database.db,
-        organizationId,
-        realmId: options.realmId,
-        userId,
+        ...(options.organizationId === undefined ? {} : { expectedOrganizationId: options.organizationId }),
+        expectedRealmId: options.realmId,
       })
-      if (!membership.success) return resultErrorCreate(op, "The passkey session is invalid.", "passkeys.unauthorized")
-    }
-    if (options.purpose === "step_up") {
-      if (session.impersonatorId !== null)
-        return resultErrorCreate(op, "The impersonated session cannot be stepped up.", "passkeys.unauthorized")
-      if (session.authenticationMethod === "passkey")
-        return resultErrorCreate(
-          op,
-          "The passkey factor must be distinct from the primary authentication method.",
-          "passkeys.conflict",
-        )
-      const policy = organizationLoginPolicyResolve({
-        database: options.database,
-        executor: options.database.db,
-        organizationId,
-        realmId: options.realmId,
-        runtimeAvailableFactors: ["passkey"],
-      })
-      if (!policy.success) return policy
-      if (!policy.data.allowedFactors.includes("passkey") || !policy.data.preferredFactorOrder.includes("passkey"))
-        return resultErrorCreate(
-          op,
-          "The passkey step-up factor is disabled for this organization.",
-          "passkeys.conflict",
-        )
+      if (!loginContext.success) return resultErrorCreate(op, "The passkey session is invalid.", "passkeys.invalid")
+      organizationId = loginContext.data.organizationId
+      if (options.purpose === "step_up" && organizationId !== undefined) {
+        const membership = organizationMembershipContextValidate({
+          executor: options.database.db,
+          organizationId,
+          realmId: options.realmId,
+          userId,
+        })
+        if (!membership.success)
+          return resultErrorCreate(op, "The passkey session is invalid.", "passkeys.unauthorized")
+      }
+      if (options.purpose === "step_up") {
+        if (session.impersonatorId !== null)
+          return resultErrorCreate(op, "The impersonated session cannot be stepped up.", "passkeys.unauthorized")
+        if (session.authenticationMethod === "passkey")
+          return resultErrorCreate(
+            op,
+            "The passkey factor must be distinct from the primary authentication method.",
+            "passkeys.conflict",
+          )
+        const policy = organizationLoginPolicyResolve({
+          database: options.database,
+          executor: options.database.db,
+          organizationId,
+          realmId: options.realmId,
+          runtimeAvailableFactors: ["passkey"],
+        })
+        if (!policy.success) return policy
+        if (!policy.data.allowedFactors.includes("passkey") || !policy.data.preferredFactorOrder.includes("passkey"))
+          return resultErrorCreate(
+            op,
+            "The passkey step-up factor is disabled for this organization.",
+            "passkeys.conflict",
+          )
+      }
     }
     credentials = found.data.filter((credential) => credential.revokedAt === null)
   }
