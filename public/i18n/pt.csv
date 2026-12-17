@@ -203,7 +203,6 @@ account.password.setSubmit,Definir palavra-passe
 account.password.setTitle,Definir palavra-passe
 account.password.submit,Alterar palavra-passe
 account.password.title,Alterar palavra-passe
-account.password.tooShort,A nova palavra-passe tem de conter pelo menos 8 caracteres.
 account.profile.displayName,Nome de apresentação
 account.profile.copy,Copiar {field}
 account.profile.copied,{field} copiado.

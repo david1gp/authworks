@@ -203,7 +203,6 @@ account.password.setSubmit,Jelszó beállítása
 account.password.setTitle,Jelszó beállítása
 account.password.submit,Jelszó módosítása
 account.password.title,Jelszó módosítása
-account.password.tooShort,Az új jelszónak legalább 8 karaktert kell tartalmaznia.
 account.profile.displayName,Megjelenített név
 account.profile.copy,{field} másolása
 account.profile.copied,{field} másolva.

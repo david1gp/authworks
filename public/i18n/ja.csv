@@ -203,7 +203,6 @@ account.password.setSubmit,パスワードを設定
 account.password.setTitle,パスワードを設定
 account.password.submit,パスワードを変更
 account.password.title,パスワードを変更
-account.password.tooShort,新しいパスワードは8文字以上で入力してください。
 account.profile.displayName,表示名
 account.profile.copy,{field} をコピー
 account.profile.copied,{field} をコピーしました。

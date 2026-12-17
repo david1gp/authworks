@@ -203,7 +203,6 @@ account.password.setSubmit,Установить пароль
 account.password.setTitle,Установка пароля
 account.password.submit,Изменить пароль
 account.password.title,Смена пароля
-account.password.tooShort,Новый пароль должен содержать не менее 8 символов.
 account.profile.displayName,Отображаемое имя
 account.profile.copy,Скопировать {field}
 account.profile.copied,Скопировано: {field}.

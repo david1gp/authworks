@@ -92,6 +92,11 @@ export function accountProductionAdapterStateCreate(
             )
           return resultCreate({ user: result.data.user })
         }),
+      passwordPolicy: async () => {
+        const result = await passwords.passwordPolicyGet(await realmIdResolve())
+        if (!result.success) return result
+        return resultCreate(result.data.policy)
+      },
       phoneChangeResend: async (input) => whatsappOtp.whatsappOtpPhoneChangeResend(await realmIdResolve(), input),
       phoneChangeStart: async (input) => whatsappOtp.whatsappOtpPhoneChangeStart(await realmIdResolve(), input),
       phoneNumberSave: async (input) => users.userMePhoneNumberSet(await realmIdResolve(), input),

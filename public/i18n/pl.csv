@@ -203,7 +203,6 @@ account.password.setSubmit,Ustaw hasło
 account.password.setTitle,Ustaw hasło
 account.password.submit,Zmień hasło
 account.password.title,Zmień hasło
-account.password.tooShort,Nowe hasło musi zawierać co najmniej 8 znaków.
 account.profile.displayName,Nazwa wyświetlana
 account.profile.copy,Kopiuj {field}
 account.profile.copied,Skopiowano {field}.

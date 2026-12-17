@@ -203,7 +203,6 @@ account.password.setSubmit,设置密码
 account.password.setTitle,设置密码
 account.password.submit,更改密码
 account.password.title,更改密码
-account.password.tooShort,新密码必须包含至少 8 个字符。
 account.profile.displayName,显示名称
 account.profile.copy,复制{field}
 account.profile.copied,已复制{field}。

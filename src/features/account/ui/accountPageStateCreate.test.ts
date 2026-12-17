@@ -3,6 +3,7 @@ import { Window } from "happy-dom"
 import { flush, createRoot } from "solid-js"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
+import { passwordPolicyDefaults } from "../../passwords/public/passwordPolicyDefaults.js"
 import type { UserExportResponse } from "../../users/public/userExportResponseSchema.js"
 import { accountDemoAdapterCreate } from "./accountDemoAdapterCreate.js"
 import { accountDemoUserFixture } from "./accountDemoUserFixture.js"
@@ -164,6 +165,79 @@ describe("account password change", () => {
     flush()
     expect(state.status.get()).toBe("success")
     expect(notifications).toBe(1)
+  })
+
+  test("names the broken realm rule for a password that passes the old 8-character check, without calling the server", async () => {
+    const adapter = accountDemoAdapterCreate(() => "success")
+    let updates = 0
+    const state = createRoot((dispose) => {
+      cleanups.push(dispose)
+      return accountPageStateCreate({
+        adapter: {
+          ...adapter,
+          passwordPolicy: async () =>
+            resultCreate({ ...passwordPolicyDefaults, minimumLength: 12, requireSymbol: true }),
+          updatePassword: async () => {
+            updates += 1
+            return adapter.updatePassword()
+          },
+        },
+        initialStatus: "ready",
+        kind: "password",
+      })
+    })
+    flush()
+    state.passwordDialogOpenSet(true)
+    state.newPassword.set("Too-short-1")
+    state.confirmPassword.set("Too-short-1")
+    flush()
+    await state.passwordSubmit(submitEvent)
+    flush()
+    expect(state.validationMessage.get()).toBe("The password must contain at least 12 characters.")
+    expect(updates).toBe(0)
+
+    state.newPassword.set("longenough123")
+    state.confirmPassword.set("longenough123")
+    flush()
+    await state.passwordSubmit(submitEvent)
+    flush()
+    expect(state.validationMessage.get()).toBe("The password must contain a symbol (for example ! or -).")
+    expect(updates).toBe(0)
+
+    state.newPassword.set("longenough-123")
+    state.confirmPassword.set("longenough-123")
+    flush()
+    await state.passwordSubmit(submitEvent)
+    flush()
+    expect(state.validationMessage.get()).toBeUndefined()
+    expect(updates).toBe(1)
+  })
+
+  test("shows the localized policy message when the server rejects a password as non-compliant", async () => {
+    const adapter = accountDemoAdapterCreate(() => "success")
+    const state = createRoot((dispose) => {
+      cleanups.push(dispose)
+      return accountPageStateCreate({
+        adapter: {
+          ...adapter,
+          updatePassword: async () =>
+            resultErrorCodedCreate(
+              "passwordMeChange",
+              "The password does not meet the password policy.",
+              "passwords.invalid",
+            ),
+        },
+        initialStatus: "ready",
+        kind: "password",
+      })
+    })
+    flush()
+    state.newPassword.set("long-enough-pass-1")
+    state.confirmPassword.set("long-enough-pass-1")
+    flush()
+    await state.passwordSubmit(submitEvent)
+    flush()
+    expect(state.errorMessage.get()).toBe("Choose a password that meets the requirements.")
   })
 
   test("does not notify onPasswordChanged when the password save fails", async () => {

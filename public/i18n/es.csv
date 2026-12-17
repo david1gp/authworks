@@ -203,7 +203,6 @@ account.password.setSubmit,Configurar contraseña
 account.password.setTitle,Configurar contraseña
 account.password.submit,Cambiar contraseña
 account.password.title,Cambiar contraseña
-account.password.tooShort,La nueva contraseña debe contener al menos 8 caracteres.
 account.profile.displayName,Nombre visible
 account.profile.copy,Copiar {field}
 account.profile.copied,Se copió {field}.

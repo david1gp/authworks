@@ -203,7 +203,6 @@ account.password.setSubmit,Wachtwoord instellen
 account.password.setTitle,Wachtwoord instellen
 account.password.submit,Wachtwoord wijzigen
 account.password.title,Wachtwoord wijzigen
-account.password.tooShort,Het nieuwe wachtwoord moet minimaal 8 tekens bevatten.
 account.profile.displayName,Weergavenaam
 account.profile.copy,{field} kopiëren
 account.profile.copied,{field} gekopieerd.

@@ -1,11 +1,11 @@
-import type { PasswordPolicy } from "../../passwords/public/passwordPolicySchema.js"
+import type { PasswordPolicy } from "./passwordPolicySchema.js"
 
 /**
  * Client-side pre-check of a new password against the realm policy. The server stays authoritative;
  * this only avoids a round trip and keeps messages rule-specific. `too-short` is reported
  * separately so the caller can quote the policy's minimum length.
  */
-export function loginPasswordPolicyViolationGet(
+export function passwordPolicyViolationGet(
   password: string,
   policy: PasswordPolicy,
 ): "too-short" | "missing-lowercase" | "missing-uppercase" | "missing-number" | "missing-symbol" | undefined {

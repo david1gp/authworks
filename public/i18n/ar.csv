@@ -203,7 +203,6 @@ account.password.setSubmit,تعيين كلمة المرور
 account.password.setTitle,تعيين كلمة المرور
 account.password.submit,تغيير كلمة المرور
 account.password.title,تغيير كلمة المرور
-account.password.tooShort,يجب أن تحتوي كلمة المرور الجديدة على 8 أحرف على الأقل.
 account.profile.displayName,الاسم المعروض
 account.profile.copy,نسخ {field}
 account.profile.copied,تم نسخ {field}.

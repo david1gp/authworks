@@ -7,6 +7,9 @@ import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { productionPageMemory } from "../../../ui/production/productionPageMemory.js"
 import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { PasswordMeChangeResponse } from "../../passwords/public/passwordMeChangeResponseSchema.js"
+import { passwordPolicyDefaults } from "../../passwords/public/passwordPolicyDefaults.js"
+import type { PasswordPolicy } from "../../passwords/public/passwordPolicySchema.js"
+import { passwordPolicyViolationMessageGet } from "../../passwords/ui/passwordPolicyViolationMessageGet.js"
 import type { UserEmailAddressAddResendRequest } from "../../users/public/userEmailAddressAddResendRequestSchema.js"
 import type { UserEmailAddressAddResendResponse } from "../../users/public/userEmailAddressAddResendResponseSchema.js"
 import { userEmailAddressAddStartRequestSchema } from "../../users/public/userEmailAddressAddStartRequestSchema.js"
@@ -47,6 +50,8 @@ type AccountPageAdapter = {
   readonly emailAddressRemove: (emailId: string) => Promise<Result<UserEmailAddressRemoveResponse>>
   readonly exportData?: () => Promise<Result<UserExportResponse>>
   readonly loadUser: () => Promise<Result<UserResponse>>
+  /** The realm password policy; without it the dialog checks against the built-in defaults. */
+  readonly passwordPolicy?: () => Promise<Result<PasswordPolicy>>
   readonly phoneChangeResend: (input: {
     challengeId: string
     phoneNumber: string
@@ -108,6 +113,7 @@ export function accountPageStateCreate(options: {
   const newPassword = createSignalObject("")
   const confirmPassword = createSignalObject("")
   const passwordDialogOpen = createSignalObject(false)
+  const passwordPolicy = createSignalObject<PasswordPolicy>(passwordPolicyDefaults)
   const deletionConfirmation = createSignalObject("")
   const deletionDialogOpen = createSignalObject(false)
   const deletionPending = createSignalObject(false)
@@ -338,11 +344,24 @@ export function accountPageStateCreate(options: {
     profileDialogOpen.set(false)
     status.set("success")
   }
+  let passwordPolicyLoading: Promise<void> | undefined
+  // One fetch per page state; a failed fetch is retried on the next open or submit and meanwhile the
+  // defaults apply (the server stays authoritative).
+  const passwordPolicyEnsure = () => {
+    passwordPolicyLoading ??= (async () => {
+      const result = await options.adapter.passwordPolicy?.()
+      if (result?.success) passwordPolicy.set(result.data)
+      else if (result !== undefined) passwordPolicyLoading = undefined
+    })()
+    return passwordPolicyLoading
+  }
   const passwordSubmit = async (event: SubmitEvent) => {
     event.preventDefault()
     validationMessage.set(undefined)
-    if (newPassword.get().length < 8) {
-      validationMessage.set(messageTranslate("account.password.tooShort"))
+    await passwordPolicyEnsure()
+    const policyMessage = passwordPolicyViolationMessageGet(newPassword.get(), passwordPolicy.get())
+    if (policyMessage !== undefined) {
+      validationMessage.set(policyMessage)
       return
     }
     if (newPassword.get() !== confirmPassword.get()) {
@@ -355,7 +374,13 @@ export function accountPageStateCreate(options: {
       ...(current.length > 0 ? { currentPassword: current } : {}),
       newPassword: newPassword.get(),
     })
-    if (!result.success) return resultFail(result)
+    if (!result.success) {
+      // The server only says that a rule was broken, not which; the client check above names the rule
+      // whenever the policy it fetched is current.
+      if (result.code === "passwords.invalid")
+        return resultFail({ ...result, errorMessage: messageTranslate("login.recovery.policyRejected") })
+      return resultFail(result)
+    }
     currentPassword.set("")
     newPassword.set("")
     confirmPassword.set("")
@@ -371,6 +396,7 @@ export function accountPageStateCreate(options: {
       validationMessage.set(undefined)
       status.set("ready")
     }
+    if (open) void passwordPolicyEnsure()
     passwordDialogOpen.set(open)
   }
   const deletionDialogOpenSet = (open: boolean) => {

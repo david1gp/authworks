@@ -75,7 +75,6 @@ export function AccountPasswordView(props: AccountPasswordViewProps) {
                 <AuthenticatedInput
                   autocomplete="new-password"
                   id="account-password-new"
-                  minlength={8}
                   onInput={(event) => props.onNewPasswordInput(event.currentTarget.value)}
                   required
                   type="password"
@@ -87,7 +86,6 @@ export function AccountPasswordView(props: AccountPasswordViewProps) {
                 <AuthenticatedInput
                   autocomplete="new-password"
                   id="account-password-confirm"
-                  minlength={8}
                   onInput={(event) => props.onConfirmPasswordInput(event.currentTarget.value)}
                   required
                   type="password"

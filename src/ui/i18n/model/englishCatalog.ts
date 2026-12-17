@@ -192,7 +192,6 @@ export const englishCatalog = {
   "account.password.setTitle": "Set password",
   "account.password.submit": "Change password",
   "account.password.title": "Change password",
-  "account.password.tooShort": "The new password must contain at least 8 characters.",
   "account.profile.displayName": "Display name",
   "account.profile.displayNameRequired": "Enter a display name.",
   "account.profile.edit": "Edit profile",

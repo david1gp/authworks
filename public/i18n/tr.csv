@@ -203,7 +203,6 @@ account.password.setSubmit,Şifreyi belirle
 account.password.setTitle,Şifre belirle
 account.password.submit,Şifreyi değiştir
 account.password.title,Şifreyi değiştir
-account.password.tooShort,Yeni şifre en az 8 karakter içermelidir.
 account.profile.displayName,Görünen ad
 account.profile.copy,{field} kopyala
 account.profile.copied,{field} kopyalandı.
