@@ -4,6 +4,7 @@ import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate as resultErrorCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
 import { uuidv7Create } from "../../../platform/ids/uuidv7Create.js"
 import { runtimeCreate } from "../../../platform/runtime/runtimeCreate.js"
+import type { Secret } from "../../../platform/secrets/Secret.js"
 import type { StorageDatabase } from "../../../platform/storage/storageDatabaseOpen.js"
 import { storageTransactionRun } from "../../../platform/storage/storageTransactionRun.js"
 import { eventSecurityEventAppend } from "../../events/server/eventSecurityEventAppend.js"
@@ -11,6 +12,7 @@ import { organizationLoginPolicyEnforce } from "../../organizations/actions/orga
 import { realmGet } from "../../realms/actions/realmGet.js"
 import type { RealmSystemContext } from "../../realms/domain/realmSystemContext.js"
 import type { RealmTenantContext } from "../../realms/domain/realmTenantContext.js"
+import { passwordDummyHash } from "../domain/passwordDummyHash.js"
 import { passwordHashCreate } from "../domain/passwordHashCreate.js"
 import { passwordHashVerify } from "../domain/passwordHashVerify.js"
 import { passwordPolicyCheck } from "../domain/passwordPolicyCheck.js"
@@ -19,6 +21,8 @@ import { passwordCredentialChangedEventPayloadSchema } from "../events/passwordC
 import { passwordEventTypes } from "../events/passwordEventTypes.js"
 import { passwordRepositoryCreate } from "../persistence/passwordRepositoryCreate.js"
 import type { PasswordChangeResponse } from "../public/passwordChangeResponseSchema.js"
+import { passwordLoginFailureRecord } from "./passwordLoginFailureRecord.js"
+import { passwordLoginRateLimitConsume } from "./passwordLoginRateLimitConsume.js"
 
 const passwordChangeInputSchema = v.strictObject({
   currentPassword: v.optional(v.pipe(v.string(), v.minLength(1), v.maxLength(1024))),
@@ -35,6 +39,18 @@ type PasswordChangeOptions = {
   readonly runtime?: Pick<ReturnType<typeof runtimeCreate>, "now" | "randomBytes">
   readonly correlationId?: string
   readonly allowInitialSet?: boolean
+  /**
+   * Guess protection for callers that are not authenticated by a session (the login UI's forced password change).
+   * When set, `currentPassword` verification behaves like password login: the shared login IP bucket is consumed
+   * before verification (skipped without a rate limit secret, as in login), wrong guesses count as failed attempts and
+   * can lock the user, and every refusal is the same indistinguishable `passwords.unauthorized` error.
+   * The session-authenticated `/me/password` path leaves this unset: the caller already proved possession of a
+   * session, so no IP limiter applies, and it keeps its existing semantics.
+   */
+  readonly guessProtection?: {
+    readonly clientIp: string
+    readonly rateLimitSecret?: Secret | string
+  }
 }
 
 export function passwordChange(options: PasswordChangeOptions): Result<PasswordChangeResponse> {
@@ -45,31 +61,76 @@ export function passwordChange(options: PasswordChangeOptions): Result<PasswordC
     return resultErrorCreate(op, "The password is not available in this tenant context.", "passwords.tenant-mismatch")
   const parsed = v.safeParse(passwordChangeInputSchema, options.input)
   if (!parsed.success) return resultErrorCreate(op, "The password change request is invalid.", "passwords.invalid")
-  const realm = realmGet({ context: options.context, database: options.database, realmId: options.realmId })
-  if (!realm.success) return resultErrorCreate(op, "The current password is invalid.", "passwords.unauthorized")
-  if (realm.data.realm.status !== "active")
+  const guarded = options.guessProtection !== undefined
+  const unauthorizedCreate = (): Result<never> => {
+    if (guarded && parsed.output.currentPassword !== undefined)
+      passwordHashVerify(parsed.output.currentPassword, passwordDummyHash)
     return resultErrorCreate(op, "The current password is invalid.", "passwords.unauthorized")
+  }
+  if (options.guessProtection?.rateLimitSecret !== undefined) {
+    const rateLimitRuntime = options.runtime ?? options.database.runtime
+    const rateLimitNow = rateLimitRuntime.now()
+    if (!Number.isSafeInteger(rateLimitNow) || rateLimitNow < 0)
+      return resultErrorCreate(op, "The password timestamp is invalid.", "passwords.invalid-timestamp")
+    const limited = storageTransactionRun(options.database, (transaction) =>
+      passwordLoginRateLimitConsume(transaction, {
+        clientIp: options.guessProtection?.clientIp ?? "unknown",
+        // Shares the login IP bucket (operation "login"); the identifier bucket is namespaced away from login names.
+        identifier: `password-change:${options.userId}`,
+        now: rateLimitNow,
+        operation: "login",
+        rateLimitSecret: options.guessProtection?.rateLimitSecret,
+        realmId: options.realmId,
+      }),
+    )
+    if (!limited.success) return limited
+    if (!limited.data.allowed) {
+      passwordHashVerify(parsed.output.currentPassword ?? "", passwordDummyHash)
+      return resultErrorCreate(op, "Too many login requests.", "passwords.rate-limited", {
+        retryAfterSeconds: Math.max(1, Math.ceil((limited.data.retryAt - rateLimitNow) / 1_000)),
+      })
+    }
+  }
+  const realm = realmGet({ context: options.context, database: options.database, realmId: options.realmId })
+  if (!realm.success) return unauthorizedCreate()
+  if (realm.data.realm.status !== "active") return unauthorizedCreate()
   const loginPolicy = organizationLoginPolicyEnforce({
     database: options.database,
     method: "password",
     organizationId: options.organizationId,
     realmId: options.realmId,
   })
-  if (!loginPolicy.success)
+  if (!loginPolicy.success) {
+    if (guarded) return unauthorizedCreate()
     return resultErrorCreate(op, "Password changes are disabled for this organization.", "passwords.forbidden")
+  }
   const repository = passwordRepositoryCreate(options.database.db)
   const credential = repository.passwordCredentialGet(options.realmId, options.userId)
   if (!credential.success)
     return resultErrorCreate(op, "The password change could not be completed.", "passwords.write-failed")
   if (credential.data === null) {
-    if (options.allowInitialSet !== true)
-      return resultErrorCreate(op, "The current password is invalid.", "passwords.unauthorized")
+    if (options.allowInitialSet !== true) return unauthorizedCreate()
   } else {
-    if (parsed.output.currentPassword === undefined)
-      return resultErrorCreate(op, "The current password is invalid.", "passwords.unauthorized")
+    if (parsed.output.currentPassword === undefined) return unauthorizedCreate()
     const current = passwordHashVerify(parsed.output.currentPassword, credential.data.hash)
-    if (!current.success || !current.data)
+    if (!current.success || !current.data) {
+      if (!guarded) return resultErrorCreate(op, "The current password is invalid.", "passwords.unauthorized")
+      const recorded = passwordLoginFailureRecord(
+        {
+          context: options.context,
+          correlationId: options.correlationId,
+          database: options.database,
+          realmId: options.realmId,
+          runtime: options.runtime,
+        },
+        options.userId,
+        "invalid_credentials",
+        options.organizationId,
+      )
+      // Storage failures surface as-is; every credential refusal is the generic unauthorized error.
+      if (!recorded.success && recorded.code !== "passwords.unauthorized") return recorded
       return resultErrorCreate(op, "The current password is invalid.", "passwords.unauthorized")
+    }
   }
   const resolved = passwordPolicyResolve({ executor: options.database.db, realmId: options.realmId })
   if (!resolved.success)
@@ -89,6 +150,11 @@ export function passwordChange(options: PasswordChangeOptions): Result<PasswordC
     const txRepository = passwordRepositoryCreate(transaction)
     const user = txRepository.passwordUserGet(options.realmId, options.userId)
     if (!user.success || user.data === null || user.data.state === "deleted" || user.data.state === "locked")
+      return resultErrorCreate(op, "The current password is invalid.", "passwords.unauthorized")
+    const lockoutCurrent = txRepository.passwordLockoutGet(options.realmId, options.userId)
+    if (!lockoutCurrent.success)
+      return resultErrorCreate(op, "The password change could not be completed.", "passwords.write-failed")
+    if (lockoutCurrent.data?.lockedUntil !== null && (lockoutCurrent.data?.lockedUntil ?? 0) > now)
       return resultErrorCreate(op, "The current password is invalid.", "passwords.unauthorized")
     const existing = txRepository.passwordCredentialGet(options.realmId, options.userId)
     if (!existing.success)

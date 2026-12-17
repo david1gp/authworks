@@ -334,6 +334,11 @@ export function passwordServerAppCreate(options: PasswordServerAppCreateOptions)
       passwordChange({
         context: tenant.data,
         database: options.database,
+        // Unauthenticated (forced change from the login UI): treat like password login, see guessProtection.
+        guessProtection: {
+          clientIp: passwordTrustedClientIpGet(context, options),
+          rateLimitSecret: options.rateLimitSecret ?? options.systemSecret,
+        },
         input: input.output,
         realmId: context.req.param("realmId"),
         userId: context.req.param("userId"),
