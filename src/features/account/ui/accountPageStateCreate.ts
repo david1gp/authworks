@@ -686,29 +686,38 @@ export function accountPageStateCreate(options: {
     emailStatus.set("success")
   }
 
+  /**
+   * Reopens the add-email dialog on its code step from a verification link (`?challengeId=…&token=…`) and removes the
+   * parameters. The workspace mounts one page state per tile (password, delete, …); only a state that shows the
+   * dialog may consume the link, otherwise the first tile to settle strips the query and the dialog never opens.
+   */
+  const emailVerificationLinkConsume = () => {
+    if (typeof window === "undefined") return
+    if (kind() !== "overview" && kind() !== "email") return
+    const query = new URLSearchParams(window.location.search)
+    const token = query.get("token")
+    const challengeId = query.get("challengeId")
+    if (token === null || challengeId === null) return
+    const parsed = v.safeParse(userEmailAddressAddVerifyRequestSchema, { challengeId, token })
+    if (!parsed.success) return
+    emailChallengeId.set(parsed.output.challengeId)
+    emailToken.set(parsed.output.token)
+    emailStatus.set("code")
+    // The verification link lands on the account page, so the add dialog reopens on its code step.
+    emailAddDialogOpen.set(true)
+    query.delete("challengeId")
+    query.delete("token")
+    const queryString = query.toString()
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${window.location.pathname}${queryString.length === 0 ? "" : `?${queryString}`}${window.location.hash}`,
+    )
+  }
   onSettled(() => {
     void (async () => {
       await load()
-      if (typeof window === "undefined") return
-      const query = new URLSearchParams(window.location.search)
-      const token = query.get("token")
-      const challengeId = query.get("challengeId")
-      if (token === null || challengeId === null) return
-      const parsed = v.safeParse(userEmailAddressAddVerifyRequestSchema, { challengeId, token })
-      if (!parsed.success) return
-      emailChallengeId.set(parsed.output.challengeId)
-      emailToken.set(parsed.output.token)
-      emailStatus.set("code")
-      // The verification link lands on the account page, so the add dialog reopens on its code step.
-      emailAddDialogOpen.set(true)
-      query.delete("challengeId")
-      query.delete("token")
-      const queryString = query.toString()
-      window.history.replaceState(
-        window.history.state,
-        "",
-        `${window.location.pathname}${queryString.length === 0 ? "" : `?${queryString}`}${window.location.hash}`,
-      )
+      emailVerificationLinkConsume()
     })()
   })
   return {
@@ -737,6 +746,7 @@ export function accountPageStateCreate(options: {
     emailStatus,
     emailToken,
     emailValidationMessage,
+    emailVerificationLinkConsume,
     errorMessage,
     exportDownload,
     exportError,

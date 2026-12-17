@@ -2,8 +2,8 @@ import { createEffect, onCleanup, untrack } from "solid-js"
 import * as v from "valibot"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { confirmStateCreate } from "../../../ui/confirm/confirmStateCreate.js"
-import { productionSessionContextGet } from "../../../ui/production/productionSessionContextGet.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionSessionContextGet } from "../../../ui/production/productionSessionContextGet.js"
 import type { ExternalIdentityCallbackResponse } from "../../externalIdentities/public/externalIdentityCallbackResponseSchema.js"
 import { externalIdentityCallbackResponseSchema } from "../../externalIdentities/public/externalIdentityCallbackResponseSchema.js"
 import type { ExternalIdentityProvider } from "../../externalIdentities/public/externalIdentityProviderSchema.js"
@@ -18,8 +18,8 @@ import type { UserAuthenticationMethods } from "../../users/public/userAuthentic
 import type { User } from "../../users/public/userSchema.js"
 import type { AccountSecurityHistoryItem } from "../public/accountSecurityHistoryItemSchema.js"
 import { accountSecurityApiCreate } from "./accountSecurityApiCreate.js"
-import { accountUserMeHandoffCreate } from "./accountUserMeHandoffCreate.js"
 import type { AccountSecurityScreen } from "./accountSecurityScreenSchema.js"
+import { accountUserMeHandoffCreate } from "./accountUserMeHandoffCreate.js"
 import { passkeyRegistrationRun } from "./passkeyRegistrationRun.js"
 
 const emptyMethods: UserAuthenticationMethods = {
@@ -178,7 +178,8 @@ export function accountSecurityProductionStateCreate(options: {
       error.set(result.errorMessage)
       return false
     }
-    await load()
+    // A silent refresh keeps the opened tile area in place; a loading swap would collapse it after every action.
+    await load({ silent: true })
     return true
   }
   let identityLinkPoll: ReturnType<typeof setInterval> | undefined
@@ -304,7 +305,7 @@ export function accountSecurityProductionStateCreate(options: {
     if (result.success) {
       pendingId.set(undefined)
       totpRemoveStepUpReset()
-      await load()
+      await load({ silent: true })
       return true
     }
     if (result.code === "mfa.unauthorized" || result.code === "sessions.assurance-required") {
@@ -482,7 +483,7 @@ export function accountSecurityProductionStateCreate(options: {
     identityStepUpChallenge.set(undefined)
     identityStepUpCode.set("")
     pendingId.set(undefined)
-    await load()
+    await load({ silent: true })
     await identityStepUpRetry()
     if (identityStepUpChallenge.get() === undefined) identityStepUpReset()
     return true
@@ -608,7 +609,7 @@ export function accountSecurityProductionStateCreate(options: {
       pendingId.set(undefined)
       if (!result.success) return error.set(result.errorMessage)
       oneTimeCodes.set([...result.data.codes])
-      await load()
+      await load({ silent: true })
     },
     reload: () => void load({ silent: status.get() === "ready" }),
     refreshTokenRevoke: async (familyId: string) => {
@@ -683,7 +684,7 @@ export function accountSecurityProductionStateCreate(options: {
         if (generation === totpFlowGeneration && totpDialogOpen.get()) totpError.set(result.errorMessage)
         return
       }
-      await load()
+      await load({ silent: true })
       if (generation === totpFlowGeneration) totpFlowReset()
     },
     totpDialogOpen: totpDialogOpen.get,

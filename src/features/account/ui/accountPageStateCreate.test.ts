@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test"
 import { Window } from "happy-dom"
-import { flush, createRoot } from "solid-js"
+import { createRoot, flush } from "solid-js"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
 import { passwordPolicyDefaults } from "../../passwords/public/passwordPolicyDefaults.js"
@@ -383,5 +383,45 @@ describe("account export download", () => {
     flush()
     expect(state.exportPending.get()).toBe(false)
     expect(state.exportError.get()).toBe("The data export is unavailable right now.")
+  })
+})
+
+describe("account email verification link", () => {
+  test("reopens the add-email dialog on its code step even when other account tiles settle first", async () => {
+    const browserWindow = new Window({
+      url: "http://login.localhost/account?challengeId=01900000-0000-7000-8000-0000000000c1&realmId=r&token=verification-link-token-0000000000#profile",
+    })
+    const globalValues = globalThis as unknown as Record<string, unknown>
+    const previous = new Map<string, unknown>()
+    for (const name of ["document", "window"] as const) {
+      previous.set(name, globalValues[name])
+      globalValues[name] = name === "document" ? browserWindow.document : browserWindow
+    }
+    cleanups.push(() => {
+      for (const [name, value] of previous) {
+        if (value === undefined) delete globalValues[name]
+        else globalValues[name] = value
+      }
+    })
+    const adapter = accountDemoAdapterCreate(() => "success")
+    const states = createRoot((dispose) => {
+      cleanups.push(dispose)
+      // The password and delete tiles settle before the overview tile, which also loads the address list.
+      const password = accountPageStateCreate({ adapter, kind: "password" })
+      const deletion = accountPageStateCreate({ adapter, kind: "delete" })
+      const overview = accountPageStateCreate({ adapter, kind: "overview" })
+      return { deletion, overview, password }
+    })
+    states.password.emailVerificationLinkConsume()
+    states.deletion.emailVerificationLinkConsume()
+    expect(browserWindow.location.search).toContain("token=")
+    states.overview.emailVerificationLinkConsume()
+    flush()
+
+    expect(states.password.emailAddDialogOpen.get()).toBe(false)
+    expect(states.deletion.emailAddDialogOpen.get()).toBe(false)
+    expect(states.overview.emailAddDialogOpen.get()).toBe(true)
+    expect(states.overview.emailToken.get()).toBe("verification-link-token-0000000000")
+    expect(browserWindow.location.search).toBe("?realmId=r")
   })
 })
