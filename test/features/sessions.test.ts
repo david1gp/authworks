@@ -308,7 +308,7 @@ test("realm administrators issue organization sessions without membership", asyn
     })
     expect(denied.success).toBe(false)
     if (denied.success) return
-    expect("code" in denied && denied.code).toBe("sessions.unauthorized")
+    expect("code" in denied && denied.code).toBe("sessions.organization-forbidden")
 
     const granted = realmAdministratorGrant({
       context: realmSystemContextCreate("system"),

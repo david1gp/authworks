@@ -4,6 +4,7 @@ export const sessionsErrorCatalog = [
   { code: "sessions.not-found", httpStatus: 404, retryable: false },
   { code: "sessions.unauthorized", httpStatus: 401, retryable: false },
   { code: "sessions.forbidden", httpStatus: 403, retryable: false },
+  { code: "sessions.organization-forbidden", httpStatus: 403, retryable: false },
   { code: "sessions.invalid", httpStatus: 400, retryable: false },
   { code: "sessions.invalid-timestamp", httpStatus: 400, retryable: false },
   { code: "sessions.conflict", httpStatus: 409, retryable: false },

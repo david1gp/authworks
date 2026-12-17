@@ -10,8 +10,8 @@ import type { MessageKey } from "../../../ui/i18n/model/messageKeySchema.js"
  * - `passwords.invalid`, `email-otp.invalid`, `whatsapp-otp.invalid`: start-vs-verify ambiguous —
  *   a malformed send request and a wrong verification code share the code, so no single key fits.
  * - `passwords.conflict`, `email-otp.conflict`, `whatsapp-otp.conflict/not-found/unavailable`,
- *   `mfa.*` (other than below), `sessions.*`: flow-specific or configuration errors where the raw
- *   server message carries the actionable detail.
+ *   `mfa.*` (other than below), `sessions.*` (other than below): flow-specific or configuration errors
+ *   where the raw server message carries the actionable detail.
  */
 const loginServerErrorKeys: Readonly<Record<string, MessageKey>> = {
   "email-otp.rate-limited": "login.error.rateLimited",
@@ -22,6 +22,7 @@ const loginServerErrorKeys: Readonly<Record<string, MessageKey>> = {
   "passwords.policy-rejected": "login.recovery.policyRejected",
   "passwords.rate-limited": "login.error.rateLimited",
   "passwords.unauthorized": "login.error.credentialsInvalid",
+  "sessions.organization-forbidden": "login.error.organizationAccessDenied",
   "whatsapp-otp.rate-limited": "login.error.rateLimited",
 }
 

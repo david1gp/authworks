@@ -166,7 +166,7 @@ export function sessionIssue(options: SessionIssueOptions): Result<SessionCreden
         userId: subjectId,
       })
       if (!membership.success)
-        return resultErrorCreate(op, "The session organization context is invalid.", "sessions.unauthorized")
+        return resultErrorCreate(op, "The session organization context is invalid.", "sessions.organization-forbidden")
     }
   }
   let sessionLifetimeMs = sessionDefaultLifetimeMs
