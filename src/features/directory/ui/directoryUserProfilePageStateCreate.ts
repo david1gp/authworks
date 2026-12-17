@@ -220,6 +220,34 @@ export function directoryUserProfilePageStateCreate(
   }
 
   /**
+   * Like `mutate` for the submit of an open dialog: a refusal (for example a password the realm policy rejects) is
+   * shown inside the dialog through the form error and keeps the profile on screen. A lost session still takes the
+   * page to its expired state, since no dialog can retry that.
+   */
+  const dialogMutate = async <T>(id: string, operation: () => Promise<Result<T>>): Promise<T | undefined> => {
+    pendingId.set(id)
+    error.set(undefined)
+    const result = await operation()
+    pendingId.set(undefined)
+    if (result.success) return result.data
+    if (failureStatusSelect(result) === "expired") fail(result)
+    else formError.set(result.errorMessage)
+    return undefined
+  }
+
+  /** `dialogMutate` for `Result<void>` mutations, whose successful data is `undefined`. */
+  const dialogMutateVoid = async (id: string, operation: () => Promise<Result<void>>): Promise<boolean> => {
+    pendingId.set(id)
+    error.set(undefined)
+    const result = await operation()
+    pendingId.set(undefined)
+    if (result.success) return true
+    if (failureStatusSelect(result) === "expired") fail(result)
+    else formError.set(result.errorMessage)
+    return false
+  }
+
+  /**
    * Success check for `Result<void>` mutations, whose successful data is `undefined` and must
    * not read as failure (user deletion, realm-admin changes, session revocation).
    */
@@ -418,7 +446,7 @@ export function directoryUserProfilePageStateCreate(
         formError.set(messageTranslate("admin.userProfile.deleteConfirmMismatch"))
         return false
       }
-      if (!(await mutateVoid(`user:delete:${userId}`, () => adapter.userDelete(userId)))) return false
+      if (!(await dialogMutateVoid(`user:delete:${userId}`, () => adapter.userDelete(userId)))) return false
       notice.set(messageTranslate("admin.userProfile.deleted", { userName: user.userName }))
       return true
     },
@@ -433,7 +461,7 @@ export function directoryUserProfilePageStateCreate(
         formError.set(messageTranslate("admin.userProfile.deleteConfirmMismatch"))
         return false
       }
-      if (!(await mutateVoid(`user:purge:${userId}`, () => adapter.userPurge(userId)))) return false
+      if (!(await dialogMutateVoid(`user:purge:${userId}`, () => adapter.userPurge(userId)))) return false
       notice.set(messageTranslate("admin.userProfile.purged", { userName: user.userName }))
       return true
     },
@@ -548,7 +576,7 @@ export function directoryUserProfilePageStateCreate(
         formError.set(messageTranslate("admin.userProfile.passwordMismatch"))
         return false
       }
-      const changed = await mutate(`password:set:${userId}`, () => adapter.passwordSet(userId, password.get()))
+      const changed = await dialogMutate(`password:set:${userId}`, () => adapter.passwordSet(userId, password.get()))
       if (changed === undefined) return false
       password.set("")
       passwordConfirm.set("")
@@ -588,7 +616,7 @@ export function directoryUserProfilePageStateCreate(
         formError.set(messageTranslate("admin.users.displayNameRequired"))
         return false
       }
-      const updated = await mutate(`user:profile:${userId}`, () =>
+      const updated = await dialogMutate(`user:profile:${userId}`, () =>
         adapter.userProfileUpdate(userId, {
           displayName,
           firstName: draft.firstName.trim() || null,
