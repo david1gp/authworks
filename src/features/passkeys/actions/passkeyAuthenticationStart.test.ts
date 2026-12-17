@@ -61,6 +61,15 @@ function seedUserWithPasskey(database: StorageDatabase) {
   const verified = passwordEmailVerify({ context, database, input: { token: verificationToken }, realmId })
   if (!verified.success) throw new Error(verified.errorMessage)
   const userId = verified.data.user.id
+  // Sign in before the passkey exists: an enrolled passkey makes the default (optional) MFA policy challenge the login.
+  const login = passwordLogin({
+    context,
+    database,
+    input: { identifier: "owner", password: "Correct Horse 12" },
+    realmId,
+    sessionCreate: sessionPasswordCreate(),
+  })
+  if (!login.success || login.data.session === undefined) throw new Error("The password session was not created.")
   const seeded = storageTransactionRun(database, (transaction) =>
     passkeyRepositoryCreate(transaction).passkeyCredentialCreate({
       aaguid: "00000000-0000-0000-0000-000000000000",
@@ -82,14 +91,6 @@ function seedUserWithPasskey(database: StorageDatabase) {
     }),
   )
   expect(seeded.success).toBe(true)
-  const login = passwordLogin({
-    context,
-    database,
-    input: { identifier: "owner", password: "Correct Horse 12" },
-    realmId,
-    sessionCreate: sessionPasswordCreate(),
-  })
-  if (!login.success || login.data.session === undefined) throw new Error("The password session was not created.")
   return { realmId, sessionId: login.data.session.session.id, userId }
 }
 

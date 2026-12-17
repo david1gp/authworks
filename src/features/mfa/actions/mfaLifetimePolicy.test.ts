@@ -112,6 +112,61 @@ function primaryComplete(
 }
 
 describe("mfa lifetime policy", () => {
+  for (const mode of [undefined, "disabled", "optional"] as const) {
+    for (const enrolled of [false, true]) {
+      // Policy x enrolled matrix: an enrolled factor is challenged unless the realm explicitly disables MFA.
+      const challenged = enrolled && mode !== "disabled"
+      test(`password login with ${mode ?? "default (no row)"} policy and ${enrolled ? "an enrolled" : "no"} TOTP factor ${challenged ? "is challenged" : "gets a session"}`, async () => {
+        await withTestkit(async (database, testkit) => {
+          const realmId = await realmSeed(database, `matrix-${mode ?? "default"}-${enrolled}.example.com`)
+          const userId = await userSeed(database, realmId, "matrix-user")
+          if (mode !== undefined)
+            database.db
+              .insert(mfaPolicyTable)
+              .values({
+                realmId,
+                mode,
+                lockoutDurationMs: 900_000,
+                maxAttempts: 5,
+                totpWindow: 1,
+                updatedAt: testkit.runtime.now(),
+                version: 1,
+              })
+              .run()
+          if (enrolled)
+            database.db
+              .insert(mfaTotpEnrollmentTable)
+              .values({
+                id: "matrix-enrollment",
+                realmId,
+                userId,
+                label: "test",
+                status: "active",
+                encryptedSecret: "test",
+                createdAt: testkit.runtime.now(),
+                confirmedAt: testkit.runtime.now(),
+                version: 1,
+              })
+              .run()
+          const result = primaryComplete(database, testkit, {
+            primaryAuthenticationMethod: "password",
+            realmId,
+            userId,
+          })
+          expect(result.success).toBe(true)
+          if (!result.success) throw new Error(result.errorMessage)
+          if (challenged) {
+            expect(result.data.challenge?.challenge.factor).toBe("totp")
+            expect(result.data.session).toBeUndefined()
+          } else {
+            expect(result.data.challenge).toBeUndefined()
+            expect(result.data.session).toBeDefined()
+          }
+        })
+      })
+    }
+  }
+
   test("optional MFA challenges an enrolled TOTP factor for every primary authentication method", async () => {
     await withTestkit(async (database, testkit) => {
       const realmId = await realmSeed(database, "optional-methods.example.com")
