@@ -1,5 +1,5 @@
-import { untrack } from "solid-js"
 import { useLocation, useNavigate } from "@solidjs/router"
+import { untrack } from "solid-js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { demoFixtureStateSelect } from "../../demo/demoFixtureStateSelect.js"
 import { demoLoginPasswordPreference } from "../../demo/demoLoginPasswordPreference.js"

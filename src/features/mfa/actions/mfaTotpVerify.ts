@@ -29,8 +29,7 @@ type MfaTotpVerifyOptions = {
 }
 
 type MfaTotpVerifyTransactionResult =
-  | { readonly kind: "failed" }
-  | { readonly kind: "verified"; readonly response: MfaTotpVerifyResponse }
+  { readonly kind: "failed" } | { readonly kind: "verified"; readonly response: MfaTotpVerifyResponse }
 
 export function mfaTotpVerify(options: MfaTotpVerifyOptions): Result<MfaTotpVerifyResponse> {
   const op = "mfaTotpVerify"

@@ -1,3 +1,4 @@
+import { type JSX } from "@solidjs/web"
 import { For, Show } from "solid-js"
 import { LinkTextExternal } from "#ui/interactive/link/LinkText.jsx"
 import { LanguageSelector } from "../../../ui/i18n/ui/LanguageSelector.js"
@@ -8,7 +9,6 @@ import type { LoginDiscovery } from "./loginAdapter.js"
 import { loginBackgroundNameGet } from "./loginBackgroundNameGet.js"
 import { loginFrameStateCreate } from "./loginFrameStateCreate.js"
 import { loginLegalSegmentsGet } from "./loginLegalSegmentsGet.js"
-import { type JSX } from "@solidjs/web"
 import "./loginPage.css"
 
 type LoginFrameProps = {

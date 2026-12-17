@@ -4,8 +4,8 @@ import { mdiEmailFastOutline } from "@adaptive-ds/mdi/mdiEmailFastOutline.js"
 import { Show } from "solid-js"
 import { Button } from "#ui/interactive/button/Button.jsx"
 import { Icon } from "#ui/static/icon/Icon.jsx"
-import { loginPrimaryButtonClass } from "./loginPrimaryButtonClass.js"
 import { LoginPanelHeader } from "./LoginPanelHeader.js"
+import { loginPrimaryButtonClass } from "./loginPrimaryButtonClass.js"
 
 const noticeIcons = {
   error: mdiAlertCircleOutline,

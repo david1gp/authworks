@@ -13,13 +13,7 @@ import { OrganizationAdminProviderEditDialog } from "./OrganizationAdminProvider
 import type { OrganizationAdminProviderEditDraft } from "./organizationAdminProviderEditRequestBuild.js"
 
 type ProviderEditKey =
-  | "appleKeyId"
-  | "appleTeamId"
-  | "clientId"
-  | "displayName"
-  | "issuer"
-  | "redirectUri"
-  | "scopesText"
+  "appleKeyId" | "appleTeamId" | "clientId" | "displayName" | "issuer" | "redirectUri" | "scopesText"
 
 function FactRow(props: { readonly label: string; readonly mono?: boolean; readonly value: string }) {
   return (

@@ -1,8 +1,8 @@
+import { type JSX } from "@solidjs/web"
 import { LanguageSelector } from "../../../ui/i18n/ui/LanguageSelector.js"
 import { LoginThemeToggle } from "./LoginThemeToggle.js"
 import { loginBackgroundNameGet } from "./loginBackgroundNameGet.js"
 import { loginUnavailableFrameStateCreate } from "./loginUnavailableFrameStateCreate.js"
-import { type JSX } from "@solidjs/web"
 import "./loginPage.css"
 
 /** Login shell used before or instead of realm discovery, when no branding is available yet. */

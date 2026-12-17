@@ -1,6 +1,6 @@
-import { flush } from "solid-js"
 import { afterAll, afterEach, beforeAll, describe, expect, mock, test } from "bun:test"
 import { Window } from "happy-dom"
+import { flush } from "solid-js"
 
 type LoginFrameStateCreate = typeof import("./loginFrameStateCreate.js")["loginFrameStateCreate"]
 

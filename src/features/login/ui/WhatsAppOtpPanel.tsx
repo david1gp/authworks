@@ -7,9 +7,9 @@ import { Button } from "#ui/interactive/button/Button.jsx"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { LoginBackLink } from "./LoginBackLink.js"
 import { LoginMessages } from "./LoginMessages.js"
-import { loginLinkButtonClass } from "./loginLinkButtonClass.js"
 import { LoginPanelHeader } from "./LoginPanelHeader.js"
 import { LoginSubmitButton } from "./LoginSubmitButton.js"
+import { loginLinkButtonClass } from "./loginLinkButtonClass.js"
 
 type WhatsAppOtpPanelProps = {
   readonly code: string
