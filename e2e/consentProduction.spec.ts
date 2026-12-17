@@ -1,5 +1,6 @@
 import type { Page, Route } from "@playwright/test"
 import { expect } from "@playwright/test"
+import { anonymousLoginContextRouteFulfill } from "./fixtures/anonymousLoginContextRouteFulfill.js"
 import { consentDiscoveryFixture } from "./fixtures/consentDiscoveryFixture.js"
 import { consentInteractionErrorFixture } from "./fixtures/consentInteractionErrorFixture.js"
 import { consentInteractionFixture } from "./fixtures/consentInteractionFixture.js"
@@ -20,6 +21,8 @@ async function consentBackendMock(page: Page, handler: ConsentRouteHandler, inte
     if (pathname === "/organization-discovery") return route.fulfill({ json: consentDiscoveryFixture.body })
     if (pathname.endsWith("/sessions/csrf")) return route.fulfill({ json: loginCsrfFixture.body })
     if (pathname.endsWith("/sessions/recent")) return route.fulfill({ json: loginRecentSessionsFixture.body })
+    const anonymous = anonymousLoginContextRouteFulfill(route, pathname)
+    if (anonymous !== undefined) return anonymous
     if (pathname === "/oauth2/interaction")
       return interactionStatus === 200
         ? route.fulfill({ json: consentInteractionFixture.body })

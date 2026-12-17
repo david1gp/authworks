@@ -1,6 +1,7 @@
 import type { Page, Route } from "@playwright/test"
 import { expect } from "@playwright/test"
 import { loginCsrfFixture } from "./fixtures/loginCsrfFixture.js"
+import { shellUserDetailFixtures } from "./fixtures/shellUserDetailFixtures.js"
 import { teamsAdminEmptyAccessFixture } from "./fixtures/teamsAdminEmptyAccessFixture.js"
 import { teamsAdminInvitationsFixture } from "./fixtures/teamsAdminInvitationsFixture.js"
 import { teamsAdminSummaryFixture } from "./fixtures/teamsAdminSummaryFixture.js"
@@ -280,6 +281,8 @@ async function teamsBackendMock(page: Page, state: TeamsMockState) {
     for (const user of allUsers) {
       if (pathname.endsWith(`/users/${user.id}`)) return route.fulfill({ json: { user: mockUserPayload(user) } })
     }
+    if (/\/users\/[^/]+\/authentication-methods$/.test(pathname))
+      return route.fulfill({ json: shellUserDetailFixtures.authenticationMethods.body })
     return route.fulfill({ json: { items: [] } })
   })
 }

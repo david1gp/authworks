@@ -1,5 +1,7 @@
 import { test } from "bun:test"
+import { anonymousSessionCurrentFixture } from "../../e2e/fixtures/anonymousSessionCurrentFixture.js"
 import { loginCsrfFixture } from "../../e2e/fixtures/loginCsrfFixture.js"
+import { loginPasswordPolicyFixture } from "../../e2e/fixtures/loginPasswordPolicyFixture.js"
 import { shellAuthenticationMethodsFixture } from "../../e2e/fixtures/shellAuthenticationMethodsFixture.js"
 import { shellConsentsFixture } from "../../e2e/fixtures/shellConsentsFixture.js"
 import { shellCurrentUserFixture } from "../../e2e/fixtures/shellCurrentUserFixture.js"
@@ -25,6 +27,7 @@ import { shellSecurityHistoryFixture } from "../../e2e/fixtures/shellSecurityHis
 import { shellSessionFixture } from "../../e2e/fixtures/shellSessionFixture.js"
 import { shellSessionsFixture } from "../../e2e/fixtures/shellSessionsFixture.js"
 import { shellSwitchOrganizationsFixture } from "../../e2e/fixtures/shellSwitchOrganizationsFixture.js"
+import { shellUserDetailFixtures } from "../../e2e/fixtures/shellUserDetailFixtures.js"
 import { shellWhatsappUsageFixture } from "../../e2e/fixtures/shellWhatsappUsageFixture.js"
 import { e2eRouteFixtureContractCheck } from "./e2eRouteFixtureContractCheck.js"
 
@@ -58,5 +61,8 @@ test("shell route mocks match registered routes and response contracts", () => {
     shellPasskeysFixture,
     shellRefreshTokensFixture,
     shellSecurityHistoryFixture,
+    anonymousSessionCurrentFixture,
+    loginPasswordPolicyFixture,
+    ...Object.values(shellUserDetailFixtures),
   ])
 })

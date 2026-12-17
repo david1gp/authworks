@@ -1,6 +1,7 @@
 import solid from "@solidjs/vite-plugin"
 import tailwindcss from "@tailwindcss/vite"
 import { defineConfig, loadEnv } from "vite"
+import { e2eApiProxyPrefixes } from "./e2e/harness/e2eApiProxyPrefixes.js"
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, import.meta.dirname, "")
@@ -19,22 +20,10 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
       proxy: {
         ...Object.fromEntries(
-          [
-            "/.well-known",
-            "/api",
-            "/apple-notifications",
-            "/consents",
-            "/health",
-            "/idps",
-            "/mcp",
-            "/oauth2",
-            "/oidc",
-            "/organization-discovery",
-            "/organization-roles",
-            "/organizations",
-            "/realms",
-            "/system",
-          ].map((prefix) => [`^${prefix.replaceAll(".", "\\.")}(/|$|\\?)`, `http://127.0.0.1:${apiPort}`]),
+          e2eApiProxyPrefixes.map((prefix) => [
+            `^${prefix.replaceAll(".", "\\.")}(/|$|\\?)`,
+            `http://127.0.0.1:${apiPort}`,
+          ]),
         ),
       },
     },

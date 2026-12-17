@@ -1,6 +1,7 @@
 import type { Page, Route } from "@playwright/test"
 import { expect } from "@playwright/test"
 import { sessionBrowserModeHeaderName } from "../src/features/sessions/public/sessionBrowserModeHeaderName.js"
+import { anonymousLoginContextRouteFulfill } from "./fixtures/anonymousLoginContextRouteFulfill.js"
 import { loginCsrfFixture } from "./fixtures/loginCsrfFixture.js"
 import { loginDiscoveryFixture } from "./fixtures/loginDiscoveryFixture.js"
 import { loginRecentSessionsFixture } from "./fixtures/loginRecentSessionsFixture.js"
@@ -29,6 +30,8 @@ async function loginBackendMock(page: Page, handler: LoginRouteHandler, discover
     if (pathname === "/organization-discovery") return route.fulfill({ json: discovered })
     if (pathname.endsWith("/sessions/csrf")) return route.fulfill({ json: loginCsrfFixture.body })
     if (pathname.endsWith("/sessions/recent")) return route.fulfill({ json: loginRecentSessionsFixture.body })
+    const anonymous = anonymousLoginContextRouteFulfill(route, pathname)
+    if (anonymous !== undefined) return anonymous
     // The server fixes a challenge's factor at creation; the login UI selects the user-picked one first.
     if (pathname.endsWith("/mfa/challenge/factor")) {
       const body = JSON.parse(route.request().postData() ?? "{}") as { factor?: string; token?: string }
@@ -670,6 +673,8 @@ test("production logout exchanges a CSRF token before revoking the session", asy
       logoutCsrf = route.request().headers()["x-csrf-token"]
       return route.fulfill({ json: { revoked: true } })
     }
+    const anonymous = anonymousLoginContextRouteFulfill(route, pathname)
+    if (anonymous !== undefined) return anonymous
     return route.fulfill({ json: { items: [] } })
   })
 
@@ -741,6 +746,8 @@ test("the registration entry point is hidden when the login policy forbids it", 
     const pathname = new URL(route.request().url()).pathname
     if (pathname === "/organization-discovery")
       return route.fulfill({ json: { ...discovery, policy: { ...discovery.policy, allowRegistration: false } } })
+    const anonymous = anonymousLoginContextRouteFulfill(route, pathname)
+    if (anonymous !== undefined) return anonymous
     return route.fulfill({ json: { items: [] } })
   })
 

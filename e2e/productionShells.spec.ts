@@ -1,7 +1,9 @@
 import { AxeBuilder } from "@axe-core/playwright"
 import { expect, type Page } from "@playwright/test"
 import { accountTenantOrganizationsFixtureCreate } from "./fixtures/accountTenantOrganizationsFixtureCreate.js"
+import { anonymousSessionCurrentFixture } from "./fixtures/anonymousSessionCurrentFixture.js"
 import { loginCsrfFixture } from "./fixtures/loginCsrfFixture.js"
+import { loginPasswordPolicyFixture } from "./fixtures/loginPasswordPolicyFixture.js"
 import { loginRecentSessionsFixture } from "./fixtures/loginRecentSessionsFixture.js"
 import { shellAuthenticationMethodsFixture } from "./fixtures/shellAuthenticationMethodsFixture.js"
 import { shellConsentsFixture } from "./fixtures/shellConsentsFixture.js"
@@ -28,6 +30,7 @@ import { shellSecurityHistoryFixture } from "./fixtures/shellSecurityHistoryFixt
 import { shellSessionFixture } from "./fixtures/shellSessionFixture.js"
 import { shellSessionsFixture } from "./fixtures/shellSessionsFixture.js"
 import { shellSwitchOrganizationsFixture } from "./fixtures/shellSwitchOrganizationsFixture.js"
+import { shellUserDetailFixtures } from "./fixtures/shellUserDetailFixtures.js"
 import { shellWhatsappUsageFixture } from "./fixtures/shellWhatsappUsageFixture.js"
 import { e2eBrowserConsoleTest as test } from "./harness/e2eBrowserConsoleTest.js"
 
@@ -94,7 +97,24 @@ test.beforeEach(async ({ page }) => {
     route.fulfill({ json: shellEffectiveAccessFixture.body }),
   )
   await page.route(`**/realms/${realmId}/me/consents`, (route) => route.fulfill({ json: shellConsentsFixture.body }))
+  await page.route(`**/realms/${realmId}/password-policy`, (route) =>
+    route.fulfill({ json: loginPasswordPolicyFixture.body }),
+  )
 })
+
+/** Serves the tenant user-detail reads (profile, access, sign-in methods, sessions; teams and people come from `directoryUsersBackendMock`) for `userId`. */
+async function userDetailBackendMock(page: Page, userId: string): Promise<void> {
+  const userPath = `/realms/${realmId}/users/${userId}`
+  await page.route(new RegExp(`${userPath}(?:/[a-z-]+)?(?:\\?.*)?$`), (route) => {
+    const pathname = new URL(route.request().url()).pathname
+    if (pathname === userPath) return route.fulfill({ json: shellUserDetailFixtures.user.body })
+    if (pathname === `${userPath}/access`) return route.fulfill({ json: shellUserDetailFixtures.access.body })
+    if (pathname === `${userPath}/authentication-methods`)
+      return route.fulfill({ json: shellUserDetailFixtures.authenticationMethods.body })
+    if (pathname === `${userPath}/sessions`) return route.fulfill({ json: shellUserDetailFixtures.sessions.body })
+    return route.fallback()
+  })
+}
 
 test("production focus and authenticated shells render without network adapters", async ({ page }) => {
   // `/login` now renders its own branded shell through the login feature adapter, so the shared
@@ -136,8 +156,11 @@ test("production focus and authenticated shells render without network adapters"
   await page.goto("/invitations")
   await expect(page.getByRole("heading", { name: "Invitations", exact: true })).toBeVisible()
 
+  await userDetailBackendMock(page, "user-42")
+  await directoryUsersBackendMock(page)
   await page.goto("/orgs/customer-identity/users/user-42")
-  await expect(page.getByRole("heading", { name: "User detail", exact: true })).toBeVisible()
+  // The mocked tenant user is the shell fixture user, so the profile heading shows their display name.
+  await expect(page.getByRole("heading", { name: "Customer user", exact: true, level: 1 })).toBeVisible()
   await expect(
     page
       .getByRole("navigation", { name: "User detail navigation", exact: true })
@@ -146,7 +169,9 @@ test("production focus and authenticated shells render without network adapters"
 })
 
 test("unauthenticated protected routes redirect to login with their destination preserved", async ({ page }) => {
-  await page.route(`**/realms/${realmId}/sessions/current`, (route) => route.fulfill({ body: "", status: 401 }))
+  await page.route(`**/realms/${realmId}/sessions/current`, (route) =>
+    route.fulfill({ json: anonymousSessionCurrentFixture.body, status: 401 }),
+  )
 
   await page.goto("/admin/not-a-screen?from=bookmark#details")
 
@@ -235,7 +260,9 @@ test("the organization switcher navigates to the same subpath under the new slug
 })
 
 test("an unauthenticated invitation link lands on login with its token preserved", async ({ page }) => {
-  await page.route(`**/realms/${realmId}/sessions/current`, (route) => route.fulfill({ body: "", status: 401 }))
+  await page.route(`**/realms/${realmId}/sessions/current`, (route) =>
+    route.fulfill({ json: anonymousSessionCurrentFixture.body, status: 401 }),
+  )
 
   await page.goto("/invitations/accept?token=invite-token-fixture")
 

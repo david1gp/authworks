@@ -268,6 +268,8 @@ test("verifying a tenant domain posts to the dedicated path with CSRF", async ({
     if (pathname.endsWith(`/organizations/${organizationId}/branding`)) return route.fulfill({ json: branding })
     if (pathname.endsWith(`/organizations/${organizationId}/login-policy`))
       return route.fulfill({ json: loginPolicyResponse })
+    if (pathname === `/realms/${realmId}/login-policy`)
+      return route.fulfill({ json: { ...loginPolicyResponse, organizationId: null } })
     if (pathname.endsWith(`/organizations/${organizationId}/domains`))
       return route.fulfill({ json: { items: [domain] } })
     if (pathname.endsWith(`/domains/${domain.domain}/verify`))

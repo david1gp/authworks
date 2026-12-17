@@ -1,5 +1,6 @@
 import { expect, type Page, type Route } from "@playwright/test"
 import { accountPictureFileFixture } from "./accountPictureFileFixture.js"
+import { loginPasswordPolicyFixture } from "./fixtures/loginPasswordPolicyFixture.js"
 import { e2eBrowserConsoleTest as test } from "./harness/e2eBrowserConsoleTest.js"
 import { productionAccountSessionBootstrap } from "./productionAccountSessionBootstrap.js"
 
@@ -747,5 +748,14 @@ async function accountBackgroundResponseFulfill(
     await route.fulfill({ json: { items: [] } })
     return
   }
-  await route.fulfill({ json: { capabilities: { realmAdministrator: true, realmRead: true }, user } })
+  if (pathname === `/realms/${realmId}/password-policy`) {
+    await route.fulfill({ json: loginPasswordPolicyFixture.body })
+    return
+  }
+  if (pathname === `/realms/${realmId}/me`) {
+    await route.fulfill({ json: { capabilities: { realmAdministrator: true, realmRead: true }, user } })
+    return
+  }
+  // Unlisted requests are not answered with a lookalike body: the local API guard reports them as unmocked.
+  await route.fallback()
 }

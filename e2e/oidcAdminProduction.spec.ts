@@ -1,4 +1,5 @@
 import { expect } from "@playwright/test"
+import { accountTenantOrganizationsFixtureCreate } from "./fixtures/accountTenantOrganizationsFixtureCreate.js"
 import { oidcAdminFixtures as fixtures } from "./fixtures/oidcAdminFixtures.js"
 import { e2eBrowserConsoleTest as test } from "./harness/e2eBrowserConsoleTest.js"
 import { productionAdminSessionBootstrap } from "./productionAdminSessionBootstrap.js"
@@ -178,6 +179,10 @@ test("consent revocation posts to the subject's tenant path", async ({ page }) =
 })
 
 test("protocol documents read the well-known endpoints and stay read-only", async ({ page }) => {
+  // The shell lists the realm's tenant organizations regardless of the screen.
+  await page.route(`**/realms/${realmId}/organizations`, (route) =>
+    route.fulfill({ json: accountTenantOrganizationsFixtureCreate([]).body }),
+  )
   await page.route("**/.well-known/**", async (route) => {
     const pathname = new URL(route.request().url()).pathname
     if (pathname.endsWith("jwks.json")) return route.fulfill({ json: fixtures.jwks.body })
