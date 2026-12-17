@@ -96,6 +96,18 @@ export function organizationAdminPageStateCreate(options: {
   const memberships = createSignalObject<OrganizationMembership[]>([])
   const invitations = createSignalObject<OrganizationInvitation[]>([])
   const domains = createSignalObject<OrganizationDomain[]>([])
+  // The claim response is the only place the DNS verification record is ever returned (the server stores just its
+  // hash), and every later list omits it. Keep it for the page session so the reload after a claim, or a later
+  // reload while the domain is still unverified, does not drop the record the administrator needs to publish.
+  const claimedVerifications = new Map<string, NonNullable<OrganizationDomain["verification"]>>()
+  const domainWithClaimedVerification = (domain: OrganizationDomain): OrganizationDomain => {
+    if (domain.verified) {
+      claimedVerifications.delete(domain.domain)
+      return domain
+    }
+    const verification = domain.verification ?? claimedVerifications.get(domain.domain)
+    return verification === undefined ? domain : { ...domain, verification }
+  }
   const providers = createSignalObject<ExternalIdentityProvider[]>([])
   const roles = createSignalObject<OrganizationRole[]>([])
   const branding = createSignalObject<OrganizationBranding>(organizationBrandingDefaultCreate())
@@ -267,7 +279,7 @@ export function organizationAdminPageStateCreate(options: {
       branding.set(brandingResult.data.branding)
       policy.set(policyResult.data.policy)
       overrides.set(policyResult.data.overrides)
-      domains.set([...domainList.data.items])
+      domains.set(domainList.data.items.map(domainWithClaimedVerification))
       nextPageToken.set(domainList.data.nextPageToken)
       configurationSupplementalLoad(configurationId, attempt.isCurrent)
       return status.set("ready")
@@ -365,6 +377,8 @@ export function organizationAdminPageStateCreate(options: {
         domainClaimError.set(claimed.errorMessage)
         return false
       }
+      if (claimed.data.domain.verification !== undefined)
+        claimedVerifications.set(claimed.data.domain.domain, claimed.data.domain.verification)
       notice.set("domain-claimed")
       await load()
       return true
@@ -376,6 +390,7 @@ export function organizationAdminPageStateCreate(options: {
         options.adapter.domainRemove(options.organizationId(), domain),
       )
       if (removed === undefined) return
+      claimedVerifications.delete(domain)
       domains.set(domains.get().filter((item) => item.domain !== domain))
       notice.set("domain-removed")
       collectionStatus(domains.get().length)
