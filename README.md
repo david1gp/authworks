@@ -193,8 +193,9 @@ sessions. If omitted, all `WORKING` sessions remain eligible for backward
 compatibility. `session` remains the WAHA client default and is not an implicit
 sender allowlist. `apiKey` and `AUTHWORKS_SYSTEM_SECRET` are server-only
 secrets and must not be exposed to clients or committed. A non-empty
-`AUTHWORKS_SYSTEM_SECRET` is required for WhatsApp registration and OTP rate
-limiting:
+`AUTHWORKS_SYSTEM_SECRET` is required in production (the server refuses to start
+without it) because it keys password login and registration IP rate limiting.
+It is also required for WhatsApp registration and OTP rate limiting:
 
 ```dotenv
 AUTHWORKS_SYSTEM_SECRET=replace-with-a-secret

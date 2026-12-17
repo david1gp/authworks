@@ -61,6 +61,7 @@ import { healthServerAppCreate } from "../platform/http/healthServerAppCreate.js
 import { httpServerDiagnosticsMiddlewareCreate } from "../platform/http/httpServerDiagnosticsMiddlewareCreate.js"
 import { uiStaticServerAppCreate } from "../platform/http/uiStaticServerAppCreate.js"
 import { runtimeCreate } from "../platform/runtime/runtimeCreate.js"
+import { systemSecretProductionValidate } from "../platform/secrets/systemSecretProductionValidate.js"
 import { r2ObjectStorageCreate } from "../platform/storage/r2/r2ObjectStorageCreate.js"
 import { storageDatabaseOpen } from "../platform/storage/storageDatabaseOpen.js"
 
@@ -103,6 +104,10 @@ export function serverApplicationCreate(
       "serverApplicationCreate",
       "Production requires configured email delivery and email generator.",
     )
+  }
+  if (options.production === true) {
+    const productionSystemSecret = systemSecretProductionValidate(options.systemSecret)
+    if (!productionSystemSecret.success) return productionSystemSecret
   }
   const whatsappConfigurationEnabled = (options.wahaConfiguration?.endpoints.length ?? 0) > 0
   if (whatsappConfigurationEnabled) {
@@ -333,6 +338,7 @@ export function serverApplicationCreate(
       browserMode: options.browserMode,
       database: database.data,
       encryptionSecret: options.systemSecret,
+      onEmailOtpDelivery: emailDeliveryCallbacks?.onMfaEmailOtpDelivery,
       publicOrigin,
       systemSecret: options.systemSecret,
     }),

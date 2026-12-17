@@ -70,6 +70,7 @@ test("the composed server serves UI assets and known browser routes", async () =
     const production = serverApplicationCreate({
       databasePath: join(directory, "production.sqlite"),
       production: true,
+      systemSecret: "server-ui-secret",
       uiDirectory,
       ...mailDevelopmentConfigurationCreate("https://ui.example"),
     })

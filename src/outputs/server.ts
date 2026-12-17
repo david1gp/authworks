@@ -1,8 +1,8 @@
 import { serverApplicationCreate } from "../compositions/serverApplicationCreate.js"
-import { sessionGeoConfigurationParse } from "../features/sessions/server/sessionGeoConfigurationParse.js"
-import { sessionIpApiLookupCreate } from "../features/sessions/domain/sessionIpApiLookupCreate.js"
 import { mailTransportConfigurationParse } from "../features/email/server/mailTransportConfigurationParse.js"
 import { smtpMailDeliveryPortCreate } from "../features/email/server/smtpMailDeliveryPortCreate.js"
+import { sessionIpApiLookupCreate } from "../features/sessions/domain/sessionIpApiLookupCreate.js"
+import { sessionGeoConfigurationParse } from "../features/sessions/server/sessionGeoConfigurationParse.js"
 import { wahaConfigurationParse } from "../features/waha/server/wahaConfigurationParse.js"
 import { configurationParse } from "../platform/configuration/configurationParse.js"
 import { r2ConfigurationParse } from "../platform/configuration/r2ConfigurationParse.js"
@@ -46,6 +46,11 @@ export function serverListen(): void {
     console.error(r2Configuration.errorMessage)
     process.exit(1)
   }
+
+  if (parsed.data.nodeEnv !== "production" && (process.env.AUTHWORKS_SYSTEM_SECRET ?? "").trim().length === 0)
+    console.warn(
+      "AUTHWORKS_SYSTEM_SECRET is unset: password login and registration IP rate limiting is disabled in this environment.",
+    )
 
   const directPeerAddressByRequest = new WeakMap<Request, string>()
   const created = serverApplicationCreate({
