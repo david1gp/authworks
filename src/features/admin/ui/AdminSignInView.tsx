@@ -10,6 +10,7 @@ import { AuthenticatedPageBody } from "../../../ui/authenticated/AuthenticatedPa
 import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
 import { localeDateFormat } from "../../../ui/i18n/model/localeDateFormat.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ProductionErrorDetail } from "../../../ui/production/ProductionErrorDetail.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
 import type { adminPageStateCreate } from "./adminPageStateCreate.js"
 
@@ -52,6 +53,9 @@ export function AdminSignInView(props: { readonly state: ReturnType<typeof admin
                 ]}
               />
             </AuthenticatedSection>
+            <Show when={props.state.actionRefusal()}>
+              {(refusal) => <ProductionErrorDetail class="mt-3" detail={refusal()} />}
+            </Show>
           </div>
         )}
       </Show>
@@ -97,6 +101,7 @@ export function AdminSignInView(props: { readonly state: ReturnType<typeof admin
             <Show when={props.state.validationMessage()}>
               {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
             </Show>
+            <Show when={props.state.formRefusal()}>{(refusal) => <ProductionErrorDetail detail={refusal()} />}</Show>
             <Show when={props.state.error()}>
               {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
             </Show>

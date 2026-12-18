@@ -27,6 +27,7 @@ import { AuthenticatedSelect } from "../../../ui/authenticated/AuthenticatedSele
 import { AuthenticatedStatTile } from "../../../ui/authenticated/AuthenticatedStatTile.js"
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ProductionErrorDetail } from "../../../ui/production/ProductionErrorDetail.js"
 import { ProductionReloadRegion } from "../../../ui/production/ProductionReloadRegion.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
 import { AdminEventTable } from "./AdminEventTable.js"
@@ -308,6 +309,9 @@ export function AdminRealmView(props: {
                       </div>
                       <Show when={props.state.validationMessage()}>
                         {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
+                      </Show>
+                      <Show when={props.state.formRefusal()}>
+                        {(refusal) => <ProductionErrorDetail detail={refusal()} />}
                       </Show>
                       <div class="flex justify-end gap-2">
                         <AuthenticatedButton icon={mdiContentSave} type="submit" variant="filledBlue">

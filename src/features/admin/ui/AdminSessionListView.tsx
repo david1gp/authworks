@@ -13,6 +13,7 @@ import { AuthenticatedRelativeTime } from "../../../ui/authenticated/Authenticat
 import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
 import type { AuthenticatedDataTableColumn } from "../../../ui/authenticated/authenticatedDataTableColumn.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ProductionErrorDetail } from "../../../ui/production/ProductionErrorDetail.js"
 import { ProductionReloadRegion } from "../../../ui/production/ProductionReloadRegion.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
 import type { Session } from "../../sessions/public/sessionSchema.js"
@@ -126,6 +127,7 @@ export function AdminSessionListView(props: { readonly state: ReturnType<typeof 
         />
       </AuthenticatedPageToolbar>
       <Show when={props.state.notice()}>{(notice) => <AuthenticatedNotice message={notice()} />}</Show>
+      <Show when={props.state.actionRefusal()}>{(refusal) => <ProductionErrorDetail detail={refusal()} />}</Show>
       <Show
         when={props.state.status() === "ready"}
         fallback={

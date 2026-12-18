@@ -1,10 +1,12 @@
 import { createEffect, untrack } from "solid-js"
 import * as v from "valibot"
-import type { Result } from "#result"
+import type { Result, ResultErr } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { ListQuery } from "../../../platform/http/listQuerySchema.js"
 import { authenticatedUrlSearchParamWrite } from "../../../ui/authenticated/authenticatedUrlSearchParamWrite.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionErrorDetailGet } from "../../../ui/production/productionErrorDetailGet.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import { productionPageMemory } from "../../../ui/production/productionPageMemory.js"
 import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { Event as TenantEvent } from "../../events/public/eventSchema.js"
@@ -29,6 +31,11 @@ import type { AdminScreen } from "./adminScreenSchema.js"
 import type { AdminViewStatus } from "./adminViewStatusSchema.js"
 
 type FailedResult = { readonly code?: string; readonly errorMessage: string; readonly statusCode?: number }
+
+/** Only a 401 carrying a session code means the administrator session is gone; any other refusal is not expiry. */
+const sessionExpiredGet = (failure: FailedResult): boolean =>
+  failure.statusCode === 401 &&
+  (failure.code === "sessions.unauthorized" || failure.code === "sessions.authentication-required")
 
 /**
  * Last-good list and summary data of one admin screen. Holds only what the screen displays: the signed-in admin
@@ -73,6 +80,10 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
   const error = createSignalObject<string | undefined>(undefined)
   const notice = createSignalObject<string | undefined>(undefined)
   const validationMessage = createSignalObject<string | undefined>(undefined)
+  /** Refused inline action (sign-out, session revoke, export): shown on the screen, the screen stays. */
+  const actionRefusal = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
+  /** Refused submit of an open form (sign-in, realm save, lifecycle): shown in the form, the form stays. */
+  const formRefusal = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
   const pendingId = createSignalObject<string | undefined>(undefined)
   const events = createSignalObject<readonly TenantEvent[]>([])
   const sessions = createSignalObject<readonly Session[]>([])
@@ -118,6 +129,7 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
   const lifecycleConfirmation = createSignalObject("")
 
   const pageReload = productionPageReloadStateCreate()
+  /** Load failures only: this replaces the screen state. */
   const fail = (result: FailedResult) => {
     error.set(result.errorMessage)
     if (result.code === "sessions.unauthorized") return status.set("expired")
@@ -125,6 +137,13 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
     if (result.statusCode === 401) return status.set("expired")
     if (result.statusCode === 403) return status.set("permission-denied")
     status.set("error")
+  }
+  /** A refused mutation shows inline or inside the open form; only a lost session expires the screen. */
+  const refusalShow = (failure: ResultErr, channel: "action" | "form") => {
+    if (sessionExpiredGet(failure)) return fail(failure)
+    const detail = productionErrorDetailGet(failure)
+    if (channel === "form") formRefusal.set(detail)
+    else actionRefusal.set(detail)
   }
   const failWithKey = (key: "admin.common.permission") => {
     error.set(messageTranslate(key))
@@ -280,13 +299,18 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
     return failWithKey("admin.common.permission")
   }
 
-  const mutate = async <T>(id: string, operation: () => Promise<Result<T>>): Promise<T | undefined> => {
+  const mutate = async <T>(
+    id: string,
+    operation: () => Promise<Result<T>>,
+    channel: "action" | "form",
+  ): Promise<T | undefined> => {
     pendingId.set(id)
-    error.set(undefined)
+    if (channel === "form") formRefusal.set(undefined)
+    else actionRefusal.set(undefined)
     const result = await operation()
     pendingId.set(undefined)
     if (!result.success) {
-      fail(result)
+      refusalShow(result, channel)
       return undefined
     }
     return result.data
@@ -323,17 +347,22 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
         return
       }
       status.set("loading")
+      formRefusal.set(undefined)
       const result = await options.adapter.adminSignIn(credential)
       // The credential is cleared immediately so it never survives the submission.
       signInSecret.set("")
-      if (!result.success) return fail(result)
+      // A refused sign-in is a form error: there is no session to expire, so the form stays for another try.
+      if (!result.success) {
+        formRefusal.set(productionErrorDetailGet(result))
+        return status.set("ready")
+      }
       session.set(result.data)
       status.set("signed-in")
     },
     adminSignOut: async () => {
       const confirmed = await confirmAction(messageTranslate("admin.signIn.signOutConfirm"))
       if (!confirmed) return
-      const data = await mutate("session:sign-out", () => options.adapter.adminSignOut())
+      const data = await mutate("session:sign-out", () => options.adapter.adminSignOut(), "action")
       if (data === undefined) return
       session.set(undefined)
       status.set("signed-out")
@@ -341,7 +370,11 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
     sessionRevoke: async (userId: string, sessionId: string) => {
       const confirmed = await confirmAction(messageTranslate("account.sessions.revokeConfirm"))
       if (!confirmed) return
-      const data = await mutate(`session:${sessionId}`, () => options.adapter.sessionRevoke(userId, sessionId))
+      const data = await mutate(
+        `session:${sessionId}`,
+        () => options.adapter.sessionRevoke(userId, sessionId),
+        "action",
+      )
       if (data === undefined) return
       // Reload the page so the revoked session disappears even when pagination shifted.
       await load()
@@ -354,7 +387,7 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
         validationMessage.set(messageTranslate("admin.realm.confirmMismatch"))
         return
       }
-      const data = await mutate(`realm:lifecycle:${next}`, () => options.adapter.realmUpdate({ status: next }))
+      const data = await mutate(`realm:lifecycle:${next}`, () => options.adapter.realmUpdate({ status: next }), "form")
       if (data === undefined) return
       realmApply(data.realm)
       lifecycleConfirmation.set("")
@@ -372,6 +405,8 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
     whatsappUsage: whatsappUsage.get,
     whatsappWindow,
     whatsappWindowSet,
+    actionRefusal: actionRefusal.get,
+    formRefusal: formRefusal.get,
     signInSecret,
     error: error.get,
     // Events arrive server-filtered; the view renders the loaded page as-is.
@@ -396,8 +431,10 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
         authenticatedUrlSearchParamWrite(key, "")
     },
     eventsExport: async () => {
-      const exported = await mutate("events:export", () =>
-        options.adapter.eventExport(adminEventFiltersToQuery(eventFilters())),
+      const exported = await mutate(
+        "events:export",
+        () => options.adapter.eventExport(adminEventFiltersToQuery(eventFilters())),
+        "action",
       )
       if (exported === undefined) return
       adminEventExportDownload(exported.items)
@@ -435,8 +472,10 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
         const confirmed = await confirmAction(messageTranslate("admin.realm.disableConfirm"))
         if (confirmed !== true) return
       }
-      const data = await mutate("realm", () =>
-        options.adapter.realmUpdate({ domain: domains[0], domains, name, status: realmStatus.get() }),
+      const data = await mutate(
+        "realm",
+        () => options.adapter.realmUpdate({ domain: domains[0], domains, name, status: realmStatus.get() }),
+        "form",
       )
       if (data === undefined) return
       realmApply(data.realm)
