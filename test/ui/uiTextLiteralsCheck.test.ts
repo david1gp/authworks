@@ -4,11 +4,11 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { uiTextLiteralsCheck } from "../../scripts/uiTextLiteralsCheck.js"
 
-test("shared, production, and feature demo views contain no untyped UI prose", () => {
-  expect(uiTextLiteralsCheck(process.cwd())).toEqual([])
+test("shared, production, and feature demo views contain no untyped UI prose", async () => {
+  expect(await uiTextLiteralsCheck(process.cwd())).toEqual([])
 })
 
-test("the checker only exempts technical attributes and legacy ttc source strings", () => {
+test("the checker only exempts technical attributes and legacy ttc source strings", async () => {
   const root = mkdtempSync(join(tmpdir(), "authworks-ui-text-"))
   const sharedUi = join(root, "src", "ui")
   const features = join(root, "src", "features")
@@ -20,7 +20,7 @@ test("the checker only exempts technical attributes and legacy ttc source string
   )
 
   try {
-    expect(uiTextLiteralsCheck(root).map(({ reason, text }) => ({ reason, text }))).toEqual([
+    expect((await uiTextLiteralsCheck(root)).map(({ reason, text }) => ({ reason, text }))).toEqual([
       { reason: "JSX text", text: "Untyped text" },
       { reason: "title attribute", text: "Untyped title" },
     ])
@@ -29,7 +29,7 @@ test("the checker only exempts technical attributes and legacy ttc source string
   }
 })
 
-test("the checker covers production and demo UI state modules without flagging non-visible data", () => {
+test("the checker covers production and demo UI state modules without flagging non-visible data", async () => {
   const root = mkdtempSync(join(tmpdir(), "authworks-ui-state-"))
   const stateDirectory = join(root, "src", "features", "sample", "ui")
   mkdirSync(join(root, "src", "ui"), { recursive: true })
@@ -57,7 +57,7 @@ test("the checker covers production and demo UI state modules without flagging n
   )
 
   try {
-    expect(uiTextLiteralsCheck(root).map(({ reason, text }) => ({ reason, text }))).toEqual([
+    expect((await uiTextLiteralsCheck(root)).map(({ reason, text }) => ({ reason, text }))).toEqual([
       { reason: "formError message", text: "Enter a client name and at least one exact redirect URI." },
       { reason: "error message", text: "The deterministic fixture failed." },
     ])

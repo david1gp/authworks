@@ -1,6 +1,21 @@
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import { join, relative } from "node:path"
-import ts from "typescript"
+import { API } from "typescript/async"
+import { ScriptKind, type Expression, type Node, type SourceFile } from "typescript/ast"
+import {
+  isArrowFunction,
+  isBinaryExpression,
+  isCallExpression,
+  isExpression,
+  isIdentifier,
+  isJsxAttribute,
+  isJsxExpression,
+  isJsxText,
+  isNoSubstitutionTemplateLiteral,
+  isPropertyAccessExpression,
+  isPropertyAssignment,
+  isStringLiteral,
+} from "typescript/ast/is"
 
 type UiTextLiteralDiagnostic = {
   readonly file: string
@@ -107,7 +122,7 @@ function filesGet(root: string): readonly string[] {
   return files.sort()
 }
 
-type LiteralReport = (node: ts.Node, text: string, reason: string) => void
+type LiteralReport = (node: Node, text: string, reason: string) => void
 
 /**
  * State literals are only prose when they read like a sentence. Identifiers, enum values,
@@ -119,16 +134,12 @@ function stateTextIsProse(text: string): boolean {
 }
 
 /** Reports literal prose written into a user-visible message signal such as `formError.set("...")`. */
-function stateMessageVisit(node: ts.Node, report: LiteralReport): void {
-  if (!ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression)) return
+function stateMessageVisit(node: Node, report: LiteralReport): void {
+  if (!isCallExpression(node) || !isPropertyAccessExpression(node.expression)) return
   const setter = node.expression
   if (setter.name.text !== "set") return
   const owner = setter.expression
-  const target = ts.isIdentifier(owner)
-    ? owner.text
-    : ts.isPropertyAccessExpression(owner)
-      ? owner.name.text
-      : undefined
+  const target = isIdentifier(owner) ? owner.text : isPropertyAccessExpression(owner) ? owner.name.text : undefined
   if (target === undefined) return
   if (!stateMessageTargets.has(target)) return
   const [argument] = node.arguments
@@ -138,16 +149,16 @@ function stateMessageVisit(node: ts.Node, report: LiteralReport): void {
 }
 
 /** Reports literal prose returned from a user-visible message accessor such as `error: () => "..."`. */
-function stateAccessorVisit(node: ts.Node, report: LiteralReport): void {
-  if (!ts.isPropertyAssignment(node) || !ts.isIdentifier(node.name)) return
+function stateAccessorVisit(node: Node, report: LiteralReport): void {
+  if (!isPropertyAssignment(node) || !isIdentifier(node.name)) return
   const target = node.name.text
-  if (!stateMessageTargets.has(target) || !ts.isArrowFunction(node.initializer)) return
-  const visit = (child: ts.Node) => {
+  if (!stateMessageTargets.has(target) || !isArrowFunction(node.initializer)) return
+  const visit = (child: Node) => {
     // Comparison operands carry fixture-state and enum values rather than visible prose.
-    const isComparisonOperand = child.parent !== undefined && ts.isBinaryExpression(child.parent)
-    const text = ts.isExpression(child) && !isComparisonOperand ? literalValueGet(child) : undefined
+    const isComparisonOperand = child.parent !== undefined && isBinaryExpression(child.parent)
+    const text = isExpression(child) && !isComparisonOperand ? literalValueGet(child) : undefined
     if (text !== undefined && stateTextIsProse(text)) report(child, text, `${target} message`)
-    ts.forEachChild(child, visit)
+    child.forEachChild(visit)
   }
   visit(node.initializer.body)
 }
@@ -164,62 +175,25 @@ function attributeIsTechnical(name: string): boolean {
   )
 }
 
-function literalValueGet(expression: ts.Expression): string | undefined {
-  if (ts.isStringLiteral(expression) || ts.isNoSubstitutionTemplateLiteral(expression)) return expression.text
+function literalValueGet(expression: Expression): string | undefined {
+  if (isStringLiteral(expression) || isNoSubstitutionTemplateLiteral(expression)) return expression.text
   return undefined
 }
 
-function callIsTtc(expression: ts.Expression): boolean {
-  return (
-    ts.isCallExpression(expression) && ts.isIdentifier(expression.expression) && expression.expression.text === "ttc"
-  )
+function callIsTtc(expression: Expression): boolean {
+  return isCallExpression(expression) && isIdentifier(expression.expression) && expression.expression.text === "ttc"
 }
 
 /** Finds visible TSX UI prose that bypasses the typed i18n catalog. */
-export function uiTextLiteralsCheck(root: string): readonly UiTextLiteralDiagnostic[] {
+export async function uiTextLiteralsCheck(root: string): Promise<readonly UiTextLiteralDiagnostic[]> {
   const diagnostics: UiTextLiteralDiagnostic[] = []
-  for (const file of filesGet(root)) {
-    const source = readFileSync(file, "utf8")
-    const scriptKind = file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS
-    const sourceFile = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, scriptKind)
-    const relativeFile = relative(root, file)
-    const report = (node: ts.Node, text: string, reason: string) => {
-      const position = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile))
-      diagnostics.push({
-        column: position.character + 1,
-        file: relativeFile,
-        line: position.line + 1,
-        reason,
-        text,
-      })
+  const api = new API({ cwd: root })
+  try {
+    for (const file of filesGet(root)) {
+      await fileCheck(api, root, file, diagnostics)
     }
-    const visit = (node: ts.Node) => {
-      if (ts.isJsxText(node)) {
-        const text = node.getText(sourceFile)
-        if (textIsUiProse(text)) report(node, text.replace(/\s+/g, " ").trim(), "JSX text")
-      }
-      if (ts.isJsxAttribute(node)) {
-        const name = node.name.getText(sourceFile)
-        if (node.initializer && ts.isStringLiteral(node.initializer) && !attributeIsTechnical(name)) {
-          if (textAttributeNames.has(name) && !(name === "alt" && node.initializer.text === "")) {
-            report(node.initializer, node.initializer.text, `${name} attribute`)
-          }
-        }
-        if (node.initializer && ts.isJsxExpression(node.initializer) && node.initializer.expression) {
-          const expression = node.initializer.expression
-          if (!callIsTtc(expression) && !attributeIsTechnical(name)) {
-            const text = literalValueGet(expression)
-            if (text !== undefined && textAttributeNames.has(name) && !(name === "alt" && text === "")) {
-              report(expression, text, `${name} attribute`)
-            }
-          }
-        }
-      }
-      stateMessageVisit(node, report)
-      stateAccessorVisit(node, report)
-      ts.forEachChild(node, visit)
-    }
-    visit(sourceFile)
+  } finally {
+    await api.close()
   }
   return diagnostics.sort((left, right) => {
     const leftKey = `${left.file}:${left.line}:${left.column}:${left.text}`
@@ -228,8 +202,53 @@ export function uiTextLiteralsCheck(root: string): readonly UiTextLiteralDiagnos
   })
 }
 
+async function fileCheck(api: API, root: string, file: string, diagnostics: UiTextLiteralDiagnostic[]): Promise<void> {
+  const source = readFileSync(file, "utf8")
+  const scriptKind = file.endsWith(".tsx") ? ScriptKind.TSX : ScriptKind.TS
+  await using retained = await api.createSourceFile(file, source, { scriptKind })
+  const sourceFile: SourceFile = retained.sourceFile
+  const relativeFile = relative(root, file)
+  const report = (node: Node, text: string, reason: string) => {
+    const position = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile))
+    diagnostics.push({
+      column: position.character + 1,
+      file: relativeFile,
+      line: position.line + 1,
+      reason,
+      text,
+    })
+  }
+  const visit = (node: Node) => {
+    if (isJsxText(node)) {
+      const text = node.getText(sourceFile)
+      if (textIsUiProse(text)) report(node, text.replace(/\s+/g, " ").trim(), "JSX text")
+    }
+    if (isJsxAttribute(node)) {
+      const name = node.name.getText(sourceFile)
+      if (node.initializer && isStringLiteral(node.initializer) && !attributeIsTechnical(name)) {
+        if (textAttributeNames.has(name) && !(name === "alt" && node.initializer.text === "")) {
+          report(node.initializer, node.initializer.text, `${name} attribute`)
+        }
+      }
+      if (node.initializer && isJsxExpression(node.initializer) && node.initializer.expression) {
+        const expression = node.initializer.expression
+        if (!callIsTtc(expression) && !attributeIsTechnical(name)) {
+          const text = literalValueGet(expression)
+          if (text !== undefined && textAttributeNames.has(name) && !(name === "alt" && text === "")) {
+            report(expression, text, `${name} attribute`)
+          }
+        }
+      }
+    }
+    stateMessageVisit(node, report)
+    stateAccessorVisit(node, report)
+    node.forEachChild(visit)
+  }
+  visit(sourceFile)
+}
+
 if (import.meta.main) {
-  const diagnostics = uiTextLiteralsCheck(process.cwd())
+  const diagnostics = await uiTextLiteralsCheck(process.cwd())
   for (const diagnostic of diagnostics) {
     process.stdout.write(
       `${diagnostic.file}:${diagnostic.line}:${diagnostic.column} ${diagnostic.reason}: ${diagnostic.text}\n`,
