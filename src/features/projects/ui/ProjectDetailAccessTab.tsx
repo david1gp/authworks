@@ -20,12 +20,13 @@ import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSec
 import { AuthenticatedSelect } from "../../../ui/authenticated/AuthenticatedSelect.js"
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
 import { authenticatedControlClasses } from "../../../ui/authenticated/authenticatedControlClasses.js"
-import { authenticatedTableClasses } from "../../../ui/authenticated/authenticatedTableClasses.js"
 import type { AuthenticatedDataTableColumn } from "../../../ui/authenticated/authenticatedDataTableColumn.js"
+import { authenticatedTableClasses } from "../../../ui/authenticated/authenticatedTableClasses.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { ProjectGrant } from "../public/projectGrantSchema.js"
 import type { ProjectUserAssignment } from "../public/projectUserAssignmentSchema.js"
 import { ProjectAdminDeactivateConfirm } from "./ProjectAdminDeactivateConfirm.js"
+import { ProjectAdminRefusalNotice } from "./ProjectAdminRefusalNotice.js"
 import { projectAdminStatusTone } from "./projectAdminStatusTone.js"
 import type { projectAdminAccessTabStateCreate } from "./projectDetailAccessTabStateCreate.js"
 
@@ -188,6 +189,9 @@ export function ProjectDetailAccessTab(props: {
                     )}
                   </For>
                 </fieldset>
+                <Show when={state.page.dialogErrorGet()}>
+                  {(detail) => <ProjectAdminRefusalNotice detail={detail()} />}
+                </Show>
                 <Show when={state.grantFormError()}>
                   {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
                 </Show>
@@ -269,6 +273,9 @@ export function ProjectDetailAccessTab(props: {
                     )}
                   </For>
                 </fieldset>
+                <Show when={state.page.dialogErrorGet()}>
+                  {(detail) => <ProjectAdminRefusalNotice detail={detail()} />}
+                </Show>
                 <Show when={state.assignFormError()}>
                   {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
                 </Show>

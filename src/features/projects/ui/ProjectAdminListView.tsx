@@ -6,8 +6,8 @@ import { AuthenticatedCardGrid } from "../../../ui/authenticated/AuthenticatedCa
 import { AuthenticatedCardList } from "../../../ui/authenticated/AuthenticatedCardList.js"
 import { AuthenticatedChip } from "../../../ui/authenticated/AuthenticatedChip.js"
 import { AuthenticatedDialog } from "../../../ui/authenticated/AuthenticatedDialog.js"
-import { AuthenticatedEntityCard } from "../../../ui/authenticated/AuthenticatedEntityCard.js"
 import { AuthenticatedEmptyState } from "../../../ui/authenticated/AuthenticatedEmptyState.js"
+import { AuthenticatedEntityCard } from "../../../ui/authenticated/AuthenticatedEntityCard.js"
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { AuthenticatedPageHeader } from "../../../ui/authenticated/AuthenticatedPageHeader.js"
@@ -20,6 +20,7 @@ import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStat
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { ProductionReloadRegion } from "../../../ui/production/ProductionReloadRegion.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
+import { ProjectAdminRefusalNotice } from "./ProjectAdminRefusalNotice.js"
 import { ProjectFaviconImage } from "./ProjectFaviconImage.js"
 import type { projectAdminListViewStateCreate } from "./projectAdminListViewStateCreate.js"
 import { projectAdminStatusTone } from "./projectAdminStatusTone.js"
@@ -64,6 +65,9 @@ export function ProjectAdminListView(props: { readonly state: ReturnType<typeof 
                     valueText={(id) => state.page.organizationName(id)}
                   />
                 </div>
+              </Show>
+              <Show when={state.page.dialogErrorGet()}>
+                {(detail) => <ProjectAdminRefusalNotice detail={detail()} />}
               </Show>
               <Show when={state.formError()}>
                 {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
@@ -116,7 +120,9 @@ export function ProjectAdminListView(props: { readonly state: ReturnType<typeof 
                 detail={state.page.error()}
                 onRetry={state.page.status() === "error" ? state.page.reload : undefined}
                 state={
-                  state.page.status() === "permission-denied" || state.page.status() === "cross-tenant"
+                  state.page.status() === "permission-denied" ||
+                  state.page.status() === "cross-tenant" ||
+                  state.page.status() === "expired"
                     ? "inaccessible"
                     : "error"
                 }

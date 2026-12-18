@@ -27,6 +27,7 @@ import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { ProductionReloadRegion } from "../../../ui/production/ProductionReloadRegion.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
 import { ProjectAdminDeactivateConfirm } from "./ProjectAdminDeactivateConfirm.js"
+import { ProjectAdminRefusalNotice } from "./ProjectAdminRefusalNotice.js"
 import { ProjectDetailAccessTab } from "./ProjectDetailAccessTab.js"
 import { ProjectDetailApplicationsTab } from "./ProjectDetailApplicationsTab.js"
 import { ProjectDetailOverviewTab } from "./ProjectDetailOverviewTab.js"
@@ -52,7 +53,9 @@ export function ProjectDetailView(props: { readonly state: ProjectDetailScreenSt
               detail={state.page.error()}
               onRetry={state.page.status() === "error" ? state.page.reload : undefined}
               state={
-                state.page.status() === "permission-denied" || state.page.status() === "cross-tenant"
+                state.page.status() === "permission-denied" ||
+                state.page.status() === "cross-tenant" ||
+                state.page.status() === "expired"
                   ? "inaccessible"
                   : state.page.status() === "empty"
                     ? "empty"
@@ -154,6 +157,9 @@ export function ProjectDetailView(props: { readonly state: ProjectDetailScreenSt
                 )}
               </Show>
 
+              <Show when={state.page.actionErrorGet()}>
+                {(detail) => <ProjectAdminRefusalNotice detail={detail()} />}
+              </Show>
               <Show when={!owned()}>
                 <AuthenticatedNotice message={messageTranslate("admin.projects.detail.readOnly")} />
               </Show>
@@ -222,6 +228,9 @@ export function ProjectDetailView(props: { readonly state: ProjectDetailScreenSt
                       value={state.detail.renameName.get()}
                     />
                   </div>
+                  <Show when={state.page.dialogErrorGet()}>
+                    {(detail) => <ProjectAdminRefusalNotice detail={detail()} />}
+                  </Show>
                   <Show when={state.detail.renameError()}>
                     {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
                   </Show>
@@ -261,6 +270,9 @@ export function ProjectDetailView(props: { readonly state: ProjectDetailScreenSt
                           value={state.detail.removeName.get()}
                         />
                       </div>
+                      <Show when={state.page.dialogErrorGet()}>
+                        {(detail) => <ProjectAdminRefusalNotice detail={detail()} />}
+                      </Show>
                       <Show when={state.detail.removeError()}>
                         {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
                       </Show>

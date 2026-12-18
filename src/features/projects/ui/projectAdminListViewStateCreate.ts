@@ -50,6 +50,7 @@ export function projectAdminListViewStateCreate(options: {
     createOpenSet: (open: boolean) => {
       if (open) organizationId.set(options.organizationId() ?? "")
       formError.set(undefined)
+      options.page.dialogErrorClear()
       options.createOpenSet(open)
     },
     createSubmit,

@@ -7,6 +7,7 @@ export const projectAdminStatusSchema = v.picklist([
   "error",
   "permission-denied",
   "cross-tenant",
+  "expired",
 ])
 
 export type ProjectAdminStatus = v.InferOutput<typeof projectAdminStatusSchema>

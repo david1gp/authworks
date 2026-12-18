@@ -14,6 +14,7 @@ import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSec
 import { authenticatedTableClasses } from "../../../ui/authenticated/authenticatedTableClasses.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { ProjectRole } from "../public/projectRoleSchema.js"
+import { ProjectAdminRefusalNotice } from "./ProjectAdminRefusalNotice.js"
 import type { projectAdminRolesTabStateCreate } from "./projectAdminRolesTabStateCreate.js"
 
 /** Roles tab: project roles with create dialog and delete actions. */
@@ -85,6 +86,9 @@ export function ProjectDetailRolesTab(props: {
                     value={state.roleGroup.get()}
                   />
                 </div>
+                <Show when={state.page.dialogErrorGet()}>
+                  {(detail) => <ProjectAdminRefusalNotice detail={detail()} />}
+                </Show>
                 <Show when={state.formError()}>
                   {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
                 </Show>

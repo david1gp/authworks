@@ -16,12 +16,13 @@ import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNoti
 import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
 import { AuthenticatedSelect } from "../../../ui/authenticated/AuthenticatedSelect.js"
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
-import { authenticatedTableClasses } from "../../../ui/authenticated/authenticatedTableClasses.js"
 import type { AuthenticatedDataTableColumn } from "../../../ui/authenticated/authenticatedDataTableColumn.js"
+import { authenticatedTableClasses } from "../../../ui/authenticated/authenticatedTableClasses.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { ProjectApplication } from "../public/projectApplicationSchema.js"
-import type { projectAdminApplicationsTabStateCreate } from "./projectAdminApplicationsTabStateCreate.js"
 import { ProjectAdminDeactivateConfirm } from "./ProjectAdminDeactivateConfirm.js"
+import { ProjectAdminRefusalNotice } from "./ProjectAdminRefusalNotice.js"
+import type { projectAdminApplicationsTabStateCreate } from "./projectAdminApplicationsTabStateCreate.js"
 import { projectAdminStatusTone } from "./projectAdminStatusTone.js"
 
 /** Applications tab: project applications with create dialog and lifecycle actions. */
@@ -125,6 +126,9 @@ export function ProjectDetailApplicationsTab(props: {
                     valueSignal={state.applicationType}
                   />
                 </div>
+                <Show when={state.page.dialogErrorGet()}>
+                  {(detail) => <ProjectAdminRefusalNotice detail={detail()} />}
+                </Show>
                 <Show when={state.formError()}>
                   {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
                 </Show>

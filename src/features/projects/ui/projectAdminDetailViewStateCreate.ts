@@ -26,6 +26,7 @@ export function projectAdminDetailViewStateCreate(options: {
   const renameOpenSet = (open: boolean) => {
     if (open) {
       renameError.set(undefined)
+      options.page.dialogErrorClear()
       renameName.set(options.page.project()?.name ?? "")
     }
     options.renameOpenSet(open)
@@ -33,6 +34,7 @@ export function projectAdminDetailViewStateCreate(options: {
   const removeOpenSet = (open: boolean) => {
     if (!open) {
       removeError.set(undefined)
+      options.page.dialogErrorClear()
       removeName.set("")
     }
     options.removeOpenSet(open)
@@ -65,7 +67,7 @@ export function projectAdminDetailViewStateCreate(options: {
       return
     }
     renameError.set(undefined)
-    void options.page.projectUpdate(project.id, {
+    void options.page.projectRename(project.id, {
       authorizationRequired: project.authorizationRequired,
       name: next,
       projectAccessRequired: project.projectAccessRequired,

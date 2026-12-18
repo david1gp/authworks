@@ -1,9 +1,11 @@
 import { createEffect, untrack } from "solid-js"
-import type { Result } from "#result"
+import type { Result, ResultErr } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { ConfirmRequest } from "../../../ui/confirm/confirmStateCreate.js"
 import type { MessageKey } from "../../../ui/i18n/model/messageKeySchema.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionErrorDetailGet } from "../../../ui/production/productionErrorDetailGet.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import { productionPageMemory } from "../../../ui/production/productionPageMemory.js"
 import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { ProjectAccessResponse } from "../public/projectAccessResponseSchema.js"
@@ -20,6 +22,11 @@ import type { ProjectAdminStatus } from "./projectAdminStatusSchema.js"
 
 type ProjectAdminOrganization = { readonly id: string; readonly name: string }
 type FailedResult = { readonly code?: string; readonly errorMessage: string; readonly statusCode?: number }
+
+/** Only a 401 carrying a session code ends the session; every other refusal stays with the action that failed. */
+const sessionExpiredGet = (failure: FailedResult): boolean =>
+  failure.statusCode === 401 &&
+  (failure.code === "sessions.unauthorized" || failure.code === "sessions.authentication-required")
 
 /**
  * Last-good content of one project screen. Holds only the records the screen displays: the one-time values of the
@@ -67,10 +74,16 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
   const access = createSignalObject<ProjectAccessResponse | undefined>(undefined)
   const nextPageToken = createSignalObject<string | undefined>(undefined)
   const pageTokens = createSignalObject<readonly string[]>([])
+  /** Inline notice for a refused action on the page (menu items, confirmations, inline forms). */
+  const actionError = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
+  /** Refused submit of an open dialog: shown inside the dialog, which stays open for a retry. */
+  const dialogError = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
 
   const pageReload = productionPageReloadStateCreate()
+  /** Load failures and session expiry only: this replaces the page state. */
   const fail = (result: FailedResult) => {
     error.set(result.errorMessage)
+    if (sessionExpiredGet(result)) return status.set("expired")
     if (result.statusCode === 403 || result.code?.endsWith(".forbidden")) return status.set("permission-denied")
     if (result.code?.endsWith(".tenant-mismatch")) return status.set("cross-tenant")
     status.set("error")
@@ -119,6 +132,7 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
     const attempt = pageReload.start(identity, status.get() === "ready" || pageReload.shows(identity))
     if (!attempt.keepContent) status.set("loading")
     error.set(undefined)
+    actionError.set(undefined)
     notice.set(undefined)
     try {
       await loadContent(screen, attempt)
@@ -209,13 +223,33 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
         : { acceptLabel: messageTranslate(labels.acceptKey), title: messageTranslate(labels.titleKey) }),
     })) === true
 
+  /** A refused action with no dialog open: an inline notice; a lost session still expires the page. */
+  const refusalShow = (result: ResultErr) => {
+    if (sessionExpiredGet(result)) return fail(result)
+    actionError.set(productionErrorDetailGet(result))
+  }
+
   const mutate = async <T>(id: string, operation: () => Promise<Result<T>>): Promise<T | undefined> => {
     pendingId.set(id)
-    error.set(undefined)
+    actionError.set(undefined)
     const result = await operation()
     pendingId.set(undefined)
     if (!result.success) {
-      fail(result)
+      refusalShow(result)
+      return undefined
+    }
+    return result.data
+  }
+
+  /** `mutate` for the submit of an open dialog: the refusal is shown in the dialog and the dialog stays open. */
+  const dialogMutate = async <T>(id: string, operation: () => Promise<Result<T>>): Promise<T | undefined> => {
+    pendingId.set(id)
+    dialogError.set(undefined)
+    const result = await operation()
+    pendingId.set(undefined)
+    if (!result.success) {
+      if (sessionExpiredGet(result)) fail(result)
+      else dialogError.set(productionErrorDetailGet(result))
       return undefined
     }
     return result.data
@@ -244,7 +278,7 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
   return {
     access: access.get,
     applicationCreate: async (projectId: string, name: string, applicationType: "api" | "oidc" | "saml") => {
-      const created = await mutate("application:create", () =>
+      const created = await dialogMutate("application:create", () =>
         adapter.applicationCreate(projectId, { applicationType, name }),
       )
       if (created === undefined) return false
@@ -268,7 +302,7 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
     },
     applications: applications.get,
     assignmentCreate: async (projectId: string, userId: string, roleKeys: readonly string[]) => {
-      const created = await mutate("assignment:create", () =>
+      const created = await dialogMutate("assignment:create", () =>
         adapter.assignmentCreate(projectId, { roleKeys: [...roleKeys], userId }),
       )
       if (created === undefined) return false
@@ -287,7 +321,7 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
       notice.set(assignmentId)
     },
     assignmentUpdate: async (projectId: string, assignmentId: string, roleKeys: readonly string[]) => {
-      const updated = await mutate(`assignment:${assignmentId}`, () =>
+      const updated = await dialogMutate(`assignment:${assignmentId}`, () =>
         adapter.assignmentUpdate(projectId, assignmentId, { roleKeys: [...roleKeys] }),
       )
       if (updated === undefined) return false
@@ -295,10 +329,13 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
       notice.set(updated.userId)
       return true
     },
+    actionErrorGet: actionError.get,
     assignments: assignments.get,
+    dialogErrorClear: () => dialogError.set(undefined),
+    dialogErrorGet: dialogError.get,
     error: error.get,
     grantCreate: async (projectId: string, grantedOrganizationId: string, roleKeys: readonly string[]) => {
-      const created = await mutate("grant:create", () =>
+      const created = await dialogMutate("grant:create", () =>
         adapter.grantCreate(projectId, { grantedOrganizationId, roleKeys: [...roleKeys] }),
       )
       if (created === undefined) return false
@@ -314,7 +351,6 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
       const remaining = grants.get().filter((item) => item.id !== grantId)
       grants.set(remaining)
       notice.set(grantId)
-      if (remaining.length === 0 && roles.get().length === 0) status.set("empty")
     },
     grantLifecycleSet: async (projectId: string, grantId: string, nextStatus: "active" | "inactive" | "removed") => {
       const updated = await mutate(`grant:${grantId}`, () =>
@@ -340,7 +376,7 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
     permissionRoles: () => adapter.permissionRoles(),
     project: project.get,
     projectCreate: async (name: string, organizationId: string) => {
-      const created = await mutate("project:create", () => adapter.projectCreate({ name, organizationId }))
+      const created = await dialogMutate("project:create", () => adapter.projectCreate({ name, organizationId }))
       if (created === undefined) return false
       projects.set([...projects.get(), { ...created }])
       notice.set(created.name)
@@ -353,7 +389,7 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
         titleKey: "admin.projects.deleteConfirmTitle",
       })
       if (!accepted) return false
-      const deleted = await mutate(`project:${projectId}`, () => adapter.projectDelete(projectId))
+      const deleted = await dialogMutate(`project:${projectId}`, () => adapter.projectDelete(projectId))
       if (deleted === undefined) return false
       projects.set(projects.get().filter((item) => item.id !== projectId))
       return true
@@ -375,6 +411,21 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
       project.set(updated)
       projects.set(projects.get().map((item) => (item.id === projectId ? { ...updated } : item)))
       notice.set(updated.name)
+    },
+    /** Rename submitted from the rename dialog: a refusal stays in that dialog. */
+    projectRename: async (
+      projectId: string,
+      input: {
+        readonly authorizationRequired: boolean
+        readonly name: string
+        readonly projectAccessRequired: boolean
+      },
+    ) => {
+      const updated = await dialogMutate(`project:${projectId}`, () => adapter.projectUpdate(projectId, input))
+      if (updated === undefined) return false
+      project.set(updated)
+      notice.set(updated.name)
+      return true
     },
     projectOwned: () => {
       const current = project.get()
@@ -399,7 +450,7 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
     },
     reload: () => void load(),
     roleCreate: async (projectId: string, key: string, displayName: string, group?: string) => {
-      const created = await mutate("role:create", () =>
+      const created = await dialogMutate("role:create", () =>
         adapter.roleCreate(projectId, { displayName, ...(group === undefined ? {} : { group }), key }),
       )
       if (created === undefined) return false
@@ -414,7 +465,6 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
       if (deleted === undefined) return
       const remaining = roles.get().filter((item) => item.id !== roleId)
       roles.set(remaining)
-      if (remaining.length === 0 && grants.get().length === 0) status.set("empty")
     },
     reloading: pageReload.reloading,
     roles: roles.get,
