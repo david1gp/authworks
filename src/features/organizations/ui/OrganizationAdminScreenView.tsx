@@ -22,10 +22,12 @@ export function OrganizationAdminScreenView(props: { readonly state: Organizatio
             detailHrefBuild={state.detailHrefBuild}
             error={state.page.error()}
             nextPageAvailable={state.page.nextPageAvailable()}
+            dialogRefusal={state.page.dialogErrorGet()}
             notice={state.page.notice()}
             onCreateNameInput={state.form.createName.set}
             onCreateOpenChange={state.createOpenSet}
             onCreateSubmit={state.organizationCreateSubmit}
+            refusal={state.page.actionErrorGet()}
             onNextPage={state.page.nextPageOpen}
             onPreviousPage={state.page.previousPageOpen}
             onRetry={state.page.reload}
@@ -51,6 +53,7 @@ export function OrganizationAdminScreenView(props: { readonly state: Organizatio
             membershipsHref={state.membershipsHref()}
             name={state.form.detailName.get()}
             notice={state.page.notice()}
+            refusal={state.page.actionErrorGet()}
             onLifecycleSet={state.page.organizationLifecycleSet}
             onNameInput={state.form.detailName.set}
             onRenameSubmit={state.organizationRenameSubmit}
@@ -67,6 +70,7 @@ export function OrganizationAdminScreenView(props: { readonly state: Organizatio
           <OrganizationAdminLoginPolicyView
             error={state.page.error()}
             reloading={state.page.reloading()}
+            dialogRefusal={state.page.dialogErrorGet()}
             notice={state.page.notice()}
             onMfaLifetimeInput={state.policyLifetimeSet}
             onPasswordPolicyLockoutMinutesInput={state.passwordPolicyLockoutMinutesSet}
@@ -75,6 +79,7 @@ export function OrganizationAdminScreenView(props: { readonly state: Organizatio
             onPasswordPolicySubmit={state.passwordPolicySubmit}
             onPasswordPolicyToggle={state.passwordPolicyToggle}
             onPolicySubmit={state.policySubmit}
+            refusal={state.page.actionErrorGet()}
             onPolicyToggle={state.policyToggle}
             onProviderAllowlistReset={state.policyProviderAllowlistReset}
             onProviderAllowlistToggle={state.policyProviderAllowlistToggle}

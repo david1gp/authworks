@@ -20,8 +20,10 @@ import { AuthenticatedSelect } from "../../../ui/authenticated/AuthenticatedSele
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
 import type { AuthenticatedDataTableColumn } from "../../../ui/authenticated/authenticatedDataTableColumn.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import type { Organization } from "../public/organizationSchema.js"
 import { OrganizationAdminNotice } from "./OrganizationAdminNotice.js"
+import { OrganizationAdminRefusalNotice } from "./OrganizationAdminRefusalNotice.js"
 import { OrganizationAdminState } from "./OrganizationAdminState.js"
 import type { OrganizationAdminStatus } from "./organizationAdminStatusSchema.js"
 import { organizationAdminStatusTone } from "./organizationAdminStatusTone.js"
@@ -33,6 +35,10 @@ export function OrganizationAdminListView(props: {
   readonly error?: string
   readonly nextPageAvailable: boolean
   readonly notice?: string
+  /** A refused action on this screen, shown inline. */
+  readonly refusal?: ProductionErrorDetailValue
+  /** A refused submit of the create dialog, shown inside it. */
+  readonly dialogRefusal?: ProductionErrorDetailValue
   readonly onCreateNameInput: (value: string) => void
   readonly onCreateOpenChange: (open: boolean) => void
   readonly onCreateSubmit: (event: SubmitEvent) => void
@@ -138,6 +144,7 @@ export function OrganizationAdminListView(props: {
                   value={props.createName}
                 />
               </div>
+              <Show when={props.dialogRefusal}>{(detail) => <OrganizationAdminRefusalNotice detail={detail()} />}</Show>
               <Show when={props.validationMessage}>
                 {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
               </Show>
@@ -184,7 +191,7 @@ export function OrganizationAdminListView(props: {
         </div>
       </AuthenticatedPageToolbar>
 
-      <OrganizationAdminNotice notice={props.notice} />
+      <OrganizationAdminNotice notice={props.notice} refusal={props.refusal} />
 
       <OrganizationAdminState
         emptyDetail={messageTranslate("admin.organizations.list.empty")}

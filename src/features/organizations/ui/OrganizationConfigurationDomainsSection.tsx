@@ -17,11 +17,11 @@ import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStat
 import type { AuthenticatedDataTableColumn } from "../../../ui/authenticated/authenticatedDataTableColumn.js"
 import { authenticatedTableClasses } from "../../../ui/authenticated/authenticatedTableClasses.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import type { OrganizationDomain } from "../public/organizationDomainSchema.js"
 import { OrganizationAdminNotice } from "./OrganizationAdminNotice.js"
 import { OrganizationAdminState } from "./OrganizationAdminState.js"
 import type { organizationAdminPageStateCreate } from "./organizationAdminPageStateCreate.js"
 import type { organizationAdminScreenStateCreate } from "./organizationAdminScreenStateCreate.js"
-import type { OrganizationDomain } from "../public/organizationDomainSchema.js"
 import { organizationConfigurationDomainsSectionStateCreate } from "./organizationConfigurationDomainsSectionStateCreate.js"
 
 type ConfigurationPage = ReturnType<typeof organizationAdminPageStateCreate>
@@ -138,7 +138,7 @@ export function OrganizationConfigurationDomainsSection(props: {
       reloading={props.page.reloading()}
       status={props.page.status()}
     >
-      <OrganizationAdminNotice notice={props.page.notice()} />
+      <OrganizationAdminNotice notice={props.page.notice()} refusal={props.page.actionErrorGet()} />
       <AuthenticatedSection
         actions={
           <Show when={props.canEdit}>

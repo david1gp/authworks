@@ -1,9 +1,12 @@
 import { createEffect, untrack } from "solid-js"
-import type { Result } from "#result"
+import type { Result, ResultErr } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionErrorDetailGet } from "../../../ui/production/productionErrorDetailGet.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import { productionPageMemory } from "../../../ui/production/productionPageMemory.js"
 import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
+import { productionStepUpRefusalIs } from "../../../ui/production/productionStepUpRefusalIs.js"
 import type { ExternalIdentityProviderCreateRequest } from "../../externalIdentities/public/externalIdentityProviderCreateRequestSchema.js"
 import type { ExternalIdentityProvider } from "../../externalIdentities/public/externalIdentityProviderSchema.js"
 import type { ExternalIdentityProviderUpdateRequest } from "../../externalIdentities/public/externalIdentityProviderUpdateRequestSchema.js"
@@ -50,6 +53,11 @@ const emptyPolicy: OrganizationLoginPolicy = {
   forceMfaLocalOnly: false,
 }
 
+/** Only a 401 carrying a session code ends the session; every other refusal stays with the action that failed. */
+const sessionExpiredGet = (failure: { code?: string; statusCode?: number }): boolean =>
+  failure.statusCode === 401 &&
+  (failure.code === "sessions.unauthorized" || failure.code === "sessions.authentication-required")
+
 /** Last-good content of one organization screen; a field is present only for the screens that display it. */
 type OrganizationAdminMemorySnapshot = {
   readonly branding?: OrganizationBranding
@@ -91,6 +99,10 @@ export function organizationAdminPageStateCreate(options: {
   const pendingId = createSignalObject<string | undefined>(undefined)
   let domainClaimInFlight = false
   const domainClaimError = createSignalObject<string | undefined>(undefined)
+  /** Inline notice for a refused action on the page (menu items, confirmations, inline forms). */
+  const actionError = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
+  /** Refused submit of an open dialog: shown inside the dialog, which stays open for a retry. */
+  const dialogError = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
   const organizations = createSignalObject<Organization[]>([])
   const organization = createSignalObject<Organization | undefined>(undefined)
   const memberships = createSignalObject<OrganizationMembership[]>([])
@@ -121,8 +133,10 @@ export function organizationAdminPageStateCreate(options: {
   const invitationToken = createSignalObject<string | undefined>(untrack(() => options.initialInvitationToken?.()))
 
   const pageReload = productionPageReloadStateCreate()
+  /** Load failures and session expiry only: this replaces the page state. */
   const fail = (failure: { code?: string; errorMessage: string; statusCode?: number }) => {
     error.set(failure.errorMessage)
+    if (sessionExpiredGet(failure)) return status.set("expired")
     status.set(organizationAdminFailureStatusSelect(failure))
   }
   const configurationUnavailableNoticeSet = () => {
@@ -317,14 +331,35 @@ export function organizationAdminPageStateCreate(options: {
     return status.set("error")
   }
 
+  /** A refused action with no dialog open: an inline notice; a lost session or a step-up request uses the page state. */
+  const refusalShow = (result: ResultErr) => {
+    if (sessionExpiredGet(result) || productionStepUpRefusalIs(result)) return fail(result)
+    actionError.set(productionErrorDetailGet(result))
+  }
+
   const mutate = async <T>(id: string, operation: () => Promise<Result<T>>) => {
     pendingId.set(id)
-    error.set(undefined)
+    actionError.set(undefined)
     notice.set(undefined)
     const result = await operation()
     pendingId.set(undefined)
     if (!result.success) {
-      fail(result)
+      refusalShow(result)
+      return undefined
+    }
+    return result.data
+  }
+
+  /** `mutate` for the submit of an open dialog: the refusal is shown in the dialog and the dialog stays open. */
+  const dialogMutate = async <T>(id: string, operation: () => Promise<Result<T>>) => {
+    pendingId.set(id)
+    dialogError.set(undefined)
+    notice.set(undefined)
+    const result = await operation()
+    pendingId.set(undefined)
+    if (!result.success) {
+      if (sessionExpiredGet(result) || productionStepUpRefusalIs(result)) fail(result)
+      else dialogError.set(productionErrorDetailGet(result))
       return undefined
     }
     return result.data
@@ -353,6 +388,7 @@ export function organizationAdminPageStateCreate(options: {
 
   return {
     branding: branding.get,
+    actionErrorGet: actionError.get,
     brandingSave: async (next: OrganizationBranding) => {
       const saved = await mutate("branding", () => options.adapter.brandingSet(options.organizationId(), next))
       if (saved === undefined) return false
@@ -361,7 +397,7 @@ export function organizationAdminPageStateCreate(options: {
       status.set("ready")
       return true
     },
-    domainDiscover: (domain: string) => mutate("domain:discover", () => options.adapter.domainDiscover(domain)),
+    domainDiscover: (domain: string) => dialogMutate("domain:discover", () => options.adapter.domainDiscover(domain)),
     domainClaim: async (domain: string, isPrimary: boolean) => {
       if (domainClaimInFlight || pendingId.get() !== undefined) return false
       domainClaimInFlight = true
@@ -383,6 +419,8 @@ export function organizationAdminPageStateCreate(options: {
       await load()
       return true
     },
+    dialogErrorClear: () => dialogError.set(undefined),
+    dialogErrorGet: dialogError.get,
     domainClaimError: domainClaimError.get,
     domainRemove: async (domain: string) => {
       if (!(await confirmed(messageTranslate("admin.organizations.domains.removeConfirm", { domain })))) return
@@ -490,7 +528,7 @@ export function organizationAdminPageStateCreate(options: {
     notice: notice.get,
     organization: organization.get,
     organizationCreate: async (name: string) => {
-      const created = await mutate("organization:create", () => options.adapter.organizationCreate({ name }))
+      const created = await dialogMutate("organization:create", () => options.adapter.organizationCreate({ name }))
       if (created === undefined) return undefined
       notice.set("organization-created")
       await load()
@@ -585,6 +623,16 @@ export function organizationAdminPageStateCreate(options: {
     },
     providerUpdate: async (providerId: string, input: ExternalIdentityProviderUpdateRequest) => {
       const updated = await mutate(`provider:${providerId}`, () => options.adapter.providerUpdate(providerId, input))
+      if (updated === undefined) return false
+      providers.set(providers.get().map((item) => (item.id === providerId ? updated.provider : item)))
+      notice.set("provider-updated")
+      return true
+    },
+    /** Save of the provider edit dialog: a refusal stays in that dialog. */
+    providerEdit: async (providerId: string, input: ExternalIdentityProviderUpdateRequest) => {
+      const updated = await dialogMutate(`provider:${providerId}`, () =>
+        options.adapter.providerUpdate(providerId, input),
+      )
       if (updated === undefined) return false
       providers.set(providers.get().map((item) => (item.id === providerId ? updated.provider : item)))
       notice.set("provider-updated")

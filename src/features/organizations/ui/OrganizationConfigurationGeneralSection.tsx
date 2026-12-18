@@ -54,7 +54,7 @@ export function OrganizationConfigurationGeneralSection(props: {
       reloading={props.page.reloading()}
       status={props.page.status()}
     >
-      <OrganizationAdminNotice notice={props.page.notice()} />
+      <OrganizationAdminNotice notice={props.page.notice()} refusal={props.page.actionErrorGet()} />
       <Show when={props.page.organization()}>
         {(organization) => (
           <div class="grid min-w-0 items-start gap-3 xl:grid-cols-2 [&>*]:min-w-0">

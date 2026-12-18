@@ -10,6 +10,7 @@ import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSec
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
 import { authenticatedControlClasses } from "../../../ui/authenticated/authenticatedControlClasses.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import { OrganizationAdminNotice } from "./OrganizationAdminNotice.js"
 import { OrganizationAdminState } from "./OrganizationAdminState.js"
 import { OrganizationConfigurationField } from "./OrganizationConfigurationField.js"
@@ -34,6 +35,7 @@ export function OrganizationConfigurationBrandingSection(props: {
   readonly branding: OrganizationConfigurationBrandingState
   readonly canEdit: boolean
   readonly notice?: string
+  readonly refusal?: ProductionErrorDetailValue
   readonly organizationName?: string
   readonly previewTheme: OrganizationConfigurationThemeKey
   readonly previewThemeSet: (theme: OrganizationConfigurationThemeKey) => void
@@ -52,7 +54,7 @@ export function OrganizationConfigurationBrandingSection(props: {
       reloading={props.reloading}
       status={props.status as "empty" | "error" | "loading" | "ready"}
     >
-      <OrganizationAdminNotice notice={props.notice} />
+      <OrganizationAdminNotice notice={props.notice} refusal={props.refusal} />
       <div class="grid min-w-0 items-start gap-3 xl:grid-cols-[minmax(0,1fr)_22rem] [&>*]:min-w-0">
         <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
           <AuthenticatedSection

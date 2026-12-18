@@ -7,6 +7,7 @@ export const organizationAdminStatusSchema = v.picklist([
   "error",
   "permission-denied",
   "assurance-required",
+  "expired",
 ])
 
 export type OrganizationAdminStatus = v.InferOutput<typeof organizationAdminStatusSchema>

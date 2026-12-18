@@ -31,13 +31,19 @@ export function OrganizationAdminState(props: {
                   : props.error
           }
           onRetry={props.status === "error" ? props.onRetry : undefined}
-          onSignInAgain={props.status === "assurance-required" ? authenticatedSignInAgainNavigate : undefined}
+          onSignInAgain={
+            props.status === "assurance-required" || props.status === "expired"
+              ? authenticatedSignInAgainNavigate
+              : undefined
+          }
           state={
             props.status === "loading"
               ? "loading"
               : props.status === "empty"
                 ? "empty"
-                : props.status === "permission-denied" || props.status === "assurance-required"
+                : props.status === "permission-denied" ||
+                    props.status === "assurance-required" ||
+                    props.status === "expired"
                   ? "inaccessible"
                   : "error"
           }

@@ -7,7 +7,9 @@ import { AuthenticatedDialog } from "../../../ui/authenticated/AuthenticatedDial
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import type { ExternalIdentityProvider } from "../../externalIdentities/public/externalIdentityProviderSchema.js"
+import { OrganizationAdminRefusalNotice } from "./OrganizationAdminRefusalNotice.js"
 import type { OrganizationAdminProviderEditDraft } from "./organizationAdminProviderEditRequestBuild.js"
 
 /**
@@ -28,6 +30,8 @@ export function OrganizationAdminProviderEditDialog(props: {
   readonly pending: boolean
   readonly provider: ExternalIdentityProvider
   readonly secret: string
+  /** A refused save, shown inside the dialog so it stays open for a retry. */
+  readonly refusal?: ProductionErrorDetailValue
   readonly validationMessage?: string
 }) {
   const provider = props.provider
@@ -140,6 +144,7 @@ export function OrganizationAdminProviderEditDialog(props: {
             </div>
           </div>
 
+          <Show when={props.refusal}>{(detail) => <OrganizationAdminRefusalNotice detail={detail()} />}</Show>
           <Show when={props.validationMessage}>
             {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
           </Show>

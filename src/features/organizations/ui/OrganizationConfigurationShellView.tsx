@@ -14,9 +14,9 @@ import { OrganizationConfigurationBrandingSection } from "./OrganizationConfigur
 import { OrganizationConfigurationDomainsSection } from "./OrganizationConfigurationDomainsSection.js"
 import { OrganizationConfigurationGeneralSection } from "./OrganizationConfigurationGeneralSection.js"
 import { OrganizationConfigurationSignInSection } from "./OrganizationConfigurationSignInSection.js"
-import { organizationAdminStatusTone } from "./organizationAdminStatusTone.js"
 import type { organizationAdminPageStateCreate } from "./organizationAdminPageStateCreate.js"
 import type { organizationAdminScreenStateCreate } from "./organizationAdminScreenStateCreate.js"
+import { organizationAdminStatusTone } from "./organizationAdminStatusTone.js"
 import type { organizationConfigurationBrandingStateCreate } from "./organizationConfigurationBrandingStateCreate.js"
 import { organizationConfigurationCanEdit } from "./organizationConfigurationCanEdit.js"
 import type { OrganizationConfigurationSection } from "./organizationConfigurationSectionSchema.js"
@@ -114,6 +114,7 @@ export function OrganizationConfigurationShellView(props: {
             canEdit={resolvedCanEdit()}
             notice={props.page.notice()}
             organizationName={props.page.organization()?.name}
+            refusal={props.page.actionErrorGet()}
             previewTheme={props.branding.previewTheme()}
             previewThemeSet={props.branding.previewThemeSet}
             reloading={props.page.reloading()}

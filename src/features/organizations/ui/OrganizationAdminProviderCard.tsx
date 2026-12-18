@@ -7,6 +7,7 @@ import { AuthenticatedEntityCard } from "../../../ui/authenticated/Authenticated
 import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import type { ExternalIdentityProvider } from "../../externalIdentities/public/externalIdentityProviderSchema.js"
 import { ExternalIdentityIcon } from "../../externalIdentities/ui/ExternalIdentityIcon.js"
 import { OrganizationAdminProviderEditDialog } from "./OrganizationAdminProviderEditDialog.js"
@@ -40,6 +41,8 @@ export function OrganizationAdminProviderCard(props: {
   readonly pending: boolean
   readonly provider: ExternalIdentityProvider
   readonly secret: string
+  /** A refused save of the edit dialog, shown inside it. */
+  readonly refusal?: ProductionErrorDetailValue
   readonly validationMessage?: string
 }) {
   return (
@@ -118,6 +121,7 @@ export function OrganizationAdminProviderCard(props: {
         pending={props.pending}
         provider={props.provider}
         secret={props.secret}
+        refusal={props.refusal}
         validationMessage={props.validationMessage}
       />
     </AuthenticatedEntityCard>

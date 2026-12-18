@@ -63,6 +63,7 @@ export function organizationAdminScreenStateCreate(options: {
     v.safeParse(domainClaimDialogSchema, new URLSearchParams(location.search).get("domain-dialog")).success
   const domainClaimOpenSet = (open: boolean) => {
     if (domainClaimInFlight) return
+    options.page.dialogErrorClear()
     const params = new URLSearchParams(location.search)
     if (open) params.set("domain-dialog", "claim")
     else params.delete("domain-dialog")
@@ -72,6 +73,7 @@ export function organizationAdminScreenStateCreate(options: {
 
   const createOpen = () => new URLSearchParams(location.search).get("create") === "organization"
   const createOpenSet = (open: boolean) => {
+    options.page.dialogErrorClear()
     const params = new URLSearchParams(location.search)
     if (open) params.set("create", "organization")
     else params.delete("create")
@@ -331,7 +333,10 @@ export function organizationAdminScreenStateCreate(options: {
         displayName: provider.displayName,
         enabled: !provider.enabled,
       }),
-    providerEditBegin: (provider: ExternalIdentityProvider) => form.providerEditBegin(provider),
+    providerEditBegin: (provider: ExternalIdentityProvider) => {
+      options.page.dialogErrorClear()
+      form.providerEditBegin(provider)
+    },
     providerEditInput: (
       provider: ExternalIdentityProvider,
       key: "appleKeyId" | "appleTeamId" | "clientId" | "displayName" | "issuer" | "redirectUri" | "scopesText",
@@ -343,7 +348,7 @@ export function organizationAdminScreenStateCreate(options: {
       const request = form.providerEditRequest(provider)
       if (request === undefined) return
       void (async () => {
-        const saved = await options.page.providerUpdate(provider.id, request)
+        const saved = await options.page.providerEdit(provider.id, request)
         if (!saved) return
         form.providerEditClear(provider.id)
       })()

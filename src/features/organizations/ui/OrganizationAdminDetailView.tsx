@@ -25,6 +25,7 @@ import type { AuthenticatedDataTableColumn } from "../../../ui/authenticated/aut
 import { authenticatedTabHrefBuild } from "../../../ui/authenticated/authenticatedTabHrefBuild.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import type { OrganizationMembership } from "../public/organizationMembershipSchema.js"
 import type { Organization } from "../public/organizationSchema.js"
 import { OrganizationAdminNotice } from "./OrganizationAdminNotice.js"
@@ -43,6 +44,8 @@ export function OrganizationAdminDetailView(props: {
   readonly membershipsHref: string
   readonly name: string
   readonly notice?: string
+  /** A refused action on this screen, shown inline. */
+  readonly refusal?: ProductionErrorDetailValue
   readonly onLifecycleSet: (status: "active" | "inactive" | "removed") => void
   readonly onNameInput: (value: string) => void
   readonly onRenameSubmit: (event: SubmitEvent) => void
@@ -149,7 +152,7 @@ export function OrganizationAdminDetailView(props: {
                 title={organization().name}
               />
 
-              <OrganizationAdminNotice notice={props.notice} />
+              <OrganizationAdminNotice notice={props.notice} refusal={props.refusal} />
 
               <AuthenticatedFieldList
                 class="rounded-panel border border-border-subtle bg-background px-4 py-3"

@@ -18,6 +18,7 @@ import { authenticatedControlClasses } from "../../../ui/authenticated/authentic
 import type { MessageKey } from "../../../ui/i18n/model/messageKeySchema.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import type { ExternalIdentityProvider } from "../../externalIdentities/public/externalIdentityProviderSchema.js"
 import type { ExternalIdentityProviderType } from "../../externalIdentities/public/externalIdentityProviderTypeSchema.js"
 import type { PasswordPolicy } from "../../passwords/public/passwordPolicySchema.js"
@@ -85,6 +86,10 @@ function OrganizationAdminPolicyInheritedBadge(props: { readonly show: boolean }
 export function OrganizationAdminLoginPolicyView(props: {
   readonly error?: string
   readonly notice?: string
+  /** A refused action on this screen, shown inline. */
+  readonly refusal?: ProductionErrorDetailValue
+  /** A refused submit of the provider edit dialog, shown inside it. */
+  readonly dialogRefusal?: ProductionErrorDetailValue
   readonly onMfaLifetimeInput: (key: PolicyMfaLifetimeKey, value: string) => void
   readonly onPasswordPolicyLockoutMinutesInput: (minutes: number) => void
   readonly onPasswordPolicyMaximumAttemptsInput: (value: number) => void
@@ -177,7 +182,7 @@ export function OrganizationAdminLoginPolicyView(props: {
         label={messageTranslate("admin.organizations.policy.scopeLabel")}
       />
 
-      <OrganizationAdminNotice notice={props.notice} />
+      <OrganizationAdminNotice notice={props.notice} refusal={props.refusal} />
 
       <OrganizationAdminState
         emptyDetail={messageTranslate("admin.organizations.providers.empty")}
@@ -439,6 +444,7 @@ export function OrganizationAdminLoginPolicyView(props: {
                       pending={props.pendingId === `provider:${provider.id}`}
                       provider={provider}
                       secret={props.providerSecrets[provider.id] ?? ""}
+                      refusal={props.dialogRefusal}
                       validationMessage={props.validationMessage}
                     />
                   )}

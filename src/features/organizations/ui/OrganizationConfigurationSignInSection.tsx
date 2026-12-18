@@ -12,9 +12,9 @@ import type { MessageKey } from "../../../ui/i18n/model/messageKeySchema.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { OrganizationLoginPolicy } from "../public/organizationLoginPolicySchema.js"
 import { OrganizationAdminNotice } from "./OrganizationAdminNotice.js"
-import { OrganizationConfigurationField } from "./OrganizationConfigurationField.js"
 import { OrganizationAdminSecurityPolicyView } from "./OrganizationAdminSecurityPolicyView.js"
 import { OrganizationAdminState } from "./OrganizationAdminState.js"
+import { OrganizationConfigurationField } from "./OrganizationConfigurationField.js"
 import type { organizationAdminPageStateCreate } from "./organizationAdminPageStateCreate.js"
 import type { organizationAdminScreenStateCreate } from "./organizationAdminScreenStateCreate.js"
 
@@ -73,7 +73,7 @@ export function OrganizationConfigurationSignInSection(props: {
       reloading={props.page.reloading()}
       status={props.page.status()}
     >
-      <OrganizationAdminNotice notice={props.page.notice()} />
+      <OrganizationAdminNotice notice={props.page.notice()} refusal={props.page.actionErrorGet()} />
       <AuthenticatedSettingsGrid class="items-start">
         <AuthenticatedSection
           description={messageTranslate("admin.configuration.loginDescription")}
