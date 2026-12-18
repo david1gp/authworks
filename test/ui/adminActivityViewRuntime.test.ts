@@ -15,7 +15,8 @@ let View: typeof import("../../src/features/admin/ui/AdminActivityView.js")["Adm
 
 beforeAll(async () => {
   const root = resolve(import.meta.dirname, "../..")
-  const transform = solid().find((entry) => entry.name === "solid")?.transform!
+  const transform = solid().find((entry) => entry.name === "solid")?.transform
+  if (!transform) throw new Error("solid transform not found")
   const hook = (typeof transform === "function" ? transform : transform.handler) as unknown as (
     code: string,
     path: string,

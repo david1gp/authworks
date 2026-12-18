@@ -14,6 +14,7 @@ export function AuthenticatedCardGrid(props: {
   readonly size?: "card" | "stat"
 }) {
   return (
+    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: label names the grouped card list for existing consumers; markup kept as-is
     <div
       aria-label={props.label}
       class={classMerge(

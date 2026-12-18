@@ -239,6 +239,7 @@ export function buttonCva2(
 }
 
 export function buttonCvaIconOnly(
+  // biome-ignore lint/style/useDefaultParameterLast: optional variant kept first for existing callers
   variant: ButtonVariant = buttonVariant.ghost,
   isLoading: boolean | undefined,
   isDisabled: boolean | undefined,

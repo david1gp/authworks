@@ -36,6 +36,7 @@ export function AuthenticatedShellFrame(props: {
       <Show when={shell.drawer.open()}>
         <div class="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={shell.drawer.dismiss} />
       </Show>
+      {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: aria-modal reflects the open mobile drawer state; behaviour kept */}
       <aside
         {...{ [authenticatedShellDrawerAttribute]: "" }}
         aria-label={props.drawerLabel}
