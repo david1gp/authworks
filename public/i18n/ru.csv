@@ -2212,3 +2212,5 @@ demo.login.scenario.password_expired.title,Срок действия парол�
 demo.login.scenario.passkey_permission_denied.title,Доступ к ключу входа отклонён
 demo.login.scenario.passkey_authentication_failed.title,Ошибка аутентификации ключом входа
 demo.login.scenario.external_registration_failed.title,Ошибка внешней регистрации
+shell.error.code,Код ошибки
+shell.error.requestId,Идентификатор запроса

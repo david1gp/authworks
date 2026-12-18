@@ -2212,3 +2212,5 @@ demo.login.scenario.password_expired.title,Parolanın süresi doldu
 demo.login.scenario.passkey_permission_denied.title,Geçiş anahtarı izni reddedildi
 demo.login.scenario.passkey_authentication_failed.title,Geçiş anahtarıyla kimlik doğrulama başarısız
 demo.login.scenario.external_registration_failed.title,Harici kayıt başarısız
+shell.error.code,Hata kodu
+shell.error.requestId,İstek kimliği

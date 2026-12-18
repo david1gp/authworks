@@ -8,11 +8,15 @@ import { LoaderSpin4Square } from "#ui/static/loaders/LoaderSpin4Square.jsx"
 import { classMerge } from "#ui/utils/classMerge.js"
 import { AuthenticatedButton } from "../authenticated/AuthenticatedButton.js"
 import { messageTranslate } from "../i18n/model/messageTranslate.js"
+import { ProductionErrorDetail } from "./ProductionErrorDetail.js"
+import type { ProductionErrorDetailValue } from "./productionErrorDetailValueSchema.js"
 
 export function ProductionStatePanel(props: {
   /** Removes the panel chrome and shrinks the block so it can sit inside an authenticated section. */
   readonly compact?: boolean
   readonly detail?: string
+  /** Error state only: replaces `detail` with the message, error code and request id of a failed request. */
+  readonly errorDetail?: ProductionErrorDetailValue
   readonly onRetry?: () => void
   readonly onSignInAgain?: () => void
   readonly state: "empty" | "error" | "inaccessible" | "loading"
@@ -60,16 +64,20 @@ export function ProductionStatePanel(props: {
                 ? messageTranslate("shell.state.pageUnavailable")
                 : messageTranslate("shell.state.nothingHere"))}
       </h2>
-      <p class="mt-1.5 max-w-md text-sm text-muted-foreground">
-        {props.detail ??
-          (props.state === "loading"
-            ? messageTranslate("shell.state.loadingDetail")
-            : props.state === "error"
-              ? messageTranslate("shell.state.errorDetail")
-              : props.state === "inaccessible"
-                ? messageTranslate("shell.state.inaccessibleDetail")
-                : messageTranslate("shell.state.readyDetail"))}
-      </p>
+      {props.state === "error" && props.errorDetail !== undefined ? (
+        <ProductionErrorDetail class="mt-1.5" detail={props.errorDetail} />
+      ) : (
+        <p class="mt-1.5 max-w-md text-sm text-muted-foreground">
+          {props.detail ??
+            (props.state === "loading"
+              ? messageTranslate("shell.state.loadingDetail")
+              : props.state === "error"
+                ? messageTranslate("shell.state.errorDetail")
+                : props.state === "inaccessible"
+                  ? messageTranslate("shell.state.inaccessibleDetail")
+                  : messageTranslate("shell.state.readyDetail"))}
+        </p>
+      )}
       {props.state === "error" && props.onRetry ? (
         <AuthenticatedButton class="mt-4" icon={mdiRefresh} onClick={props.onRetry} variant="outline">
           {messageTranslate("common.retry")}

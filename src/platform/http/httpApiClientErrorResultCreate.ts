@@ -18,15 +18,18 @@ type HttpApiClientErrorResultCreateOptions = {
   readonly op: string
   readonly response: Response
   readonly responseErrorMessageGet?: (body: unknown, status: number) => string | undefined
+  /** The id this client sent; used when the response carries no valid id of its own. */
+  readonly requestId?: string
 }
 
 export function httpApiClientErrorResultCreate(options: HttpApiClientErrorResultCreateOptions): ResultErr {
   const parsedError = v.safeParse(httpErrorResponseSchema, options.body)
+  const requestId = httpRequestIdGet(
+    options.response.headers.get("x-request-id") ??
+      (parsedError.success ? parsedError.output.error.requestId : undefined),
+    () => options.requestId ?? crypto.randomUUID(),
+  )
   if (parsedError.success) {
-    const responseHeaderRequestId = options.response.headers.get("x-request-id") ?? undefined
-    const requestId = httpRequestIdGet(responseHeaderRequestId ?? parsedError.output.error.requestId, () =>
-      crypto.randomUUID(),
-    )
     const code =
       parsedError.output.error.code === "rate_limited" ? "platform.rate-limited" : parsedError.output.error.code
     const retryable = parsedError.output.error.retryable ?? errorCatalogHttpMappingGet(code).retryable
@@ -52,26 +55,17 @@ export function httpApiClientErrorResultCreate(options: HttpApiClientErrorResult
       log: options.diagnostic.log,
       op: options.op,
       reason: options.diagnostic.reason ?? (options.diagnostic.bodyParseFailed ? "invalid-json" : "invalid-schema"),
-      requestId:
-        options.diagnostic.requestId ??
-        httpRequestIdGet(options.response.headers.get("x-request-id") ?? undefined, () => crypto.randomUUID()),
+      requestId: options.diagnostic.requestId ?? requestId,
       status: options.response.status,
       url: options.diagnostic.url,
     })
 
   const customMessage = options.responseErrorMessageGet?.(options.body, options.response.status)
-  if (customMessage !== undefined) {
-    const result = resultErrorCodedCreate(options.op, customMessage, "platform.http", {
-      status: options.response.status,
-    })
-    result.statusCode = options.response.status
-    return result
-  }
   const result = resultErrorCodedCreate(
     options.op,
-    `The server returned HTTP ${options.response.status}.`,
+    customMessage ?? `The server returned HTTP ${options.response.status}.`,
     "platform.http",
-    { status: options.response.status },
+    { requestId, status: options.response.status },
   )
   result.statusCode = options.response.status
   return result

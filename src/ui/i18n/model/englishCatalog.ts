@@ -2337,6 +2337,8 @@ export const englishCatalog = {
   "shell.nav.users": "Users",
   "shell.nav.verifyEmail": "Verify email",
   "shell.nav.whatsapp": "WhatsApp",
+  "shell.error.code": "Error code",
+  "shell.error.requestId": "Request ID",
   "shell.state.errorDetail": "The page could not be prepared. Try again when you are ready.",
   "shell.state.inaccessibleDetail": "You do not have access to this destination in the current context.",
   "shell.state.loadingDetail": "Preparing this page and its security context.",

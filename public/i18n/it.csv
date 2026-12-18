@@ -2212,3 +2212,5 @@ demo.login.scenario.password_expired.title,Password scaduta
 demo.login.scenario.passkey_permission_denied.title,Autorizzazione passkey negata
 demo.login.scenario.passkey_authentication_failed.title,Autenticazione passkey non riuscita
 demo.login.scenario.external_registration_failed.title,Registrazione esterna non riuscita
+shell.error.code,Codice errore
+shell.error.requestId,ID richiesta

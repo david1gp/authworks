@@ -65,6 +65,18 @@ export function ProductionRouteContent(props: { state: ReturnType<typeof product
   const impersonationScreen = () => props.state.shellKind() === "admin" && props.state.screen()?.key === "impersonation"
   return (
     <Switch>
+      {/* A failed route load replaces whatever screen the path names, so these come before the screen matches. */}
+      <Match when={props.state.api.content === "loading"}>
+        <ProductionStatePanel state="loading" />
+      </Match>
+      <Match when={props.state.api.content === "error"}>
+        <ProductionStatePanel
+          detail={props.state.api.errorMessage}
+          errorDetail={props.state.api.errorDetail}
+          onRetry={props.state.api.retry}
+          state="error"
+        />
+      </Match>
       <Match when={props.state.shellKind() === "admin" && props.state.screen()?.key === "activity"}>
         <AdminActivityProductionAdapter />
       </Match>
@@ -111,12 +123,6 @@ export function ProductionRouteContent(props: { state: ReturnType<typeof product
       </Match>
       <Match when={props.state.screen()?.key === "consent" && props.state.shellKind() === "focus"}>
         <ConsentProductionAdapter />
-      </Match>
-      <Match when={props.state.api.content === "loading"}>
-        <ProductionStatePanel state="loading" />
-      </Match>
-      <Match when={props.state.api.content === "error"}>
-        <ProductionStatePanel detail={props.state.api.errorMessage} onRetry={props.state.api.retry} state="error" />
       </Match>
       <Match when={props.state.api.content === "empty" || props.state.api.content === "ready"}>
         <ProductionStatePanel state="empty" />

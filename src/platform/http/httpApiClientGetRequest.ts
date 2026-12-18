@@ -5,10 +5,12 @@ import { Secret } from "../secrets/Secret.js"
 import type { HttpGetOptions } from "./HttpGetOptions.js"
 import type { HttpGetResult } from "./HttpGetResult.js"
 import { httpApiClientErrorResultCreate } from "./httpApiClientErrorResultCreate.js"
+import { httpApiErrorReport } from "./httpApiErrorReport.js"
 import { httpApiInvalidResponseDiagnosticLog } from "./httpApiInvalidResponseDiagnosticLog.js"
 import { httpDateFormat } from "./httpDateFormat.js"
 import { httpDateParse } from "./httpDateParse.js"
 import { httpRequestIdGet } from "./httpRequestIdGet.js"
+import { httpRequestIdHeaderSet } from "./httpRequestIdHeaderSet.js"
 import { httpUrlResolve } from "./httpUrlResolve.js"
 
 type HttpApiClientGetRequestOptions<T> = HttpGetOptions & {
@@ -39,6 +41,12 @@ export async function httpApiClientGetRequest<T>(
   if (options.token !== undefined)
     headers.set("authorization", `Bearer ${options.token instanceof Secret ? options.token.valueGet() : options.token}`)
   if (init.cache === "no-store") headers.delete("if-modified-since")
+  const sentRequestId = httpRequestIdHeaderSet(headers)
+  const method = init.method ?? "GET"
+  const failed = (result: ResultErr): ResultErr => {
+    httpApiErrorReport(result, { method, path: options.path })
+    return result
+  }
   if (init.cache !== "no-store") {
     if (options.ifModifiedSince instanceof Date)
       headers.set("if-modified-since", httpDateFormat(options.ifModifiedSince))
@@ -64,7 +72,11 @@ export async function httpApiClientGetRequest<T>(
       }
     } else if (response.status !== 304) bodyParseFailed = true
   } catch (_error) {
-    return resultErrorCodedCreate(options.op, "The server could not be reached.", "platform.unreachable")
+    return failed(
+      resultErrorCodedCreate(options.op, "The server could not be reached.", "platform.unreachable", {
+        requestId: sentRequestId,
+      }),
+    )
   }
 
   const lastModified = httpDateParse(response.headers.get("last-modified") ?? undefined)
@@ -84,13 +96,16 @@ export async function httpApiClientGetRequest<T>(
       requestId,
       url: requestUrl,
     }
-    return httpApiClientErrorResultCreate({
-      body,
-      diagnostic: { ...diagnostic, log: options.diagnosticLog },
-      op: options.op,
-      response,
-      responseErrorMessageGet: options.responseErrorMessageGet,
-    })
+    return failed(
+      httpApiClientErrorResultCreate({
+        body,
+        diagnostic: { ...diagnostic, log: options.diagnosticLog },
+        op: options.op,
+        requestId: sentRequestId,
+        response,
+        responseErrorMessageGet: options.responseErrorMessageGet,
+      }),
+    )
   }
 
   const parsed = v.safeParse(options.schema, body)
@@ -105,11 +120,14 @@ export async function httpApiClientGetRequest<T>(
       url: requestUrl,
     })
     const customError = options.invalidResponseErrorGet?.(body)
-    if (customError !== undefined) return customError
-    return resultErrorCodedCreate(
-      options.op,
-      options.invalidResponseMessage ?? "The server returned an invalid response.",
-      "platform.invalid-response",
+    if (customError !== undefined) return failed(customError)
+    return failed(
+      resultErrorCodedCreate(
+        options.op,
+        options.invalidResponseMessage ?? "The server returned an invalid response.",
+        "platform.invalid-response",
+        { requestId: httpRequestIdGet(responseHeaderRequestId ?? undefined, () => sentRequestId) },
+      ),
     )
   }
   return { ...responseMetadata, data: parsed.output, status: "current", success: true }

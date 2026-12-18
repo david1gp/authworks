@@ -5,6 +5,7 @@ import { ProductionAuthenticatedShell } from "./ProductionAuthenticatedShell.js"
 import { ProductionFocusShell } from "./ProductionFocusShell.js"
 import { ProductionRouteContent } from "./ProductionRouteContent.js"
 import { ProductionStatePanel } from "./ProductionStatePanel.js"
+import { productionErrorBoundaryLog } from "./productionErrorBoundaryLog.js"
 import type { productionRouteAppStateCreate } from "./productionRouteAppStateCreate.js"
 
 // Everything except the hosted login screen. Loaded lazily by ProductionRouteApp so /login does not download
@@ -61,11 +62,14 @@ export function ProductionAuthenticatedRouteApp(props: {
           </Match>
           <Match when={state.guardState().status === "authenticated"}>
             <Errored
-              fallback={
-                <ProductionFocusShell title={messageTranslate(screen().title)}>
-                  <ProductionStatePanel state="error" />
-                </ProductionFocusShell>
-              }
+              fallback={(error) => {
+                productionErrorBoundaryLog(error(), "productionAuthenticatedRoute")
+                return (
+                  <ProductionFocusShell title={messageTranslate(screen().title)}>
+                    <ProductionStatePanel state="error" />
+                  </ProductionFocusShell>
+                )
+              }}
             >
               <Show
                 when={state.shellKind() !== "focus" && screen().key !== "sign-in"}

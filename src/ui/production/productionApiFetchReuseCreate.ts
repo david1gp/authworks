@@ -124,11 +124,15 @@ function isInFlightOnlyPath(pathname: string): boolean {
 
 /**
  * Identical requests share one key. Header names are already lowercased by `Headers`, and their order is normalized.
+ * The per-call `x-request-id` is left out of the key.
  * For a same-origin URL, `include` and `same-origin` send the same cookies, so they share a key. Cross-origin
  * requests and `omit` keep their own credential mode.
  */
 function requestKeyCreate(url: URL, init: RequestInit | undefined, pageOrigin: string | undefined): string {
-  const headers = [...new Headers(init?.headers).entries()].sort(([left], [right]) => left.localeCompare(right))
+  // Each logical call sends its own `x-request-id`; it must not split otherwise identical reads.
+  const headers = [...new Headers(init?.headers).entries()]
+    .filter(([name]) => name !== "x-request-id")
+    .sort(([left], [right]) => left.localeCompare(right))
   return JSON.stringify([
     url.toString(),
     credentialsKeyGet(init?.credentials ?? "same-origin", url, pageOrigin),

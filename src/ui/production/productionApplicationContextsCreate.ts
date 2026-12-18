@@ -1,4 +1,5 @@
 import * as v from "valibot"
+import type { Result } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { organizationDiscoveryResponseSchema } from "../../features/organizations/public/organizationDiscoveryResponseSchema.js"
 import { organizationListResponseSchema } from "../../features/organizations/public/organizationListResponseSchema.js"
@@ -16,6 +17,7 @@ import { listPageSizeMax } from "../../platform/http/listPageSizeMax.js"
 import { organizationBrandingIconUrlSelect } from "./organizationBrandingIconUrlSelect.js"
 import type { ProductionApiContextValue } from "./productionApiContextValue.js"
 import { productionApiFetch } from "./productionApiFetch.js"
+import { productionBootstrapApiContextCreate } from "./productionBootstrapApiContextCreate.js"
 import { productionBootstrapHandoff } from "./productionBootstrapHandoff.js"
 import type { ProductionContextOption } from "./productionContextOption.js"
 import { productionDiscoveryPrime } from "./productionDiscoveryPrime.js"
@@ -62,7 +64,7 @@ export async function productionApplicationContextsCreate(): Promise<{
   // capabilities, so it waits for `/me` alone instead of blocking on memberships or the realm read.
   const userRequest =
     session.subjectType === "user"
-      ? productionJsonGet(
+      ? productionJsonResultGet(
           `/realms/${encodeURIComponent(realmId)}/me`,
           userCurrentResponseSchema,
           "productionUserMeGet",
@@ -85,13 +87,14 @@ export async function productionApplicationContextsCreate(): Promise<{
   // Realm administrators may switch into any active organization, not just their memberships.
   // Bootstrap sessions carry no memberships, so they read the same tenant list: without it the
   // organization list has no slugs and every `/orgs/{slug}` URL (and `/admin/*` redirect) breaks.
-  const allOrganizationsRequest = userRequest.then((loadedUser) => {
+  const allOrganizationsRequest = userRequest.then((userLoad) => {
+    const loadedUser = userLoad?.success === true ? userLoad.data : undefined
     const realmAdministratorSession =
       session.subjectType === "bootstrap_admin" ||
       (session.subjectType === "user" && loadedUser?.capabilities?.realmAdministrator === true)
     return realmAdministratorSession ? productionOrganizationTenantListGet(realmId) : undefined
   })
-  const [user, memberships, realm, allOrganizations] = await Promise.all([
+  const [userLoad, memberships, realm, allOrganizations] = await Promise.all([
     userRequest,
     membershipsRequest,
     // A 403 on the realm read (org admins are not realm admins) must not break org pages: fall back to
@@ -99,6 +102,9 @@ export async function productionApplicationContextsCreate(): Promise<{
     realmRequest,
     allOrganizationsRequest,
   ])
+  const user = userLoad?.success === true ? userLoad.data : undefined
+  // A 401 is the session guard's concern; any other failed read of the signed-in user is a page-wide load error.
+  const userFailure = userLoad?.success === false && userLoad.statusCode !== 401 ? userLoad : undefined
   const organizations = (
     allOrganizations?.items.map((item) => ({
       id: item.id,
@@ -221,7 +227,7 @@ export async function productionApplicationContextsCreate(): Promise<{
     })
 
   return productionContextsCreate({
-    api: { content: "ready", retry: () => undefined },
+    api: productionBootstrapApiContextCreate(userFailure, () => window.location.reload()),
     session: {
       actorLabel: user?.user.profile.displayName ?? user?.user.email ?? "Administrator",
       actorPictureUrl: user?.user.profile.picture?.url,
@@ -295,7 +301,18 @@ async function productionJsonGet<T>(
   op: string,
   options: Pick<RequestInit, "cache"> = {},
 ): Promise<T | undefined> {
-  const result = await httpApiClientRequest({
+  const result = await productionJsonResultGet(path, schema, op, options)
+  return result.success ? result.data : undefined
+}
+
+/** The Result of a bootstrap GET, for the reads whose failure the route must show. */
+function productionJsonResultGet<T>(
+  path: string,
+  schema: v.GenericSchema<T>,
+  op: string,
+  options: Pick<RequestInit, "cache"> = {},
+): Promise<Result<T>> {
+  return httpApiClientRequest({
     baseUrl: new URL(window.location.href).origin,
     fetch: productionApiFetch,
     init: { ...options, credentials: "include", method: "GET" },
@@ -303,7 +320,6 @@ async function productionJsonGet<T>(
     path,
     schema,
   })
-  return result.success ? result.data : undefined
 }
 
 function productionAnonymousContextsCreate() {

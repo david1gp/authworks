@@ -4,8 +4,10 @@ import { resultCreate } from "../errors/resultCreate.js"
 import { resultErrorCodedCreate } from "../errors/resultErrorCodedCreate.js"
 import { Secret } from "../secrets/Secret.js"
 import { httpApiClientErrorResultCreate } from "./httpApiClientErrorResultCreate.js"
+import { httpApiErrorReport } from "./httpApiErrorReport.js"
 import { httpApiInvalidResponseDiagnosticLog } from "./httpApiInvalidResponseDiagnosticLog.js"
 import { httpRequestIdGet } from "./httpRequestIdGet.js"
+import { httpRequestIdHeaderSet } from "./httpRequestIdHeaderSet.js"
 import { httpUrlResolve } from "./httpUrlResolve.js"
 
 type HttpApiFetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>
@@ -35,6 +37,12 @@ export async function httpApiClientRequest<T>(options: HttpApiClientRequestOptio
   if (options.token !== undefined)
     headers.set("authorization", `Bearer ${options.token instanceof Secret ? options.token.valueGet() : options.token}`)
   if (options.init.cache === "no-store") headers.delete("if-modified-since")
+  const sentRequestId = httpRequestIdHeaderSet(headers)
+  const method = options.init.method ?? "GET"
+  const failed = (result: ResultErr): ResultErr => {
+    httpApiErrorReport(result, { method, path: options.path })
+    return result
+  }
 
   let response: Response
   let body: unknown
@@ -54,10 +62,14 @@ export async function httpApiClientRequest<T>(options: HttpApiClientRequestOptio
       }
     } else if (response.status !== 304) bodyParseFailed = true
   } catch (_error) {
-    return resultErrorCodedCreate(options.op, "The server could not be reached.", "platform.unreachable")
+    return failed(
+      resultErrorCodedCreate(options.op, "The server could not be reached.", "platform.unreachable", {
+        requestId: sentRequestId,
+      }),
+    )
   }
 
-  const requestId = httpRequestIdGet(response.headers.get("x-request-id") ?? undefined, () => crypto.randomUUID())
+  const requestId = httpRequestIdGet(response.headers.get("x-request-id") ?? undefined, () => sentRequestId)
   if (!response.ok) {
     const diagnostic = {
       bodyParseFailed,
@@ -65,13 +77,16 @@ export async function httpApiClientRequest<T>(options: HttpApiClientRequestOptio
       requestId,
       url: requestUrl,
     }
-    return httpApiClientErrorResultCreate({
-      body,
-      diagnostic: { ...diagnostic, log: options.diagnosticLog },
-      op: options.op,
-      response,
-      responseErrorMessageGet: options.responseErrorMessageGet,
-    })
+    return failed(
+      httpApiClientErrorResultCreate({
+        body,
+        diagnostic: { ...diagnostic, log: options.diagnosticLog },
+        op: options.op,
+        requestId: sentRequestId,
+        response,
+        responseErrorMessageGet: options.responseErrorMessageGet,
+      }),
+    )
   }
 
   const parsed = v.safeParse(options.schema, body)
@@ -86,11 +101,14 @@ export async function httpApiClientRequest<T>(options: HttpApiClientRequestOptio
       url: requestUrl,
     })
     const customError = options.invalidResponseErrorGet?.(body)
-    if (customError !== undefined) return customError
-    return resultErrorCodedCreate(
-      options.op,
-      options.invalidResponseMessage ?? "The server returned an invalid response.",
-      "platform.invalid-response",
+    if (customError !== undefined) return failed(customError)
+    return failed(
+      resultErrorCodedCreate(
+        options.op,
+        options.invalidResponseMessage ?? "The server returned an invalid response.",
+        "platform.invalid-response",
+        { requestId },
+      ),
     )
   }
   return resultCreate(parsed.output)
