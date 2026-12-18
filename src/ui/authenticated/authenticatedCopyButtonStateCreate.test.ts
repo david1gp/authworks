@@ -1,5 +1,5 @@
-import { describe, expect, test, mock } from "bun:test"
-import { createRoot } from "solid-js"
+import { describe, expect, mock, test } from "bun:test"
+import { createRoot, flush } from "solid-js"
 import { authenticatedCopyButtonStateCreate } from "./authenticatedCopyButtonStateCreate.js"
 
 const eventCreate = () => ({ stopPropagation: mock(() => {}), preventDefault: mock(() => {}) })
@@ -22,8 +22,10 @@ describe("authenticatedCopyButtonStateCreate", () => {
         expect(event.preventDefault).toHaveBeenCalledTimes(1)
         await Promise.resolve()
         expect(writeText).toHaveBeenCalledWith("complete value")
+        await flush()
         expect(state.copied()).toBe(true)
         reset?.()
+        await flush()
         expect(state.copied()).toBe(false)
         dispose()
       })
@@ -41,6 +43,7 @@ describe("authenticatedCopyButtonStateCreate", () => {
       })
       state.copy(eventCreate() as unknown as MouseEvent)
       await Promise.resolve()
+      await flush()
       expect(state.failed()).toBe(true)
       dispose()
     })

@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, mock, test } from "bun:test"
-import { createSignal } from "solid-js"
+import { createSignal, flush } from "solid-js"
 import type { ProductionRouteContract } from "./productionRouteContract.js"
 import type { ProductionRouteGuardContext } from "./productionRouteGuardContext.js"
 import type { ProductionSessionContextValue } from "./productionSessionContextValue.js"
@@ -177,6 +177,7 @@ describe("productionRouteAppStateCreate authentication redirect", () => {
     })
 
     setOrganization({ organizationId: "organization-2", status: "available" })
+    await flush()
     expect(observed.assignments).toEqual([])
     expect(observed.state.guardState()).toMatchObject({
       organizationId: "organization-2",

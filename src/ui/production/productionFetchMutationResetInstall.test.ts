@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from "bun:test"
 import { productionApiFetch } from "./productionApiFetch.js"
 import { productionApiFetchReset } from "./productionApiFetchReset.js"
-import { productionPageMemory } from "./productionPageMemory.js"
 import { productionFetchMutationResetInstall } from "./productionFetchMutationResetInstall.js"
+import { productionPageMemory } from "./productionPageMemory.js"
 
 const originalFetch = globalThis.fetch
 
