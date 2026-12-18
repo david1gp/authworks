@@ -1,22 +1,26 @@
 import { expect, test } from "bun:test"
-import ts from "typescript"
+import { API } from "typescript/async"
+import { ScriptKind, type JsxElement, type Node } from "typescript/ast"
+import { isJsxElement } from "typescript/ast/is"
 import { englishCatalog } from "../../../ui/i18n/model/englishCatalog.js"
 import { languagesSupported } from "../../../ui/i18n/model/languagesSupported.js"
 import { translationCsvParse } from "../../../ui/i18n/model/translationCsvParse.js"
 
 test("application consents are one summary tile whose management list revokes through the shared confirmation", async () => {
   const source = await Bun.file(new URL("./AccountConsentsView.tsx", import.meta.url)).text()
-  const tree = ts.createSourceFile("AccountConsentsView.tsx", source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
-  const elements: ts.JsxElement[] = []
-  const visit = (node: ts.Node) => {
-    if (ts.isJsxElement(node)) elements.push(node)
-    ts.forEachChild(node, visit)
+  await using api = new API({ cwd: process.cwd() })
+  await using retained = await api.createSourceFile("AccountConsentsView.tsx", source, { scriptKind: ScriptKind.TSX })
+  const tree = retained.sourceFile
+  const elements: JsxElement[] = []
+  const visit = (node: Node) => {
+    if (isJsxElement(node)) elements.push(node)
+    node.forEachChild(visit)
   }
   visit(tree)
-  const name = (element: ts.JsxElement) => element.openingElement.tagName.getText(tree)
-  const ancestor = (node: ts.Node, tag: string): ts.JsxElement | undefined => {
+  const name = (element: JsxElement) => element.openingElement.tagName.getText(tree)
+  const ancestor = (node: Node, tag: string): JsxElement | undefined => {
     for (let parent = node.parent; parent; parent = parent.parent) {
-      if (ts.isJsxElement(parent) && name(parent) === tag) return parent
+      if (isJsxElement(parent) && name(parent) === tag) return parent
     }
     return undefined
   }

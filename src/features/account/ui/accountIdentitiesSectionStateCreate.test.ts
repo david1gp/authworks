@@ -1,6 +1,8 @@
 import { expect, mock, test } from "bun:test"
 import { flush, createRoot } from "solid-js"
-import ts from "typescript"
+import { API } from "typescript/async"
+import { ScriptKind, type JsxElement, type Node } from "typescript/ast"
+import { isJsxElement } from "typescript/ast/is"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { englishCatalog } from "../../../ui/i18n/model/englishCatalog.js"
 import { languagesSupported } from "../../../ui/i18n/model/languagesSupported.js"
@@ -304,20 +306,18 @@ test("explicit link confirmation retains failures, blocks duplicate pending cont
 
 test("linked identities are one security tile; Manage reveals the rows and every mutation stays behind explicit buttons", async () => {
   const source = await Bun.file(new URL("./AccountIdentitiesSection.tsx", import.meta.url)).text()
-  const tree = ts.createSourceFile(
-    "AccountIdentitiesSection.tsx",
-    source,
-    ts.ScriptTarget.Latest,
-    true,
-    ts.ScriptKind.TSX,
-  )
-  const elements: ts.JsxElement[] = []
-  const visit = (node: ts.Node) => {
-    if (ts.isJsxElement(node)) elements.push(node)
-    ts.forEachChild(node, visit)
+  await using api = new API({ cwd: process.cwd() })
+  await using retained = await api.createSourceFile("AccountIdentitiesSection.tsx", source, {
+    scriptKind: ScriptKind.TSX,
+  })
+  const tree = retained.sourceFile
+  const elements: JsxElement[] = []
+  const visit = (node: Node) => {
+    if (isJsxElement(node)) elements.push(node)
+    node.forEachChild(visit)
   }
   visit(tree)
-  const name = (element: ts.JsxElement) => element.openingElement.tagName.getText(tree)
+  const name = (element: JsxElement) => element.openingElement.tagName.getText(tree)
   const panel = elements.find((element) => name(element) === "AccountPanel")
   flush()
   expect(panel).toBeDefined()
