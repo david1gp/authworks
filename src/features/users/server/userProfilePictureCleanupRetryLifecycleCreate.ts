@@ -1,8 +1,8 @@
 import type { Result } from "#result"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCreate } from "../../../platform/errors/resultErrorCreate.js"
-import type { StorageDatabase } from "../../../platform/storage/storageDatabaseOpen.js"
 import type { R2ObjectStorage } from "../../../platform/storage/r2/r2ObjectStorage.js"
+import type { StorageDatabase } from "../../../platform/storage/storageDatabaseOpen.js"
 import { userProfilePictureCleanupDrain } from "../actions/userProfilePictureCleanupDrain.js"
 
 const profilePictureCleanupRetryIntervalMs = 30_000

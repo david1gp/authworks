@@ -1,7 +1,7 @@
+import { type ComponentProps } from "@solidjs/web"
 import { omit } from "solid-js"
 import { classesTextLink } from "#ui/classes/classesTextLink.js"
 import { classMerge } from "#ui/utils/classMerge.js"
-import { type ComponentProps } from "@solidjs/web"
 
 export interface BlueBulletPointProps extends ComponentProps<"span"> {}
 

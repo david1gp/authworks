@@ -51,15 +51,6 @@ import {
   oidcClientSecretRotateResponseSchema,
 } from "../public/oidcClientSecretRotateResponseSchema.js"
 import { type OidcClientUpdateRequest, oidcClientUpdateRequestSchema } from "../public/oidcClientUpdateRequestSchema.js"
-import { type OidcInteractionDetails, oidcInteractionDetailsSchema } from "../public/oidcInteractionDetailsSchema.js"
-import {
-  type OidcIntrospectionRequest,
-  oidcIntrospectionRequestSchema,
-} from "../public/oidcIntrospectionRequestSchema.js"
-import {
-  type OidcIntrospectionResponse,
-  oidcIntrospectionResponseSchema,
-} from "../public/oidcIntrospectionResponseSchema.js"
 import { oidcConsentBrowserResponseSchema } from "../public/oidcConsentBrowserResponseSchema.js"
 import { type OidcConsentListResponse, oidcConsentListResponseSchema } from "../public/oidcConsentListResponseSchema.js"
 import {
@@ -71,6 +62,15 @@ import {
   oidcConsentRevokeResponseSchema,
 } from "../public/oidcConsentRevokeResponseSchema.js"
 import { type OidcDiscovery, oidcDiscoverySchema } from "../public/oidcDiscoverySchema.js"
+import { type OidcInteractionDetails, oidcInteractionDetailsSchema } from "../public/oidcInteractionDetailsSchema.js"
+import {
+  type OidcIntrospectionRequest,
+  oidcIntrospectionRequestSchema,
+} from "../public/oidcIntrospectionRequestSchema.js"
+import {
+  type OidcIntrospectionResponse,
+  oidcIntrospectionResponseSchema,
+} from "../public/oidcIntrospectionResponseSchema.js"
 import { type OidcJwks, oidcJwksSchema } from "../public/oidcJwksSchema.js"
 import { type OidcLogoutRequest, oidcLogoutRequestSchema } from "../public/oidcLogoutRequestSchema.js"
 import { type OidcLogoutResponse, oidcLogoutResponseSchema } from "../public/oidcLogoutResponseSchema.js"

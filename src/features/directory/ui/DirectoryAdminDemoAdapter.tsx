@@ -1,7 +1,7 @@
 import { Match, Switch } from "solid-js"
 import { ConfirmDialog } from "../../../ui/confirm/ConfirmDialog.js"
-import { DirectoryRealmAdministratorsDemoAdapter } from "./DirectoryRealmAdministratorsDemoAdapter.js"
 import { DirectoryAdminUsersDemoAdapter } from "./DirectoryAdminUsersDemoAdapter.js"
+import { DirectoryRealmAdministratorsDemoAdapter } from "./DirectoryRealmAdministratorsDemoAdapter.js"
 import { DirectoryRolesView } from "./DirectoryRolesView.js"
 import { DirectoryUserProfileDemoAdapter } from "./DirectoryUserProfileDemoAdapter.js"
 import type { DirectoryAdminScreen } from "./directoryAdminScreenSchema.js"

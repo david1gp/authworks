@@ -3,9 +3,9 @@ import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
 import type { StorageDatabase } from "../../../platform/storage/storageDatabaseOpen.js"
 import { storageTransactionRun } from "../../../platform/storage/storageTransactionRun.js"
+import { organizationLoginContextResolve } from "../../organizations/server/organizationLoginContextResolve.js"
 import { oidcHashCreate } from "../domain/oidcHashCreate.js"
 import { oidcRepositoryCreate } from "../persistence/oidcRepositoryCreate.js"
-import { organizationLoginContextResolve } from "../../organizations/server/organizationLoginContextResolve.js"
 
 type OidcInteractionOrganizationContextSetOptions = {
   readonly database: StorageDatabase

@@ -1,9 +1,9 @@
 import { type Result } from "#result"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
+import type { TeamRow } from "../persistence/teamTable.js"
 import type { TeamLeaderSummary } from "../public/teamLeaderSummarySchema.js"
 import type { Team } from "../public/teamSchema.js"
-import type { TeamRow } from "../persistence/teamTable.js"
 
 type TeamPublicViewCreateOptions = {
   readonly row: TeamRow

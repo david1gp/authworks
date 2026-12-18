@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test"
 import { accountDemoUserFixture } from "../../src/features/account/ui/accountDemoUserFixture.js"
 import { passwordApiClientCreate } from "../../src/features/passwords/client/passwordApiClientCreate.js"
-import { userApiClientCreate } from "../../src/features/users/client/userApiClientCreate.js"
 import { sessionCsrfTokenCacheStore } from "../../src/features/sessions/client/sessionCsrfTokenCacheStore.js"
+import { userApiClientCreate } from "../../src/features/users/client/userApiClientCreate.js"
 import { httpDateFormat } from "../../src/platform/http/httpDateFormat.js"
 
 describe("account browser clients", () => {

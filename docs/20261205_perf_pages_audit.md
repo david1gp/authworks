@@ -54,12 +54,12 @@ Behavior and access rules must stay identical.
     `adminActivityProductionStateCreate.ts` reload-retry) with router navigation / refetch; confirm and if real, fix
     shell remount across `/orgs/*`, `/realm/*`, `/admin/*`, `/account/*`.
 11. **Code splitting**: lazy-load route trees (demo, admin, login, account) if the router supports it cleanly.
-13. **Login waterfall + broken link**: `/login` runs 5 serial requests (discovery, session, discovery?domain,
+12. **Login waterfall + broken link**: `/login` runs 5 serial requests (discovery, session, discovery?domain,
     whatsapp availability, recent sessions) — parallelize/dedupe; fix `/realm/realm/administrators` link on realm home.
-14. **Duplicate reads after bootstrap** (baseline): `sessions/current` 2–3×, `/realms/:id` 2× on /realm,
+13. **Duplicate reads after bootstrap** (baseline): `sessions/current` 2–3×, `/realms/:id` 2× on /realm,
     `projects?pageSize=100` 2× on realm list pages, `users/summary` 2× on org users, `/me` 3× on /account. Fix at the
     source (reuse bootstrap context / dedupe in-flight in the UI layer only; never in the published library client).
-12. **Final verification**: full `bun run check`, production build, browser re-measure vs baseline, e2e dev suite.
+14. **Final verification**: full `bun run check`, production build, browser re-measure vs baseline, e2e dev suite.
 
 ## Status
 

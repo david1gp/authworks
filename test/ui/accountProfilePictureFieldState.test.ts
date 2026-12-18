@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { flush, createRoot } from "solid-js"
+import { createRoot, flush } from "solid-js"
 import { accountProfilePictureFieldStateCreate } from "../../src/features/account/ui/accountProfilePictureFieldStateCreate.js"
 
 describe("account profile picture field state", () => {

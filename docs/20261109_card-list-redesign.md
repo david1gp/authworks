@@ -27,25 +27,25 @@ id, client id).
 
 ## Pilot pages
 
-| Page | View | Demo route | Pattern |
-| --- | --- | --- | --- |
-| Users | `src/features/directory/ui/DirectoryAdminUsersView.tsx` | `/demo/admin/users` | copy fields + detail click |
-| Organizations | `src/features/organizations/ui/OrganizationAdminListView.tsx` | `/demo/admin/organizations` | simple entity + detail |
-| Sessions | `src/features/admin/ui/AdminSessionListView.tsx` | `/demo/admin/sessions` | status/action-heavy, no detail |
+| Page          | View                                                          | Demo route                  | Pattern                        |
+| ------------- | ------------------------------------------------------------- | --------------------------- | ------------------------------ |
+| Users         | `src/features/directory/ui/DirectoryAdminUsersView.tsx`       | `/demo/admin/users`         | copy fields + detail click     |
+| Organizations | `src/features/organizations/ui/OrganizationAdminListView.tsx` | `/demo/admin/organizations` | simple entity + detail         |
+| Sessions      | `src/features/admin/ui/AdminSessionListView.tsx`              | `/demo/admin/sessions`      | status/action-heavy, no detail |
 
 ## Tasks
 
 - [x] Task 0 — Explore UI system (`ui/table/*`, existing cards, UI kit demo, 3 pilot
-  views) and propose the shared component design. No code changes.
+      views) and propose the shared component design. No code changes.
 - [x] Task 1 — Before screenshots of the 3 pilots → `docs/card-redesign-screenshots/before/`.
-  Must precede any pilot code change.
+      Must precede any pilot code change.
 - [x] Task 2 — Shared card primitives per Task 0 design (copy-field button, entity
-  card, card-list container/empty state).
+      card, card-list container/empty state).
 - [x] Task 3 — Users card redesign (preserve toolbar/tabs/dialogs/actions/pagination).
 - [x] Task 4 — Organizations card redesign.
 - [x] Task 5 — Sessions card redesign.
 - [x] Final — After screenshots → `docs/card-redesign-screenshots/after/`, run
-  `bun run check`, hand back before/after pairs for user review.
+      `bun run check`, hand back before/after pairs for user review.
 
 ## Component design (from Task 0, validated)
 

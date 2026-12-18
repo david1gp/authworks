@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test"
 import * as v from "valibot"
-import { eventSecurityHistoryProjectionCreate } from "./eventSecurityHistoryProjectionCreate.js"
 import { eventSecurityHistoryItemSchema } from "../public/eventSecurityHistoryItemSchema.js"
+import { eventSecurityHistoryProjectionCreate } from "./eventSecurityHistoryProjectionCreate.js"
 
 test("security history attaches the session device location without leaking other payload fields", () => {
   const projected = eventSecurityHistoryProjectionCreate({

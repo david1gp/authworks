@@ -4,8 +4,8 @@ import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { loginRecentAccountInitialsGet } from "../../login/model/loginRecentAccountInitialsGet.js"
 import type { LoginRecentAccount } from "../../login/model/loginRecentAccountSchema.js"
 import { LoginBackLink } from "../../login/ui/LoginBackLink.js"
-import { loginLinkButtonClass } from "../../login/ui/loginLinkButtonClass.js"
 import { LoginPanelHeader } from "../../login/ui/LoginPanelHeader.js"
+import { loginLinkButtonClass } from "../../login/ui/loginLinkButtonClass.js"
 
 type RecentAccountChooserProps = {
   readonly accounts: readonly LoginRecentAccount[]

@@ -1,3 +1,4 @@
+import { type JSX } from "@solidjs/web"
 import { Show } from "solid-js"
 import { classMerge } from "#ui/utils/classMerge.js"
 import { AuthenticatedDensityContext } from "../authenticated/AuthenticatedDensityContext.js"
@@ -12,7 +13,6 @@ import { ProductionImpersonationBannerSlot } from "./ProductionImpersonationBann
 import { ProductionOrganizationSwitcher } from "./ProductionOrganizationSwitcher.js"
 import { ProductionOrganizationTile } from "./ProductionOrganizationTile.js"
 import { productionAuthenticatedShellStateCreate } from "./productionAuthenticatedShellStateCreate.js"
-import { type JSX } from "@solidjs/web"
 
 type ProductionAuthenticatedShellState = ReturnType<typeof productionAuthenticatedShellStateCreate>
 

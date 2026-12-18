@@ -3,8 +3,8 @@ import { randomUUID } from "node:crypto"
 import { unlink } from "node:fs/promises"
 import { join } from "node:path"
 import { pathToFileURL } from "node:url"
-import { Window } from "happy-dom"
 import solid from "@solidjs/vite-plugin"
+import { Window } from "happy-dom"
 
 mock.module("#ui/static/icon/Icon.jsx", () => ({ Icon: () => document.createElement("svg") }))
 

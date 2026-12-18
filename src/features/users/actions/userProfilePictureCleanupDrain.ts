@@ -4,8 +4,8 @@ import { uuidv7Create } from "../../../platform/ids/uuidv7Create.js"
 import type { R2ObjectStorage } from "../../../platform/storage/r2/r2ObjectStorage.js"
 import type { StorageDatabase } from "../../../platform/storage/storageDatabaseOpen.js"
 import { storageTransactionRun } from "../../../platform/storage/storageTransactionRun.js"
-import { userProfilePictureCleanupLeaseDurationMs } from "./userProfilePictureCleanupLeaseDurationMs.js"
 import { userProfilePictureCleanupRepositoryCreate } from "../persistence/userProfilePictureCleanupRepositoryCreate.js"
+import { userProfilePictureCleanupLeaseDurationMs } from "./userProfilePictureCleanupLeaseDurationMs.js"
 
 const cleanupDrainLimit = 25
 

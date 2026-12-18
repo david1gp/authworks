@@ -4,6 +4,8 @@ import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCreate } from "../../../platform/errors/resultErrorCreate.js"
 import { connectionProfileLegacyGet } from "../../connectionProfiles/public/connectionProfileLegacyGet.js"
 import { connectionProfileNameValidate } from "../../connectionProfiles/public/connectionProfileNameValidate.js"
+import type { AuthworksProfile } from "../public/authworksProfileSchema.js"
+import type { AuthworksProject } from "../public/authworksProjectSchema.js"
 import {
   type AuthworksConfigurationPathOptions,
   authworksConfigurationDirectoryPathResolve,
@@ -16,10 +18,8 @@ import {
 import { authworksCredentialsLoad } from "./authworksCredentialsLoad.js"
 import type { AuthworksCredentialsPathOptions } from "./authworksCredentialsPathResolve.js"
 import { authworksDotenvEnvironmentLoad } from "./authworksDotenvEnvironmentLoad.js"
-import type { AuthworksProfile } from "../public/authworksProfileSchema.js"
 import { authworksProjectLoad } from "./authworksProjectLoad.js"
 import type { AuthworksProjectPathOptions } from "./authworksProjectPathResolve.js"
-import type { AuthworksProject } from "../public/authworksProjectSchema.js"
 
 export type AuthworksConfigurationResolveOptions = AuthworksConfigurationPathOptions &
   AuthworksConfigurationFilePathOptions &

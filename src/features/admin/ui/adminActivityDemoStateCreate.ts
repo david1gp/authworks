@@ -1,6 +1,6 @@
 import { useLocation } from "@solidjs/router"
-import { adminActivityDemoAdapterCreate } from "./adminActivityDemoAdapterCreate.js"
 import { adminActivityDemoAccessPermits } from "./adminActivityDemoAccessPermits.js"
+import { adminActivityDemoAdapterCreate } from "./adminActivityDemoAdapterCreate.js"
 import { adminDemoAccessSelect } from "./adminDemoAppStateCreate.js"
 import { adminDemoEventFixtures } from "./adminDemoEventFixtures.js"
 

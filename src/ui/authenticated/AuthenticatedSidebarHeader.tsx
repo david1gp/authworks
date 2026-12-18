@@ -1,9 +1,9 @@
 import { mdiChevronLeft } from "@adaptive-ds/mdi/mdiChevronLeft.js"
 import { mdiChevronRight } from "@adaptive-ds/mdi/mdiChevronRight.js"
+import { type JSX } from "@solidjs/web"
 import { classMerge } from "#ui/utils/classMerge.js"
 import { messageTranslate } from "../i18n/model/messageTranslate.js"
 import { AuthenticatedIconButton } from "./AuthenticatedIconButton.js"
-import { type JSX } from "@solidjs/web"
 
 /** Sidebar header row: the scope selector plus the desktop-only collapse button (stacked in the rail). */
 export function AuthenticatedSidebarHeader(props: {

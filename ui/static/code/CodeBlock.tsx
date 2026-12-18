@@ -1,7 +1,7 @@
+import { type ComponentProps } from "@solidjs/web"
 import type { Component } from "solid-js"
 import { omit } from "solid-js"
 import { classMerge } from "#ui/utils/classMerge.js"
-import { type ComponentProps } from "@solidjs/web"
 
 export interface CodeBlockProps extends ComponentProps<"pre"> {
   data: string | object | unknown[]

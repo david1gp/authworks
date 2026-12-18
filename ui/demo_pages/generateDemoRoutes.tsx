@@ -1,5 +1,5 @@
+import { Dynamic, type JSX } from "@solidjs/web"
 import { For } from "solid-js"
-import { Dynamic } from "@solidjs/web"
 import type { DemoNavDataProps } from "#ui/demo_pages/DemoNavDataProps.js"
 import { LinkBlock } from "#ui/demo_pages/LinkBlock.jsx"
 import { pathDemos } from "#ui/demo_pages/pathDemos.js"
@@ -11,12 +11,12 @@ import { LayoutWrapperDemo } from "#ui/static/layout/LayoutWrapperDemo.jsx"
 import { classArr } from "#ui/utils/classArr.js"
 import { objectEntries } from "#utils/obj/objectEntries.js"
 import { objectKeys } from "#utils/obj/objectKeys.js"
-import { type JSX } from "@solidjs/web"
 
 const log = false
 
 export function generateDemoRoutes(
   demoList: DemoListType,
+  // biome-ignore lint/style/useDefaultParameterLast: optional prefix kept before Nav for existing callers
   prefix = pathDemos,
   Nav: (p: DemoNavDataProps) => JSX.Element,
 ): RouteObject[] {
@@ -36,6 +36,7 @@ export function generateDemoRoutes(
 
 function getDemosL2(
   demoList: DemoListType,
+  // biome-ignore lint/style/useDefaultParameterLast: optional prefix kept before Nav for existing callers
   prefix = pathDemos,
   Nav: (p: DemoNavDataProps) => JSX.Element,
 ): RouteObject[] {
@@ -60,6 +61,7 @@ function getDemosL2(
 
 function getDemosL1(
   demoList: DemoListType,
+  // biome-ignore lint/style/useDefaultParameterLast: optional prefix kept before Nav for existing callers
   prefix = pathDemos,
   Nav: (p: DemoNavDataProps) => JSX.Element,
 ): RouteObject[] {
@@ -96,6 +98,7 @@ function getDemosL1(
 
 function getDemosL0(
   demoList: DemoListType,
+  // biome-ignore lint/style/useDefaultParameterLast: optional prefix kept before Nav for existing callers
   prefix: string = pathDemos,
   Nav: (p: DemoNavDataProps) => JSX.Element,
   overridePath?: string,
@@ -144,6 +147,7 @@ function getDemosL0(
 
 function getDemos404(
   demoList: DemoListType,
+  // biome-ignore lint/style/useDefaultParameterLast: optional prefix kept before Nav for existing callers
   prefix = pathDemos,
   Nav: (p: DemoNavDataProps) => JSX.Element,
 ): RouteObject[] {

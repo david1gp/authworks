@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { flush, createRoot } from "solid-js"
+import { createRoot, flush } from "solid-js"
 import { accountIdentityCopyStateCreate } from "./accountIdentityCopyStateCreate.js"
 
 test("copies the latest identity value and reports success", async () => {

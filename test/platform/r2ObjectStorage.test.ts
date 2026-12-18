@@ -116,7 +116,12 @@ test("R2 object storage does not fetch when DELETE signing fails", async () => {
       publicOrigin: "https://assets.example.test",
       secretAccessKey: "test-secret-key",
     },
-    { fetch: async () => ((fetched = true), new Response(null, { status: 204 })) },
+    {
+      fetch: async () => {
+        fetched = true
+        return new Response(null, { status: 204 })
+      },
+    },
   )
 
   const rejected = await storage.delete({
@@ -137,7 +142,12 @@ test("R2 object storage rejects a non-immutable cache policy without fetching", 
       publicOrigin: "https://assets.example.test",
       secretAccessKey: "test-secret-key",
     },
-    { fetch: async () => ((fetched = true), new Response(null, { status: 200 })) },
+    {
+      fetch: async () => {
+        fetched = true
+        return new Response(null, { status: 200 })
+      },
+    },
   )
 
   const rejected = await storage.put({
@@ -161,7 +171,12 @@ test("R2 object storage rejects a non-HTTPS endpoint without fetching", async ()
       publicOrigin: "https://assets.example.test",
       secretAccessKey: "test-secret-key",
     },
-    { fetch: async () => ((fetched = true), new Response(null, { status: 200 })) },
+    {
+      fetch: async () => {
+        fetched = true
+        return new Response(null, { status: 200 })
+      },
+    },
   )
 
   const rejected = await storage.put({

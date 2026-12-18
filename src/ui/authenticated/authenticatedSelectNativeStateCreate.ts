@@ -1,6 +1,6 @@
+import { type JSX } from "@solidjs/web"
 import { omit } from "solid-js"
 import type { AuthenticatedSelectProps } from "./authenticatedSelectProps.js"
-import { type JSX } from "@solidjs/web"
 
 export function authenticatedSelectNativeStateCreate(props: AuthenticatedSelectProps) {
   const local = props

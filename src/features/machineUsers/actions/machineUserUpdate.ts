@@ -15,11 +15,11 @@ import { machineUserPublicViewCreate } from "../domain/machineUserPublicViewCrea
 import { machineEventTypes } from "../events/machineEventTypes.js"
 import { machineUserUpdatedEventPayloadSchema } from "../events/machineUserUpdatedEventPayloadSchema.js"
 import { machineRepositoryCreate } from "../persistence/machineRepositoryCreate.js"
+import type { MachineUserResponse } from "../public/machineUserResponseSchema.js"
 import {
   type MachineUserUpdateRequest,
   machineUserUpdateRequestSchema,
 } from "../public/machineUserUpdateRequestSchema.js"
-import type { MachineUserResponse } from "../public/machineUserResponseSchema.js"
 import { machineUserContextAuthorize } from "./machineUserContextAuthorize.js"
 
 type MachineUserUpdateOptions = {

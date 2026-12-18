@@ -2,9 +2,9 @@ import { type Result } from "#result"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
 import type { StorageDatabase } from "../../../platform/storage/storageDatabaseOpen.js"
+import { organizationLoginContextValidate } from "../../organizations/server/organizationLoginContextValidate.js"
 import { oidcHashCreate } from "../domain/oidcHashCreate.js"
 import { oidcRepositoryCreate } from "../persistence/oidcRepositoryCreate.js"
-import { organizationLoginContextValidate } from "../../organizations/server/organizationLoginContextValidate.js"
 
 type OidcInteractionOrganizationContextValidateOptions = {
   readonly database: StorageDatabase

@@ -3,10 +3,10 @@ import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
 import { realmApiClientCreate } from "../../realms/client/realmApiClientCreate.js"
 import { oidcApiClientCreate } from "../client/oidcApiClientCreate.js"
-import { oidcProjectBoundaryRegistry } from "./oidcProjectBoundaryRegistry.js"
-import { oidcProjectClientEnsure } from "./oidcProjectClientEnsure.js"
 import { oidcMultichatProductionRealmResolve } from "./oidcMultichatProductionRealmResolve.js"
 import { oidcMultichatProductionSystemSecretGet } from "./oidcMultichatProductionSystemSecretGet.js"
+import { oidcProjectBoundaryRegistry } from "./oidcProjectBoundaryRegistry.js"
+import { oidcProjectClientEnsure } from "./oidcProjectClientEnsure.js"
 
 const oidcProjectProductionOrigin = "https://authworks.contentoren.de"
 

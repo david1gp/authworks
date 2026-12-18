@@ -1,7 +1,6 @@
 import { expect, test } from "bun:test"
 import { chmod, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises"
 import { join } from "node:path"
-import { connectionProfilesStoreCreate } from "../../src/features/connectionProfiles/persistence/connectionProfilesStoreCreate.js"
 import {
   authworksConfigurationDirectoryPathResolve,
   authworksConfigurationLoad,
@@ -10,6 +9,7 @@ import {
   authworksLocalCredentialLookup,
   authworksProjectLoad,
 } from "../../src/features/centralConfiguration/public/index.js"
+import { connectionProfilesStoreCreate } from "../../src/features/connectionProfiles/persistence/connectionProfilesStoreCreate.js"
 
 test("central configuration paths use XDG and home fallbacks", () => {
   expect(

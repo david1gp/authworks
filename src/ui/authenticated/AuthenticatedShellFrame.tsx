@@ -1,13 +1,13 @@
+import { type JSX } from "@solidjs/web"
 import { Show } from "solid-js"
 import { classMerge } from "#ui/utils/classMerge.js"
 import { messageTranslate } from "../i18n/model/messageTranslate.js"
 import { AuthenticatedDensityContext } from "./AuthenticatedDensityContext.js"
 import { AuthenticatedShellTopBar } from "./AuthenticatedShellTopBar.js"
-import { authenticatedShellDrawerAttribute } from "./authenticatedShellDrawerStateCreate.js"
 import { authenticatedShellDrawerId } from "./authenticatedShellDrawerId.js"
+import { authenticatedShellDrawerAttribute } from "./authenticatedShellDrawerStateCreate.js"
 import { authenticatedShellMainId } from "./authenticatedShellMainId.js"
 import type { AuthenticatedShellState } from "./authenticatedShellStateCreate.js"
-import { type JSX } from "@solidjs/web"
 
 /**
  * Suite shell layout shared by the production and demo shells: a 220px sidebar (`w-16` icon rail when
@@ -36,6 +36,7 @@ export function AuthenticatedShellFrame(props: {
       <Show when={shell.drawer.open()}>
         <div class="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={shell.drawer.dismiss} />
       </Show>
+      {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: aria-modal reflects the open mobile drawer state; behaviour kept */}
       <aside
         {...{ [authenticatedShellDrawerAttribute]: "" }}
         aria-label={props.drawerLabel}

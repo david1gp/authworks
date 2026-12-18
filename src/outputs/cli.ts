@@ -2,9 +2,9 @@
 
 import { buildApplication, buildRouteMap, help, run, version } from "@stricli/core"
 import { authworksVersionMetadataRender } from "../authworksVersionMetadataRender.js"
+import { accountCliCommands } from "../features/account/cli/accountCliCommands.js"
 import { connectionProfilesCliCommands } from "../features/connectionProfiles/cli/connectionProfilesCliCommands.js"
 import { connectionProfilesCliCredentialsCommands } from "../features/connectionProfiles/cli/connectionProfilesCliCredentialsCommands.js"
-import { accountCliCommands } from "../features/account/cli/accountCliCommands.js"
 import { directoryCliCommands } from "../features/directory/cli/directoryCliCommands.js"
 import { emailOtpCliCommands } from "../features/emailOtp/cli/emailOtpCliCommands.js"
 import { eventCliCommands } from "../features/events/cli/eventCliCommands.js"

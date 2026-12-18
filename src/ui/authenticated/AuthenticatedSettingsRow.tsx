@@ -1,5 +1,5 @@
-import { Show } from "solid-js"
 import { type JSX } from "@solidjs/web"
+import { Show } from "solid-js"
 
 /**
  * Settings field for use within an AuthenticatedSettingsList: label above the control with help text under the

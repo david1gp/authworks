@@ -1,9 +1,9 @@
 import { mdiChevronDown } from "@adaptive-ds/mdi/mdiChevronDown.js"
+import { type JSX } from "@solidjs/web"
 import { Show } from "solid-js"
 import { Label } from "#ui/input/label/Label.jsx"
 import { Icon } from "#ui/static/icon/Icon.jsx"
 import { authenticatedControlClasses } from "../../../ui/authenticated/authenticatedControlClasses.js"
-import { type JSX } from "@solidjs/web"
 
 /** Label-above native select used by the impersonation start form; options are passed as children. */
 export function ImpersonationAdminSelectField(props: {

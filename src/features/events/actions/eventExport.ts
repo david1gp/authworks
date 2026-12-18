@@ -8,7 +8,7 @@ import type { RealmSystemContext } from "../../realms/domain/realmSystemContext.
 import type { RealmTenantContext } from "../../realms/domain/realmTenantContext.js"
 import { eventAuthorizedRead } from "../domain/eventAuthorizedRead.js"
 import { eventListFiltersCreate } from "../domain/eventListFiltersCreate.js"
-import { eventExportResponseSchema, type EventExportResponse } from "../public/eventExportResponseSchema.js"
+import { type EventExportResponse, eventExportResponseSchema } from "../public/eventExportResponseSchema.js"
 import type { EventListQuery } from "../public/eventListQuerySchema.js"
 
 type EventExportOptions = {

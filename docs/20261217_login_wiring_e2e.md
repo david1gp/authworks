@@ -59,19 +59,19 @@ zitadel `apps/login/acceptance` (username-password, register, email-verify, pass
    `passwordPolicyDefaults` moved to `src/features/passwords/public/`)
 4. Fix D (production guard for system secret) + test. — status: done (`src/platform/secrets/systemSecretProductionValidate.ts`;
    before deploy: confirm prod env on server has `AUTHWORKS_SYSTEM_SECRET`)
-4b. Verify/fix H (MFA email OTP delivery wiring) + test. — status: done (real bug; `onMfaEmailOtpDelivery` wired, mail
+   4b. Verify/fix H (MFA email OTP delivery wiring) + test. — status: done (real bug; `onMfaEmailOtpDelivery` wired, mail
    links to `/login`, dev console fallback logs `mail delivery disabled (dev)` with the code;
    `src/features/mfa/emailOtpComposed.test.ts`)
 5. Live e2e specs (unmocked, zitadel-style screen helpers + user fixture). Split:
    5a. mail sink helper + register → verify email → login; register too-short password rejected (UI + server);
-       password reset via emailed link → login with new password. — status: done except register→login (blocked by I).
-       Suite `liveRegistration`; mail sink reads `<stateDir>/dev/server.log` (`e2e/harness/e2eMailSink*.ts`).
+   password reset via emailed link → login with new password. — status: done except register→login (blocked by I).
+   Suite `liveRegistration`; mail sink reads `<stateDir>/dev/server.log` (`e2e/harness/e2eMailSink*.ts`).
    5a-fix. Fix I, rerun `liveRegistration`. — status: done (`organizations/server/organizationMembershipBaseGrant.ts`
-       in register tx; server now enforces org `allowRegistration`; non-member org sign-in → `sessions.organization-forbidden`
-       403 → `login.error.organizationAccessDenied`). liveRegistration 5/5.
+   in register tx; server now enforces org `allowRegistration`; non-member org sign-in → `sessions.organization-forbidden`
+   403 → `login.error.organizationAccessDenied`). liveRegistration 5/5.
    5b. forced password change on login (+ complexity rejection) → session; email OTP second factor (enable for user,
-       password login → code from sink → session; wrong code rejected); logout → protected page requires login. —
-       status: done (suite `liveLoginFlows`; logout already in `liveLogin`)
+   password login → code from sink → session; wrong code rejected); logout → protected page requires login. —
+   status: done (suite `liveLoginFlows`; logout already in `liveLogin`)
 6. Final verification: `bun run check`, full `bun run test:e2e`, fix, commits, merge to main, deploy, health. — status:
    done (merged `5af1e70c`, deployed to production, health ok, production e2e green)
 

@@ -58,7 +58,7 @@ coverage already exists: `liveLogin`, `liveRegistration`, `liveLoginFlows`, `liv
    client via UI, rotate secret, edit redirect URIs; grant role to a user; the created client then completes an
    authorize→token flow and the ID/access token carries the role claim (zitadel projects.cy, applications.cy).
    — status: done (no app bugs)
-4b. Check: a user with enrolled TOTP signed in with password only and got no MFA challenge unless the org policy
+   4b. Check: a user with enrolled TOTP signed in with password only and got no MFA challenge unless the org policy
    requires TOTP. Zitadel always challenges an enrolled second factor. Verify against policy semantics; fix if it is
    a bypass. — status: done (bug: default MFA policy mode was `disabled`; now `optional`, enrolled factors are
    challenged; explicit `disabled` kept as operator opt-out)

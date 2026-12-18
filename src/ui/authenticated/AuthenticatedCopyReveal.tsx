@@ -1,5 +1,5 @@
-import { classMerge } from "#ui/utils/classMerge.js"
 import { type JSX } from "@solidjs/web"
+import { classMerge } from "#ui/utils/classMerge.js"
 
 /**
  * Hides the copy buttons inside it until the wrapper is hovered or holds keyboard focus, so a list of identifiers

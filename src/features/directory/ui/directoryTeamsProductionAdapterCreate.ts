@@ -1,11 +1,11 @@
 import type { Result } from "#result"
 import { sessionCsrfTokenGet } from "../../sessions/client/sessionCsrfTokenGet.js"
-import { directoryApiClientCreate } from "../client/directoryApiClientCreate.js"
-import type { DirectoryUserListQuery } from "../public/directoryUserListSchema.js"
 import { teamApiClientCreate } from "../../teams/client/teamApiClientCreate.js"
 import type { TeamCreateRequest } from "../../teams/public/teamCreateRequestSchema.js"
 import type { TeamMemberAssignRequest } from "../../teams/public/teamMemberAssignRequestSchema.js"
 import type { TeamUpdateRequest } from "../../teams/public/teamUpdateRequestSchema.js"
+import { directoryApiClientCreate } from "../client/directoryApiClientCreate.js"
+import type { DirectoryUserListQuery } from "../public/directoryUserListSchema.js"
 import type { DirectoryTeamsAdapter } from "./directoryTeamsAdapter.js"
 
 type DirectoryTeamsFetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>

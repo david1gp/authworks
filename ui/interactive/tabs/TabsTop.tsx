@@ -1,6 +1,5 @@
-import { For } from "solid-js"
 import type { Element as JSXElement } from "solid-js"
-import { createUniqueId } from "solid-js"
+import { createUniqueId, For } from "solid-js"
 import type { TabsTopText } from "#ui/interactive/tabs/TabsTopText.js"
 import { tabsTopTextDefault } from "#ui/interactive/tabs/TabsTopText.js"
 import { classArr } from "#ui/utils/classArr.js"
@@ -130,6 +129,7 @@ function TabContent(p: TabOptionProps): JSXElement {
       data-state={isSelected(p) ? "active" : "inactive"}
       aria-labelledby={makeTriggerId(p.baseId, p.value)}
       hidden={!isSelected(p)}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: WAI-ARIA tabs pattern requires the tabpanel to be focusable
       tabindex={0}
       class={classArr("")}
     >

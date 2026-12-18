@@ -1,5 +1,6 @@
 import { mdiArrowDown } from "@adaptive-ds/mdi/mdiArrowDown.js"
 import { mdiArrowUp } from "@adaptive-ds/mdi/mdiArrowUp.js"
+import { type JSX } from "@solidjs/web"
 import { For, Show } from "solid-js"
 import { Icon } from "#ui/static/icon/Icon.jsx"
 import { classMerge } from "#ui/utils/classMerge.js"
@@ -9,7 +10,6 @@ import type { AuthenticatedDataTableColumn } from "./authenticatedDataTableColum
 import type { AuthenticatedDataTableSort } from "./authenticatedDataTableSort.js"
 import { authenticatedDataTableStateCreate } from "./authenticatedDataTableStateCreate.js"
 import { authenticatedTableClasses } from "./authenticatedTableClasses.js"
-import { type JSX } from "@solidjs/web"
 
 function AuthenticatedDataTableHeaderCell<T>(props: {
   readonly activeSort: AuthenticatedDataTableSort | undefined

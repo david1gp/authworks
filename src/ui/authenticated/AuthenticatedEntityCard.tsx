@@ -1,8 +1,8 @@
+import { type JSX } from "@solidjs/web"
 import { Show } from "solid-js"
 import { classMerge } from "#ui/utils/classMerge.js"
 import { authenticatedCardClasses } from "./authenticatedCardClasses.js"
 import { authenticatedEntityCardStateCreate } from "./authenticatedEntityCardStateCreate.js"
-import { type JSX } from "@solidjs/web"
 
 export function AuthenticatedEntityCard(props: {
   readonly actions?: JSX.Element

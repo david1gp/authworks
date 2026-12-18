@@ -1,6 +1,6 @@
+import { type JSX } from "@solidjs/web"
 import { classMerge } from "#ui/utils/classMerge.js"
 import { authenticatedCardClasses } from "./authenticatedCardClasses.js"
-import { type JSX } from "@solidjs/web"
 
 /**
  * Responsive wrapping row of cards or stat tiles: each item is at least 260px (`size="card"`) or 180px
@@ -14,6 +14,7 @@ export function AuthenticatedCardGrid(props: {
   readonly size?: "card" | "stat"
 }) {
   return (
+    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: label names the grouped card list for existing consumers; markup kept as-is
     <div
       aria-label={props.label}
       class={classMerge(

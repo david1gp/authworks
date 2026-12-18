@@ -1,5 +1,5 @@
-import { flush as flushSync } from "solid-js"
 import { describe, expect, test } from "bun:test"
+import { flush as flushSync } from "solid-js"
 import type { Result } from "#result"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate } from "../../../platform/errors/resultErrorCodedCreate.js"

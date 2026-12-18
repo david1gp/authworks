@@ -1,11 +1,11 @@
-import { flush } from "solid-js"
 import { afterAll, beforeAll, expect, mock, test } from "bun:test"
 import { randomUUID } from "node:crypto"
 import { unlink } from "node:fs/promises"
 import { dirname, join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
-import { Window } from "happy-dom"
 import solid from "@solidjs/vite-plugin"
+import { Window } from "happy-dom"
+import { flush } from "solid-js"
 import { createResult, createResultError } from "#result"
 import type { AdminActivityAdapter } from "../../src/features/admin/ui/adminActivityAdapter.js"
 import { adminDemoEventFixtures } from "../../src/features/admin/ui/adminDemoEventFixtures.js"
@@ -15,7 +15,8 @@ let View: typeof import("../../src/features/admin/ui/AdminActivityView.js")["Adm
 
 beforeAll(async () => {
   const root = resolve(import.meta.dirname, "../..")
-  const transform = solid().find((entry) => entry.name === "solid")?.transform!
+  const transform = solid().find((entry) => entry.name === "solid")?.transform
+  if (!transform) throw new Error("solid transform not found")
   const hook = (typeof transform === "function" ? transform : transform.handler) as unknown as (
     code: string,
     path: string,

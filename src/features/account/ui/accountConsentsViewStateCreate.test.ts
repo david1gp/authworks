@@ -1,5 +1,5 @@
 import { afterAll, expect, mock, test } from "bun:test"
-import { flush, createRoot } from "solid-js"
+import { createRoot, flush } from "solid-js"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { ProductionSessionContextValue } from "../../../ui/production/productionSessionContextValue.js"
 import type { OidcConsent } from "../../oidc/public/oidcConsentSchema.js"

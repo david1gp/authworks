@@ -52,7 +52,7 @@ resend, lockout, passkey via virtual authenticator, MFA setup prompt).
 5. Live e2e: register complexity per rule, email verify (resend, old link rejected, wrong token), password reset
    resend, lockout after repeated wrong passwords, password-change endpoint lockout. — status: done (suite
    `liveAuthHardening`, `bun scripts/e2eRun.ts --target local --only liveAuthHardening`)
-5b. Localize verify-email invalid token (`verifyEmailSubmit` failure mapper, key `login.verify.invalidLink`, update
+   5b. Localize verify-email invalid token (`verifyEmailSubmit` failure mapper, key `login.verify.invalidLink`, update
    `invalidTokenMessage` in `e2e/liveVerifyEmailResend.spec.ts`) and rule-specific register complexity messages
    (upper/lower/number/symbol); unit test for `passkeyAuthenticationStart` via MFA challenge token without session;
    TOTP enroll screen has two buttons both labelled "Show setup key" (start vs reveal) — make labels distinct.

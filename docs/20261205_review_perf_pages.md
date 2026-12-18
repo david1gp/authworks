@@ -11,6 +11,7 @@ Priority: **M** = must-fix, **S** = should-fix, **N** = nit. Line numbers refer 
 ## Must-fix
 
 ### M1. Superseded page loads overwrite content for another identity (reload-state guarantee is not enforced)
+
 `productionPageReloadStateCreate` documents that "a different record never shows the previous one", but its `finish`
 only ignores superseded attempts (`src/ui/production/productionPageReloadStateCreate.ts:33-37`). The content setters in
 each state creator run after `await` with no attempt check, so a slow earlier load can land after a newer one.
@@ -38,8 +39,10 @@ where the first load resolves after the second.
 ## Should-fix
 
 ### S1. CSRF retry: concurrent invalidation drops a fresh token and can leave the final request unretried
+
 `src/features/sessions/client/sessionBrowserRequest.ts:34-40` calls `sessionCsrfTokenCacheInvalidate` unconditionally on a
 mismatch. With two concurrent mutations on a stale token:
+
 1. A mismatches, invalidates, fetches T2 (cache = P2, cookie = T2).
 2. B mismatches later, invalidates again, which deletes P2 (A's fresh entry), fetches T3 (cache = P3, cookie = T3).
 3. If T2's response is processed after T3's, A's retry sends T2 against cookie T3 and fails with a 403 that is never retried.
@@ -50,6 +53,7 @@ Fix: remember the promise (or token) that produced the failed request and invali
 that promise. Add a test with two concurrent mutations sharing one stale token and with out-of-order csrf responses.
 
 ### S2. Bulk project role read still does N full project authorizations server-side
+
 `src/features/projects/actions/projectRoleListMany.ts:25-37` loops `projectRoleList` per id. Each call does `projectGet`,
 `projectContextAuthorize` (project-scoped loaders: memberships, grants, assignment, roles, user lookup), and the role query.
 One request with 100 ids does roughly 500 DB reads, and the batch fails on the first missing or inactive project. The
@@ -60,6 +64,7 @@ and keep the per-project `project.role.read` decision identical. Keep the existi
 equivalence check.
 
 ### S3. Team member counts are computed in a cross-feature persistence import
+
 `src/features/teams/persistence/teamRepositoryCreate.ts:6-7` imports `organizations/persistence/organizationMembershipTable.js`
 and `users/persistence/userTable.js`. AGENTS.md says a feature may only consume another feature through its public, client,
 server, or CLI surface. The SQL (`teamUnassignedMemberCount`, `:207-236`) itself looks correct.
@@ -69,6 +74,7 @@ Fix: move the unassigned count behind an organizations or users surface (for exa
 membership list in from `teamList`.
 
 ### S4. Lazy route chunks have no load-failure fallback
+
 - `src/ui/production/ProductionRouteApp.tsx:10-12` (`lazy(() => import("./ProductionAuthenticatedRouteApp.js"))`)
 - `src/ui/UiRouter.tsx:29` (`children: () => import("./demoRouteDefinitions.js")`)
 - `src/ui/demoHubLazy.ts:3`
@@ -78,23 +84,27 @@ longer exists, the import rejects, and the page goes blank. Fix: an `Errored`/`E
 a "reload to update" state (or a single retry that does `location.reload()` once).
 
 ### S5. Reload region does not block keyboard interaction
+
 `src/ui/production/ProductionReloadRegion.tsx:55-59` uses `pointer-events-none opacity-60` and `aria-busy`. Keyboard users can
 still tab into, activate, and submit controls during a refetch, which can fire duplicate mutations on stale content.
 Fix: add `inert` to the content wrapper while `reloading` is true (and keep `role="status"` for announcement).
 
 ### S6. Production GET reuse keeps every successful response forever
+
 `src/ui/production/productionApiFetchReuseCreate.ts:53-54, 70-71`. `settled` entries are removed only when the same key is
 requested again. Each entry holds a `Response` whose unread `clone()` branch buffers the full body. Over a long session with
 paged and filtered list URLs this grows without bound.
 Fix: prune expired entries on each `fetchReuse` call (or `setTimeout` per entry) and cap the map size (for example 50).
 
 ### S7. Index build runs synchronously on every startup until it exists
+
 `src/platform/storage/storageSchemaCreate.ts:855-856` (`events_realm_occurred_at_id_idx`, `events_realm_id_idx`) run inside
 `storageSchemaCreate`, which `storageDatabaseOpen.ts:44` calls on every open. Existing databases do get the indexes (confirmed:
 the statements are unconditional with `IF NOT EXISTS`). On the first start after deploy, building both indexes on the production
 `events` table blocks boot. Fix: measure on a copy of prod, or document the expected one-time delay in the deploy notes.
 
 ### S8. Code-style: several files now export more than one function
+
 - `src/features/organizations/client/organizationDiscoveryMemo.ts` (`organizationDiscoveryMemoGet`, `organizationDiscoveryMemoPrime`)
 - `src/ui/production/productionApiFetch.ts:103, 106` (`productionApiFetch`, `productionApiFetchReset`)
 - `src/ui/production/productionRealmIdResolve.ts:12, 23` (`productionRealmIdResolve`, `productionDiscoveryPrime`)

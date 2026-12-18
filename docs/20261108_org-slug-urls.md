@@ -110,8 +110,8 @@ Verify each suffix against `productionRouteContractMap.ts` when implementing.
    `productionApplicationContexts.test.ts`. Targeted tests only.
 3. Nav/UI wiring: shell navigation hrefs built from current slug, scope from
    URL prefix, org switcher slug navigation, remove `?organization=` writer
-   + localStorage scope source, sweep every hardcoded `/admin` href in
-   `src/features/**` and `src/ui/**`, org slug edit field. Targeted tests only.
+   - localStorage scope source, sweep every hardcoded `/admin` href in
+     `src/features/**` and `src/ui/**`, org slug edit field. Targeted tests only.
 4. Final validation (only in the last increment): update e2e specs that
    reference `/admin`, run full `bun run check` (tests
    `--max-concurrency=1` per AGENTS.md), browser smoke of redirect + switcher

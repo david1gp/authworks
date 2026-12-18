@@ -1,9 +1,9 @@
 import { mdiLoading } from "@adaptive-ds/mdi/mdiLoading.js"
+import { type JSX } from "@solidjs/web"
 import { omit } from "solid-js"
 import { classMerge } from "#ui/utils/classMerge.js"
 import { authenticatedButtonClassGet } from "./authenticatedButtonClassGet.js"
 import type { AuthenticatedButtonProps } from "./authenticatedButtonProps.js"
-import { type JSX } from "@solidjs/web"
 
 export function authenticatedButtonStateCreate(props: AuthenticatedButtonProps) {
   const local = props

@@ -14,13 +14,13 @@ import type { RealmTenantContext } from "../../realms/domain/realmTenantContext.
 import { oidcClientContextAuthorize } from "../domain/oidcClientContextAuthorize.js"
 import { oidcKeyMaterialCreate } from "../domain/oidcKeyMaterialCreate.js"
 import { oidcSigningKeyPublicViewCreate } from "../domain/oidcSigningKeyPublicViewCreate.js"
-import { oidcSigningKeyValidityMs } from "../public/oidcSigningKeyValidityMs.js"
 import { oidcValueEncrypt } from "../domain/oidcValueEncrypt.js"
 import { oidcEventTypes } from "../events/oidcEventTypes.js"
 import { oidcSigningKeyCreatedEventPayloadSchema } from "../events/oidcSigningKeyCreatedEventPayloadSchema.js"
 import { oidcSigningKeyRetiredEventPayloadSchema } from "../events/oidcSigningKeyRetiredEventPayloadSchema.js"
 import { oidcRepositoryCreate } from "../persistence/oidcRepositoryCreate.js"
 import type { OidcSigningKeyResponse } from "../public/oidcSigningKeyResponseSchema.js"
+import { oidcSigningKeyValidityMs } from "../public/oidcSigningKeyValidityMs.js"
 
 type OidcSigningKeyCreateOptions = {
   readonly context: RealmSystemContext | RealmTenantContext

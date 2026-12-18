@@ -6,8 +6,8 @@ import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { LoginBackLink } from "../../login/ui/LoginBackLink.js"
 import { LoginMessages } from "../../login/ui/LoginMessages.js"
 import { LoginPanelHeader } from "../../login/ui/LoginPanelHeader.js"
-import { loginLinkButtonClass } from "../../login/ui/loginLinkButtonClass.js"
 import { LoginSubmitButton } from "../../login/ui/LoginSubmitButton.js"
+import { loginLinkButtonClass } from "../../login/ui/loginLinkButtonClass.js"
 
 type PasswordPanelProps = {
   readonly errorMessage?: string

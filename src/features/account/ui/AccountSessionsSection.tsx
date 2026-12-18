@@ -1,6 +1,6 @@
 import { mdiDevices } from "@adaptive-ds/mdi/mdiDevices.js"
-import { mdiMonitorCellphone } from "@adaptive-ds/mdi/mdiMonitorCellphone.js"
 import { mdiLogout } from "@adaptive-ds/mdi/mdiLogout.js"
+import { mdiMonitorCellphone } from "@adaptive-ds/mdi/mdiMonitorCellphone.js"
 import { For, Show } from "solid-js"
 import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"

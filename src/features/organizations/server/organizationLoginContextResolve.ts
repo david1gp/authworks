@@ -3,8 +3,8 @@ import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
 import type { StorageExecutor } from "../../../platform/storage/storageSchema.js"
 import { realmLoginContextResolve } from "../../realms/server/realmLoginContextResolve.js"
-import type { OrganizationLoginContext } from "../public/organizationLoginContextSchema.js"
 import { organizationRepositoryCreate } from "../persistence/organizationRepositoryCreate.js"
+import type { OrganizationLoginContext } from "../public/organizationLoginContextSchema.js"
 
 type OrganizationLoginContextResolveOptions = {
   readonly executor: StorageExecutor

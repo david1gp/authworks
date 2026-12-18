@@ -2,12 +2,12 @@ import { expect, test } from "bun:test"
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { realmTable } from "../../src/features/realms/persistence/realmTable.js"
 import { zitadelMigrationDeletionExecute } from "../../src/features/zitadelMigration/actions/zitadelMigrationDeletionExecute.js"
 import { zitadelMigrationSourceRecordRepositoryCreate } from "../../src/features/zitadelMigration/persistence/zitadelMigrationSourceRecordRepositoryCreate.js"
-import { storageDatabaseOpen } from "../../src/platform/storage/storageDatabaseOpen.js"
 import type { StorageDatabase } from "../../src/platform/storage/storageDatabaseOpen.js"
+import { storageDatabaseOpen } from "../../src/platform/storage/storageDatabaseOpen.js"
 import { platformTestkitCreate } from "../../src/platform/testkit/platformTestkitCreate.js"
-import { realmTable } from "../../src/features/realms/persistence/realmTable.js"
 
 const types = [
   "externalIdentityLink",

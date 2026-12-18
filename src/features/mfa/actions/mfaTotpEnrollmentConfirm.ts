@@ -11,7 +11,6 @@ import { eventSecurityEventAppend } from "../../events/server/eventSecurityEvent
 import { mfaPolicyDefaults } from "../domain/mfaPolicyDefaults.js"
 import { mfaTotpCodeVerify } from "../domain/mfaTotpCodeVerify.js"
 import { mfaTotpEnrollmentViewCreate } from "../domain/mfaTotpEnrollmentViewCreate.js"
-import { mfaPendingEnrollmentExpiryMs } from "../server/mfaUserAuthenticationMethodsRead.js"
 import { mfaTotpSecretProtect } from "../domain/mfaTotpSecretProtect.js"
 import { mfaEventPayloadSchema } from "../events/mfaEventPayloadSchema.js"
 import { mfaEventTypes } from "../events/mfaEventTypes.js"
@@ -19,6 +18,7 @@ import { mfaRepositoryCreate } from "../persistence/mfaRepositoryCreate.js"
 import type { MfaTotpEnrollmentConfirmRequest } from "../public/mfaTotpEnrollmentConfirmRequestSchema.js"
 import { mfaTotpEnrollmentConfirmRequestSchema } from "../public/mfaTotpEnrollmentConfirmRequestSchema.js"
 import type { MfaTotpEnrollmentConfirmResponse } from "../public/mfaTotpEnrollmentConfirmResponseSchema.js"
+import { mfaPendingEnrollmentExpiryMs } from "../server/mfaUserAuthenticationMethodsRead.js"
 
 type MfaTotpEnrollmentConfirmOptions = {
   readonly actorId?: string | null

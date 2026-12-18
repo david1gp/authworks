@@ -2,8 +2,8 @@ import { expect, test } from "bun:test"
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { oidcApiClientCreate } from "../../src/features/oidc/client/oidcApiClientCreate.js"
 import { serverApplicationCreate } from "../../src/compositions/serverApplicationCreate.js"
+import { oidcApiClientCreate } from "../../src/features/oidc/client/oidcApiClientCreate.js"
 
 type CliRun = {
   readonly exitCode: number

@@ -1,4 +1,5 @@
 import { mdiLoading } from "@adaptive-ds/mdi/mdiLoading.js"
+import { type ComponentProps } from "@solidjs/web"
 import { type Component, omit } from "solid-js"
 import { Button } from "#ui/interactive/button/Button.jsx"
 import type { ButtonCvaProps, ButtonVariant } from "#ui/interactive/button/buttonCva.js"
@@ -6,7 +7,6 @@ import { buttonIconCva } from "#ui/interactive/button/buttonIconCva.js"
 import { classesButtonClickAnimation } from "#ui/interactive/button/classesButtonClickAnimation.js"
 import { Icon } from "#ui/static/icon/Icon.jsx"
 import { classMerge } from "#ui/utils/classMerge.js"
-import { type ComponentProps } from "@solidjs/web"
 
 export interface ButtonIconProps extends ComponentProps<"button">, ButtonCvaProps {
   // icon
@@ -56,7 +56,7 @@ export const ButtonIcon: Component<ButtonIconProps> = (p) => {
       variant={p.validationMessage ? p.validationVariant : p.variant}
       onClick={onClick2}
       disabled={p.disabled}
-      aria-disabled={p.isLoading || !!p.validationMessage ? "true" : "false"}
+      aria-disabled={p.isLoading || p.validationMessage ? "true" : "false"}
       {...rest}
     >
       {(p.isLoading || p.validationMessage || p.icon) && (

@@ -51,14 +51,14 @@ these spawn their own real server via `e2e/authworksE2eServer*.ts`. 6 tests fail
 
 ## E2E status (dev target)
 
-| Suite | Kind | Status |
-|---|---|---|
-| login (50) | local | ✅ inside a full run |
-| account (18) | local | ✅ inside a full run |
-| admin-local (66: oidc, machine, impersonation, shells) | local | ✅ alone; not yet inside a full run |
-| task17-advanced | local | ❌ work in progress (see above) |
-| accessibility (task19 sweeps, demoHub, emailPreview) | local | ❓ not run since the rework; `demoHub.spec.ts` was updated in `1d4d150` |
-| productionAuthentication, productionAccountRegression | live | ✅ productionAuthentication; regression not seen in a full run |
+| Suite                                                                                                       | Kind           | Status                                                                            |
+| ----------------------------------------------------------------------------------------------------------- | -------------- | --------------------------------------------------------------------------------- |
+| login (50)                                                                                                  | local          | ✅ inside a full run                                                              |
+| account (18)                                                                                                | local          | ✅ inside a full run                                                              |
+| admin-local (66: oidc, machine, impersonation, shells)                                                      | local          | ✅ alone; not yet inside a full run                                               |
+| task17-advanced                                                                                             | local          | ❌ work in progress (see above)                                                   |
+| accessibility (task19 sweeps, demoHub, emailPreview)                                                        | local          | ❓ not run since the rework; `demoHub.spec.ts` was updated in `1d4d150`           |
+| productionAuthentication, productionAccountRegression                                                       | live           | ✅ productionAuthentication; regression not seen in a full run                    |
 | adminOrgOwner, adminMemberDenied, adminOrgAdminLimits, adminRealmAdministrator, adminInvitations (dev only) | live workflows | ✅ each alone with `--only`; resume via fault injection proven on `adminOrgOwner` |
 
 - Unit tests: `test/ui` 522 pass; `test/features`, `test/platform`, `test/cli` were green at the last full run.

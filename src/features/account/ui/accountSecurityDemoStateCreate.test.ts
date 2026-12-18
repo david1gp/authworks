@@ -1,5 +1,5 @@
 import { expect, mock, test } from "bun:test"
-import { flush, createRoot } from "solid-js"
+import { createRoot, flush } from "solid-js"
 
 mock.module("@solidjs/router", () => ({
   useLocation: () => ({ pathname: "/demo/account", search: "" }),

@@ -1,3 +1,4 @@
+import { type JSX } from "@solidjs/web"
 import { Match, Show, Switch } from "solid-js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { AccountDevicesManagement } from "./AccountDevicesManagement.js"
@@ -11,7 +12,6 @@ import { AccountSecurityManagement } from "./AccountSecurityManagement.js"
 import { AccountSessionsSection } from "./AccountSessionsSection.js"
 import { AccountStateBoundary } from "./AccountStateBoundary.js"
 import type { AccountSecurityViewState } from "./accountSecurityViewState.js"
-import { type JSX } from "@solidjs/web"
 
 export function AccountSecurityView(props: {
   readonly passwordAction?: JSX.Element

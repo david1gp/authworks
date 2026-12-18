@@ -23,8 +23,8 @@ export function InputDatalist(p: ResourceListSearchProps) {
   )
 }
 
-import { For } from "solid-js"
 import { type ComponentProps } from "@solidjs/web"
+import { For } from "solid-js"
 
 interface DataListProps extends HasId, MayHaveClassAndChildren {
   getOptions: () => string[]

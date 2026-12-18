@@ -1,8 +1,8 @@
 import { For, Show } from "solid-js"
 import { messageTranslate } from "../i18n/model/messageTranslate.js"
+import { AuthenticatedSidebarLink } from "./AuthenticatedSidebarLink.js"
 import { authenticatedSuiteApps } from "./authenticatedSuiteApps.js"
 import type { AuthenticatedSuiteAppUrls } from "./authenticatedSuiteAppUrls.js"
-import { AuthenticatedSidebarLink } from "./AuthenticatedSidebarLink.js"
 
 /** Pinned "Apps" section linking the other suite apps (external links; the label is hidden in the rail). */
 export function AuthenticatedSidebarSuiteApps(props: {

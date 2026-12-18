@@ -1,8 +1,8 @@
+import { type JSX } from "@solidjs/web"
 import { Show, useContext } from "solid-js"
 import { classMerge } from "#ui/utils/classMerge.js"
 import { AuthenticatedDensityContext } from "./AuthenticatedDensityContext.js"
 import { authenticatedRelativeTimeStateCreate } from "./authenticatedRelativeTimeStateCreate.js"
-import { type JSX } from "@solidjs/web"
 
 /**
  * Relative timestamp (`5 minutes ago`) that exposes the absolute local time in its `title` and

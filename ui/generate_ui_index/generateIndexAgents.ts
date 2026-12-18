@@ -22,7 +22,8 @@ export async function generateIndexAgents(uiDirRelative: string, outputFileRelat
       .join("/")
       .replace(/\.tsx$/, ".jsx")}`
     for (const e of exports) {
-      ;(byCategory[category] ??= []).push({ ...e, importPath })
+      byCategory[category] ??= []
+      byCategory[category].push({ ...e, importPath })
     }
   }
 

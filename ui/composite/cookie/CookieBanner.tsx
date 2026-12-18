@@ -1,6 +1,6 @@
-import Dialog from "@corvu-next/dialog"
 import { mdiCookie } from "@adaptive-ds/mdi/mdiCookie.js"
 import { mdiShieldCheckOutline } from "@adaptive-ds/mdi/mdiShieldCheckOutline.js"
+import Dialog from "@corvu-next/dialog"
 import { createSignal, For, onCleanup, onSettled, Show } from "solid-js"
 import { Button } from "#ui/interactive/button/Button.jsx"
 import { buttonVariant } from "#ui/interactive/button/buttonCva.js"

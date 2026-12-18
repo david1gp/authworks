@@ -1,7 +1,7 @@
 import { describe, expect, mock, test } from "bun:test"
 import type { MfaPolicyFactor } from "../../src/features/mfa/public/mfaPolicyFactorSchema.js"
-import { organizationAdminSecurityPolicyValidate } from "../../src/features/organizations/ui/organizationAdminSecurityPolicyValidate.js"
 import type { OrganizationLoginPolicy } from "../../src/features/organizations/public/organizationLoginPolicySchema.js"
+import { organizationAdminSecurityPolicyValidate } from "../../src/features/organizations/ui/organizationAdminSecurityPolicyValidate.js"
 
 mock.module("solid-js", () => ({
   createEffect: (compute: () => unknown, apply: (next: unknown) => unknown, options?: { defer?: boolean }) => {

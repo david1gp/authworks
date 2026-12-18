@@ -18,11 +18,11 @@ import { passwordTokenCreate } from "../domain/passwordTokenCreate.js"
 import { passwordTokenHashCreate } from "../domain/passwordTokenHashCreate.js"
 import { passwordEventTypes } from "../events/passwordEventTypes.js"
 import { passwordRecoveryEventPayloadSchema } from "../events/passwordRecoveryEventPayloadSchema.js"
-import { passwordLoginRateLimitConsume } from "./passwordLoginRateLimitConsume.js"
 import { passwordRepositoryCreate } from "../persistence/passwordRepositoryCreate.js"
 import { type PasswordRecoveryDelivery } from "../public/passwordRecoveryDeliverySchema.js"
 import { type PasswordRecoveryRequest, passwordRecoveryRequestSchema } from "../public/passwordRecoveryRequestSchema.js"
 import type { PasswordRecoveryResponse } from "../public/passwordRecoveryResponseSchema.js"
+import { passwordLoginRateLimitConsume } from "./passwordLoginRateLimitConsume.js"
 
 type PasswordRecoveryRequestOptions = {
   readonly context: RealmSystemContext | RealmTenantContext

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { demoLoginBootstrap } from "../../src/features/demo/demoLoginBootstrap.js"
-import { organizationDiscoveryMemoPrime } from "../../src/features/organizations/client/organizationDiscoveryMemoPrime.js"
 import { loginApiCreate } from "../../src/features/login/ui/loginApiCreate.js"
+import { organizationDiscoveryMemoPrime } from "../../src/features/organizations/client/organizationDiscoveryMemoPrime.js"
 import { sessionBrowserModeHeaderName } from "../../src/features/sessions/public/sessionBrowserModeHeaderName.js"
 
 const realmId = "018f0000-0000-7000-8000-000000000001"

@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test"
 import * as v from "valibot"
-import { englishCatalog } from "../../src/ui/i18n/model/englishCatalog.js"
 import { adminDemoUserSessionsFixture } from "../../src/features/admin/ui/adminDemoUserSessionsFixture.js"
 import { sessionDeviceMetadataSchema } from "../../src/features/sessions/public/sessionDeviceMetadataSchema.js"
+import { englishCatalog } from "../../src/ui/i18n/model/englishCatalog.js"
 
 test("session region display exposes explicit region and country labels", () => {
   expect(englishCatalog["admin.users.sessions.region"]).toBe("Region")

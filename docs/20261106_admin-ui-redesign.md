@@ -169,21 +169,21 @@ Status: `todo` | `doing` | `done`
 7. `done` **OIDC pages** (`src/features/oidc/ui`).
 8. `done` **Admin feature pages** (`src/features/admin/ui` views): realm overview, sessions, events, activity, sign-in.
    Depends on 1 and 3.
-10. `done` **Consistency primitives** (`src/ui/authenticated/`).
-    - `AuthenticatedDetailHeader`: one compact card with:
-      - an optional back link,
-      - an avatar or icon,
-      - the title,
-      - a muted subtitle,
-      - at most 2 status pills,
-      - an inline facts row of label/value pairs (`text-xs` label, values that may be a `CopyableId` or
-        `RelativeTime`),
-      - the primary action plus an overflow menu.
-      It replaces the mixed header/facts cards on detail pages.
-    - `AuthenticatedSettingsRow`: label and help text on the left, with the control on the right, from `md` up.
-    - Compact mobile records (`AuthenticatedRecordItem` / `RecordList`): title row with the status, then one line of
-      muted meta. No stacked label per field.
-11. `done` **Apply round 2** (per feature, in parallel, after 10):
+9. `done` **Consistency primitives** (`src/ui/authenticated/`).
+   - `AuthenticatedDetailHeader`: one compact card with:
+     - an optional back link,
+     - an avatar or icon,
+     - the title,
+     - a muted subtitle,
+     - at most 2 status pills,
+     - an inline facts row of label/value pairs (`text-xs` label, values that may be a `CopyableId` or
+       `RelativeTime`),
+     - the primary action plus an overflow menu.
+       It replaces the mixed header/facts cards on detail pages.
+   - `AuthenticatedSettingsRow`: label and help text on the left, with the control on the right, from `md` up.
+   - Compact mobile records (`AuthenticatedRecordItem` / `RecordList`): title row with the status, then one line of
+     muted meta. No stacked label per field.
+10. `done` **Apply round 2** (per feature, in parallel, after 10):
     - **Directory:** the user detail uses `DetailHeader`. The users list rows render on one line: name, then the
       email muted after it. The mobile list is compact.
     - **Organizations:**
@@ -206,7 +206,7 @@ Status: `todo` | `doing` | `done`
       - The realm overview adds a compact "Recent audit events" table (latest 8, with a link to all) below the
         tiles.
       - Future dates render as "in 3 d".
-12. `todo` **Feedback round.**
+11. `todo` **Feedback round.**
     - Short time notation everywhere in admin.
     - Users table columns: Display name (avatar + name), Username (mono), Email, Role, Status, Last sign-in (short),
       Created (short).
@@ -219,11 +219,11 @@ Status: `todo` | `doing` | `done`
       - Person and actor names use the sans font, never mono. Mono is only for identifiers.
       - Label sizes are uniform: no `text-base` or `text-lg` labels in forms.
       - Fix the demo fixtures where statuses contradict dates.
-9. `todo` **Verification.**
-   - `bun run check`.
-   - Local e2e for the admin workflows and the landmark sweep.
-   - After screenshots.
-   - Fix regressions.
+12. `todo` **Verification.**
+    - `bun run check`.
+    - Local e2e for the admin workflows and the landmark sweep.
+    - After screenshots.
+    - Fix regressions.
 
 Order: tasks 1, 2 and 3 run in parallel, then tasks 4 to 8 in parallel with disjoint file sets, then 10, then 11 (parallel per feature), then 9.
 

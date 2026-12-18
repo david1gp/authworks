@@ -2,14 +2,14 @@ import { expect, test } from "bun:test"
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { resultCreate } from "../../src/platform/errors/resultCreate.js"
-import type { StorageDatabase } from "../../src/platform/storage/storageDatabaseOpen.js"
-import { storageDatabaseOpen } from "../../src/platform/storage/storageDatabaseOpen.js"
 import { wahaHealthCandidateRepositoryCreate } from "../../src/features/waha/persistence/wahaHealthCandidateRepositoryCreate.js"
+import type { WahaConfiguration } from "../../src/features/waha/server/wahaConfiguration.js"
 import { wahaHealthPortCreate } from "../../src/features/waha/server/wahaHealthPortCreate.js"
 import { wahaHealthRefreshLifecycleCreate } from "../../src/features/waha/server/wahaHealthRefreshLifecycleCreate.js"
 import { wahaHealthRegistryCreate } from "../../src/features/waha/server/wahaHealthRegistryCreate.js"
-import type { WahaConfiguration } from "../../src/features/waha/server/wahaConfiguration.js"
+import { resultCreate } from "../../src/platform/errors/resultCreate.js"
+import type { StorageDatabase } from "../../src/platform/storage/storageDatabaseOpen.js"
+import { storageDatabaseOpen } from "../../src/platform/storage/storageDatabaseOpen.js"
 
 const client = {
   baseUrl: "https://waha.example.test",

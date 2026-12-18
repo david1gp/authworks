@@ -1,14 +1,14 @@
-import { flush } from "solid-js"
 import { afterAll, beforeAll, describe, expect, mock, test } from "bun:test"
 import { randomUUID } from "node:crypto"
 import { readFile, unlink } from "node:fs/promises"
 import { join } from "node:path"
 import { pathToFileURL } from "node:url"
-import { Window } from "happy-dom"
 import solid from "@solidjs/vite-plugin"
+import { type JSX } from "@solidjs/web"
+import { Window } from "happy-dom"
+import { flush } from "solid-js"
 import type { LoginScreen } from "../../src/features/login/model/loginScreenSchema.js"
 import { loginDemoAdapterCreate } from "../../src/features/login/ui/loginDemoAdapterCreate.js"
-import { type JSX } from "@solidjs/web"
 
 type LoginPanelHeader = (props: {
   readonly description?: string

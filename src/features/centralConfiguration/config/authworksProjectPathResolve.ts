@@ -1,7 +1,7 @@
 import { join } from "node:path"
 import {
-  authworksConfigurationDirectoryPathResolve,
   type AuthworksConfigurationPathOptions,
+  authworksConfigurationDirectoryPathResolve,
 } from "./authworksConfigurationDirectoryPathResolve.js"
 
 export type AuthworksProjectPathOptions = AuthworksConfigurationPathOptions & {
