@@ -82,7 +82,7 @@ try {
       console.log(
         `${target.name}-${label}: OK ${path} (verified visible: ${visibleTexts.join(", ")}` +
           (domTexts.length > 0 ? `; verified in DOM: ${domTexts.join(", ")}` : "") +
-          `)` +
+          ")" +
           (consoleErrors.length > 0 ? ` consoleErrors=${consoleErrors.join(" | ")}` : ""),
       )
       await context.close()

@@ -1,7 +1,7 @@
+import { type JSX } from "@solidjs/web"
 import { Show } from "solid-js"
 import { Icon } from "#ui/static/icon/Icon.jsx"
 import { classMerge } from "#ui/utils/classMerge.js"
-import { type JSX } from "@solidjs/web"
 
 /**
  * One dense list row inside an `AccountPanel`: optional leading icon, a title with inline badges, a muted

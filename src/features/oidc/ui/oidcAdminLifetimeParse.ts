@@ -1,7 +1,7 @@
 import * as v from "valibot"
 import { type Result } from "#result"
-import { resultErrorCodedCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
+import { resultErrorCodedCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
 
 /**
  * Parses a lifetime text input. Empty means "no override" so the caller can map

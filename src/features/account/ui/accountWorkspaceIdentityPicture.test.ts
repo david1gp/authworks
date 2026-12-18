@@ -1,6 +1,6 @@
-import { flush } from "solid-js"
 import { afterEach, describe, expect, mock, test } from "bun:test"
 import { Window } from "happy-dom"
+import { flush } from "solid-js"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
 import { accountDemoUserFixture } from "./accountDemoUserFixture.js"

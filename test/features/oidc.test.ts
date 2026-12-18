@@ -16,12 +16,11 @@ import { oidcClientSecretRotate } from "../../src/features/oidc/actions/oidcClie
 import { oidcClientUpdate } from "../../src/features/oidc/actions/oidcClientUpdate.js"
 import { oidcConsentRevoke } from "../../src/features/oidc/actions/oidcConsentRevoke.js"
 import { oidcDiscoveryGet } from "../../src/features/oidc/actions/oidcDiscoveryGet.js"
-import { oidcAuthorizationCodeRedeemResponseSchema } from "../../src/features/oidc/public/oidcAuthorizationCodeRedeemResponseSchema.js"
+import { oidcJwksGet } from "../../src/features/oidc/actions/oidcJwksGet.js"
+import { oidcLogout } from "../../src/features/oidc/actions/oidcLogout.js"
 import { oidcRefreshTokenFamiliesMeRevokeAll } from "../../src/features/oidc/actions/oidcRefreshTokenFamiliesMeRevokeAll.js"
 import { oidcRefreshTokenFamilyMeRevoke } from "../../src/features/oidc/actions/oidcRefreshTokenFamilyMeRevoke.js"
 import { oidcRefreshTokenMeList } from "../../src/features/oidc/actions/oidcRefreshTokenMeList.js"
-import { oidcJwksGet } from "../../src/features/oidc/actions/oidcJwksGet.js"
-import { oidcLogout } from "../../src/features/oidc/actions/oidcLogout.js"
 import { oidcSigningKeyCreate } from "../../src/features/oidc/actions/oidcSigningKeyCreate.js"
 import { oidcSigningKeyList } from "../../src/features/oidc/actions/oidcSigningKeyList.js"
 import { oidcTokenIssue } from "../../src/features/oidc/actions/oidcTokenIssue.js"
@@ -34,26 +33,27 @@ import { oidcPkceVerify } from "../../src/features/oidc/domain/oidcPkceVerify.js
 import { oidcRedirectUriMatches } from "../../src/features/oidc/domain/oidcRedirectUriMatches.js"
 import { oidcRedirectUriValidate } from "../../src/features/oidc/domain/oidcRedirectUriValidate.js"
 import { oidcValueDecrypt } from "../../src/features/oidc/domain/oidcValueEncrypt.js"
+import { oidcAccessTokenTable } from "../../src/features/oidc/persistence/oidcAccessTokenTable.js"
+import { oidcRefreshTokenTable } from "../../src/features/oidc/persistence/oidcRefreshTokenTable.js"
+import { oidcAuthorizationCodeRedeemResponseSchema } from "../../src/features/oidc/public/oidcAuthorizationCodeRedeemResponseSchema.js"
 import { oidcDiscoverySchema } from "../../src/features/oidc/public/oidcDiscoverySchema.js"
 import { oidcJwksSchema } from "../../src/features/oidc/public/oidcJwksSchema.js"
 import { oidcTokenResponseSchema } from "../../src/features/oidc/public/oidcTokenResponseSchema.js"
 import { oidcUserInfoSchema } from "../../src/features/oidc/public/oidcUserInfoSchema.js"
 import { oidcServerAppCreate } from "../../src/features/oidc/server/oidcServerAppCreate.js"
-import { oidcAccessTokenTable } from "../../src/features/oidc/persistence/oidcAccessTokenTable.js"
-import { oidcRefreshTokenTable } from "../../src/features/oidc/persistence/oidcRefreshTokenTable.js"
+import { organizationCreate } from "../../src/features/organizations/actions/organizationCreate.js"
 import { passwordEmailVerify } from "../../src/features/passwords/actions/passwordEmailVerify.js"
 import { passwordLogin } from "../../src/features/passwords/actions/passwordLogin.js"
 import { passwordRegister } from "../../src/features/passwords/actions/passwordRegister.js"
+import { projectApplicationCreate } from "../../src/features/projects/actions/projectApplicationCreate.js"
+import { projectCreate } from "../../src/features/projects/actions/projectCreate.js"
 import { realmBootstrapAdminCreate } from "../../src/features/realms/actions/realmBootstrapAdminCreate.js"
 import { realmCreate } from "../../src/features/realms/actions/realmCreate.js"
 import { realmSystemContextCreate } from "../../src/features/realms/domain/realmSystemContextCreate.js"
 import { realmTenantContextCreate } from "../../src/features/realms/domain/realmTenantContextCreate.js"
-import { organizationCreate } from "../../src/features/organizations/actions/organizationCreate.js"
-import { projectApplicationCreate } from "../../src/features/projects/actions/projectApplicationCreate.js"
-import { projectCreate } from "../../src/features/projects/actions/projectCreate.js"
+import { sessionIssue } from "../../src/features/sessions/actions/sessionIssue.js"
 import { sessionPasswordCreate } from "../../src/features/sessions/actions/sessionPasswordCreate.js"
 import { sessionCsrfTokenCreate } from "../../src/features/sessions/domain/sessionCsrfTokenCreate.js"
-import { sessionIssue } from "../../src/features/sessions/actions/sessionIssue.js"
 import type { StorageDatabase } from "../../src/platform/storage/storageDatabaseOpen.js"
 import { storageDatabaseOpen } from "../../src/platform/storage/storageDatabaseOpen.js"
 import { storageEventTable } from "../../src/platform/storage/storageEventTable.js"
@@ -2576,7 +2576,7 @@ test("account refresh-token management returns safe family metadata and invalida
     })
     expect(repeated).toEqual({ data: { revoked: false }, success: true })
     const crossRealm = await fixture.app.request(
-      `https://refresh-management.example.com/realms/018f0b7b-5c6e-7b7d-8e8f-901234567890/me/refresh-tokens`,
+      "https://refresh-management.example.com/realms/018f0b7b-5c6e-7b7d-8e8f-901234567890/me/refresh-tokens",
       { headers: { authorization: `Bearer ${fixture.authenticated.token}` } },
     )
     expect(crossRealm.status).toBe(401)

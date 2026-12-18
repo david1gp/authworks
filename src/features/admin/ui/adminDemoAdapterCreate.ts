@@ -5,9 +5,9 @@ import type { Event as TenantEvent } from "../../events/public/eventSchema.js"
 import type { Realm } from "../../realms/public/realmSchema.js"
 import type { AdminAdapter } from "./adminAdapter.js"
 import { adminDemoEventFixtures } from "./adminDemoEventFixtures.js"
-import { adminDemoWhatsappUsageFixture } from "./adminDemoWhatsappUsageFixture.js"
 import { adminDemoRealmFixtureCreate } from "./adminDemoRealmFixtureCreate.js"
 import { adminDemoUserFixtures } from "./adminDemoUserFixtures.js"
+import { adminDemoWhatsappUsageFixture } from "./adminDemoWhatsappUsageFixture.js"
 import { adminSessionDemoAdapterCreate } from "./adminSessionDemoAdapterCreate.js"
 
 /**

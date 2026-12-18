@@ -3,8 +3,8 @@ import { randomUUID } from "node:crypto"
 import { unlink } from "node:fs/promises"
 import { dirname, join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
-import { Window } from "happy-dom"
 import solid from "@solidjs/vite-plugin"
+import { Window } from "happy-dom"
 
 type AccountInvitationView =
   typeof import("../../src/features/account/ui/AccountInvitationView.js")["AccountInvitationView"]

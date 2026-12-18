@@ -1,5 +1,5 @@
-import { Icon } from "#ui/static/icon/Icon.jsx"
 import { type JSX } from "@solidjs/web"
+import { Icon } from "#ui/static/icon/Icon.jsx"
 
 /** Always-open titled card for a standalone account list page (for example pending invitations). */
 export function AccountListCard(props: {

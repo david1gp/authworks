@@ -77,7 +77,12 @@ The command has no stdout on unchanged or configuration-only update. Only a
 new confidential client produces a single one-time JSON credential envelope:
 
 ```json
-{"clientId":"<uuid>","clientSecret":"<one-time-secret>","kind":"authworks.codeline-oidc-credential","version":1}
+{
+  "clientId": "<uuid>",
+  "clientSecret": "<one-time-secret>",
+  "kind": "authworks.codeline-oidc-credential",
+  "version": 1
+}
 ```
 
 This stdout is a machine handoff protocol, not human output. The dedicated
@@ -115,25 +120,25 @@ environment file must use the same atomic updater: it replaces all six client
 ID/secret aliases listed above and refuses duplicate keys. This repository does
 not execute that production handoff.
 
-| Exit | Canonical stderr code |
-| ---: | --- |
-| 40 | `oidc.codeline-secret-rotate.input-invalid` |
-| 41 | `oidc.codeline-secret-rotate.realm-not-found` |
-| 42 | `oidc.codeline-secret-rotate.realm-ambiguous` |
-| 43 | `oidc.codeline-secret-rotate.realm-inactive` |
-| 44 | `oidc.codeline-secret-rotate.api-unauthorized` |
-| 45 | `oidc.codeline-secret-rotate.api-unreachable` |
-| 46 | `oidc.codeline-secret-rotate.api-invalid-response` |
-| 47 | `oidc.codeline-secret-rotate.client-not-found` |
-| 48 | `oidc.codeline-secret-rotate.client-ambiguous` |
-| 49 | `oidc.codeline-secret-rotate.client-inactive` |
-| 50 | `oidc.codeline-secret-rotate.client-public` |
-| 51 | `oidc.codeline-secret-rotate.client-name-mismatch` |
-| 52 | `oidc.codeline-secret-rotate.client-callback-mismatch` |
-| 53 | `oidc.codeline-secret-rotate.client-cardinality-mismatch` |
-| 54 | `oidc.codeline-secret-rotate.rotation-rejected` |
-| 55 | `oidc.codeline-secret-rotate.envelope-invalid` |
-| 56 | `oidc.codeline-secret-rotate.internal-failed` |
+| Exit | Canonical stderr code                                     |
+| ---: | --------------------------------------------------------- |
+|   40 | `oidc.codeline-secret-rotate.input-invalid`               |
+|   41 | `oidc.codeline-secret-rotate.realm-not-found`             |
+|   42 | `oidc.codeline-secret-rotate.realm-ambiguous`             |
+|   43 | `oidc.codeline-secret-rotate.realm-inactive`              |
+|   44 | `oidc.codeline-secret-rotate.api-unauthorized`            |
+|   45 | `oidc.codeline-secret-rotate.api-unreachable`             |
+|   46 | `oidc.codeline-secret-rotate.api-invalid-response`        |
+|   47 | `oidc.codeline-secret-rotate.client-not-found`            |
+|   48 | `oidc.codeline-secret-rotate.client-ambiguous`            |
+|   49 | `oidc.codeline-secret-rotate.client-inactive`             |
+|   50 | `oidc.codeline-secret-rotate.client-public`               |
+|   51 | `oidc.codeline-secret-rotate.client-name-mismatch`        |
+|   52 | `oidc.codeline-secret-rotate.client-callback-mismatch`    |
+|   53 | `oidc.codeline-secret-rotate.client-cardinality-mismatch` |
+|   54 | `oidc.codeline-secret-rotate.rotation-rejected`           |
+|   55 | `oidc.codeline-secret-rotate.envelope-invalid`            |
+|   56 | `oidc.codeline-secret-rotate.internal-failed`             |
 
 The exit/code pair is exact and stable. Unknown failures close to exit 56 and
 the canonical internal code. The envelope remains a one-time machine protocol

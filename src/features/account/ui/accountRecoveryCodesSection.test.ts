@@ -1,5 +1,5 @@
 import { expect, mock, test } from "bun:test"
-import { flush, createRoot } from "solid-js"
+import { createRoot, flush } from "solid-js"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { UserAuthenticationMethods } from "../../users/public/userAuthenticationMethodsSchema.js"
 import { accountPasswordSectionStateCreate } from "./accountPasswordSectionStateCreate.js"

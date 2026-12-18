@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test"
-import { flush, createRoot } from "solid-js"
+import { createRoot, flush } from "solid-js"
 import { accountDemoAdapterCreate } from "../../src/features/account/ui/accountDemoAdapterCreate.js"
 import { accountPageStateCreate } from "../../src/features/account/ui/accountPageStateCreate.js"
 

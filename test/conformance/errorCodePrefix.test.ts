@@ -65,9 +65,7 @@ async function scopeFiles(feature: string): Promise<string[]> {
   for (const scope of ["actions", "server"]) {
     try {
       files.push(...(await filesWalk(join(process.cwd(), "src/features", feature, scope))))
-    } catch (_error) {
-      continue
-    }
+    } catch (_error) {}
   }
   return files.filter((filePath) => filePath.endsWith(".ts") && !filePath.endsWith(".test.ts"))
 }

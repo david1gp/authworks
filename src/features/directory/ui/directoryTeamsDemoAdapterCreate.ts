@@ -11,8 +11,8 @@ import { teamUpdateRequestSchema } from "../../teams/public/teamUpdateRequestSch
 import type { DirectoryEntry } from "../public/directoryEntrySchema.js"
 import type { DirectoryUserListQuery } from "../public/directoryUserListSchema.js"
 import { directoryUserListQuerySchema } from "../public/directoryUserListSchema.js"
-import type { DirectoryTeamsAdapter } from "./directoryTeamsAdapter.js"
 import type { DirectoryAdminDemoDirectoryStore } from "./directoryAdminDemoDirectoryStoreCreate.js"
+import type { DirectoryTeamsAdapter } from "./directoryTeamsAdapter.js"
 
 const demoOrganizationId = "01900000-0000-7000-8000-000000000011"
 const now = 1_755_782_400_000

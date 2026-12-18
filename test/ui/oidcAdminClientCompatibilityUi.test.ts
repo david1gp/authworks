@@ -1,10 +1,10 @@
-import { flush as flushSync, createRoot, createSignal } from "solid-js"
 import { describe, expect, test } from "bun:test"
-import { resultCreate } from "../../src/platform/errors/resultCreate.js"
+import { createRoot, createSignal, flush as flushSync } from "solid-js"
 import type { OidcClient } from "../../src/features/oidc/public/oidcClientSchema.js"
 import { oidcAdminClientDetailViewStateCreate } from "../../src/features/oidc/ui/oidcAdminClientDetailViewStateCreate.js"
 import { oidcAdminClientListViewStateCreate } from "../../src/features/oidc/ui/oidcAdminClientListViewStateCreate.js"
 import { oidcAdminScopesSupported } from "../../src/features/oidc/ui/oidcAdminScopesSupported.js"
+import { resultCreate } from "../../src/platform/errors/resultCreate.js"
 
 const client = {
   allowedScopes: ["openid", "profile"],

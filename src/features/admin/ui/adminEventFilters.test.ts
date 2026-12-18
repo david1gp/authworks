@@ -2,8 +2,7 @@ import { describe, expect, test } from "bun:test"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import type { EventListQuery } from "../../events/public/eventListQuerySchema.js"
 import { adminDemoAdapterCreate } from "./adminDemoAdapterCreate.js"
-import { adminEventFiltersParse } from "./adminEventFiltersSchema.js"
-import { adminEventFiltersToQuery } from "./adminEventFiltersSchema.js"
+import { adminEventFiltersParse, adminEventFiltersToQuery } from "./adminEventFiltersSchema.js"
 
 const [{ createRoot }, { adminPageStateCreate }] = await Promise.all([
   import("solid-js"),

@@ -1,11 +1,11 @@
 import { type ApplicationContext, buildCommand, buildRouteMap } from "@stricli/core"
 import { scopeIdResolve } from "../../../platform/cli/scopeIdResolve.js"
-import type { EventListQuery } from "../public/eventListQuerySchema.js"
 import { connectionProfileCliCentralFlags } from "../../connectionProfiles/cli/connectionProfileCliCentralFlags.js"
 import { connectionProfileCliConnectionResolve } from "../../connectionProfiles/cli/connectionProfileCliConnectionResolve.js"
 import { connectionProfileCliOutputRedact } from "../../connectionProfiles/cli/connectionProfileCliOutputRedact.js"
 import { connectionProfileCliSystemTokenResolve } from "../../connectionProfiles/cli/connectionProfileCliSystemTokenResolve.js"
 import { eventApiClientCreate } from "../client/eventApiClientCreate.js"
+import type { EventListQuery } from "../public/eventListQuerySchema.js"
 
 type EventCliFlags = {
   readonly profile?: string

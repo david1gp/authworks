@@ -13,9 +13,9 @@ import {
 import { type DirectoryUserAccess, directoryUserAccessSchema } from "../public/directoryUserAccessSchema.js"
 import {
   type DirectoryOrganizationUserListResponse,
-  directoryOrganizationUserListResponseSchema,
   type DirectoryUserListQuery,
   type DirectoryUserListResponse,
+  directoryOrganizationUserListResponseSchema,
   directoryUserListQuerySchema,
   directoryUserListResponseSchema,
 } from "../public/directoryUserListSchema.js"

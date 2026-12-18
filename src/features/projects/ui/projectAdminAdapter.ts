@@ -13,6 +13,7 @@ import type { ProjectGrantListResponse } from "../public/projectGrantListRespons
 import type { ProjectGrant } from "../public/projectGrantSchema.js"
 import type { ProjectGrantUpdateRequest } from "../public/projectGrantUpdateRequestSchema.js"
 import type { ProjectLifecycleRequest } from "../public/projectLifecycleRequestSchema.js"
+import type { ProjectListQuery } from "../public/projectListQuerySchema.js"
 import type { ProjectListResponse } from "../public/projectListResponseSchema.js"
 import type { ProjectRoleCreateRequest } from "../public/projectRoleCreateRequestSchema.js"
 import type { ProjectRoleListResponse } from "../public/projectRoleListResponseSchema.js"
@@ -24,7 +25,6 @@ import type { ProjectUserAssignmentCreateRequest } from "../public/projectUserAs
 import type { ProjectUserAssignmentListResponse } from "../public/projectUserAssignmentListResponseSchema.js"
 import type { ProjectUserAssignment } from "../public/projectUserAssignmentSchema.js"
 import type { ProjectUserAssignmentUpdateRequest } from "../public/projectUserAssignmentUpdateRequestSchema.js"
-import type { ProjectListQuery } from "../public/projectListQuerySchema.js"
 
 /** List query for the project directory; the active organization scopes owned and shared projects. */
 export type ProjectAdminProjectListQuery = {

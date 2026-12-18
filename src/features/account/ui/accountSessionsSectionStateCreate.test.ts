@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { flush, createRoot } from "solid-js"
+import { createRoot, flush } from "solid-js"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { SessionMe } from "../../sessions/public/sessionMeSchema.js"
 import { accountSessionsSectionStateCreate } from "./accountSessionsSectionStateCreate.js"

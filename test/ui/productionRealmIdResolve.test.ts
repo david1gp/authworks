@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test"
 import type { OrganizationDiscoveryResponse } from "../../src/features/organizations/public/organizationDiscoveryResponseSchema.js"
-import { productionRealmIdResolve } from "../../src/ui/production/productionRealmIdResolve.js"
 import { productionDiscoveryPrime } from "../../src/ui/production/productionDiscoveryPrime.js"
+import { productionRealmIdResolve } from "../../src/ui/production/productionRealmIdResolve.js"
 
 const realmId = "018f0000-0000-7000-8000-000000000003"
 const previousFetch = globalThis.fetch

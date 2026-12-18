@@ -1,5 +1,5 @@
-import { flush } from "solid-js"
 import { describe, expect, test } from "bun:test"
+import { flush } from "solid-js"
 import { confirmStateCreate } from "./confirmStateCreate.js"
 
 describe("confirmStateCreate", () => {

@@ -1,5 +1,5 @@
-import { classMerge } from "#ui/utils/classMerge.js"
 import { type JSX } from "@solidjs/web"
+import { classMerge } from "#ui/utils/classMerge.js"
 
 /** Compact native disclosure for secondary detail (for example a project's permission list). */
 export function AccountDisclosure(props: {

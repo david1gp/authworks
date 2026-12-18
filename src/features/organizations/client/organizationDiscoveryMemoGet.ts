@@ -1,8 +1,8 @@
 import type { Result } from "#result"
+import type { OrganizationDiscoveryResponse } from "../public/organizationDiscoveryResponseSchema.js"
 import { organizationApiClientCreate } from "./organizationApiClientCreate.js"
 import { organizationDiscoveryKeyCreate } from "./organizationDiscoveryKeyCreate.js"
 import { organizationDiscoveryMemoStore } from "./organizationDiscoveryMemoStore.js"
-import type { OrganizationDiscoveryResponse } from "../public/organizationDiscoveryResponseSchema.js"
 
 /**
  * Organization discovery per origin and domain for this page load. The shell bootstrap primes the host it

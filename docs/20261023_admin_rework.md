@@ -234,29 +234,30 @@ Directory feature (`src/features/directory/`, consumes other features only throu
 ## Tasks
 
 Backend
+
 1. [x] Realm administrators: table, backfill + marker table, actions, tenant + system routes, events, client, tests.
-   (`realmAdministratorIs` server surface, `userDirectoryEntryResolve` users server surface.)
+       (`realmAdministratorIs` server surface, `userDirectoryEntryResolve` users server surface.)
 2. [x] `lastSignInAt` + user list `search`/sort (platform list query `search`, nulls-last), tests.
 3. [x] Projects `organizationId` list filter + list item `roleCount`/`applicationCount` +
-   `projectUserAssignmentListByUser` server surface, tests.
-4a. [x] `realmAdministratorContextAuthorize` semantics + all call sites, fixed-role split, `realm.purge` permission,
-   events list realm-admin only, `/organization-roles` + realm login-policy read access, `/me` capabilities, tests.
-4b. [x] Realm-admin branch in `organizationContextAuthorize` / `projectContextAuthorize`; machine-user human path
-   via org context of the machine user's organization; org create realm-admin only; org switch + session middleware
-   allow realm admins for any active org; full `test/features` + `test/ui` run green.
-5. [x] UI primitives in `src/ui/authenticated/` + showcase `/demo/admin/ui-kit`.
-   (Avatar, Chip, DataTable, EmptyState, OptionCard, ProfileHeader, RelativeTime, SearchField +
-   `authenticatedUrlSearchParamWrite`, Skeleton, StatTile, SubNav, Tabs, ActionMenu.)
-6. [x] Directory feature: `src/features/directory/{public,server,client,domain,errors}`; client
-   `directoryApiClientCreate` (org users list, summary, realm directory list, user access).
-7. [x] Set password `PUT /realms/:realmId/users/:userId/password` (`passwordUserTenantSet`), purge
-   (`userTenantPurge`, `organizationTenantPurge`), `event_purges` gate, `storageEventsPurge`.
-8. [x] Shell + routing (depends 5; uses `/me` contract from 4a): access seam, nav groups, guards, redirects, org
-   switcher (realm admins: all orgs), placeholder screens + dispatch + demo routes for all new pages.
-8b. [x] Post-login default destination: owners/admins/realm admins without explicit `return_to` land on
-   `/admin/users`.
-9. [x] `scripts/e2eServiceUserEnsure.ts` (system secret: create/activate/verify user, set password via existing
-   system password route, grant realm admin via system administrators route) — done together with task 18.
+       `projectUserAssignmentListByUser` server surface, tests.
+       4a. [x] `realmAdministratorContextAuthorize` semantics + all call sites, fixed-role split, `realm.purge` permission,
+       events list realm-admin only, `/organization-roles` + realm login-policy read access, `/me` capabilities, tests.
+       4b. [x] Realm-admin branch in `organizationContextAuthorize` / `projectContextAuthorize`; machine-user human path
+       via org context of the machine user's organization; org create realm-admin only; org switch + session middleware
+       allow realm admins for any active org; full `test/features` + `test/ui` run green.
+4. [x] UI primitives in `src/ui/authenticated/` + showcase `/demo/admin/ui-kit`.
+       (Avatar, Chip, DataTable, EmptyState, OptionCard, ProfileHeader, RelativeTime, SearchField +
+       `authenticatedUrlSearchParamWrite`, Skeleton, StatTile, SubNav, Tabs, ActionMenu.)
+5. [x] Directory feature: `src/features/directory/{public,server,client,domain,errors}`; client
+       `directoryApiClientCreate` (org users list, summary, realm directory list, user access).
+6. [x] Set password `PUT /realms/:realmId/users/:userId/password` (`passwordUserTenantSet`), purge
+       (`userTenantPurge`, `organizationTenantPurge`), `event_purges` gate, `storageEventsPurge`.
+7. [x] Shell + routing (depends 5; uses `/me` contract from 4a): access seam, nav groups, guards, redirects, org
+       switcher (realm admins: all orgs), placeholder screens + dispatch + demo routes for all new pages.
+       8b. [x] Post-login default destination: owners/admins/realm admins without explicit `return_to` land on
+       `/admin/users`.
+8. [x] `scripts/e2eServiceUserEnsure.ts` (system secret: create/activate/verify user, set password via existing
+       system password route, grant realm admin via system administrators route) — done together with task 18.
 
 Pages (depend 5,6,8)
 10. [x] Users list (+ service accounts and invitations tabs, invite/create dialogs).
@@ -271,10 +272,10 @@ Pages (depend 5,6,8)
 
 E2E and release
 17. [x] Harness `e2e/harness/` + pageerror fixture (all specs import `e2eTest`/`e2eExpect`), unit tests in
-    `test/e2eHarness`.
+`test/e2eHarness`.
 18. [x] Orchestrator `scripts/e2eRun.ts`, package scripts, dev target server + provisioning (task 9), suite
-    registry. Suites are `local` (demo/mocked/self-spawned servers; run against local Vite for both targets) or
-    `live` (run against the target: `productionAuthentication`, `productionAccountRegression`, new admin workflows).
+registry. Suites are `local` (demo/mocked/self-spawned servers; run against local Vite for both targets) or
+`live` (run against the target: `productionAuthentication`, `productionAccountRegression`, new admin workflows).
 18b. [x] Cleanup (depends 7): stale/own test data purge via service user + verification, stale checkpoint removal.
 19. [x] Workflows `adminOrgOwner`, `adminMemberDenied`.
 20. [x] Workflows `adminOrgAdminLimits`, `adminRealmAdministrator`, `adminInvitations`.

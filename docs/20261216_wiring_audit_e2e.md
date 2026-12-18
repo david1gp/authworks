@@ -31,7 +31,7 @@ extend e2e coverage modelled on zitadel's login acceptance (`apps/login/acceptan
 ## Tasks
 
 1. Baseline: worktree setup, `bun run check`, `bun run test:e2e`; list failures. — status: done
-1b. Fix baseline failures: 11 Biome format errors on main; account e2e failures
+   1b. Fix baseline failures: 11 Biome format errors on main; account e2e failures
    (`e2e/accountAccessProduction.spec.ts:106` org selector + 502 on `/realms/:r/organizations`;
    `e2e/accountDemo.spec.ts:177` timeout + invalid schema for `/me/organizations`;
    `e2e/accountProfilePages.spec.ts:83` stale `aria-controls` after select). Remaining e2e suites never ran
@@ -51,7 +51,7 @@ extend e2e coverage modelled on zitadel's login acceptance (`apps/login/acceptan
    `e2e/fixtures/e2eRouteFixture.ts` + `test/e2eHarness/e2eRouteFixtureContractCheck.ts`; per-group
    `test/e2eHarness/e2eMockContract<Group>.test.ts`). Manual extraction stops here; remaining inline mocks are covered
    by 5c.
-5c. Runtime e2e guard (replaces exhaustive manual extraction): one shared Playwright fixture used by all specs that
+   5c. Runtime e2e guard (replaces exhaustive manual extraction): one shared Playwright fixture used by all specs that
    fails a test on (a) any API request (server route prefixes) not handled by a mock in local suites (no more silent
    vite-proxy 502s), (b) any console error / pageerror from UI client schema parsing ("invalid schema"), and
    (c) a unit test asserting UI client response parse schemas are the server's public schemas (or structurally

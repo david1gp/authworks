@@ -1,7 +1,7 @@
+import { type JSX } from "@solidjs/web"
 import { Show } from "solid-js"
 import { classMerge } from "#ui/utils/classMerge.js"
 import { AuthenticatedCopyButton } from "../../../ui/authenticated/AuthenticatedCopyButton.js"
-import { type JSX } from "@solidjs/web"
 
 /**
  * A truncating table value whose copy button only appears while the row (`group/row`) is hovered or

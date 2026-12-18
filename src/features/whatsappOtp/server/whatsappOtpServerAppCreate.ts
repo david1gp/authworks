@@ -36,9 +36,9 @@ import { whatsappOtpPhoneChangeStartRequestSchema } from "../public/whatsappOtpP
 import { whatsappOtpPhoneChangeVerifyRequestSchema } from "../public/whatsappOtpPhoneChangeVerifyRequestSchema.js"
 import { whatsappOtpResendRequestSchema } from "../public/whatsappOtpResendRequestSchema.js"
 import type { WhatsappOtpSecurityNotification } from "../public/whatsappOtpSecurityNotificationSchema.js"
-import type { WhatsappOtpUsageResponse } from "../public/whatsappOtpUsageResponseSchema.js"
 import { whatsappOtpStartRequestSchema } from "../public/whatsappOtpStartRequestSchema.js"
 import { whatsappOtpUsageQuerySchema } from "../public/whatsappOtpUsageQuerySchema.js"
+import type { WhatsappOtpUsageResponse } from "../public/whatsappOtpUsageResponseSchema.js"
 import { whatsappOtpVerifyRequestSchema } from "../public/whatsappOtpVerifyRequestSchema.js"
 
 type WhatsappOtpRouteContext = {

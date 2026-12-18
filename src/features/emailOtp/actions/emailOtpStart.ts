@@ -20,12 +20,12 @@ import { emailOtpEmailHashCreate } from "../domain/emailOtpEmailHashCreate.js"
 import { emailOtpEventTypes } from "../events/emailOtpEventTypes.js"
 import { emailOtpRequestedEventPayloadSchema } from "../events/emailOtpRequestedEventPayloadSchema.js"
 import { emailOtpRepositoryCreate } from "../persistence/emailOtpRepositoryCreate.js"
-import { emailOtpRateLimitConsume } from "./emailOtpRateLimitConsume.js"
 import type { EmailOtpDelivery } from "../public/emailOtpDeliverySchema.js"
 import type { EmailOtpSecurityNotification } from "../public/emailOtpSecurityNotificationSchema.js"
 import type { EmailOtpStartRequest } from "../public/emailOtpStartRequestSchema.js"
 import { emailOtpStartRequestSchema } from "../public/emailOtpStartRequestSchema.js"
 import type { EmailOtpStartResponse } from "../public/emailOtpStartResponseSchema.js"
+import { emailOtpRateLimitConsume } from "./emailOtpRateLimitConsume.js"
 
 const emailOtpCooldownMs = 60 * 1_000
 const emailOtpExpiryMs = 10 * 60 * 1_000

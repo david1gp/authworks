@@ -1,7 +1,7 @@
 import * as v from "valibot"
 import type { MessageKey } from "../../../ui/i18n/model/messageKeySchema.js"
-import { passwordPolicySchema } from "../../passwords/public/passwordPolicySchema.js"
 import type { PasswordPolicy } from "../../passwords/public/passwordPolicySchema.js"
+import { passwordPolicySchema } from "../../passwords/public/passwordPolicySchema.js"
 
 /** Validates the realm password-policy draft against the shared entity schema. */
 export function organizationAdminPasswordPolicyValidate(draft: PasswordPolicy): MessageKey | undefined {

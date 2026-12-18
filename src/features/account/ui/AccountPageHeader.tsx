@@ -1,5 +1,5 @@
-import { Show } from "solid-js"
 import { type JSX } from "@solidjs/web"
+import { Show } from "solid-js"
 
 /**
  * Compact page header of the standalone account pages (no sidebar shell around them): title and user on

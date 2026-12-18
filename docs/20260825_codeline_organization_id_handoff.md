@@ -17,7 +17,7 @@ handoff. No user, organization, membership, or other Authworks state is changed.
 Success emits exactly one newline-terminated machine envelope and nothing else:
 
 ```json
-{"organizationId":"<uuid-v7>"}
+{ "organizationId": "<uuid-v7>" }
 ```
 
 The envelope has no kind, version, metadata, or additional identifiers. It is

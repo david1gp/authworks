@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { flush, createRoot, createSignal } from "solid-js"
+import { createRoot, createSignal, flush } from "solid-js"
 
 const [
   { authenticatedDialogStateCreate },

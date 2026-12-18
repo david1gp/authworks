@@ -1,7 +1,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import { join, relative } from "node:path"
-import { API } from "typescript/async"
-import { ScriptKind, type Expression, type Node, type SourceFile } from "typescript/ast"
+import { type Expression, type Node, ScriptKind, type SourceFile } from "typescript/ast"
 import {
   isArrowFunction,
   isBinaryExpression,
@@ -16,6 +15,7 @@ import {
   isPropertyAssignment,
   isStringLiteral,
 } from "typescript/ast/is"
+import { API } from "typescript/async"
 
 type UiTextLiteralDiagnostic = {
   readonly file: string

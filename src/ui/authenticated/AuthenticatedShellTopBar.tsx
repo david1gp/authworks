@@ -1,8 +1,8 @@
 import { mdiMenu } from "@adaptive-ds/mdi/mdiMenu.js"
+import { type JSX } from "@solidjs/web"
 import { messageTranslate } from "../i18n/model/messageTranslate.js"
 import { AuthenticatedIconButton } from "./AuthenticatedIconButton.js"
 import { authenticatedShellDrawerId } from "./authenticatedShellDrawerId.js"
-import { type JSX } from "@solidjs/web"
 
 /** Compact top bar (below `lg`) with the drawer button and the current scope brand. */
 export function AuthenticatedShellTopBar(props: {

@@ -1,4 +1,5 @@
-import { For } from "solid-js"
+import { type JSX } from "@solidjs/web"
+import { For, Show } from "solid-js"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "#ui/table/Table.jsx"
 import { AuthenticatedAvatar } from "../../../ui/authenticated/AuthenticatedAvatar.js"
 import { AuthenticatedChip } from "../../../ui/authenticated/AuthenticatedChip.js"
@@ -7,8 +8,6 @@ import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { DirectoryEntry } from "../public/directoryEntrySchema.js"
 import { DirectoryCopyValue } from "./DirectoryCopyValue.js"
 import { directoryRoleLabelKeyGet } from "./directoryRoleLabelKeyGet.js"
-import { type JSX } from "@solidjs/web"
-import { Show } from "solid-js"
 
 /**
  * Dense table of people inside a team (or the unassigned group): avatar + name linking to the profile, email,

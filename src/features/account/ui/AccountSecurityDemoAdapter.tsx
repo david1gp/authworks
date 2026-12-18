@@ -1,8 +1,8 @@
+import { type JSX } from "@solidjs/web"
 import { AccountConfirmDialog } from "./AccountConfirmDialog.js"
 import { AccountSecurityView } from "./AccountSecurityView.js"
 import { accountSecurityDemoStateCreate } from "./accountSecurityDemoStateCreate.js"
 import type { AccountSecurityScreen } from "./accountSecurityScreenSchema.js"
-import { type JSX } from "@solidjs/web"
 
 export function AccountSecurityDemoAdapter(props: {
   readonly passwordAction?: JSX.Element

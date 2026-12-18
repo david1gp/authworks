@@ -1,9 +1,11 @@
 # Central Authworks configuration
 
 ## Goal
+
 Provide shared Linux-user configuration, local organization credentials, project selection, and native project-role assignment commands through Authworks CLI and TypeScript library.
 
 ## Decisions
+
 - Use `$XDG_CONFIG_HOME/authworks` or `~/.config/authworks`, with `config.json`, `credentials/{profile}.json`, and `projects/{project}.json` in the requested flat formats. Credential files are restricted to 0600.
 - Use Authworks names and `AUTHWORKS_*` environment variables. Preserve existing CLI/library inputs and legacy connection profiles. Leave ZITADEL migration compatibility unchanged.
 - Resolve CLI/options > environment > explicitly selected existing dotenv file > selected project > central profile > defaults. Support profile, project selection, base URL, organization ID, project ID, token, and existing realm context.
@@ -13,9 +15,11 @@ Provide shared Linux-user configuration, local organization credentials, project
 - Use existing dependencies, feature boundaries, Bun, and single-concurrency tests. Preserve unrelated working-tree changes.
 
 ## Approach
+
 Implement the public configuration core first, then CLI integration and credential retrieval. Integrate existing native assignment actions with access evaluation, routes/client, and CLI in separate increments. Document and run repository checks before committing, deploying, and releasing through existing tooling.
 
 ## Tasks
+
 1. Completed: Implement and export central configuration/credentials core, precedence, compatibility, and focused tests. Public library surface: `authworks/configuration`.
 2. Completed: Integrate CLI options/project selection and credentials get with focused tests.
 3. Completed: Complete native assignment access evaluation using existing assignment actions, with focused tests.

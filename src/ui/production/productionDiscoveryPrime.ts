@@ -1,5 +1,5 @@
-import type { OrganizationDiscoveryResponse } from "../../features/organizations/public/organizationDiscoveryResponseSchema.js"
 import { organizationDiscoveryMemoPrime } from "../../features/organizations/client/organizationDiscoveryMemoPrime.js"
+import type { OrganizationDiscoveryResponse } from "../../features/organizations/public/organizationDiscoveryResponseSchema.js"
 
 /** Records the discovery the bootstrap already resolved for this origin and host. */
 export function productionDiscoveryPrime(options: {

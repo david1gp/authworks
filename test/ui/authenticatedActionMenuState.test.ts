@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { flush, createRoot } from "solid-js"
+import { createRoot, flush } from "solid-js"
 
 const [{ authenticatedActionMenuStateCreate }, { productionOrganizationSwitcherStateCreate }] = await Promise.all([
   import("../../src/ui/authenticated/authenticatedActionMenuStateCreate.js"),

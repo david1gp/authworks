@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { flush, createRoot } from "solid-js"
+import { createRoot, flush } from "solid-js"
 import { createResult } from "#result"
 import { adminActivityViewStateCreate } from "./adminActivityViewStateCreate.js"
 import { adminDemoEventFixtures } from "./adminDemoEventFixtures.js"

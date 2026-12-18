@@ -1,10 +1,10 @@
 import { type Result } from "#result"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
-import { organizationLoginPolicyDefaults } from "./organizationLoginPolicyDefaults.js"
 import type { OrganizationLoginPolicyOverride } from "../public/organizationLoginPolicyOverrideSchema.js"
 import type { OrganizationLoginPolicy } from "../public/organizationLoginPolicySchema.js"
 import type { OrganizationLoginPolicySetRequest } from "../public/organizationLoginPolicySetRequestSchema.js"
+import { organizationLoginPolicyDefaults } from "./organizationLoginPolicyDefaults.js"
 
 type OrganizationLoginPolicySecurityValidateOptions = {
   readonly input: OrganizationLoginPolicySetRequest

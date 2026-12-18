@@ -2,8 +2,8 @@ import type * as v from "valibot"
 import type { Result, ResultErr } from "#result"
 import { httpApiClientRequest } from "../../../platform/http/httpApiClientRequest.js"
 import { sessionBrowserModeHeaderName } from "../public/sessionBrowserModeHeaderName.js"
-import { sessionCsrfTokenCachedGet } from "./sessionCsrfTokenCachedGet.js"
 import { sessionCsrfTokenCacheDeleteIf } from "./sessionCsrfTokenCacheDeleteIf.js"
+import { sessionCsrfTokenCachedGet } from "./sessionCsrfTokenCachedGet.js"
 import { sessionCsrfTokenCacheInvalidate } from "./sessionCsrfTokenCacheInvalidate.js"
 
 type SessionBrowserFetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>

@@ -1,8 +1,8 @@
+import { type JSX } from "@solidjs/web"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { AccountPageHeader } from "./AccountPageHeader.js"
 import { AccountSectionAnchorHeading } from "./AccountSectionAnchorHeading.js"
 import { accountWorkspaceSectionIds } from "./accountWorkspaceSectionIds.js"
-import { type JSX } from "@solidjs/web"
 
 const sectionClass = "grid min-w-0 scroll-mt-14 gap-2 [&>*]:min-w-0"
 

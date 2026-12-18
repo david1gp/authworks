@@ -1,4 +1,5 @@
 import Dialog from "@corvu-next/dialog"
+import { type JSX } from "@solidjs/web"
 import { createEffect, Show } from "solid-js"
 import { classMerge } from "#ui/utils/classMerge.js"
 import { confirmDialogStack } from "../confirm/confirmDialogStack.js"
@@ -6,7 +7,6 @@ import { messageTranslate } from "../i18n/model/messageTranslate.js"
 import { AuthenticatedButton } from "./AuthenticatedButton.js"
 import { AuthenticatedNotice } from "./AuthenticatedNotice.js"
 import { authenticatedDialogClasses } from "./authenticatedDialogClasses.js"
-import { type JSX } from "@solidjs/web"
 
 /**
  * Controlled confirmation dialog for destructive (or otherwise irreversible) actions, replacing

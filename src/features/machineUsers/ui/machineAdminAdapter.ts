@@ -6,8 +6,8 @@ import type { MachinePersonalAccessTokenCreateRequest } from "../public/machineP
 import type { MachineUserCreateRequest } from "../public/machineUserCreateRequestSchema.js"
 import type { MachineUserLifecycleRequest } from "../public/machineUserLifecycleRequestSchema.js"
 import type { MachineUserListResponse } from "../public/machineUserListResponseSchema.js"
-import type { MachineUserUpdateRequest } from "../public/machineUserUpdateRequestSchema.js"
 import type { MachineUser } from "../public/machineUserSchema.js"
+import type { MachineUserUpdateRequest } from "../public/machineUserUpdateRequestSchema.js"
 
 /**
  * A newly issued machine credential. The secret is returned exactly once by the server and

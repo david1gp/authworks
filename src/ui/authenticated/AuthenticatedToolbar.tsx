@@ -1,5 +1,5 @@
-import { children, Show } from "solid-js"
 import { type JSX } from "@solidjs/web"
+import { children, Show } from "solid-js"
 
 /**
  * Dense filter/action bar. Search and filters sit at the start, a live result summary and actions at

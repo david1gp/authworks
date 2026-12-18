@@ -1,5 +1,5 @@
-import { classMerge } from "#ui/utils/classMerge.js"
 import { type JSX } from "@solidjs/web"
+import { classMerge } from "#ui/utils/classMerge.js"
 
 /**
  * Tile grid of one account section: one column on a phone, two from `md`, a six-track grid from `xl`.

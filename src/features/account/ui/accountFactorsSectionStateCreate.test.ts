@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { flush, createRoot } from "solid-js"
+import { createRoot, flush } from "solid-js"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { accountFactorsSectionStateCreate } from "./accountFactorsSectionStateCreate.js"
 import type { AccountSecurityViewState } from "./accountSecurityViewState.js"

@@ -1,10 +1,10 @@
 import "../../features/login/ui/loginPage.css"
+import { type JSX } from "@solidjs/web"
 import { AuthenticatedBrandMark } from "../authenticated/AuthenticatedBrandMark.js"
 import { AuthenticatedThemeToggle } from "../authenticated/AuthenticatedThemeToggle.js"
 import { messageTranslate } from "../i18n/model/messageTranslate.js"
 import { LanguageSelector } from "../i18n/ui/LanguageSelector.js"
 import { productionFocusShellStateCreate } from "./productionFocusShellStateCreate.js"
-import { type JSX } from "@solidjs/web"
 
 /** Centered card on the hosted-login backdrop (consent, invitations, guards); preferences sit below the card. */
 export function ProductionFocusShell(props: { readonly children: JSX.Element; readonly title: string }) {

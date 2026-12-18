@@ -1,5 +1,5 @@
-import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { AuthenticatedStatusTone } from "../../../ui/authenticated/authenticatedStatusTone.js"
+import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { WhatsappOtpUsageQuery } from "../../whatsappOtp/public/whatsappOtpUsageQuerySchema.js"
 import type { WhatsappOtpUsageResponse } from "../../whatsappOtp/public/whatsappOtpUsageResponseSchema.js"
 

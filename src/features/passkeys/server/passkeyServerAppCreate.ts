@@ -23,8 +23,8 @@ import { passkeyRegistrationStart } from "../actions/passkeyRegistrationStart.js
 import { passkeyAuthenticationCompleteRequestSchema } from "../public/passkeyAuthenticationCompleteRequestSchema.js"
 import { passkeyAuthenticationStartRequestSchema } from "../public/passkeyAuthenticationStartRequestSchema.js"
 import { passkeyCredentialRenameRequestSchema } from "../public/passkeyCredentialRenameRequestSchema.js"
-import { passkeyMfaAuthenticationStartRequestSchema } from "../public/passkeyMfaAuthenticationStartRequestSchema.js"
 import { passkeyCredentialRevokeRequestSchema } from "../public/passkeyCredentialRevokeRequestSchema.js"
+import { passkeyMfaAuthenticationStartRequestSchema } from "../public/passkeyMfaAuthenticationStartRequestSchema.js"
 import { passkeyRegistrationCompleteRequestSchema } from "../public/passkeyRegistrationCompleteRequestSchema.js"
 import { passkeyRegistrationStartRequestSchema } from "../public/passkeyRegistrationStartRequestSchema.js"
 

@@ -1,5 +1,5 @@
 import { afterEach, expect, mock, test } from "bun:test"
-import { flush, createRoot } from "solid-js"
+import { createRoot, flush } from "solid-js"
 import { accountSecurityProductionStateCreate } from "../../src/features/account/ui/accountSecurityProductionStateCreate.js"
 
 const cleanups: (() => void)[] = []

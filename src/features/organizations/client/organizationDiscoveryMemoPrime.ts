@@ -1,7 +1,7 @@
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
+import type { OrganizationDiscoveryResponse } from "../public/organizationDiscoveryResponseSchema.js"
 import { organizationDiscoveryKeyCreate } from "./organizationDiscoveryKeyCreate.js"
 import { organizationDiscoveryMemoStore } from "./organizationDiscoveryMemoStore.js"
-import type { OrganizationDiscoveryResponse } from "../public/organizationDiscoveryResponseSchema.js"
 
 /**
  * Records a discovery the bootstrap already resolved for this origin and domain. Only call it when the

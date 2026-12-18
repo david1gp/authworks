@@ -2,6 +2,7 @@ import { dirname, join } from "node:path"
 import type { Result } from "#result"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCreate } from "../../../platform/errors/resultErrorCreate.js"
+import type { AuthworksTestUser } from "../public/authworksTestUserSchema.js"
 import { authworksConfigurationDirectoryPathResolve } from "./authworksConfigurationDirectoryPathResolve.js"
 import { authworksConfigurationPathResolve } from "./authworksConfigurationPathResolve.js"
 import {
@@ -11,7 +12,6 @@ import {
 import { type AuthworksCredentialsLoadOptions, authworksCredentialsLoad } from "./authworksCredentialsLoad.js"
 import { authworksDotenvEnvironmentLoad } from "./authworksDotenvEnvironmentLoad.js"
 import { authworksProjectLoad } from "./authworksProjectLoad.js"
-import type { AuthworksTestUser } from "../public/authworksTestUserSchema.js"
 
 export type AuthworksLocalCredentialLookupOptions = AuthworksConfigurationResolveOptions & {
   readonly alias: string

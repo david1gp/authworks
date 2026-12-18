@@ -48,12 +48,12 @@ admin page makes 1–2 requests; revisits within the cache window make only the 
    roles page use them (drop the separate summary/project-roles requests; remove the duplicate summary call).
 3. **Duplicates at source**: second `sessions/current` on admin pages, `/me` ×4 and `/organizations` ×2 on
    `/account` — reuse bootstrap context.
-5. **Stale-while-revalidate page data**: each page state remembers its last-good data in memory keyed by
+4. **Stale-while-revalidate page data**: each page state remembers its last-good data in memory keyed by
    realm + user + page identity + query; on (re)visit it renders that immediately inside the existing
    `ProductionReloadRegion` (dimmed + spinner, `reloading` true), refetches in background, swaps in fresh data (or shows
    the error). Unseen pages keep the normal loading panel. Cleared on sign-out/user switch. Replace the localStorage
    caches in directory users/roles pages with the same in-memory mechanism (no user data on disk).
-4. **Verify**: `bun run check`; browser re-measure (full load, client nav, revisit) on all admin pages + regression
+5. **Verify**: `bun run check`; browser re-measure (full load, client nav, revisit) on all admin pages + regression
    checks (mutation freshness, sign-out, reload states).
 
 ## Status

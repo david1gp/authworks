@@ -1,6 +1,7 @@
 import { mdiChevronDown } from "@adaptive-ds/mdi/mdiChevronDown.js"
 import { mdiChevronUp } from "@adaptive-ds/mdi/mdiChevronUp.js"
 import { mdiTune } from "@adaptive-ds/mdi/mdiTune.js"
+import { type JSX } from "@solidjs/web"
 import { children, createUniqueId, Show } from "solid-js"
 import { classMerge } from "#ui/utils/classMerge.js"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
@@ -9,7 +10,6 @@ import type { AuthenticatedStatusTone } from "../../../ui/authenticated/authenti
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { AccountPanelFacts } from "./AccountPanelFacts.js"
 import { AccountPanelIcon } from "./AccountPanelIcon.js"
-import { type JSX } from "@solidjs/web"
 
 /**
  * One account area as a compact summary tile: a bare large accent icon carrying the one status badge, the title,

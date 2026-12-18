@@ -1,8 +1,8 @@
 import { and, eq, isNotNull } from "drizzle-orm"
 import { type Result } from "#result"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
-import type { MailDeliveryPort } from "../../email/domain/mailDeliveryPort.js"
 import type { StorageDatabase } from "../../../platform/storage/storageDatabaseOpen.js"
+import type { MailDeliveryPort } from "../../email/domain/mailDeliveryPort.js"
 import { userEmailNormalize } from "../../users/domain/userEmailNormalize.js"
 import { userTable } from "../../users/persistence/userTable.js"
 

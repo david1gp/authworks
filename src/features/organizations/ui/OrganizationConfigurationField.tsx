@@ -1,7 +1,7 @@
+import { type JSX } from "@solidjs/web"
 import { Show } from "solid-js"
 import { Label } from "#ui/input/label/Label.jsx"
 import { classMerge } from "#ui/utils/classMerge.js"
-import { type JSX } from "@solidjs/web"
 
 /** Label-above form field for the compact multi-column configuration forms. */
 export function OrganizationConfigurationField(props: {

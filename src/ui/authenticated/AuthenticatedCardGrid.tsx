@@ -1,6 +1,6 @@
+import { type JSX } from "@solidjs/web"
 import { classMerge } from "#ui/utils/classMerge.js"
 import { authenticatedCardClasses } from "./authenticatedCardClasses.js"
-import { type JSX } from "@solidjs/web"
 
 /**
  * Responsive wrapping row of cards or stat tiles: each item is at least 260px (`size="card"`) or 180px

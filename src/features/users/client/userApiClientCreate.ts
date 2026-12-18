@@ -24,10 +24,6 @@ import type { UserEmailAddressAddStartResponse } from "../public/userEmailAddres
 import { userEmailAddressAddStartResponseSchema } from "../public/userEmailAddressAddStartResponseSchema.js"
 import type { UserEmailAddressAddVerifyRequest } from "../public/userEmailAddressAddVerifyRequestSchema.js"
 import { userEmailAddressAddVerifyRequestSchema } from "../public/userEmailAddressAddVerifyRequestSchema.js"
-import {
-  type UserEmailVerificationResendResponse,
-  userEmailVerificationResendResponseSchema,
-} from "../public/userEmailVerificationResendResponseSchema.js"
 import type { UserEmailAddressAddVerifyResponse } from "../public/userEmailAddressAddVerifyResponseSchema.js"
 import { userEmailAddressAddVerifyResponseSchema } from "../public/userEmailAddressAddVerifyResponseSchema.js"
 import type { UserEmailAddressListResponse } from "../public/userEmailAddressListResponseSchema.js"
@@ -50,6 +46,10 @@ import type { UserEmailChangeVerifyRequest } from "../public/userEmailChangeVeri
 import { userEmailChangeVerifyRequestSchema } from "../public/userEmailChangeVerifyRequestSchema.js"
 import type { UserEmailChangeVerifyResponse } from "../public/userEmailChangeVerifyResponseSchema.js"
 import { userEmailChangeVerifyResponseSchema } from "../public/userEmailChangeVerifyResponseSchema.js"
+import {
+  type UserEmailVerificationResendResponse,
+  userEmailVerificationResendResponseSchema,
+} from "../public/userEmailVerificationResendResponseSchema.js"
 import { type UserExportResponse, userExportResponseSchema } from "../public/userExportResponseSchema.js"
 import { type UserLifecycleRequest, userLifecycleRequestSchema } from "../public/userLifecycleRequestSchema.js"
 import type { UserListQuery } from "../public/userListQuerySchema.js"

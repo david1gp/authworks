@@ -1,11 +1,11 @@
+import { type JSX } from "@solidjs/web"
 import { AccountFactorsSection } from "./AccountFactorsSection.js"
 import { AccountIdentitiesSection } from "./AccountIdentitiesSection.js"
-import { AccountPasswordSection } from "./AccountPasswordSection.js"
 import { AccountPasskeysSection } from "./AccountPasskeysSection.js"
+import { AccountPasswordSection } from "./AccountPasswordSection.js"
 import { AccountRecoveryCodesSection } from "./AccountRecoveryCodesSection.js"
 import { AccountTileGrid } from "./AccountTileGrid.js"
 import type { AccountSecurityViewState } from "./accountSecurityViewState.js"
-import { type JSX } from "@solidjs/web"
 
 /**
  * Five security tiles in one responsive grid: two columns from `md`, and from `xl` three tiles in the first

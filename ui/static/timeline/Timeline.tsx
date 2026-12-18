@@ -1,7 +1,7 @@
-import type { ParentComponent } from "solid-js"
-import { type Component, type Element as JSXElement, merge, Show, omit } from "solid-js"
-import { classMerge } from "#ui/utils/classMerge.js"
 import { type ComponentProps } from "@solidjs/web"
+import type { ParentComponent } from "solid-js"
+import { type Component, type Element as JSXElement, merge, omit, Show } from "solid-js"
+import { classMerge } from "#ui/utils/classMerge.js"
 
 export interface TimelinePropsItem
   extends Omit<TimelineItemProps, "isActive" | "isActiveBullet" | "bulletSize" | "lineSize"> {
@@ -108,7 +108,7 @@ const TimelineItemBullet: Component<TimelineItemBulletProps> = (p) => {
   return (
     <div
       class={classMerge(
-        `absolute top-0 flex items-center justify-center rounded-full border`,
+        "absolute top-0 flex items-center justify-center rounded-full border",
         p.isActive && "border-primary",
       )}
       style={{

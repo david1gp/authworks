@@ -1,3 +1,4 @@
+import { type JSX } from "@solidjs/web"
 import { For, Show } from "solid-js"
 import { classMerge } from "#ui/utils/classMerge.js"
 import { AuthenticatedSidebarHeader } from "./AuthenticatedSidebarHeader.js"
@@ -5,7 +6,6 @@ import { AuthenticatedSidebarLink } from "./AuthenticatedSidebarLink.js"
 import { AuthenticatedSidebarSuiteApps } from "./AuthenticatedSidebarSuiteApps.js"
 import type { AuthenticatedSidebarSection } from "./authenticatedSidebarSection.js"
 import type { AuthenticatedSuiteAppUrls } from "./authenticatedSuiteAppUrls.js"
-import { type JSX } from "@solidjs/web"
 
 /**
  * Suite sidebar content: scope selector header, labelled nav sections, optional pinned Apps section and the

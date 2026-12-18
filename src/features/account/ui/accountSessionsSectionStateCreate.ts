@@ -1,7 +1,7 @@
 import type { Accessor } from "solid-js"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
-import type { SessionMe } from "../../sessions/public/sessionMeSchema.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import type { SessionMe } from "../../sessions/public/sessionMeSchema.js"
 import { sessionDeviceLabelGet } from "../../sessions/ui/sessionDeviceLabelGet.js"
 
 /** Only still-visible sessions can have an open detail dialog. */

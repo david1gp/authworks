@@ -1,6 +1,6 @@
 import { AccountOrganizationAccessView } from "./AccountOrganizationAccessView.js"
-import { accountOrganizationAccessDemoStateCreate } from "./accountOrganizationAccessDemoStateCreate.js"
 import type { accountAccessDemoStateCreate } from "./accountAccessDemoStateCreate.js"
+import { accountOrganizationAccessDemoStateCreate } from "./accountOrganizationAccessDemoStateCreate.js"
 
 export function AccountOrganizationAccessDemoAdapter(props: {
   readonly organizationState: ReturnType<typeof accountAccessDemoStateCreate>

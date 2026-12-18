@@ -3,9 +3,9 @@ import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate as resultErrorCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
 import type { ExternalIdentityProviderType } from "../public/externalIdentityProviderTypeSchema.js"
 import { appleClientSecretCreate } from "./appleClientSecretCreate.js"
-import type { ExternalIdentityProviderIdentity } from "./externalIdentityProviderIdentity.js"
 import { appleUserFieldParse } from "./appleUserFieldParse.js"
 import { externalIdentityOidcIssuerValidate } from "./externalIdentityOidcIssuerValidate.js"
+import type { ExternalIdentityProviderIdentity } from "./externalIdentityProviderIdentity.js"
 import type {
   ExternalIdentityProviderPort,
   ExternalIdentityProviderPortCallbackInput,

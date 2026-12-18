@@ -1,6 +1,6 @@
 import { type Result } from "#result"
 import { resultErrorCodedCreate as resultErrorCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
-import { storageEventAppend, type StorageEventInput } from "../../../platform/storage/storageEventAppend.js"
+import { type StorageEventInput, storageEventAppend } from "../../../platform/storage/storageEventAppend.js"
 import type { StorageEvent } from "../../../platform/storage/storageEventTable.js"
 import type { StorageTransaction } from "../../../platform/storage/storageSchema.js"
 import { eventSecurityEventDefinitionByType } from "../domain/eventSecurityEventDefinitionByType.js"

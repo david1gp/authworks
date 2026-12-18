@@ -4,12 +4,11 @@ import type { Result } from "#result"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCreate } from "../../../platform/errors/resultErrorCreate.js"
 import { connectionProfileNameValidate } from "../../connectionProfiles/public/connectionProfileNameValidate.js"
+import { type AuthworksConfiguration, authworksConfigurationSchema } from "../public/authworksConfigurationSchema.js"
 import {
-  authworksConfigurationPathResolve,
   type AuthworksConfigurationFilePathOptions,
+  authworksConfigurationPathResolve,
 } from "./authworksConfigurationPathResolve.js"
-import { type AuthworksConfiguration } from "../public/authworksConfigurationSchema.js"
-import { authworksConfigurationSchema } from "../public/authworksConfigurationSchema.js"
 
 export type AuthworksConfigurationLoadOptions = AuthworksConfigurationFilePathOptions
 

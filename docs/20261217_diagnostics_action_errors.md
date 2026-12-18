@@ -69,22 +69,22 @@
    expired/not-found keep their own outcome screens; admin sign-in 401 stays in form); 4a-1 done (`actionError`/`dialogError`,
    new `expired` status in the five page schemas; impersonation banner refusal wired in
    `ProductionImpersonationBannerSlot.tsx`)
-4b. Adopt `ProductionErrorDetail` in task 3 inline errors (directory user profile, account); wire route-level
+   4b. Adopt `ProductionErrorDetail` in task 3 inline errors (directory user profile, account); wire route-level
    `errorDetail` (currently unset in `ProductionRouteContent`); check CORS allows `x-request-id`; rename server log
    event `http.error` → `authworks.http.error`. — status: done (events now `authworks.http.error` /
    `authworks.api.error`; shared `ProductionErrorNotice.tsx`; bootstrap `/me` failures become route error; no CORS
    middleware exists — UI is same-origin, no change)
-4c. Pre-existing failures + local dev: fix `productionRouteAppStateCreate` "keeps an authenticated account route…",
+   4c. Pre-existing failures + local dev: fix `productionRouteAppStateCreate` "keeps an authenticated account route…",
    `authenticatedCopyButtonStateCreate`, the 8 organization-access runtime tests in `test/ui`, account combined-run
    interference; investigate vite dev proxy `Host` rewrite making realm-scoped calls return `realms.not-found` under
    `bun run dev`. — status: done (`vite.config.ts` proxy `changeOrigin: false`; flaky tests needed `flush()`)
 5. Live e2e gaps vs zitadel: console CRUD + refusal regressions (refused admin dialog action shows inline error and
    request id, page stays), error/diagnostics assertions (failed call shows request id that matches response header).
    Register as live suite (`liveActionErrors`). — status: done (13 tests, green twice; `test.fail` marks bug below)
-5b. Fix: removing the last project role (and revoking last grant) sets page status `empty`
+   5b. Fix: removing the last project role (and revoking last grant) sets page status `empty`
    (`projectAdminPageStateCreate.ts` `roleDelete` ~469, grant revoke ~354) and blanks the project page; fix shared
    e2e helper `liveOrgAdminSignIn` to retry on `Too many login requests.` (`platform.rate-limited`). — status: done
-5c. Investigate `liveOrgAdminPolicy.spec.ts:96` (step-up "Stronger sign-in required" expected after realm password
+   5c. Investigate `liveOrgAdminPolicy.spec.ts:96` (step-up "Stronger sign-in required" expected after realm password
    policy save) — possible regression from 4a-1 turning assurance refusals inline; and
    `accountAccessProductionStateCreate.ts:228` setting page `empty` after revoking last consent. — status: done (regression fixed: step-up/assurance refusals
    detected by `src/ui/production/productionStepUpRefusalIs.ts` still switch to `assurance-required` page status;

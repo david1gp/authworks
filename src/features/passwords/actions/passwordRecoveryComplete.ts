@@ -26,13 +26,13 @@ import { passwordCredentialChangedEventPayloadSchema } from "../events/passwordC
 import { passwordEventTypes } from "../events/passwordEventTypes.js"
 import { passwordRecoveryEventPayloadSchema } from "../events/passwordRecoveryEventPayloadSchema.js"
 import { passwordUnlockedEventPayloadSchema } from "../events/passwordUnlockedEventPayloadSchema.js"
-import { passwordLoginRateLimitConsume } from "./passwordLoginRateLimitConsume.js"
 import { passwordRepositoryCreate } from "../persistence/passwordRepositoryCreate.js"
 import {
   type PasswordRecoveryCompleteRequest,
   passwordRecoveryCompleteRequestSchema,
 } from "../public/passwordRecoveryCompleteRequestSchema.js"
 import type { PasswordRecoveryCompleteResponse } from "../public/passwordRecoveryCompleteResponseSchema.js"
+import { passwordLoginRateLimitConsume } from "./passwordLoginRateLimitConsume.js"
 
 type PasswordRecoveryCompleteOptions = {
   readonly context: RealmSystemContext | RealmTenantContext

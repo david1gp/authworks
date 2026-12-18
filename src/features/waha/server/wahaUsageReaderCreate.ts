@@ -5,8 +5,8 @@ import { runtimeCreate } from "../../../platform/runtime/runtimeCreate.js"
 import type { WhatsappOtpUsageResponse } from "../../whatsappOtp/public/whatsappOtpUsageResponseSchema.js"
 import { wahaHealthCandidateRepositoryCreate } from "../persistence/wahaHealthCandidateRepositoryCreate.js"
 import { wahaSendAttemptRepositoryCreate } from "../persistence/wahaSendAttemptRepositoryCreate.js"
-import type { WahaConfiguration } from "./wahaConfiguration.js"
 import { wahaCodeMask } from "./wahaCodeMask.js"
+import type { WahaConfiguration } from "./wahaConfiguration.js"
 import { wahaConfigurationDefaults } from "./wahaConfigurationDefaults.js"
 
 type WahaUsageReaderCreateOptions = {

@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from "@solidjs/router"
+import { type JSX } from "@solidjs/web"
 import { createEffect } from "solid-js"
 import { classMerge } from "#ui/utils/classMerge.js"
 import { AuthenticatedShellFrame } from "../../../ui/authenticated/AuthenticatedShellFrame.js"
@@ -10,7 +11,6 @@ import { ProductionIdentityMenu } from "../../../ui/production/ProductionIdentit
 import { ProductionOrganizationSwitcher } from "../../../ui/production/ProductionOrganizationSwitcher.js"
 import { ProductionOrganizationTile } from "../../../ui/production/ProductionOrganizationTile.js"
 import { adminDemoAppStateCreate } from "./adminDemoAppStateCreate.js"
-import { type JSX } from "@solidjs/web"
 
 function AdminDemoSidebar(props: {
   readonly collapsed: boolean

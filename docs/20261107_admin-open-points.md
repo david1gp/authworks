@@ -28,24 +28,31 @@ Close the four open points left by the admin redesign (2026-11-06):
 All work in the worktree from Task 0. Subagents: smallest correct change, existing `package.json` libraries only, no new deps. Follow `code-style` skill + `AGENTS.md` (Bun, Biome, tests `--max-concurrency=1` semantics, run only targeted tests per task; full `bun run check` only in Task 6). New English catalog keys must be added to all 14 CSVs (English value) in the same task so parity tests stay green.
 
 ### Task 0 — Worktree setup
+
 `git worktree add` a mktemp dir on branch `fix/admin-open-points` from `main`; copy `.env*` if present; `bun install`; copy this plan into the worktree `docs/`. Return worktree path + branch. No code changes.
 
 ### Task 1 — Server-side session search
+
 API (`sessionList` filter before pagination incl. id/userName), UI (`?q=`, debounce, reload key, pageToken reset, delete local filter; keep count label honest), demo adapter honors `search`. Tests: extend `test/features/sessions.test.ts` (search by name/email/IP/id, case-insensitive, search+pagination), `src/features/admin/ui/adminSessionList.test.ts` (query forwarding, reset, verbatim render, demo search). Targeted tests only.
 
 ### Task 2 — Metadata inline table
+
 Per Context above: table Key | Value(input) | Save(dirty-only)/Remove; add-row at bottom reusing validation; `metadataEdits` draft map mirroring `providerEdits`; per-key pendingId; keep confirm-on-remove, 50-cap error surfaced, `canEdit` gating, mobile parity, e2e-visible strings (`Remove`, `Key`, `Value`) stable. Tests: extend `test/ui/organizationConfigurationMetadata.test.ts` (edit-in-place version bump/`createdAt` preserved, add-row). Targeted tests only.
 
 ### Task 3 — Persisted signing-key `expiresAt` + Expires column
+
 Per Context/Decisions above incl. migration + backfill. Tests: migration on old-schema DB gains column + backfill value; create/rotate/ensure set `expiresAt = createdAt + 365d`; update schema fixtures (`test/ui/oidcAdminDemoAdapter.test.ts`, `oidcAdminApi.test.ts`, `oidcAdminPageState.test.ts`, `test/features/oidc*.test.ts`, `test/cli/oidcProductionSigningKeyEnsure.test.ts` as needed); view test for Expires rendering. Targeted tests only.
 
 ### Task 4 — i18n inventory + allowlist (after Tasks 1–3)
+
 Script (Bun, reuse approach of `/tmp/i18n-untranslated-check.ts`): compare every locale CSV vs `englishCatalog`; write `/tmp/i18n-todo/{locale}.json` = `{key: english}` for byte-identical cells and `/tmp/i18n-todo/summary.json` (counts). Propose `identicalAllowlist`: values legitimately identical in (almost) all locales — brand/product names, acronyms (`OIDC`, `IP`, `ID`, `URL`, `API`…), placeholder-only/format strings, single symbols/units — each with reason; reuse any allowlist already in `test/ui/i18n.test.ts`. Also extend `test/ui/i18n.test.ts`: new assertion that **no** key outside the allowlist stays English-identical in any locale (this test is expected RED until Task 5 finishes; add it in Task 5's final step if it would block intermediate work — decide and report). Return counts + allowlist; no translations yet.
 
 ### Task 5 — Translate all locales (14 parallel subagents, one per locale)
+
 Each: read `/tmp/i18n-todo/{locale}.json`, translate every entry into that locale in `public/i18n/{locale}.csv` only. Preserve placeholders exactly, CSV quoting, key order, both plural forms, tone consistent with already-translated rows in the same file (read samples first). Allowlisted/already-correct cognates: keep identical only if genuinely correct in that language, and list kept-identical keys in the return. No other files. Verify: run the Task 4 script filtered to own locale → 0 remaining outside allowlist + kept list; run `bun test test/ui/i18n.test.ts` (parity/placeholders). Large locales may be split by key prefix if >~450 entries.
 
 ### Task 6 — Verify + ship
+
 - `bun run check` in worktree (format, typecheck, tests max-concurrency 1, build). Fix failures via fresh subagents scoped to the failing file.
 - Browser check (managed/repo e2e only, no ad-hoc server per AGENTS — prior thread used repo e2e against dev target on a dedicated port): targeted specs for sessions/metadata/signing-keys + admin workflows if labels changed.
 - `/commits` skill → merge `fix/admin-open-points` into `main` → cleanup worktree/branch/servers → e2e on dev/preview → fix → commits → `git push`. Deploy only if user asks (not requested yet).

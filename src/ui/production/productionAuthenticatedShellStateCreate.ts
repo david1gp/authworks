@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from "@solidjs/router"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
-import type { AuthenticatedSidebarSection } from "../authenticated/authenticatedSidebarSection.js"
 import { authenticatedShellStateCreate } from "../authenticated/authenticatedShellStateCreate.js"
+import type { AuthenticatedSidebarSection } from "../authenticated/authenticatedSidebarSection.js"
 import type { MessageKey } from "../i18n/model/messageKeySchema.js"
 import { messageTranslate } from "../i18n/model/messageTranslate.js"
 import { productionNavigationActiveHrefSelect } from "./productionNavigationActiveHrefSelect.js"

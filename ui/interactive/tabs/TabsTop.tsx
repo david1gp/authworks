@@ -1,6 +1,5 @@
-import { For } from "solid-js"
 import type { Element as JSXElement } from "solid-js"
-import { createUniqueId } from "solid-js"
+import { createUniqueId, For } from "solid-js"
 import type { TabsTopText } from "#ui/interactive/tabs/TabsTopText.js"
 import { tabsTopTextDefault } from "#ui/interactive/tabs/TabsTopText.js"
 import { classArr } from "#ui/utils/classArr.js"

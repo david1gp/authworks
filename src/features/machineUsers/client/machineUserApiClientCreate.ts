@@ -54,16 +54,16 @@ import {
   type MachineUserLifecycleRequest,
   machineUserLifecycleRequestSchema,
 } from "../public/machineUserLifecycleRequestSchema.js"
-import {
-  type MachineUserUpdateRequest,
-  machineUserUpdateRequestSchema,
-} from "../public/machineUserUpdateRequestSchema.js"
 import { type MachineUserListResponse, machineUserListResponseSchema } from "../public/machineUserListResponseSchema.js"
 import { type MachineUserResponse, machineUserResponseSchema } from "../public/machineUserResponseSchema.js"
 import {
   type MachineUserSecretRotateResponse,
   machineUserSecretRotateResponseSchema,
 } from "../public/machineUserSecretRotateResponseSchema.js"
+import {
+  type MachineUserUpdateRequest,
+  machineUserUpdateRequestSchema,
+} from "../public/machineUserUpdateRequestSchema.js"
 
 type MachineApiFetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>
 

@@ -1,5 +1,6 @@
 import { mdiClose } from "@adaptive-ds/mdi/mdiClose.js"
 import Dialog from "@corvu-next/dialog"
+import { type JSX } from "@solidjs/web"
 import { children, Show } from "solid-js"
 import type { ButtonVariant } from "#ui/interactive/button/buttonCva.js"
 import { Icon } from "#ui/static/icon/Icon.jsx"
@@ -10,7 +11,6 @@ import { AuthenticatedButton } from "./AuthenticatedButton.js"
 import { authenticatedDialogClasses } from "./authenticatedDialogClasses.js"
 import { authenticatedDialogStateCreate } from "./authenticatedDialogStateCreate.js"
 import { authenticatedDialogTriggerClassGet } from "./authenticatedDialogTriggerClassGet.js"
-import { type JSX } from "@solidjs/web"
 
 /**
  * Modal dialog for authenticated pages. It uses authenticated surface tokens and only points the
