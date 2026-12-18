@@ -51,6 +51,10 @@ bun run deploy:preflight # check + smoke preflight, run before deploy when neede
 bun run deploy:cli # roll out only the CLI to configured targets
 ```
 
+Realm-scoped API calls resolve the realm from the request `Host` header. Under `bun run dev`, open the UI at the
+host of the realm's domain (for example `http://login.localhost:5173` for a realm with domain `login.localhost`), not
+`localhost`; otherwise the API answers `realms.not-found`. The Vite proxy forwards the browser's `Host` unchanged.
+
 `bun run check` runs formatting, UI-literal, type, test, build, and build-output
 checks. Its test commands pass `--max-concurrency=1`.
 

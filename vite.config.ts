@@ -10,6 +10,10 @@ export default defineConfig(({ mode }) => {
   // Vite forwards browser console output to the terminal automatically when it detects an AI agent,
   // which floods E2E logs with expected diagnostics. Keep it opt-in.
   const forwardConsole = env.AUTHWORKS_UI_FORWARD_CONSOLE === "1"
+  // One shared options object: every API prefix forwards to the same target.
+  // `changeOrigin: false` keeps the browser's Host header (the string shorthand implies `changeOrigin: true`, which
+  // rewrites Host to 127.0.0.1 and breaks host-based realm resolution with `realms.not-found`).
+  const apiProxy = { changeOrigin: false, target: `http://127.0.0.1:${apiPort}` }
 
   return {
     plugins: [solid(), tailwindcss()],
@@ -20,10 +24,7 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
       proxy: {
         ...Object.fromEntries(
-          e2eApiProxyPrefixes.map((prefix) => [
-            `^${prefix.replaceAll(".", "\\.")}(/|$|\\?)`,
-            `http://127.0.0.1:${apiPort}`,
-          ]),
+          e2eApiProxyPrefixes.map((prefix) => [`^${prefix.replaceAll(".", "\\.")}(/|$|\\?)`, apiProxy]),
         ),
       },
     },
