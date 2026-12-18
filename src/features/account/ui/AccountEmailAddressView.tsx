@@ -3,18 +3,20 @@ import { mdiEmailEditOutline } from "@adaptive-ds/mdi/mdiEmailEditOutline.js"
 import { mdiEmailFastOutline } from "@adaptive-ds/mdi/mdiEmailFastOutline.js"
 import { mdiEmailOutline } from "@adaptive-ds/mdi/mdiEmailOutline.js"
 import { mdiEmailPlusOutline } from "@adaptive-ds/mdi/mdiEmailPlusOutline.js"
-import { mdiTrashCanOutline } from "@adaptive-ds/mdi/mdiTrashCanOutline.js"
 import { mdiRefresh } from "@adaptive-ds/mdi/mdiRefresh.js"
 import { mdiStarOutline } from "@adaptive-ds/mdi/mdiStarOutline.js"
+import { mdiTrashCanOutline } from "@adaptive-ds/mdi/mdiTrashCanOutline.js"
 import { For, Show } from "solid-js"
 import { Label } from "#ui/input/label/Label.jsx"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
-import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
 import { AuthenticatedDialog } from "../../../ui/authenticated/AuthenticatedDialog.js"
+import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ProductionErrorNotice } from "../../../ui/production/ProductionErrorNotice.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import type { UserEmailAddress } from "../../users/public/userEmailAddressSchema.js"
 import { AccountAreaButton } from "./AccountAreaButton.js"
 import { AccountPanel } from "./AccountPanel.js"
@@ -28,7 +30,7 @@ type AccountEmailAddressViewProps = {
   readonly addresses: readonly UserEmailAddress[]
   readonly candidate: string
   readonly challengeActive: boolean
-  readonly errorMessage?: string
+  readonly errorDetail?: ProductionErrorDetailValue
   readonly onAddCancel: () => void
   readonly onAddDialogOpenChange: (open: boolean) => void
   readonly onAddResend: () => void
@@ -122,8 +124,8 @@ export function AccountEmailAddressView(props: AccountEmailAddressViewProps) {
         </For>
       </ul>
       <div class="grid gap-2 px-3 pb-3 empty:hidden">
-        <Show when={!props.addDialogOpen && props.errorMessage}>
-          {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
+        <Show when={!props.addDialogOpen && props.errorDetail}>
+          {(detail) => <ProductionErrorNotice detail={detail()} />}
         </Show>
         <Show when={props.status === "success"}>
           <AuthenticatedNotice message={messageTranslate("account.profile.emailAddressesSaved")} />
@@ -209,9 +211,7 @@ export function AccountEmailAddressView(props: AccountEmailAddressViewProps) {
           <Show when={props.validationMessage}>
             {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
           </Show>
-          <Show when={props.errorMessage}>
-            {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
-          </Show>
+          <Show when={props.errorDetail}>{(detail) => <ProductionErrorNotice detail={detail()} />}</Show>
         </div>
       </AuthenticatedDialog>
     </AccountPanel>

@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test"
-import { flush, createRoot } from "solid-js"
-import { resultErrorCodedCreate } from "../../src/platform/errors/resultErrorCodedCreate.js"
-import { resultCreate } from "../../src/platform/errors/resultCreate.js"
-import { accountDemoUserFixture } from "../../src/features/account/ui/accountDemoUserFixture.js"
+import { createRoot, flush } from "solid-js"
 import { accountDemoAdapterCreate } from "../../src/features/account/ui/accountDemoAdapterCreate.js"
+import { accountDemoUserFixture } from "../../src/features/account/ui/accountDemoUserFixture.js"
 import { accountPageStateCreate } from "../../src/features/account/ui/accountPageStateCreate.js"
+import { resultCreate } from "../../src/platform/errors/resultCreate.js"
+import { resultErrorCodedCreate } from "../../src/platform/errors/resultErrorCodedCreate.js"
 import { confirmDialogStack } from "../../src/ui/confirm/confirmDialogStack.js"
 
 const cleanups: (() => void)[] = []
@@ -82,12 +82,12 @@ describe("account phone-change state", () => {
     flush()
     expect(uploads).toBe(0)
     expect(state.pictureStatus.get()).toBe("error")
-    expect(state.pictureErrorMessage.get()).toBe("Choose a JPEG, PNG, WebP, or GIF image.")
+    expect(state.pictureErrorDetail.get()?.message).toBe("Choose a JPEG, PNG, WebP, or GIF image.")
 
     await state.pictureUpload(new File([new Uint8Array(512 * 1024 + 1)], "avatar.png", { type: "image/png" }))
     flush()
     expect(uploads).toBe(0)
-    expect(state.pictureErrorMessage.get()).toBe("Choose an image of at most 512 KiB.")
+    expect(state.pictureErrorDetail.get()?.message).toBe("Choose an image of at most 512 KiB.")
   })
 
   test("does not replace general profile validation with picture feedback", async () => {
@@ -219,7 +219,7 @@ describe("account phone-change state", () => {
     flush()
     state.phoneCode.set("123456")
     flush()
-    state.phoneErrorMessage.set("stale error")
+    state.phoneErrorDetail.set({ message: "stale error" })
     flush()
     state.phoneValidationMessage.set("stale validation")
     flush()
@@ -233,7 +233,7 @@ describe("account phone-change state", () => {
     expect(state.phoneCandidate.get()).toBe("")
     expect(state.phoneChallengeId.get()).toBeUndefined()
     expect(state.phoneCode.get()).toBe("")
-    expect(state.phoneErrorMessage.get()).toBeUndefined()
+    expect(state.phoneErrorDetail.get()).toBeUndefined()
     expect(state.phoneValidationMessage.get()).toBeUndefined()
     expect(state.phoneStatus.get()).toBe("idle")
   })
@@ -300,7 +300,7 @@ describe("account phone-change state", () => {
       expect(fetchCalled).toBe(false)
       expect(state.status.get()).toBe("ready")
       expect(state.phoneStatus.get()).toBe("error")
-      expect(state.phoneErrorMessage.get()).toBe("The deterministic account fixture is unavailable.")
+      expect(state.phoneErrorDetail.get()?.message).toBe("The deterministic account fixture is unavailable.")
     } finally {
       globalThis.fetch = originalFetch
     }
@@ -352,7 +352,7 @@ describe("account phone-change state", () => {
     expect(state.phoneCandidate.get()).toBe("+14155552672")
     expect(state.phoneAddDialogOpen.get()).toBe(true)
     expect(state.phoneStatus.get()).toBe("error")
-    expect(state.phoneErrorMessage.get()).toBe("The WhatsApp OTP is currently unavailable.")
+    expect(state.phoneErrorDetail.get()?.message).toBe("The WhatsApp OTP is currently unavailable.")
   })
 
   test("never downgrades the verified number while WhatsApp OTP is unavailable", async () => {
@@ -397,7 +397,7 @@ describe("account phone-change state", () => {
     expect(state.user.get()?.phoneNumber).toBe(accountDemoUserFixture.phoneNumber)
     expect(state.user.get()?.phoneNumberVerifiedAt).toBe(accountDemoUserFixture.phoneNumberVerifiedAt)
     expect(state.phoneCandidate.get()).toBe(accountDemoUserFixture.phoneNumber ?? "+14155552671")
-    expect(state.phoneErrorMessage.get()).toBe("The WhatsApp OTP is currently unavailable.")
+    expect(state.phoneErrorDetail.get()?.message).toBe("The WhatsApp OTP is currently unavailable.")
   })
 
   test("routes phone session failures through account expiry handling", async () => {

@@ -8,6 +8,8 @@ import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButt
 import { AuthenticatedDialog } from "../../../ui/authenticated/AuthenticatedDialog.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ProductionErrorNotice } from "../../../ui/production/ProductionErrorNotice.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import { userPictureConstraints } from "../../users/public/userPictureConstraints.js"
 import type { AccountPictureViewStatus } from "./accountPictureViewStatus.js"
 import { accountProfilePictureFieldStateCreate } from "./accountProfilePictureFieldStateCreate.js"
@@ -15,7 +17,7 @@ import { accountProfilePictureFieldStateCreate } from "./accountProfilePictureFi
 const accountPictureAcceptAttribute = userPictureConstraints.contentTypes.join(",")
 
 export function AccountProfilePictureField(props: {
-  readonly errorMessage?: string
+  readonly errorDetail?: ProductionErrorDetailValue
   readonly onRemove: () => void
   readonly onUpload: (file: File) => void
   readonly status: AccountPictureViewStatus
@@ -96,9 +98,7 @@ export function AccountProfilePictureField(props: {
           <Show when={state.validationMessage()}>
             {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
           </Show>
-          <Show when={props.errorMessage}>
-            {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
-          </Show>
+          <Show when={props.errorDetail}>{(detail) => <ProductionErrorNotice detail={detail()} />}</Show>
           <Show when={state.busy()}>
             <span role="status" class="text-sm text-muted-foreground">
               {messageTranslate(

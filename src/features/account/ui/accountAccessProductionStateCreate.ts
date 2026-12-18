@@ -1,13 +1,15 @@
 import { createEffect, untrack } from "solid-js"
-import type { Result } from "#result"
+import type { Result, ResultErr } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { confirmStateCreate } from "../../../ui/confirm/confirmStateCreate.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { productionBootstrapHandoff } from "../../../ui/production/productionBootstrapHandoff.js"
+import { productionErrorDetailGet } from "../../../ui/production/productionErrorDetailGet.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import { productionSessionContextGet } from "../../../ui/production/productionSessionContextGet.js"
-import { productionSessionUserIdGet } from "../../../ui/production/productionSessionUserIdGet.js"
 import type { ProductionSessionContextValue } from "../../../ui/production/productionSessionContextValue.js"
+import { productionSessionUserIdGet } from "../../../ui/production/productionSessionUserIdGet.js"
 import type { OidcConsent } from "../../oidc/public/oidcConsentSchema.js"
 import type { OrganizationInvitationMeInspectResponse } from "../../organizations/public/organizationInvitationMeInspectResponseSchema.js"
 import type { OrganizationInvitation } from "../../organizations/public/organizationInvitationSchema.js"
@@ -23,6 +25,11 @@ import type { AccountAccessStatus } from "./accountAccessStatusSchema.js"
 
 type FailedResult = { readonly code?: string; readonly errorMessage: string; readonly statusCode?: number }
 
+/** Only a 401 carrying a session code means the session is gone; any other refusal is not expiry. */
+const sessionExpiredGet = (failure: FailedResult): boolean =>
+  failure.statusCode === 401 &&
+  (failure.code === "sessions.unauthorized" || failure.code === "sessions.authentication-required")
+
 export function accountAccessProductionStateCreate(
   screen: () => AccountAccessScreen,
   options: {
@@ -37,6 +44,8 @@ export function accountAccessProductionStateCreate(
   const error = createSignalObject<string | undefined>(undefined)
   const pendingId = createSignalObject<string | undefined>(undefined)
   const notice = createSignalObject<string | undefined>(undefined)
+  /** Refused action (consent revoke, invitation answer, organization switch): shown on the screen, the screen stays. */
+  const actionRefusal = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
   const noticeOrganizationId = createSignalObject<string | undefined>(undefined)
   const organizations = createSignalObject<OrganizationMe[]>([])
   const consents = createSignalObject<OidcConsent[]>([])
@@ -79,6 +88,7 @@ export function accountAccessProductionStateCreate(
     if (next !== current) localViewedOrganizationId.set(next)
   }
 
+  /** Load failures only: this replaces the screen state. */
   const fail = (result: FailedResult, invitationOperation = false) => {
     error.set(result.errorMessage)
     if (result.statusCode === 401) return status.set("expired")
@@ -86,6 +96,22 @@ export function accountAccessProductionStateCreate(
     if (invitationOperation && result.code === "organizations.expired") return status.set("expired")
     if (invitationOperation && result.code === "organizations.not-found") return status.set("replayed")
     status.set("error")
+  }
+  /**
+   * A refused action shows inline. Only a lost session expires the screen; an invitation that is expired or already
+   * answered keeps its own invitation outcome, since that is the state of the invitation itself.
+   */
+  const refusalShow = (result: ResultErr, invitationOperation: boolean) => {
+    if (sessionExpiredGet(result)) return fail(result)
+    if (invitationOperation && result.code === "organizations.expired") {
+      error.set(result.errorMessage)
+      return status.set("expired")
+    }
+    if (invitationOperation && result.code === "organizations.not-found") {
+      error.set(result.errorMessage)
+      return status.set("replayed")
+    }
+    actionRefusal.set(productionErrorDetailGet(result))
   }
   let loadGeneration = 0
   const load = async () => {
@@ -155,11 +181,11 @@ export function accountAccessProductionStateCreate(
   }
   const mutate = async <T>(id: string, operation: () => Promise<Result<T>>, invitationOperation = false) => {
     pendingId.set(id)
-    error.set(undefined)
+    actionRefusal.set(undefined)
     const result = await operation()
     pendingId.set(undefined)
     if (!result.success) {
-      fail(result, invitationOperation)
+      refusalShow(result, invitationOperation)
       return false
     }
     return true
@@ -183,6 +209,7 @@ export function accountAccessProductionStateCreate(
     )
   }
   return {
+    actionRefusal: actionRefusal.get,
     activeOrganizationId,
     consentRevoke: async (clientId: string) => {
       if (

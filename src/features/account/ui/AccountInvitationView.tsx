@@ -1,12 +1,14 @@
 import { mdiCheck } from "@adaptive-ds/mdi/mdiCheck.js"
 import { mdiClose } from "@adaptive-ds/mdi/mdiClose.js"
 import { Show } from "solid-js"
-import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
 import { AuthenticatedAvatar } from "../../../ui/authenticated/AuthenticatedAvatar.js"
+import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
 import { AuthenticatedFieldList } from "../../../ui/authenticated/AuthenticatedFieldList.js"
 import { localeDateFormat } from "../../../ui/i18n/model/localeDateFormat.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ProductionErrorDetail } from "../../../ui/production/ProductionErrorDetail.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import type { OrganizationInvitationMeInspectResponse } from "../../organizations/public/organizationInvitationMeInspectResponseSchema.js"
 import { AccountRoleList } from "./AccountRoleList.js"
 import { AccountStateBoundary } from "./AccountStateBoundary.js"
@@ -21,6 +23,8 @@ export function AccountInvitationView(props: {
   readonly onRetry: () => void
   readonly organizationsHref?: string
   readonly pendingId?: string
+  /** A refused accept or decline, shown inline with its code and request id; the invitation stays. */
+  readonly refusal?: ProductionErrorDetailValue
   readonly status: AccountAccessStatus
 }) {
   const state = accountInvitationViewStateCreate({
@@ -106,6 +110,7 @@ export function AccountInvitationView(props: {
               )}
             </Show>
           </AccountStateBoundary>
+          <Show when={props.refusal}>{(refusal) => <ProductionErrorDetail detail={refusal()} />}</Show>
         </section>
       </Show>
       <Show when={state.continuationVisible()}>

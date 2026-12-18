@@ -7,6 +7,8 @@ import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ProductionErrorNotice } from "../../../ui/production/ProductionErrorNotice.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import { AccountStateBoundary } from "./AccountStateBoundary.js"
 import { accountViewBoundaryStateGet } from "./accountViewBoundaryStateGet.js"
 import type { AccountViewStatus } from "./accountViewStatusSchema.js"
@@ -15,7 +17,7 @@ type AccountPasswordViewProps = {
   readonly actionOnly?: boolean
   readonly confirmPassword: string
   readonly currentPassword: string
-  readonly errorMessage?: string
+  readonly errorDetail?: ProductionErrorDetailValue
   readonly hasPassword?: boolean
   readonly newPassword: string
   readonly onDialogOpenChange: (open: boolean) => void
@@ -30,7 +32,7 @@ type AccountPasswordViewProps = {
 }
 
 export function AccountPasswordView(props: AccountPasswordViewProps) {
-  const boundary = () => accountViewBoundaryStateGet(props.status, props.errorMessage)
+  const boundary = () => accountViewBoundaryStateGet(props.status, props.errorDetail)
   const hasPassword = () => props.hasPassword ?? true
   const saved = () => props.status === "success"
   const savedMessage = () => messageTranslate(hasPassword() ? "account.password.changed" : "account.password.set")
@@ -93,9 +95,7 @@ export function AccountPasswordView(props: AccountPasswordViewProps) {
                 />
               </div>
             </div>
-            <Show when={props.actionOnly ? props.errorMessage : undefined}>
-              {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
-            </Show>
+            <Show when={props.errorDetail}>{(detail) => <ProductionErrorNotice detail={detail()} />}</Show>
             <Show when={props.validationMessage}>
               {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
             </Show>
@@ -124,6 +124,7 @@ export function AccountPasswordView(props: AccountPasswordViewProps) {
       fallback={
         <AccountStateBoundary
           detail={boundary().detail}
+          errorDetail={boundary().errorDetail}
           onRetry={props.onRetry}
           state={boundary().state}
           title={boundary().title}

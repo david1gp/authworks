@@ -12,6 +12,8 @@ import { AuthenticatedDialog } from "../../../ui/authenticated/AuthenticatedDial
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ProductionErrorNotice } from "../../../ui/production/ProductionErrorNotice.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import { AccountPanel } from "./AccountPanel.js"
 import { AccountTileAction } from "./AccountTileAction.js"
 import type { AccountPhoneViewStatus } from "./accountPhoneViewStatus.js"
@@ -22,7 +24,7 @@ export function AccountProfilePhoneSection(props: {
   readonly candidate: string
   readonly challengeActive: boolean
   readonly code: string
-  readonly errorMessage?: string
+  readonly errorDetail?: ProductionErrorDetailValue
   readonly onAddDialogOpenChange: (open: boolean) => void
   readonly onCancel: () => void
   readonly onCodeInput: (value: string) => void
@@ -47,8 +49,8 @@ export function AccountProfilePhoneSection(props: {
       icon={mdiPhoneOutline}
       notice={
         <>
-          <Show when={!props.addDialogOpen && props.errorMessage}>
-            {(message) => <AuthenticatedNotice class="mt-1.5" message={message()} tone="danger" />}
+          <Show when={!props.addDialogOpen && props.errorDetail}>
+            {(detail) => <ProductionErrorNotice class="mt-1.5" detail={detail()} />}
           </Show>
           <Show when={props.status === "success"}>
             <AuthenticatedNotice class="mt-1.5" message={messageTranslate("account.profile.phoneSaved")} />
@@ -156,9 +158,7 @@ export function AccountProfilePhoneSection(props: {
           <Show when={props.validationMessage}>
             {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
           </Show>
-          <Show when={props.errorMessage}>
-            {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
-          </Show>
+          <Show when={props.errorDetail}>{(detail) => <ProductionErrorNotice detail={detail()} />}</Show>
         </div>
       </AuthenticatedDialog>
     </AccountPanel>

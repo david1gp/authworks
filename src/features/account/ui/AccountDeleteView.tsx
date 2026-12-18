@@ -6,7 +6,9 @@ import { AuthenticatedDialog } from "../../../ui/authenticated/AuthenticatedDial
 import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ProductionErrorNotice } from "../../../ui/production/ProductionErrorNotice.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import { AccountPanel } from "./AccountPanel.js"
 import { AccountStateBoundary } from "./AccountStateBoundary.js"
 import { AccountTileAction } from "./AccountTileAction.js"
@@ -17,7 +19,7 @@ type AccountDeleteViewProps = {
   readonly confirmation: string
   readonly dialogOpen: boolean
   readonly email: string
-  readonly errorMessage?: string
+  readonly errorDetail?: ProductionErrorDetailValue
   readonly onConfirmationInput: (value: string) => void
   readonly onDelete: (event: SubmitEvent) => void
   readonly onDialogOpenChange: (open: boolean) => void
@@ -32,6 +34,7 @@ export function AccountDeleteView(props: AccountDeleteViewProps) {
   return (
     <AccountStateBoundary
       detail={state.boundary().detail}
+      errorDetail={state.boundary().errorDetail}
       onRetry={props.onRetry}
       state={state.boundary().state}
       title={state.boundary().title}
@@ -81,6 +84,7 @@ export function AccountDeleteView(props: AccountDeleteViewProps) {
                   value={props.confirmation}
                 />
               </div>
+              <Show when={props.errorDetail}>{(detail) => <ProductionErrorNotice detail={detail()} />}</Show>
               <Show when={props.validationMessage}>
                 {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
               </Show>

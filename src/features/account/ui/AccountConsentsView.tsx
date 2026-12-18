@@ -5,6 +5,8 @@ import { AuthenticatedIconButton } from "../../../ui/authenticated/Authenticated
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { localeDateFormat } from "../../../ui/i18n/model/localeDateFormat.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ProductionErrorDetail } from "../../../ui/production/ProductionErrorDetail.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import type { OidcConsent } from "../../oidc/public/oidcConsentSchema.js"
 import { AccountPanel } from "./AccountPanel.js"
 import { AccountRoleList } from "./AccountRoleList.js"
@@ -21,6 +23,8 @@ export function AccountConsentsView(props: {
   readonly onRetry: () => void
   readonly onRevoke: (clientId: string) => void | Promise<void>
   readonly pendingId?: string
+  /** A refused revoke, shown inline with its code and request id; the list stays. */
+  readonly refusal?: ProductionErrorDetailValue
   readonly status: AccountAccessStatus
 }) {
   const state = accountConsentsViewStateCreate({
@@ -37,9 +41,14 @@ export function AccountConsentsView(props: {
       icon={mdiApplicationOutline}
       manageLabel={messageTranslate("account.tile.manage")}
       notice={
-        <Show when={props.notice === "revoked"}>
-          <AuthenticatedNotice class="mt-1.5" message={messageTranslate("account.access.consentRevoked")} />
-        </Show>
+        <>
+          <Show when={props.notice === "revoked"}>
+            <AuthenticatedNotice class="mt-1.5" message={messageTranslate("account.access.consentRevoked")} />
+          </Show>
+          <Show when={props.refusal}>
+            {(refusal) => <ProductionErrorDetail class="mt-1.5 justify-items-start" detail={refusal()} />}
+          </Show>
+        </>
       }
       title={messageTranslate("account.access.consentTitle")}
     >

@@ -35,6 +35,7 @@ export function AccountAccessProductionAdapter(props: { readonly screen: Account
             onRetry={state.reload}
             onRevoke={state.consentRevoke}
             pendingId={state.pendingId()}
+            refusal={state.actionRefusal()}
             status={state.status()}
           />
         </Match>
@@ -56,6 +57,7 @@ export function AccountAccessProductionAdapter(props: { readonly screen: Account
             onDecline={state.invitationDecline}
             onRetry={state.reload}
             pendingId={state.pendingId()}
+            refusal={state.actionRefusal()}
             status={state.status()}
           />
         </Match>

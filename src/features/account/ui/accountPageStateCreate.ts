@@ -1,9 +1,11 @@
 import { type Accessor, onSettled } from "solid-js"
 import * as v from "valibot"
-import type { Result } from "#result"
+import type { Result, ResultErr } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { confirmStateCreate } from "../../../ui/confirm/confirmStateCreate.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionErrorDetailGet } from "../../../ui/production/productionErrorDetailGet.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import { productionPageMemory } from "../../../ui/production/productionPageMemory.js"
 import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { PasswordMeChangeResponse } from "../../passwords/public/passwordMeChangeResponseSchema.js"
@@ -96,7 +98,7 @@ export function accountPageStateCreate(options: {
   const status = createSignalObject<AccountViewStatus>(options.initialStatus ?? "loading")
   const pageReload = productionPageReloadStateCreate()
   const user = createSignalObject<User | undefined>(undefined)
-  const errorMessage = createSignalObject<string | undefined>(undefined)
+  const errorDetail = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
   const validationMessage = createSignalObject<string | undefined>(undefined)
   const profileDialogOpen = createSignalObject(false)
   const profileSaving = createSignalObject(false)
@@ -105,7 +107,7 @@ export function accountPageStateCreate(options: {
   const gender = createSignalObject("")
   const lastName = createSignalObject("")
   const nickName = createSignalObject("")
-  const pictureErrorMessage = createSignalObject<string | undefined>(undefined)
+  const pictureErrorDetail = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
   const pictureStatus = createSignalObject<AccountPictureViewStatus>("idle")
   const pictureUrl = createSignalObject("")
   const preferredLanguage = createSignalObject("")
@@ -126,38 +128,43 @@ export function accountPageStateCreate(options: {
   const phoneCandidate = createSignalObject("")
   const phoneChallengeId = createSignalObject<string | undefined>(undefined)
   const phoneCode = createSignalObject("")
-  const phoneErrorMessage = createSignalObject<string | undefined>(undefined)
+  const phoneErrorDetail = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
   const phoneStatus = createSignalObject<AccountPhoneViewStatus>("idle")
   const phoneValidationMessage = createSignalObject<string | undefined>(undefined)
   const emailAddDialogOpen = createSignalObject(false)
   const emailCandidate = createSignalObject("")
   const emailChallengeId = createSignalObject<string | undefined>(undefined)
   const emailToken = createSignalObject("")
-  const emailErrorMessage = createSignalObject<string | undefined>(undefined)
+  const emailErrorDetail = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
   const emailStatus = createSignalObject<AccountEmailViewStatus>("idle")
   const emailValidationMessage = createSignalObject<string | undefined>(undefined)
   const emailAddresses = createSignalObject<readonly UserEmailAddress[]>([])
   const emailActionId = createSignalObject<string | undefined>(undefined)
   const exportPending = createSignalObject(false)
-  const exportError = createSignalObject<string | undefined>(undefined)
+  const exportErrorDetail = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
   const confirmation = confirmStateCreate()
   let loadGeneration = 0
 
+  /**
+   * Only a 401 with a session code ends the session. A wrong current password is also a 401 (`passwords.unauthorized`)
+   * and must stay a refusal the user can correct.
+   */
   const resultIsExpired = (result: {
     readonly code?: string
     readonly errorMessage: string
     readonly statusCode?: number
   }) =>
-    result.statusCode === 401 ||
-    result.code === "sessions.unauthorized" ||
-    /session|authenticated|unauthorized/i.test(result.errorMessage)
-  const resultFail = (result: {
-    readonly code?: string
-    readonly errorMessage: string
-    readonly statusCode?: number
-  }) => {
-    errorMessage.set(result.errorMessage)
+    result.statusCode === 401 &&
+    (result.code === "sessions.unauthorized" || result.code === "sessions.authentication-required")
+  /** Load failures and session expiry: these replace the page state. */
+  const resultFail = (result: ResultErr) => {
+    errorDetail.set(productionErrorDetailGet(result))
     status.set(resultIsExpired(result) ? "expired" : "error")
+  }
+  /** A refusal of an open dialog stays in that dialog; only a lost session moves the page to its expired state. */
+  const dialogResultFail = (result: ResultErr) => {
+    if (resultIsExpired(result)) return resultFail(result)
+    errorDetail.set(productionErrorDetailGet(result))
   }
   const userApply = (nextUser: User) => {
     user.set(nextUser)
@@ -177,7 +184,7 @@ export function accountPageStateCreate(options: {
     const currentUser = user.get()
     if (!open && currentUser !== undefined) profileDraftReset(currentUser)
     validationMessage.set(undefined)
-    errorMessage.set(undefined)
+    errorDetail.set(undefined)
     profileDialogOpen.set(open)
   }
   /** Mirrors the server validator so an unusable file never reaches the upload route. */
@@ -189,10 +196,10 @@ export function accountPageStateCreate(options: {
     return undefined
   }
   const pictureUpload = async (file: File) => {
-    pictureErrorMessage.set(undefined)
+    pictureErrorDetail.set(undefined)
     const invalid = pictureFileValidate(file)
     if (invalid !== undefined) {
-      pictureErrorMessage.set(invalid)
+      pictureErrorDetail.set({ message: invalid })
       pictureStatus.set("error")
       return
     }
@@ -200,7 +207,7 @@ export function accountPageStateCreate(options: {
     const result = await options.adapter.profilePictureUpload(file)
     if (!result.success) {
       if (resultIsExpired(result)) return resultFail(result)
-      pictureErrorMessage.set(result.errorMessage)
+      pictureErrorDetail.set(productionErrorDetailGet(result))
       pictureStatus.set("error")
       return
     }
@@ -215,12 +222,12 @@ export function accountPageStateCreate(options: {
       }))
     )
       return
-    pictureErrorMessage.set(undefined)
+    pictureErrorDetail.set(undefined)
     pictureStatus.set("removing")
     const result = await options.adapter.profilePictureRemove()
     if (!result.success) {
       if (resultIsExpired(result)) return resultFail(result)
-      pictureErrorMessage.set(result.errorMessage)
+      pictureErrorDetail.set(productionErrorDetailGet(result))
       pictureStatus.set("error")
       return
     }
@@ -231,16 +238,16 @@ export function accountPageStateCreate(options: {
     if (exportPending.get()) return
     const fetcher = options.adapter.exportData
     if (fetcher === undefined) {
-      exportError.set(messageTranslate("account.export.unavailable"))
+      exportErrorDetail.set({ message: messageTranslate("account.export.unavailable") })
       return
     }
     exportPending.set(true)
-    exportError.set(undefined)
+    exportErrorDetail.set(undefined)
     const result = await fetcher()
     exportPending.set(false)
     if (!result.success) {
       if (resultIsExpired(result)) return resultFail(result)
-      exportError.set(result.errorMessage)
+      exportErrorDetail.set(productionErrorDetailGet(result))
       return
     }
     accountExportFileDownload(result.data)
@@ -266,7 +273,7 @@ export function accountPageStateCreate(options: {
       status.get() === "ready" || status.get() === "success" || pageReload.shows(loadKind),
     )
     if (!attempt.keepContent) status.set("loading")
-    errorMessage.set(undefined)
+    errorDetail.set(undefined)
     try {
       await loadContent()
     } finally {
@@ -295,14 +302,14 @@ export function accountPageStateCreate(options: {
     phoneCandidate.set("")
     phoneChallengeId.set(undefined)
     phoneCode.set("")
-    phoneErrorMessage.set(undefined)
+    phoneErrorDetail.set(undefined)
     phoneValidationMessage.set(undefined)
     phoneStatus.set("idle")
     emailAddDialogOpen.set(false)
     emailCandidate.set("")
     emailChallengeId.set(undefined)
     emailToken.set("")
-    emailErrorMessage.set(undefined)
+    emailErrorDetail.set(undefined)
     emailValidationMessage.set(undefined)
     emailStatus.set("idle")
     emailActionId.set(undefined)
@@ -336,7 +343,7 @@ export function accountPageStateCreate(options: {
     profileSaving.set(false)
     if (!result.success) {
       if (resultIsExpired(result)) return resultFail(result)
-      errorMessage.set(result.errorMessage)
+      errorDetail.set(productionErrorDetailGet(result))
       return
     }
     userApply(result.data.user)
@@ -358,6 +365,7 @@ export function accountPageStateCreate(options: {
   const passwordSubmit = async (event: SubmitEvent) => {
     event.preventDefault()
     validationMessage.set(undefined)
+    errorDetail.set(undefined)
     await passwordPolicyEnsure()
     const policyMessage = passwordPolicyViolationMessageGet(newPassword.get(), passwordPolicy.get())
     if (policyMessage !== undefined) {
@@ -368,7 +376,6 @@ export function accountPageStateCreate(options: {
       validationMessage.set(messageTranslate("account.password.mismatch"))
       return
     }
-    status.set("loading")
     const current = currentPassword.get()
     const result = await options.adapter.updatePassword({
       ...(current.length > 0 ? { currentPassword: current } : {}),
@@ -378,8 +385,8 @@ export function accountPageStateCreate(options: {
       // The server only says that a rule was broken, not which; the client check above names the rule
       // whenever the policy it fetched is current.
       if (result.code === "passwords.invalid")
-        return resultFail({ ...result, errorMessage: messageTranslate("login.recovery.policyRejected") })
-      return resultFail(result)
+        return dialogResultFail({ ...result, errorMessage: messageTranslate("login.recovery.policyRejected") })
+      return dialogResultFail(result)
     }
     currentPassword.set("")
     newPassword.set("")
@@ -392,7 +399,7 @@ export function accountPageStateCreate(options: {
       currentPassword.set("")
       newPassword.set("")
       confirmPassword.set("")
-      errorMessage.set(undefined)
+      errorDetail.set(undefined)
       validationMessage.set(undefined)
       status.set("ready")
     }
@@ -411,6 +418,7 @@ export function accountPageStateCreate(options: {
     event.preventDefault()
     if (!deletionDialogOpen.get() || deletionInFlight || status.get() !== "ready") return
     validationMessage.set(undefined)
+    errorDetail.set(undefined)
     if (deletionConfirmation.get() !== user.get()?.email) {
       validationMessage.set(messageTranslate("account.delete.emailMismatch"))
       return
@@ -420,17 +428,17 @@ export function accountPageStateCreate(options: {
       deletionPendingSet(false)
       return
     }
-    status.set("loading")
+    // The dialog stays mounted while the request runs; a refusal is shown in it.
     const result = await options.adapter.deleteAccount()
     deletionPendingSet(false)
-    if (!result.success) return resultFail(result)
+    if (!result.success) return dialogResultFail(result)
     userApply(result.data.user)
     deletionConfirmation.set("")
     deletionDialogOpen.set(false)
     status.set("success")
   }
   const phoneOperationPrepare = () => {
-    phoneErrorMessage.set(undefined)
+    phoneErrorDetail.set(undefined)
     phoneValidationMessage.set(undefined)
   }
   /**
@@ -439,20 +447,20 @@ export function accountPageStateCreate(options: {
    * already matches the verified number, so the input survives and verification can
    * be retried once delivery recovers.
    */
-  const phoneUnavailableNumberSave = async (unavailableMessage: string) => {
+  const phoneUnavailableNumberSave = async (unavailable: ResultErr) => {
     const current = user.get()
     const candidate = phoneCandidate.get()
     if (current?.phoneNumber !== candidate || current?.phoneNumberVerifiedAt === undefined) {
       const saved = await options.adapter.phoneNumberSave({ phoneNumber: candidate })
       if (!saved.success) {
         if (resultIsExpired(saved)) return resultFail(saved)
-        phoneErrorMessage.set(saved.errorMessage)
+        phoneErrorDetail.set(productionErrorDetailGet(saved))
         phoneStatus.set("error")
         return
       }
       userApply(saved.data.user)
     }
-    phoneErrorMessage.set(unavailableMessage)
+    phoneErrorDetail.set(productionErrorDetailGet(unavailable))
     phoneStatus.set("error")
   }
   const phoneChangeStart = async (event: SubmitEvent) => {
@@ -474,9 +482,9 @@ export function accountPageStateCreate(options: {
     phoneStatus.set("sending")
     const result = await options.adapter.phoneChangeStart(parsed.output)
     if (!result.success) {
+      if (result.code === "whatsapp-otp.unavailable") return phoneUnavailableNumberSave(result)
       if (resultIsExpired(result)) return resultFail(result)
-      if (result.code === "whatsapp-otp.unavailable") return phoneUnavailableNumberSave(result.errorMessage)
-      phoneErrorMessage.set(result.errorMessage)
+      phoneErrorDetail.set(productionErrorDetailGet(result))
       phoneStatus.set("error")
       return
     }
@@ -491,7 +499,7 @@ export function accountPageStateCreate(options: {
     const result = await options.adapter.phoneChangeResend({ challengeId, phoneNumber: phoneCandidate.get() })
     if (!result.success) {
       if (resultIsExpired(result)) return resultFail(result)
-      phoneErrorMessage.set(result.errorMessage)
+      phoneErrorDetail.set(productionErrorDetailGet(result))
       phoneStatus.set("error")
       return
     }
@@ -514,7 +522,7 @@ export function accountPageStateCreate(options: {
     const result = await options.adapter.phoneChangeVerify(parsed.output)
     if (!result.success) {
       if (resultIsExpired(result)) return resultFail(result)
-      phoneErrorMessage.set(result.errorMessage)
+      phoneErrorDetail.set(productionErrorDetailGet(result))
       phoneStatus.set("error")
       return
     }
@@ -547,7 +555,7 @@ export function accountPageStateCreate(options: {
   }
 
   const emailOperationPrepare = () => {
-    emailErrorMessage.set(undefined)
+    emailErrorDetail.set(undefined)
     emailValidationMessage.set(undefined)
   }
   const emailAddressAddStart = async (event: SubmitEvent) => {
@@ -563,7 +571,7 @@ export function accountPageStateCreate(options: {
     const result = await options.adapter.emailAddressAddStart(parsed.output)
     if (!result.success) {
       if (resultIsExpired(result)) return resultFail(result)
-      emailErrorMessage.set(result.errorMessage)
+      emailErrorDetail.set(productionErrorDetailGet(result))
       emailStatus.set("error")
       return
     }
@@ -579,7 +587,7 @@ export function accountPageStateCreate(options: {
     const result = await options.adapter.emailAddressAddResend({ challengeId, email: emailCandidate.get() })
     if (!result.success) {
       if (resultIsExpired(result)) return resultFail(result)
-      emailErrorMessage.set(result.errorMessage)
+      emailErrorDetail.set(productionErrorDetailGet(result))
       emailStatus.set("error")
       return
     }
@@ -602,7 +610,7 @@ export function accountPageStateCreate(options: {
     const result = await options.adapter.emailAddressAddVerify(parsed.output)
     if (!result.success) {
       if (resultIsExpired(result)) return resultFail(result)
-      emailErrorMessage.set(result.errorMessage)
+      emailErrorDetail.set(productionErrorDetailGet(result))
       emailStatus.set("error")
       return
     }
@@ -638,7 +646,7 @@ export function accountPageStateCreate(options: {
     if (!result.success) {
       emailActionId.set(undefined)
       if (resultIsExpired(result)) return resultFail(result)
-      emailErrorMessage.set(result.errorMessage)
+      emailErrorDetail.set(productionErrorDetailGet(result))
       emailStatus.set("error")
       return
     }
@@ -677,7 +685,7 @@ export function accountPageStateCreate(options: {
     if (!result.success) {
       emailActionId.set(undefined)
       if (resultIsExpired(result)) return resultFail(result)
-      emailErrorMessage.set(result.errorMessage)
+      emailErrorDetail.set(productionErrorDetailGet(result))
       emailStatus.set("error")
       return
     }
@@ -742,14 +750,14 @@ export function accountPageStateCreate(options: {
     emailAddressPrimarySet,
     emailAddressRemove,
     emailAddresses,
-    emailErrorMessage,
+    emailErrorDetail,
     emailStatus,
     emailToken,
     emailValidationMessage,
     emailVerificationLinkConsume,
-    errorMessage,
+    errorDetail,
     exportDownload,
-    exportError,
+    exportErrorDetail,
     exportPending,
     firstName,
     gender,
@@ -769,10 +777,10 @@ export function accountPageStateCreate(options: {
     phoneChangeStart,
     phoneChangeVerify,
     phoneCode,
-    phoneErrorMessage,
+    phoneErrorDetail,
     phoneStatus,
     phoneValidationMessage,
-    pictureErrorMessage,
+    pictureErrorDetail,
     pictureRemove,
     pictureStatus,
     pictureUpload,

@@ -28,7 +28,7 @@ export function AccountDemoAdapter(props: {
           <AccountPasswordView
             confirmPassword={page.confirmPassword.get()}
             currentPassword={page.currentPassword.get()}
-            errorMessage={page.errorMessage.get()}
+            errorDetail={page.errorDetail.get()}
             hasPassword={hasPassword()}
             newPassword={page.newPassword.get()}
             dialogOpen={page.passwordDialogOpen.get()}
@@ -48,7 +48,7 @@ export function AccountDemoAdapter(props: {
             confirmation={page.deletionConfirmation.get()}
             dialogOpen={page.deletionDialogOpen.get()}
             email={page.user.get()?.email ?? ""}
-            errorMessage={page.errorMessage.get()}
+            errorDetail={page.errorDetail.get()}
             onConfirmationInput={page.deletionConfirmation.set}
             onDelete={page.accountDelete}
             onDialogOpenChange={page.deletionDialogOpenSet}
@@ -67,13 +67,13 @@ export function AccountDemoAdapter(props: {
             emailAddresses={page.emailAddresses.get()}
             emailCandidate={page.emailCandidate.get()}
             emailChallengeActive={page.emailChallengeId.get() !== undefined}
-            emailErrorMessage={page.emailErrorMessage.get()}
+            emailErrorDetail={page.emailErrorDetail.get()}
             emailStatus={page.emailStatus.get()}
             emailToken={page.emailToken.get()}
             emailValidationMessage={page.emailValidationMessage.get()}
             emailVerified={page.user.get()?.emailVerified ?? false}
-            errorMessage={page.errorMessage.get()}
-            exportErrorMessage={page.exportError.get()}
+            errorDetail={page.errorDetail.get()}
+            exportErrorDetail={page.exportErrorDetail.get()}
             exportPending={page.exportPending.get()}
             firstName={page.firstName.get()}
             genderSignal={page.gender}
@@ -113,12 +113,12 @@ export function AccountDemoAdapter(props: {
             phoneCandidate={page.phoneCandidate.get()}
             phoneChallengeActive={page.phoneChallengeId.get() !== undefined}
             phoneCode={page.phoneCode.get()}
-            phoneErrorMessage={page.phoneErrorMessage.get()}
+            phoneErrorDetail={page.phoneErrorDetail.get()}
             phoneNumber={page.user.get()?.phoneNumber}
             phoneStatus={page.phoneStatus.get()}
             phoneValidationMessage={page.phoneValidationMessage.get()}
             phoneVerified={page.user.get()?.phoneNumberVerifiedAt !== undefined}
-            pictureErrorMessage={page.pictureErrorMessage.get()}
+            pictureErrorDetail={page.pictureErrorDetail.get()}
             pictureStatus={page.pictureStatus.get()}
             pictureUrl={page.pictureUrl.get()}
             securityProgress={props.securityProgress}

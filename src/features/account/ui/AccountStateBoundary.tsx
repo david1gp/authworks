@@ -1,8 +1,9 @@
+import { type JSX } from "@solidjs/web"
 import { Show } from "solid-js"
 import { LoaderSpin4Square } from "#ui/static/loaders/LoaderSpin4Square.jsx"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
-import { type JSX } from "@solidjs/web"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 
 /**
  * Shared loading, empty, error, and inaccessible frame for the self-service account pages. Loading
@@ -12,6 +13,7 @@ import { type JSX } from "@solidjs/web"
 export function AccountStateBoundary(props: {
   readonly children: JSX.Element
   readonly detail?: string
+  readonly errorDetail?: ProductionErrorDetailValue
   readonly onRetry?: () => void
   readonly state: "empty" | "error" | "inaccessible" | "loading" | "ready"
   readonly title?: string
@@ -25,6 +27,7 @@ export function AccountStateBoundary(props: {
           fallback={
             <ProductionStatePanel
               detail={props.detail}
+              errorDetail={props.errorDetail}
               onRetry={props.state === "error" ? props.onRetry : undefined}
               state={props.state === "empty" ? "empty" : props.state === "inaccessible" ? "inaccessible" : "error"}
               title={props.title}

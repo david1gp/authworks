@@ -23,7 +23,7 @@ export function AccountWorkspaceProductionAdapter(props: { readonly realmId: str
       dangerZone={
         <AccountTileGrid layout="halves">
           <AccountExportCard
-            exportErrorMessage={state.profile.exportError.get()}
+            exportErrorDetail={state.profile.exportErrorDetail.get()}
             exportPending={state.profile.exportPending.get()}
             onExportDownload={() => void state.profile.exportDownload()}
           />

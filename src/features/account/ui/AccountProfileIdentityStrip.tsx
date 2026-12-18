@@ -4,6 +4,7 @@ import { mdiEmailOutline } from "@adaptive-ds/mdi/mdiEmailOutline.js"
 import { mdiPhoneOutline } from "@adaptive-ds/mdi/mdiPhoneOutline.js"
 import { Icon } from "#ui/static/icon/Icon.jsx"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import { AccountIdentityCopyButton } from "./AccountIdentityCopyButton.js"
 import { AccountProfilePictureField } from "./AccountProfilePictureField.js"
 import { AccountSecurityProgress } from "./AccountSecurityProgress.js"
@@ -21,7 +22,7 @@ export function AccountProfileIdentityStrip(props: {
   readonly emailVerified: boolean
   readonly onPictureRemove: () => void
   readonly onPictureUpload: (file: File) => void
-  readonly pictureErrorMessage?: string
+  readonly pictureErrorDetail?: ProductionErrorDetailValue
   readonly pictureStatus: AccountPictureViewStatus
   readonly pictureUrl: string
   readonly phoneNumber?: string
@@ -38,7 +39,7 @@ export function AccountProfileIdentityStrip(props: {
     >
       <div class="flex min-w-0 items-center gap-4 md:pe-5">
         <AccountProfilePictureField
-          errorMessage={props.pictureErrorMessage}
+          errorDetail={props.pictureErrorDetail}
           onRemove={props.onPictureRemove}
           onUpload={props.onPictureUpload}
           status={props.pictureStatus}

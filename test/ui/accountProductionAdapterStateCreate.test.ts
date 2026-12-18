@@ -446,7 +446,7 @@ describe("account production adapter state", () => {
     // The CSRF token is cached per realm, so it is fetched once for all phone-change calls.
     expect(csrfPaths).toEqual([`/realms/${workspaceRealmId}/sessions/csrf`])
     expect(state.phoneStatus.get()).toBe("error")
-    expect(state.phoneErrorMessage.get()).toBe("The WhatsApp OTP is currently unavailable.")
+    expect(state.phoneErrorDetail.get()?.message).toBe("The WhatsApp OTP is currently unavailable.")
   })
 
   test("reloads the correct loader across retained account route transitions", async () => {

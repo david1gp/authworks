@@ -25,7 +25,7 @@ export function AccountProductionAdapter(props: {
           <AccountPasswordView
             confirmPassword={state.confirmPassword.get()}
             currentPassword={state.currentPassword.get()}
-            errorMessage={state.errorMessage.get()}
+            errorDetail={state.errorDetail.get()}
             hasPassword={hasPassword()}
             newPassword={state.newPassword.get()}
             dialogOpen={state.passwordDialogOpen.get()}
@@ -45,7 +45,7 @@ export function AccountProductionAdapter(props: {
             confirmation={state.deletionConfirmation.get()}
             dialogOpen={state.deletionDialogOpen.get()}
             email={state.user.get()?.email ?? ""}
-            errorMessage={state.errorMessage.get()}
+            errorDetail={state.errorDetail.get()}
             onConfirmationInput={state.deletionConfirmation.set}
             onDelete={state.accountDelete}
             onDialogOpenChange={state.deletionDialogOpenSet}
@@ -64,13 +64,13 @@ export function AccountProductionAdapter(props: {
             emailAddresses={state.emailAddresses.get()}
             emailCandidate={state.emailCandidate.get()}
             emailChallengeActive={state.emailChallengeId.get() !== undefined}
-            emailErrorMessage={state.emailErrorMessage.get()}
+            emailErrorDetail={state.emailErrorDetail.get()}
             emailStatus={state.emailStatus.get()}
             emailToken={state.emailToken.get()}
             emailValidationMessage={state.emailValidationMessage.get()}
             emailVerified={state.user.get()?.emailVerified ?? false}
-            errorMessage={state.errorMessage.get()}
-            exportErrorMessage={state.exportError.get()}
+            errorDetail={state.errorDetail.get()}
+            exportErrorDetail={state.exportErrorDetail.get()}
             exportPending={state.exportPending.get()}
             firstName={state.firstName.get()}
             genderSignal={state.gender}
@@ -110,12 +110,12 @@ export function AccountProductionAdapter(props: {
             phoneCandidate={state.phoneCandidate.get()}
             phoneChallengeActive={state.phoneChallengeId.get() !== undefined}
             phoneCode={state.phoneCode.get()}
-            phoneErrorMessage={state.phoneErrorMessage.get()}
+            phoneErrorDetail={state.phoneErrorDetail.get()}
             phoneNumber={state.user.get()?.phoneNumber}
             phoneStatus={state.phoneStatus.get()}
             phoneValidationMessage={state.phoneValidationMessage.get()}
             phoneVerified={state.user.get()?.phoneNumberVerifiedAt !== undefined}
-            pictureErrorMessage={state.pictureErrorMessage.get()}
+            pictureErrorDetail={state.pictureErrorDetail.get()}
             pictureStatus={state.pictureStatus.get()}
             pictureUrl={state.pictureUrl.get()}
             securityProgress={props.securityProgress}

@@ -26,7 +26,7 @@ export function AccountWorkspaceDemoAdapter() {
       dangerZone={
         <AccountTileGrid layout="halves">
           <AccountExportCard
-            exportErrorMessage={state.profile.page.exportError.get()}
+            exportErrorDetail={state.profile.page.exportErrorDetail.get()}
             exportPending={state.profile.page.exportPending.get()}
             onExportDownload={() => void state.profile.page.exportDownload()}
           />

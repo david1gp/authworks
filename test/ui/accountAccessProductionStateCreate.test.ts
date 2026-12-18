@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test"
-import { flush, createRoot, createSignal } from "solid-js"
+import { createRoot, createSignal, flush } from "solid-js"
+import type { ResultErr } from "#result"
 import { accountEffectiveAccessGroupGet } from "../../src/features/account/model/accountEffectiveAccessGroupGet.js"
 import { accountEffectiveAccessGroupsCreate } from "../../src/features/account/model/accountEffectiveAccessGroupsCreate.js"
 import { accountOrganizationMeGet } from "../../src/features/account/model/accountOrganizationMeGet.js"
@@ -11,6 +12,7 @@ import type { OidcConsent } from "../../src/features/oidc/public/oidcConsentSche
 import type { OrganizationMe } from "../../src/features/organizations/public/organizationMeSchema.js"
 import type { UserCurrentResponse } from "../../src/features/users/public/userCurrentResponseSchema.js"
 import type { User } from "../../src/features/users/public/userSchema.js"
+import { resultErrorCodedCreate } from "../../src/platform/errors/resultErrorCodedCreate.js"
 import type { ProductionSessionContextValue } from "../../src/ui/production/productionSessionContextValue.js"
 
 const realmId = "01900000-0000-7000-8000-000000000001"
@@ -504,8 +506,8 @@ describe("account organization switch state", () => {
     expect(state.activeOrganizationId()).toBe(northwindId)
     expect(state.viewedOrganizationId()).toBe(fieldNotesId)
     expect(state.pendingId()).toBeUndefined()
-    expect(state.status()).toBe("error")
-    expect(state.error()).toBe("The organization could not be activated.")
+    expect(state.status()).toBe("ready")
+    expect(state.actionRefusal()?.message).toBe("The organization could not be activated.")
     expect(state.notice()).toBeUndefined()
   })
 
@@ -648,6 +650,77 @@ describe("account organization switch state", () => {
     })
     expect(accountOrganizationMeGet(organizations, "missing")).toBeUndefined()
     expect(accountEffectiveAccessGroupGet(groups, "missing")).toBeUndefined()
+  })
+})
+
+describe("account access refused actions", () => {
+  const sessionWith = (failure: ResultErr) =>
+    ({
+      actorLabel: "Avery Stone",
+      guard: {
+        access: { organizationRoles: [], realmAdministrator: false },
+        authentication: { status: "authenticated" as const, userId },
+        organization: { organizationId: northwindId, status: "available" as const },
+        permission: "granted" as const,
+        realm: { realmId, status: "available" as const },
+      },
+      impersonation: null,
+      organizations: [],
+      organizationSelect: async () => failure,
+      organizationSwitchPending: () => false,
+      realms: [{ id: realmId, label: "Customer identity" }],
+    }) satisfies ProductionSessionContextValue
+
+  const organizationsFetch = () => {
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: { location: { origin: "https://auth.example.test", search: "" } },
+    })
+    globalThis.fetch = (async () => Response.json({ items: organizations })) as unknown as typeof fetch
+  }
+
+  test("a refused organization switch keeps the page ready and reports its code and request id inline", async () => {
+    organizationsFetch()
+    const failure = Object.assign(
+      resultErrorCodedCreate("organizationSelect", "The organization is not available.", "organizations.forbidden", {
+        requestId: "req-switch-0001",
+      }),
+      { statusCode: 403 },
+    )
+    const state = createRoot((dispose) => {
+      cleanups.push(dispose)
+      return accountAccessProductionStateCreate(() => "organizations", { session: sessionWith(failure) })
+    })
+    await waitFor(() => state.status() === "ready")
+
+    await state.organizationSwitch(fieldNotesId)
+
+    flush()
+    expect(state.status()).toBe("ready")
+    expect(state.actionRefusal()).toEqual({
+      code: "organizations.forbidden",
+      message: "The organization is not available.",
+      requestId: "req-switch-0001",
+      status: 403,
+    })
+  })
+
+  test("a lost session on an organization switch takes the screen to its expired state", async () => {
+    organizationsFetch()
+    const failure = Object.assign(
+      resultErrorCodedCreate("organizationSelect", "Your session has expired.", "sessions.unauthorized"),
+      { statusCode: 401 },
+    )
+    const state = createRoot((dispose) => {
+      cleanups.push(dispose)
+      return accountAccessProductionStateCreate(() => "organizations", { session: sessionWith(failure) })
+    })
+    await waitFor(() => state.status() === "ready")
+
+    await state.organizationSwitch(fieldNotesId)
+
+    flush()
+    expect(state.status()).toBe("expired")
   })
 })
 

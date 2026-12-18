@@ -107,7 +107,7 @@ describe("account deletion dialog state", () => {
     expect(state.deletionConfirmation.get()).toBe("")
   })
 
-  test("preserves error and retry behavior when deletion fails on the server", async () => {
+  test("keeps the dialog open and shows a refused deletion inside it, then allows a retry", async () => {
     const available = accountDemoAdapterCreate(() => "success")
     const failure = accountDemoAdapterCreate(() => "error")
     const retryState = createRoot((dispose) => {
@@ -130,9 +130,11 @@ describe("account deletion dialog state", () => {
     await submitted
 
     flush()
-    expect(retryState.status.get()).toBe("error")
-    expect(retryState.errorMessage.get()).toBeTruthy()
+    expect(retryState.status.get()).toBe("ready")
+    expect(retryState.errorDetail.get()?.message).toBeTruthy()
     expect(retryState.deletionPending.get()).toBe(false)
+    expect(retryState.deletionDialogOpen.get()).toBe(true)
+    expect(retryState.deletionConfirmation.get()).not.toBe("")
     await retryState.load(true)
     flush()
     expect(retryState.status.get()).toBe("ready")
@@ -237,7 +239,7 @@ describe("account password change", () => {
     flush()
     await state.passwordSubmit(submitEvent)
     flush()
-    expect(state.errorMessage.get()).toBe("Choose a password that meets the requirements.")
+    expect(state.errorDetail.get()?.message).toBe("Choose a password that meets the requirements.")
   })
 
   test("does not notify onPasswordChanged when the password save fails", async () => {
@@ -340,7 +342,7 @@ describe("account export download", () => {
       flush()
       expect(exportCalls).toBe(1)
       expect(state.exportPending.get()).toBe(false)
-      expect(state.exportError.get()).toBeUndefined()
+      expect(state.exportErrorDetail.get()).toBeUndefined()
       expect(downloaded).toEqual(["blob:account-export"])
       expect(createdUrls).toEqual(["blob:account-export"])
     } finally {
@@ -367,7 +369,7 @@ describe("account export download", () => {
 
     flush()
     expect(state.exportPending.get()).toBe(false)
-    expect(state.exportError.get()).toBe("The export failed.")
+    expect(state.exportErrorDetail.get()?.message).toBe("The export failed.")
   })
 
   test("reports an unavailable export when the adapter has no export transport", async () => {
@@ -382,7 +384,7 @@ describe("account export download", () => {
 
     flush()
     expect(state.exportPending.get()).toBe(false)
-    expect(state.exportError.get()).toBe("The data export is unavailable right now.")
+    expect(state.exportErrorDetail.get()?.message).toBe("The data export is unavailable right now.")
   })
 })
 
