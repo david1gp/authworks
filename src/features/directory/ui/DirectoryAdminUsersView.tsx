@@ -29,12 +29,13 @@ import { ConfirmDialog } from "../../../ui/confirm/ConfirmDialog.js"
 import type { ConfirmState } from "../../../ui/confirm/confirmStateCreate.js"
 import type { MessageKey } from "../../../ui/i18n/model/messageKeySchema.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ProductionErrorDetail } from "../../../ui/production/ProductionErrorDetail.js"
 import { ProductionReloadRegion } from "../../../ui/production/ProductionReloadRegion.js"
 import type { OrganizationRoleId } from "../../organizations/public/organizationRoleIdSchema.js"
 import type { Team } from "../../teams/public/teamSchema.js"
+import { DirectoryInvitationsTable } from "./DirectoryInvitationsTable.js"
 import { DirectoryMembersTable } from "./DirectoryMembersTable.js"
 import { DirectoryPeopleTable } from "./DirectoryPeopleTable.js"
-import { DirectoryInvitationsTable } from "./DirectoryInvitationsTable.js"
 import { DirectoryServiceAccountsTable } from "./DirectoryServiceAccountsTable.js"
 import { DirectoryTableSkeleton } from "./DirectoryTableSkeleton.js"
 import { DirectoryTeamsTable } from "./DirectoryTeamsTable.js"
@@ -278,6 +279,7 @@ export function DirectoryAdminUsersView(props: { readonly state: DirectoryAdminU
       />
 
       <Show when={page().notice()}>{(notice) => <AuthenticatedNotice message={notice()} />}</Show>
+      <Show when={page().actionRefusal()}>{(refusal) => <ProductionErrorDetail detail={refusal()} />}</Show>
 
       <AuthenticatedTabs
         active={activeTab()}
@@ -498,9 +500,11 @@ function DirectoryTabStatePanel(props: {
         description={
           page().status() === "permission-denied"
             ? messageTranslate("admin.common.permission")
-            : page().status() === "assurance-required"
-              ? messageTranslate("admin.organizations.assuranceRequired")
-              : (page().error() ?? messageTranslate("common.error"))
+            : page().status() === "expired"
+              ? messageTranslate("admin.session.expired")
+              : page().status() === "assurance-required"
+                ? messageTranslate("admin.organizations.assuranceRequired")
+                : (page().error() ?? messageTranslate("common.error"))
         }
         title={
           page().status() === "assurance-required"
@@ -701,6 +705,7 @@ function InviteUserDialog(props: { state: DirectoryAdminUsersViewState }) {
           <Show when={dialogs().validationMessage()}>
             {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
           </Show>
+          <Show when={dialogs().formRefusal()}>{(refusal) => <ProductionErrorDetail detail={refusal()} />}</Show>
           <div class="flex justify-end gap-2">
             <AuthenticatedButton icon={authenticatedIconRegistry.directoryInvite} type="submit" variant="filledBlue">
               {messageTranslate("admin.users.directoryInviteSubmit")}
@@ -823,6 +828,7 @@ function CreateUserDialog(props: { state: DirectoryAdminUsersViewState }) {
         <Show when={dialogs().validationMessage()}>
           {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
         </Show>
+        <Show when={dialogs().formRefusal()}>{(refusal) => <ProductionErrorDetail detail={refusal()} />}</Show>
         <Show when={page().createdUser()}>
           {(user) => (
             <p class="text-sm text-success" role="status">
@@ -907,6 +913,7 @@ function ServiceAccountDialog(props: { state: DirectoryAdminUsersViewState }) {
           <Show when={dialogs().validationMessage()}>
             {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
           </Show>
+          <Show when={dialogs().formRefusal()}>{(refusal) => <ProductionErrorDetail detail={refusal()} />}</Show>
           <p class="rounded-control border border-warning/35 bg-warning-soft px-3.5 py-3 text-xs leading-5 text-warning">
             {messageTranslate("admin.users.directoryServiceAccountSecretWarning")}
           </p>
@@ -1004,6 +1011,7 @@ function TeamsSection(props: {
   return (
     <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
       <Show when={teams().notice()}>{(message) => <AuthenticatedNotice message={message()} />}</Show>
+      <Show when={teams().actionRefusal()}>{(refusal) => <ProductionErrorDetail detail={refusal()} />}</Show>
       <Show when={teams().isLeaderScope() ? teams().ledTeams()[0] : undefined}>
         {(leaderTeam) => (
           <AuthenticatedNotice message={messageTranslate("admin.teams.scopeNotice", { name: leaderTeam().name })} />
@@ -1558,6 +1566,7 @@ function CreateTeamDialog(props: { state: DirectoryAdminUsersViewState }) {
         <Show when={dialogs().validationMessage()}>
           {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
         </Show>
+        <Show when={dialogs().formRefusal()}>{(refusal) => <ProductionErrorDetail detail={refusal()} />}</Show>
         <div class="flex justify-end gap-2">
           <AuthenticatedButton
             disabled={teams().pendingId() !== undefined}
@@ -1653,6 +1662,7 @@ function EditTeamDialog(props: { state: DirectoryAdminUsersViewState }) {
             <Show when={dialogs().validationMessage()}>
               {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
             </Show>
+            <Show when={dialogs().formRefusal()}>{(refusal) => <ProductionErrorDetail detail={refusal()} />}</Show>
             <div class="flex justify-end gap-2">
               <AuthenticatedButton
                 disabled={teams().pendingId() !== undefined}

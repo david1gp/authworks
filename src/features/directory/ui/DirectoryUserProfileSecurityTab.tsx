@@ -326,7 +326,8 @@ export function DirectoryUserProfileSecurityTab(props: { readonly state: Directo
               <div class="p-4">
                 <ProductionStatePanel
                   compact
-                  detail={page().methodsErrorGet()}
+                  detail={page().methodsErrorGet()?.message}
+                  errorDetail={page().methodsErrorGet()}
                   onRetry={page().methodsReload}
                   state="error"
                 />
@@ -370,7 +371,8 @@ export function DirectoryUserProfileSecurityTab(props: { readonly state: Directo
               <div class="p-4">
                 <ProductionStatePanel
                   compact
-                  detail={page().sessionsErrorGet()}
+                  detail={page().sessionsErrorGet()?.message}
+                  errorDetail={page().sessionsErrorGet()}
                   onRetry={page().sessionsReload}
                   state="error"
                 />

@@ -1,8 +1,10 @@
 import { createEffect, untrack } from "solid-js"
-import type { Result } from "#result"
+import type { Result, ResultErr } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { ConfirmRequest } from "../../../ui/confirm/confirmStateCreate.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionErrorDetailGet } from "../../../ui/production/productionErrorDetailGet.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import { productionPageMemory } from "../../../ui/production/productionPageMemory.js"
 import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { RealmAdministrator } from "../../realms/public/realmAdministratorSchema.js"
@@ -11,8 +13,10 @@ import type {
   DirectoryRealmAdministratorCandidate,
   DirectoryRealmAdministratorsAdapter,
 } from "./directoryRealmAdministratorsAdapter.js"
+import { directorySessionExpiredGet } from "./directorySessionExpiredGet.js"
 
-export type DirectoryRealmAdministratorsStatus = "loading" | "ready" | "empty" | "error" | "permission-denied"
+export type DirectoryRealmAdministratorsStatus =
+  "loading" | "ready" | "empty" | "error" | "permission-denied" | "expired"
 
 type FailedResult = { readonly code?: string; readonly errorMessage: string; readonly statusCode?: number }
 
@@ -38,6 +42,10 @@ export function directoryRealmAdministratorsPageStateCreate(options: {
   const searchError = createSignalObject<string | undefined>(undefined)
   const notice = createSignalObject<string | undefined>(undefined)
   const danger = createSignalObject<string | undefined>(undefined)
+  /** Refused inline action (revoke): shown on the page, the page stays. */
+  const actionRefusal = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
+  /** Refused grant in the open add-administrator dialog: shown inside the dialog, the dialog stays open. */
+  const formRefusal = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
   const pendingId = createSignalObject<string | undefined>(undefined)
   const pageReload = productionPageReloadStateCreate()
   const administrators = createSignalObject<readonly RealmAdministrator[]>([])
@@ -48,12 +56,10 @@ export function directoryRealmAdministratorsPageStateCreate(options: {
   const memoryWrite = (entries: readonly RealmAdministrator[]) =>
     productionPageMemory.set(memoryIdentity(), "", [...entries])
 
+  /** Load failures only: this replaces the page state. */
   const fail = (result: FailedResult) => {
-    if (result.code === "realms.administrator-last") {
-      danger.set(messageTranslate("admin.realmAdministrators.lastAdminHint"))
-      return status.set("ready")
-    }
     error.set(result.errorMessage)
+    if (directorySessionExpiredGet(result)) return status.set("expired")
     if (result.statusCode === 401 || result.statusCode === 403) return status.set("permission-denied")
     status.set("error")
   }
@@ -122,13 +128,33 @@ export function directoryRealmAdministratorsPageStateCreate(options: {
     searchStatus.set(limited.length === 0 ? "empty" : "ready")
   }
 
-  const mutate = async <T>(id: string, operation: () => Promise<Result<T>>): Promise<T | undefined> => {
+  /**
+   * A refused mutation is shown inline or inside the open dialog; the last administrator keeps its sticky hint.
+   * Only a lost session expires the page.
+   */
+  const refusalShow = (failure: ResultErr, channel: "action" | "form") => {
+    if (failure.code === "realms.administrator-last") {
+      danger.set(messageTranslate("admin.realmAdministrators.lastAdminHint"))
+      return
+    }
+    if (directorySessionExpiredGet(failure)) return fail(failure)
+    const detail = productionErrorDetailGet(failure)
+    if (channel === "form") formRefusal.set(detail)
+    else actionRefusal.set(detail)
+  }
+
+  const mutate = async <T>(
+    id: string,
+    operation: () => Promise<Result<T>>,
+    channel: "action" | "form",
+  ): Promise<T | undefined> => {
     pendingId.set(id)
-    error.set(undefined)
+    if (channel === "form") formRefusal.set(undefined)
+    else actionRefusal.set(undefined)
     const result = await operation()
     pendingId.set(undefined)
     if (!result.success) {
-      fail(result)
+      refusalShow(result, channel)
       return undefined
     }
     return result.data
@@ -147,16 +173,14 @@ export function directoryRealmAdministratorsPageStateCreate(options: {
       }))
     )
       return
-    const removed = await mutate(`revoke:${administrator.userId}`, () =>
-      adapter.administratorRevoke(administrator.userId),
+    const removed = await mutate(
+      `revoke:${administrator.userId}`,
+      () => adapter.administratorRevoke(administrator.userId),
+      "action",
     )
-    if (removed === undefined) {
-      // The server guards the last administrator with `realms.administrator-last`, which the
-      // page surfaces as a sticky notice instead of a generic error state.
-      if (danger.get() !== undefined) return
-      notice.set(messageTranslate("admin.realmAdministrators.revokeFailed"))
-      return
-    }
+    // The server guards the last administrator with `realms.administrator-last`, which the page surfaces as a
+    // sticky notice; any other refusal stays inline.
+    if (removed === undefined) return
     administrators.set(administrators.get().filter((entry) => entry.userId !== removed.userId))
     notice.set(
       messageTranslate("admin.realmAdministrators.removed", {
@@ -169,7 +193,11 @@ export function directoryRealmAdministratorsPageStateCreate(options: {
     danger.set(undefined)
     notice.set(undefined)
     if (candidate.alreadyAdmin) return false
-    const created = await mutate(`grant:${candidate.userId}`, () => adapter.administratorGrant(candidate.userId))
+    const created = await mutate(
+      `grant:${candidate.userId}`,
+      () => adapter.administratorGrant(candidate.userId),
+      "form",
+    )
     if (created === undefined) return false
     const next = [...administrators.get(), created.administrator].sort((left, right) =>
       (left.user.displayName ?? left.user.userName).localeCompare(right.user.displayName ?? right.user.userName),
@@ -197,8 +225,10 @@ export function directoryRealmAdministratorsPageStateCreate(options: {
     administratorRemove,
     candidates: candidates.get,
     candidateSearch,
+    actionRefusal: actionRefusal.get,
     danger: danger.get,
     error: error.get,
+    formRefusal: formRefusal.get,
     lastAdmin: () => administrators.get().length === 1,
     notice: notice.get,
     pendingId: pendingId.get,

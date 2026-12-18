@@ -110,7 +110,7 @@ describe("directory admin user create adds the user to the organization", () => 
     await withPage(adapterStubCreate(calls, "The membership request is invalid."), "", async (page) => {
       await page.userCreateSubmit(submitInput)
       expect(calls.membershipCreate).toHaveLength(1)
-      expect(page.validationMessage()).toBe("The membership request is invalid.")
+      expect(page.formRefusal()?.message).toBe("The membership request is invalid.")
       expect(page.createdUser()).toBeUndefined()
       expect(page.notice()).toBe(messageTranslate("admin.users.createdNotMember", { userName: "new.person" }))
     })

@@ -46,7 +46,7 @@ export function directoryAdminUsersDialogsStateCreate(options: {
               : inviteTeam.get()
             : teams.ledTeams()[0]?.id
       await page.invitationCreateSubmit({ email: inviteEmail.get(), roles: inviteRoles.get(), teamId })
-      if (page.validationMessage() === undefined && page.invitationToken() !== undefined) {
+      if (page.formRefusal() === undefined && page.invitationToken() !== undefined) {
         inviteEmail.set("")
         inviteRoles.set(["member"])
         inviteTeam.set("")
@@ -66,7 +66,7 @@ export function directoryAdminUsersDialogsStateCreate(options: {
         },
         userName: createUserName.get(),
       })
-      if (page.validationMessage() === undefined && page.createdUser() !== undefined) {
+      if (page.formRefusal() === undefined && page.createdUser() !== undefined) {
         createEmail.set("")
         createUserName.set("")
         createFirstName.set("")
@@ -130,6 +130,7 @@ export function directoryAdminUsersDialogsStateCreate(options: {
     serviceScopes,
     serviceSubmit,
     serviceUserName,
+    formRefusal: () => page.formRefusal(),
     validationMessage: () => page.validationMessage(),
   }
 }

@@ -16,13 +16,19 @@ mock.module("solid-js", () => ({
 
 import type { DirectoryAdminAdapter } from "../../src/features/directory/ui/directoryAdminAdapter.js"
 
-const [{ directoryAdminUsersPageStateCreate }, { resultErrorCreate }, { resultCreate }, { englishCatalog }] =
-  await Promise.all([
-    import("../../src/features/directory/ui/directoryAdminUsersPageStateCreate.js"),
-    import("../../src/platform/errors/resultErrorCreate.js"),
-    import("../../src/platform/errors/resultCreate.js"),
-    import("../../src/ui/i18n/model/englishCatalog.js"),
-  ])
+const [
+  { directoryAdminUsersPageStateCreate },
+  { resultErrorCreate },
+  { resultErrorCodedCreate },
+  { resultCreate },
+  { englishCatalog },
+] = await Promise.all([
+  import("../../src/features/directory/ui/directoryAdminUsersPageStateCreate.js"),
+  import("../../src/platform/errors/resultErrorCreate.js"),
+  import("../../src/platform/errors/resultErrorCodedCreate.js"),
+  import("../../src/platform/errors/resultCreate.js"),
+  import("../../src/ui/i18n/model/englishCatalog.js"),
+])
 
 const emptySummary = { roles: { admin: 0, guest: 0, member: 0, owner: 0 }, total: 0 }
 
@@ -32,7 +38,7 @@ const failingServiceAccountCreate = () =>
   Promise.resolve(resultErrorCreate("serviceAccountCreate", "The service account was not created."))
 
 const baseAdapter = (
-  overrides?: Partial<Pick<DirectoryAdminAdapter, "serviceAccountCreate">>,
+  overrides?: Partial<Pick<DirectoryAdminAdapter, "invitationRevoke" | "serviceAccountCreate">>,
 ): DirectoryAdminAdapter => ({
   directoryUserCreate: () => Promise.resolve(resultErrorCreate("directoryUserCreate", "The user was not created.")),
   invitationCreate: () => Promise.resolve(resultErrorCreate("invitationCreate", "The invitation was not sent.")),
@@ -66,7 +72,8 @@ describe("users page dialog failures", () => {
     const created = await page.serviceAccountCreateSubmit({ displayName: "Sync", scopes: "", userName: "sync" })
 
     expect(created).toBe(false)
-    expect(page.validationMessage()).toBe("The service account was not created.")
+    expect(page.formRefusal()?.message).toBe("The service account was not created.")
+    expect(["ready", "empty"]).toContain(page.status())
     expect(page.serviceSecret()).toBeUndefined()
   })
 
@@ -76,7 +83,8 @@ describe("users page dialog failures", () => {
 
     await page.invitationCreateSubmit({ email: "ada@example.com", roles: ["member"] })
 
-    expect(page.validationMessage()).toBe("The invitation was not sent.")
+    expect(page.formRefusal()?.message).toBe("The invitation was not sent.")
+    expect(["ready", "empty"]).toContain(page.status())
     expect(page.invitationToken()).toBeUndefined()
   })
 
@@ -86,8 +94,46 @@ describe("users page dialog failures", () => {
 
     await page.userCreateSubmit({ email: "ada@example.com", profile: {}, userName: "ada" })
 
-    expect(page.validationMessage()).toBe("The user was not created.")
+    expect(page.formRefusal()?.message).toBe("The user was not created.")
+    expect(["ready", "empty"]).toContain(page.status())
     expect(page.createdUser()).toBeUndefined()
+  })
+
+  test("a refused invitation revoke is an inline refusal with its code and request id; the page stays ready", async () => {
+    const page = pageCreate(
+      baseAdapter({
+        invitationRevoke: () =>
+          Promise.resolve(
+            resultErrorCodedCreate("invitationRevoke", "The invitation cannot be revoked.", "organizations.forbidden", {
+              requestId: "req-revoke-0001",
+            }),
+          ),
+      }),
+    )
+    await Promise.resolve()
+
+    await page.invitationRevoke("invitation-1", "ada@example.com")
+
+    expect(["ready", "empty"]).toContain(page.status())
+    expect(page.actionRefusal()).toEqual({
+      code: "organizations.forbidden",
+      message: "The invitation cannot be revoked.",
+      requestId: "req-revoke-0001",
+    })
+    expect(page.formRefusal()).toBeUndefined()
+  })
+
+  test("a lost session during a dialog submit takes the page to its expired state", async () => {
+    const sessionLost = Object.assign(
+      resultErrorCodedCreate("serviceAccountCreate", "Your session has expired.", "sessions.unauthorized"),
+      { statusCode: 401 },
+    )
+    const page = pageCreate(baseAdapter({ serviceAccountCreate: () => Promise.resolve(sessionLost) }))
+    await Promise.resolve()
+
+    await page.serviceAccountCreateSubmit({ displayName: "Sync", scopes: "", userName: "sync" })
+
+    expect(page.status()).toBe("expired")
   })
 
   test("a created service account clears the dialog error channel", async () => {

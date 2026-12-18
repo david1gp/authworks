@@ -9,13 +9,13 @@ import { AuthenticatedDataTable } from "../../../ui/authenticated/AuthenticatedD
 import { AuthenticatedEmptyState } from "../../../ui/authenticated/AuthenticatedEmptyState.js"
 import { AuthenticatedFieldList } from "../../../ui/authenticated/AuthenticatedFieldList.js"
 import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
-import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { AuthenticatedRelativeTime } from "../../../ui/authenticated/AuthenticatedRelativeTime.js"
 import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSection.js"
 import { AuthenticatedSelect } from "../../../ui/authenticated/AuthenticatedSelect.js"
 import type { AuthenticatedDataTableColumn } from "../../../ui/authenticated/authenticatedDataTableColumn.js"
 import { authenticatedTableClasses } from "../../../ui/authenticated/authenticatedTableClasses.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ProductionErrorNotice } from "../../../ui/production/ProductionErrorNotice.js"
 import type { OrganizationRoleId } from "../../organizations/public/organizationRoleIdSchema.js"
 import { DirectoryHoverCopyId } from "./DirectoryHoverCopyId.js"
 import type { DirectoryUserProfileViewState } from "./DirectoryUserProfileView.js"
@@ -192,7 +192,7 @@ export function DirectoryUserProfileAccessTab(props: { readonly state: Directory
   return (
     <div class="grid gap-3">
       <Show when={props.state.dialog() === undefined ? page().formErrorGet() : undefined}>
-        {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
+        {(detail) => <ProductionErrorNotice detail={detail()} />}
       </Show>
 
       <AuthenticatedSection

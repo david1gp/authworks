@@ -23,6 +23,7 @@ import { authenticatedIconRegistry } from "../../../ui/authenticated/authenticat
 import { ConfirmDialog } from "../../../ui/confirm/ConfirmDialog.js"
 import type { ConfirmState } from "../../../ui/confirm/confirmStateCreate.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ProductionErrorDetail } from "../../../ui/production/ProductionErrorDetail.js"
 import { ProductionReloadRegion } from "../../../ui/production/ProductionReloadRegion.js"
 import type { RealmAdministrator } from "../../realms/public/realmAdministratorSchema.js"
 import {
@@ -139,6 +140,7 @@ export function DirectoryRealmAdministratorsView(props: { readonly state: Direct
       />
       <Show when={page().notice()}>{(notice) => <AuthenticatedNotice message={notice()} />}</Show>
       <Show when={page().danger()}>{(danger) => <AuthenticatedNotice message={danger()} tone="danger" />}</Show>
+      <Show when={page().actionRefusal()}>{(refusal) => <ProductionErrorDetail detail={refusal()} />}</Show>
       <AuthenticatedPageBody>
         <ProductionReloadRegion reloading={page().reloading()}>
           <Show
@@ -310,6 +312,7 @@ function AddAdministratorDialog(props: { readonly state: DirectoryRealmAdministr
             </Show>
           </Show>
         </Show>
+        <Show when={page().formRefusal()}>{(refusal) => <ProductionErrorDetail detail={refusal()} />}</Show>
       </div>
     </AuthenticatedDialog>
   )

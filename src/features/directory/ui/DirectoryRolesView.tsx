@@ -20,6 +20,7 @@ import { AuthenticatedSkeleton } from "../../../ui/authenticated/AuthenticatedSk
 import type { AuthenticatedDataTableColumn } from "../../../ui/authenticated/authenticatedDataTableColumn.js"
 import { authenticatedTableClasses } from "../../../ui/authenticated/authenticatedTableClasses.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ProductionErrorDetail } from "../../../ui/production/ProductionErrorDetail.js"
 import { ProductionReloadRegion } from "../../../ui/production/ProductionReloadRegion.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
 import type { OrganizationRole } from "../../organizations/public/organizationRoleSchema.js"
@@ -162,6 +163,7 @@ export function DirectoryRolesView(props: { readonly state: DirectoryRolesViewSt
         description={messageTranslate("admin.roles.description")}
         title={messageTranslate("admin.roles.title")}
       />
+      <Show when={page().actionRefusal()}>{(refusal) => <ProductionErrorDetail detail={refusal()} />}</Show>
       <Show
         when={page().status() !== "loading"}
         fallback={
@@ -303,6 +305,7 @@ export function DirectoryRolesView(props: { readonly state: DirectoryRolesViewSt
                 <Show when={state.formError()}>
                   {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
                 </Show>
+                <Show when={page().formRefusal()}>{(refusal) => <ProductionErrorDetail detail={refusal()} />}</Show>
                 <div class="flex justify-end gap-2">
                   <AuthenticatedButton
                     disabled={page().pendingId() !== undefined}

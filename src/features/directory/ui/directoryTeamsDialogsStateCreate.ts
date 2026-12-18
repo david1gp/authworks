@@ -1,7 +1,7 @@
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { Team } from "../../teams/public/teamSchema.js"
-import type { DirectoryTeamsPageState } from "./directoryTeamsPageStateCreate.js"
 import { directoryTeamSlugSuggest } from "./directoryTeamSlugSuggest.js"
+import type { DirectoryTeamsPageState } from "./directoryTeamsPageStateCreate.js"
 
 /**
  * Local create/edit dialog form state for the Teams tab. Dialog visibility
@@ -100,6 +100,7 @@ export function directoryTeamsDialogsStateCreate(options: { readonly page: Direc
     editSlug,
     editSlugSet,
     editSubmit,
+    formRefusal: () => page.formRefusal(),
     memberSearch,
     validationMessage: () => page.validationMessage(),
   }

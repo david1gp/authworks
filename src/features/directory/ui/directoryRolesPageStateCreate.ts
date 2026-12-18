@@ -3,6 +3,8 @@ import type { Result } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { ConfirmRequest } from "../../../ui/confirm/confirmStateCreate.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionErrorDetailGet } from "../../../ui/production/productionErrorDetailGet.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import { productionPageMemory } from "../../../ui/production/productionPageMemory.js"
 import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { OrganizationRole } from "../../organizations/public/organizationRoleSchema.js"
@@ -12,8 +14,10 @@ import type { ProjectRoleUpdateRequest } from "../../projects/public/projectRole
 import type { DirectoryOrganizationUserSummary } from "../public/directoryOrganizationUserSummarySchema.js"
 import type { DirectoryRolesAdapter, DirectoryRolesProjectEntry } from "./directoryRolesAdapter.js"
 import type { DirectoryRolesCache } from "./directoryRolesCacheSchema.js"
+import { directorySessionExpiredGet } from "./directorySessionExpiredGet.js"
 
-export type DirectoryRolesStatus = "loading" | "ready" | "empty" | "error" | "permission-denied" | "cross-tenant"
+export type DirectoryRolesStatus =
+  "loading" | "ready" | "empty" | "error" | "permission-denied" | "cross-tenant" | "expired"
 
 /**
  * Adapter-agnostic roles page state: organization summary plus every project of
@@ -31,6 +35,10 @@ export function directoryRolesPageStateCreate(options: {
   const status = createSignalObject<DirectoryRolesStatus>("loading")
   const error = createSignalObject<string | undefined>(undefined)
   const notice = createSignalObject<string | undefined>(undefined)
+  /** Refused inline action (role delete): shown on the page, the page stays. */
+  const actionRefusal = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
+  /** Refused submit of the open role dialog: shown inside the dialog, the dialog stays open. */
+  const formRefusal = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
   const pendingId = createSignalObject<string | undefined>(undefined)
   const summary = createSignalObject<DirectoryOrganizationUserSummary | undefined>(undefined)
   const organizationRoles = createSignalObject<readonly OrganizationRole[]>([])
@@ -38,8 +46,10 @@ export function directoryRolesPageStateCreate(options: {
   const organizationId = () => options.organizationId()
 
   const pageReload = productionPageReloadStateCreate()
+  /** Load failures only: this replaces the page state. */
   const fail = (failure: { readonly code?: string; readonly errorMessage: string; readonly statusCode?: number }) => {
     error.set(failure.errorMessage)
+    if (directorySessionExpiredGet(failure)) return status.set("expired")
     if (failure.statusCode === 403 || failure.code?.endsWith(".forbidden")) return status.set("permission-denied")
     if (failure.code?.endsWith(".tenant-mismatch")) return status.set("cross-tenant")
     status.set("error")
@@ -106,13 +116,21 @@ export function directoryRolesPageStateCreate(options: {
     status.set("ready")
   }
 
-  const mutate = async <T>(id: string, operation: () => Promise<Result<T>>): Promise<T | undefined> => {
+  /** A refused mutation shows inline or inside the open dialog; only a lost session expires the page. */
+  const mutate = async <T>(
+    id: string,
+    operation: () => Promise<Result<T>>,
+    channel: "action" | "form",
+  ): Promise<T | undefined> => {
     pendingId.set(id)
-    error.set(undefined)
+    if (channel === "form") formRefusal.set(undefined)
+    else actionRefusal.set(undefined)
     const result = await operation()
     pendingId.set(undefined)
     if (!result.success) {
-      fail(result)
+      if (directorySessionExpiredGet(result)) fail(result)
+      else if (channel === "form") formRefusal.set(productionErrorDetailGet(result))
+      else actionRefusal.set(productionErrorDetailGet(result))
       return undefined
     }
     return result.data
@@ -142,7 +160,9 @@ export function directoryRolesPageStateCreate(options: {
     canManage: options.canManage,
     entries: entries.get,
     entry: (projectId: string) => entries.get().find((entry) => entry.project.id === projectId),
+    actionRefusal: actionRefusal.get,
     error: error.get,
+    formRefusal: formRefusal.get,
     memberCount: (roleId: string) => summary.get()?.roles[roleId as keyof DirectoryOrganizationUserSummary["roles"]],
     notice: notice.get,
     organizationId,
@@ -151,7 +171,7 @@ export function directoryRolesPageStateCreate(options: {
     reload: () => void load(),
     reloading: pageReload.reloading,
     roleCreate: async (projectId: string, input: ProjectRoleCreateRequest) => {
-      const created = await mutate("role:create", () => options.adapter.projectRoleCreate(projectId, input))
+      const created = await mutate("role:create", () => options.adapter.projectRoleCreate(projectId, input), "form")
       if (created === undefined) return false
       applyCreatedRole(projectId, created)
       notice.set(created.key)
@@ -164,7 +184,11 @@ export function directoryRolesPageStateCreate(options: {
         title: messageTranslate("admin.roles.projects.deleteConfirmTitle"),
       })
       if (!confirmed) return
-      const deleted = await mutate(`role:${roleId}`, () => options.adapter.projectRoleDelete(projectId, roleId))
+      const deleted = await mutate(
+        `role:${roleId}`,
+        () => options.adapter.projectRoleDelete(projectId, roleId),
+        "action",
+      )
       if (deleted === undefined) return
       entries.set(
         entries.get().map((entry) =>
@@ -180,7 +204,11 @@ export function directoryRolesPageStateCreate(options: {
       notice.set(roleId)
     },
     roleUpdate: async (projectId: string, roleId: string, input: ProjectRoleUpdateRequest) => {
-      const updated = await mutate(`role:${roleId}`, () => options.adapter.projectRoleUpdate(projectId, roleId, input))
+      const updated = await mutate(
+        `role:${roleId}`,
+        () => options.adapter.projectRoleUpdate(projectId, roleId, input),
+        "form",
+      )
       if (updated === undefined) return false
       entries.set(
         entries

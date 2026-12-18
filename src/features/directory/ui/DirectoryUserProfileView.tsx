@@ -36,8 +36,10 @@ import type { AuthenticatedTabItem } from "../../../ui/authenticated/authenticat
 import { ConfirmDialog } from "../../../ui/confirm/ConfirmDialog.js"
 import type { ConfirmState } from "../../../ui/confirm/confirmStateCreate.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ProductionErrorNotice } from "../../../ui/production/ProductionErrorNotice.js"
 import { ProductionReloadRegion } from "../../../ui/production/ProductionReloadRegion.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
+import { productionErrorBoundaryLog } from "../../../ui/production/productionErrorBoundaryLog.js"
 import { DirectoryHoverCopyId } from "./DirectoryHoverCopyId.js"
 import { DirectoryUserProfileAccessTab } from "./DirectoryUserProfileAccessTab.js"
 import { DirectoryUserProfileSecurityTab } from "./DirectoryUserProfileSecurityTab.js"
@@ -252,7 +254,8 @@ export function DirectoryUserProfileView(props: { readonly state: DirectoryUserP
                   title={messageTranslate("admin.users.detailTitle")}
                 />
                 <ProductionStatePanel
-                  detail={page().errorGet()}
+                  detail={page().errorGet()?.message}
+                  errorDetail={page().errorGet()}
                   onRetry={page().statusGet() === "error" ? page().reload : undefined}
                   state={
                     page().statusGet() === "expired" || page().statusGet() === "permission-denied"
@@ -289,6 +292,7 @@ export function DirectoryUserProfileView(props: { readonly state: DirectoryUserP
                   />
 
                   <Show when={page().noticeGet()}>{(notice) => <AuthenticatedNotice message={notice()} />}</Show>
+                  <Show when={page().actionErrorGet()}>{(detail) => <ProductionErrorNotice detail={detail()} />}</Show>
 
                   <div class="flex flex-wrap items-start gap-x-5 gap-y-3">
                     <AuthenticatedAvatar name={displayName()} size="lg" src={current().profile.picture?.url} />
@@ -353,7 +357,17 @@ export function DirectoryUserProfileView(props: { readonly state: DirectoryUserP
                   />
 
                   <Errored
-                    fallback={<ProductionStatePanel detail={page().errorGet()} onRetry={page().reload} state="error" />}
+                    fallback={(error) => {
+                      productionErrorBoundaryLog(error(), "directoryUserProfile")
+                      return (
+                        <ProductionStatePanel
+                          detail={page().errorGet()?.message}
+                          errorDetail={page().errorGet()}
+                          onRetry={page().reload}
+                          state="error"
+                        />
+                      )
+                    }}
                   >
                     <Show when={state.tab() === "overview"}>
                       <OverviewTab state={state} />
@@ -484,9 +498,7 @@ function EditProfileDialog(props: { readonly state: DirectoryUserProfileViewStat
             </div>
           )}
         </Show>
-        <Show when={page().formErrorGet()}>
-          {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
-        </Show>
+        <Show when={page().formErrorGet()}>{(detail) => <ProductionErrorNotice detail={detail()} />}</Show>
         <div class="flex justify-end gap-2">
           <AuthenticatedButton
             disabled={page().pendingIdGet() !== undefined}
@@ -568,9 +580,7 @@ function SetPasswordDialog(props: { readonly state: DirectoryUserProfileViewStat
             value={page().passwordConfirmGet()}
           />
         </div>
-        <Show when={page().formErrorGet()}>
-          {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
-        </Show>
+        <Show when={page().formErrorGet()}>{(detail) => <ProductionErrorNotice detail={detail()} />}</Show>
         <div class="flex justify-end gap-2">
           <AuthenticatedButton
             disabled={page().pendingIdGet() !== undefined}
@@ -643,9 +653,7 @@ function DeleteUserBody(props: { readonly close: () => void; readonly state: Dir
               value={page().deleteConfirmGet()}
             />
           </div>
-          <Show when={page().formErrorGet()}>
-            {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
-          </Show>
+          <Show when={page().formErrorGet()}>{(detail) => <ProductionErrorNotice detail={detail()} />}</Show>
           <div class="flex justify-end gap-2">
             <AuthenticatedButton
               disabled={page().pendingIdGet() !== undefined}
@@ -719,9 +727,7 @@ function PurgeUserBody(props: { readonly close: () => void; readonly state: Dire
               value={page().purgeConfirmGet()}
             />
           </div>
-          <Show when={page().formErrorGet()}>
-            {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
-          </Show>
+          <Show when={page().formErrorGet()}>{(detail) => <ProductionErrorNotice detail={detail()} />}</Show>
           <div class="flex justify-end gap-2">
             <AuthenticatedButton
               disabled={page().pendingIdGet() !== undefined}
@@ -860,9 +866,7 @@ function AssignRolesDialog(props: { readonly state: DirectoryUserProfileViewStat
             </p>
           </div>
         </div>
-        <Show when={page().formErrorGet()}>
-          {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
-        </Show>
+        <Show when={page().formErrorGet()}>{(detail) => <ProductionErrorNotice detail={detail()} />}</Show>
         <div class="flex justify-end gap-2">
           <AuthenticatedButton
             disabled={page().pendingIdGet() !== undefined}

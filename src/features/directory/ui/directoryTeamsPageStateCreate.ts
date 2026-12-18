@@ -1,8 +1,10 @@
 import { createEffect, untrack } from "solid-js"
 import * as v from "valibot"
-import type { Result } from "#result"
+import type { Result, ResultErr } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionErrorDetailGet } from "../../../ui/production/productionErrorDetailGet.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import { productionPageMemory } from "../../../ui/production/productionPageMemory.js"
 import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { Team } from "../../teams/public/teamSchema.js"
@@ -10,14 +12,16 @@ import { teamSlugSchema } from "../../teams/public/teamSlugSchema.js"
 import type { DirectoryEntry } from "../public/directoryEntrySchema.js"
 import type { DirectoryUserListQuery } from "../public/directoryUserListSchema.js"
 import { directoryAdminUsersQueryParse } from "./directoryAdminUsersQuerySchema.js"
+import { directorySessionExpiredGet } from "./directorySessionExpiredGet.js"
 import type { DirectoryTeamsAdapter } from "./directoryTeamsAdapter.js"
 
 type FailedResult = { readonly code?: string; readonly errorMessage: string; readonly statusCode?: number }
 
-export type DirectoryTeamsStatus = "loading" | "ready" | "error" | "permission-denied"
+export type DirectoryTeamsStatus = "loading" | "ready" | "error" | "permission-denied" | "expired"
 
 /** Maps a coded teams API failure onto the status the Teams tab presents. */
 export function directoryTeamsFailureStatusSelect(failure: FailedResult): DirectoryTeamsStatus {
+  if (directorySessionExpiredGet(failure)) return "expired"
   if (failure.code === "organizations.forbidden" || failure.code === "teams.forbidden" || failure.statusCode === 403)
     return "permission-denied"
   if (failure.statusCode === 401) return "permission-denied"
@@ -64,6 +68,10 @@ export function directoryTeamsPageStateCreate(options: DirectoryTeamsPageStateCr
   const error = createSignalObject<string | undefined>(undefined)
   const notice = createSignalObject<string | undefined>(undefined)
   const validationMessage = createSignalObject<string | undefined>(undefined)
+  /** Refused inline action (delete, unassign, member assign): shown in the section, the page stays. */
+  const actionRefusal = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
+  /** Refused submit of an open team dialog: shown inside the dialog, the dialog stays open. */
+  const formRefusal = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
   const pendingId = createSignalObject<string | undefined>(undefined)
   const pageReload = productionPageReloadStateCreate()
   const teams = createSignalObject<readonly Team[]>([])
@@ -78,25 +86,40 @@ export function directoryTeamsPageStateCreate(options: DirectoryTeamsPageStateCr
   const selectedSlug = (): string | undefined => query().team
   const activeTab = () => query().tab ?? "people"
 
-  let lastFailureCode: string | undefined
+  /** Load failures only: this replaces the page state. */
   const fail = (result: FailedResult) => {
-    lastFailureCode = result.code
     error.set(result.errorMessage)
     status.set(directoryTeamsFailureStatusSelect(result))
   }
 
   const confirmed = async (message: string) => (await options.confirm(message)) === true
 
-  const mutate = async <T>(id: string, operation: () => Promise<Result<T>>): Promise<T | undefined> => {
+  /**
+   * A refused mutation shows inline (`action`) or inside the open dialog (`form`). Only a lost session expires the page.
+   */
+  const refusalShow = (failure: ResultErr, channel: "action" | "form", messageFor: (failure: ResultErr) => string) => {
+    if (directorySessionExpiredGet(failure)) return fail(failure)
+    const detail = { ...productionErrorDetailGet(failure), message: messageFor(failure) }
+    if (channel === "form") formRefusal.set(detail)
+    else actionRefusal.set(detail)
+  }
+
+  const mutate = async <T>(
+    id: string,
+    operation: () => Promise<Result<T>>,
+    channel: "action" | "form",
+    messageFor: (failure: ResultErr) => string = teamFailureMessage,
+  ): Promise<T | undefined> => {
     const requestRealmId = options.realmId()
     const requestOrganizationId = options.organizationId()
     pendingId.set(id)
-    error.set(undefined)
+    if (channel === "form") formRefusal.set(undefined)
+    else actionRefusal.set(undefined)
     const result = await operation()
     pendingId.set(undefined)
     if (requestRealmId !== options.realmId() || requestOrganizationId !== options.organizationId()) return undefined
     if (!result.success) {
-      fail(result)
+      refusalShow(result, channel, messageFor)
       return undefined
     }
     return result.data
@@ -301,6 +324,8 @@ export function directoryTeamsPageStateCreate(options: DirectoryTeamsPageStateCr
       return slug === undefined || slug === "unassigned" ? undefined : teamBySlug(slug)
     },
     reloading: pageReload.reloading,
+    actionRefusal: actionRefusal.get,
+    formRefusal: formRefusal.get,
     status: status.get,
     teamBySlug,
     teamCreateSubmit: async (input: { leaderUserId: string; name: string; slug: string }) => {
@@ -319,13 +344,12 @@ export function directoryTeamsPageStateCreate(options: DirectoryTeamsPageStateCr
         validationMessage.set(messageTranslate("admin.teams.leaderRequired"))
         return undefined
       }
-      const created = await mutate("team:create", () =>
-        adapter.teamCreate({ leaderUserId: input.leaderUserId, name, slug: input.slug }),
+      const created = await mutate(
+        "team:create",
+        () => adapter.teamCreate({ leaderUserId: input.leaderUserId, name, slug: input.slug }),
+        "form",
       )
-      if (created === undefined) {
-        validationMessage.set(teamFailureMessage({ code: lastFailureCode, errorMessage: error.get() ?? "" }))
-        return undefined
-      }
+      if (created === undefined) return undefined
       notice.set(messageTranslate("admin.teams.created", { name: created.team.name }))
       await teamsLoad()
       return created.team
@@ -336,11 +360,8 @@ export function directoryTeamsPageStateCreate(options: DirectoryTeamsPageStateCr
         `${messageTranslate("admin.teams.deleteConfirm", { name: team.name })} ${messageTranslate("admin.teams.deleteConfirmDetail")}`,
       )
       if (!accepted) return false
-      const deleted = await mutate(`team:delete:${team.id}`, () => adapter.teamDelete(team.slug))
-      if (deleted === undefined) {
-        validationMessage.set(error.get() ?? messageTranslate("common.error"))
-        return false
-      }
+      const deleted = await mutate(`team:delete:${team.id}`, () => adapter.teamDelete(team.slug), "action")
+      if (deleted === undefined) return false
       notice.set(messageTranslate("admin.teams.deleted", { name: team.name }))
       await teamsLoad()
       return true
@@ -348,13 +369,12 @@ export function directoryTeamsPageStateCreate(options: DirectoryTeamsPageStateCr
     teamLeadershipOfGet,
     teamMemberAssignSubmit: async (team: Team, userId: string, displayName: string) => {
       validationMessage.set(undefined)
-      const assigned = await mutate(`team:assign:${team.id}:${userId}`, () =>
-        adapter.teamMemberAssign(team.slug, { userId }),
+      const assigned = await mutate(
+        `team:assign:${team.id}:${userId}`,
+        () => adapter.teamMemberAssign(team.slug, { userId }),
+        "action",
       )
-      if (assigned === undefined) {
-        validationMessage.set(teamFailureMessage({ code: lastFailureCode, errorMessage: error.get() ?? "" }))
-        return false
-      }
+      if (assigned === undefined) return false
       notice.set(messageTranslate("admin.teams.assigned", { name: displayName, team: assigned.team.name }))
       await teamsLoad()
       await membersLoad()
@@ -370,17 +390,16 @@ export function directoryTeamsPageStateCreate(options: DirectoryTeamsPageStateCr
         messageTranslate("admin.teams.removeMemberConfirm", { name: displayName, team: team.name }),
       )
       if (!accepted) return false
-      const unassigned = await mutate(`team:unassign:${team.id}:${userId}`, () =>
-        adapter.teamMemberUnassign(team.slug, userId),
-      )
-      if (unassigned === undefined) {
-        const message =
-          lastFailureCode === "teams.leader-conflict"
+      const unassigned = await mutate(
+        `team:unassign:${team.id}:${userId}`,
+        () => adapter.teamMemberUnassign(team.slug, userId),
+        "action",
+        (failure) =>
+          failure.code === "teams.leader-conflict"
             ? messageTranslate("admin.teams.removeLeaderDenied")
-            : (error.get() ?? messageTranslate("common.error"))
-        validationMessage.set(message)
-        return false
-      }
+            : failure.errorMessage,
+      )
+      if (unassigned === undefined) return false
       notice.set(messageTranslate("admin.teams.removedMember", { name: displayName }))
       await teamsLoad()
       await membersLoad()
@@ -401,17 +420,17 @@ export function directoryTeamsPageStateCreate(options: DirectoryTeamsPageStateCr
           return undefined
         }
       }
-      const updated = await mutate(`team:update:${team.id}`, () =>
-        adapter.teamUpdate(team.slug, {
-          ...(input.leaderUserId === undefined ? {} : { leaderUserId: input.leaderUserId }),
-          ...(name === undefined ? {} : { name }),
-          ...(input.slug === undefined ? {} : { slug: input.slug }),
-        }),
+      const updated = await mutate(
+        `team:update:${team.id}`,
+        () =>
+          adapter.teamUpdate(team.slug, {
+            ...(input.leaderUserId === undefined ? {} : { leaderUserId: input.leaderUserId }),
+            ...(name === undefined ? {} : { name }),
+            ...(input.slug === undefined ? {} : { slug: input.slug }),
+          }),
+        "form",
       )
-      if (updated === undefined) {
-        validationMessage.set(teamFailureMessage({ code: lastFailureCode, errorMessage: error.get() ?? "" }))
-        return undefined
-      }
+      if (updated === undefined) return undefined
       notice.set(messageTranslate("admin.teams.updated", { name: updated.team.name }))
       await teamsLoad()
       return updated.team

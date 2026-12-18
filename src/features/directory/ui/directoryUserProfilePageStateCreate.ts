@@ -1,8 +1,10 @@
 import { createEffect, untrack } from "solid-js"
-import type { Result } from "#result"
+import type { Result, ResultErr } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { ConfirmRequest } from "../../../ui/confirm/confirmStateCreate.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionErrorDetailGet } from "../../../ui/production/productionErrorDetailGet.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import { productionPageMemory } from "../../../ui/production/productionPageMemory.js"
 import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
 import type { OrganizationRoleId } from "../../organizations/public/organizationRoleIdSchema.js"
@@ -21,7 +23,7 @@ import { directoryUserProfilePermissionsResolve } from "./directoryUserProfilePe
 
 export type DirectoryUserProfileStatus = "loading" | "ready" | "empty" | "error" | "permission-denied" | "expired"
 
-type FailedResult = { readonly code?: string; readonly errorMessage: string; readonly statusCode?: number }
+type FailedResult = ResultErr
 
 type DirectoryUserProfilePageStateCreateOptions = {
   readonly actorOrganizationRoles: () => readonly OrganizationRoleId[]
@@ -50,8 +52,15 @@ type DirectoryUserProfileMemorySnapshot = {
   readonly userTeam?: DirectoryEntryTeam | null
 }
 
+/**
+ * Only a 401 carrying a session code means the session is gone. A wrong password or any other refusal is not expiry.
+ */
+const sessionExpiredGet = (failure: FailedResult): boolean =>
+  failure.statusCode === 401 &&
+  (failure.code === "sessions.unauthorized" || failure.code === "sessions.authentication-required")
+
 const failureStatusSelect = (failure: FailedResult): DirectoryUserProfileStatus => {
-  if (failure.code === "sessions.unauthorized" || failure.statusCode === 401) return "expired"
+  if (sessionExpiredGet(failure) || failure.statusCode === 401) return "expired"
   if (failure.code?.endsWith(".forbidden") === true || failure.statusCode === 403) return "permission-denied"
   return "error"
 }
@@ -66,15 +75,17 @@ export function directoryUserProfilePageStateCreate(
   options: DirectoryUserProfilePageStateCreateOptions,
 ) {
   const status = createSignalObject<DirectoryUserProfileStatus>("loading")
-  const error = createSignalObject<string | undefined>(undefined)
+  const error = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
+  /** Inline notice for a refused action with no dialog open (menu items, confirmations). */
+  const actionError = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
   const notice = createSignalObject<string | undefined>(undefined)
   const pendingId = createSignalObject<string | undefined>(undefined)
   const profile = createSignalObject<DirectoryUserProfile | undefined>(undefined)
   const methods = createSignalObject<UserAuthenticationMethods | undefined>(undefined)
-  const methodsError = createSignalObject<string | undefined>(undefined)
+  const methodsError = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
   const methodsStatus = createSignalObject<"loading" | "ready" | "empty" | "error">("loading")
   const sessions = createSignalObject<readonly Session[]>([])
-  const sessionsError = createSignalObject<string | undefined>(undefined)
+  const sessionsError = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
   const sessionsStatus = createSignalObject<"loading" | "ready" | "empty" | "error">("loading")
   const projects = createSignalObject<
     readonly { readonly id: string; readonly name: string; readonly owned: boolean }[]
@@ -85,19 +96,17 @@ export function directoryUserProfilePageStateCreate(
   const assignProjectId = createSignalObject("")
   const assignRoleKeys = createSignalObject<readonly string[]>([])
   const assignSearch = createSignalObject("")
-  const formError = createSignalObject<string | undefined>(undefined)
+  const formError = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
   const profileDraft = createSignalObject<Record<string, string>>({})
   const password = createSignalObject("")
   const passwordConfirm = createSignalObject("")
   const deleteConfirm = createSignalObject("")
   const purgeConfirm = createSignalObject("")
 
-  let lastErrorCode: string | undefined
-  const errorCodeGet = () => lastErrorCode
   const pageReload = productionPageReloadStateCreate()
+  /** Load failures and session expiry only: this replaces the page state. */
   const fail = (failure: FailedResult) => {
-    lastErrorCode = failure.code
-    error.set(failure.errorMessage)
+    error.set(productionErrorDetailGet(failure))
     status.set(failureStatusSelect(failure))
   }
 
@@ -107,7 +116,7 @@ export function directoryUserProfilePageStateCreate(
     const methodsResult = await adapter.authenticationMethodsGet(userId)
     if (!isCurrent()) return
     if (!methodsResult.success) {
-      methodsError.set(methodsResult.errorMessage)
+      methodsError.set(productionErrorDetailGet(methodsResult))
       methodsStatus.set("error")
       return
     }
@@ -127,8 +136,9 @@ export function directoryUserProfilePageStateCreate(
   const load = async () => {
     const userId = options.userId()
     notice.set(undefined)
+    actionError.set(undefined)
     if (userId === undefined || userId.length === 0) {
-      error.set(messageTranslate("admin.userProfile.missingId"))
+      error.set({ message: messageTranslate("admin.userProfile.missingId") })
       return status.set("error")
     }
     // The same user in the same organization is the identity of the content; the realm and subject scope the store.
@@ -201,66 +211,70 @@ export function directoryUserProfilePageStateCreate(
       sessions.set(sessionsResult.data.filter((session) => session.revokedAt === null))
       sessionsStatus.set(sessions.get().length === 0 ? "empty" : "ready")
     } else {
-      sessionsError.set(sessionsResult.errorMessage)
+      sessionsError.set(productionErrorDetailGet(sessionsResult))
       sessionsStatus.set("error")
     }
     status.set(userResult.data.user === undefined ? "empty" : "ready")
   }
 
-  const mutate = async <T>(id: string, operation: () => Promise<Result<T>>): Promise<T | undefined> => {
+  /** Runs one mutation with its pending id; the caller decides how a refusal is shown. */
+  const mutateResult = async <T>(id: string, operation: () => Promise<Result<T>>): Promise<Result<T>> => {
     pendingId.set(id)
-    error.set(undefined)
     const result = await operation()
     pendingId.set(undefined)
-    if (!result.success) {
-      fail(result)
-      return undefined
-    }
-    return result.data
+    return result
+  }
+
+  /** A refused mutation with no dialog open: an inline notice near the page; a lost session still expires the page. */
+  const refusalShow = (failure: FailedResult) => {
+    if (sessionExpiredGet(failure)) return fail(failure)
+    notice.set(undefined)
+    actionError.set(productionErrorDetailGet(failure))
   }
 
   /**
-   * Like `mutate` for the submit of an open dialog: a refusal (for example a password the realm policy rejects) is
-   * shown inside the dialog through the form error and keeps the profile on screen. A lost session still takes the
-   * page to its expired state, since no dialog can retry that.
+   * A refused mutation of an open dialog (or an inline form): shown through the form error and keeps the profile and
+   * the dialog on screen. A lost session still takes the page to its expired state, since no dialog can retry that.
    */
-  const dialogMutate = async <T>(id: string, operation: () => Promise<Result<T>>): Promise<T | undefined> => {
-    pendingId.set(id)
-    error.set(undefined)
-    const result = await operation()
-    pendingId.set(undefined)
+  const dialogRefusalShow = (failure: FailedResult) => {
+    if (sessionExpiredGet(failure)) return fail(failure)
+    formError.set(productionErrorDetailGet(failure))
+  }
+
+  const mutate = async <T>(id: string, operation: () => Promise<Result<T>>): Promise<T | undefined> => {
+    actionError.set(undefined)
+    const result = await mutateResult(id, operation)
     if (result.success) return result.data
-    if (failureStatusSelect(result) === "expired") fail(result)
-    else formError.set(result.errorMessage)
+    refusalShow(result)
+    return undefined
+  }
+
+  /** `mutate` for the submit of an open dialog. */
+  const dialogMutate = async <T>(id: string, operation: () => Promise<Result<T>>): Promise<T | undefined> => {
+    const result = await mutateResult(id, operation)
+    if (result.success) return result.data
+    dialogRefusalShow(result)
     return undefined
   }
 
   /** `dialogMutate` for `Result<void>` mutations, whose successful data is `undefined`. */
   const dialogMutateVoid = async (id: string, operation: () => Promise<Result<void>>): Promise<boolean> => {
-    pendingId.set(id)
-    error.set(undefined)
-    const result = await operation()
-    pendingId.set(undefined)
+    const result = await mutateResult(id, operation)
     if (result.success) return true
-    if (failureStatusSelect(result) === "expired") fail(result)
-    else formError.set(result.errorMessage)
+    dialogRefusalShow(result)
     return false
   }
 
   /**
    * Success check for `Result<void>` mutations, whose successful data is `undefined` and must
-   * not read as failure (user deletion, realm-admin changes, session revocation).
+   * not read as failure (user deletion, realm-admin changes, session revocation). A refusal is an inline notice.
    */
   const mutateVoid = async (id: string, operation: () => Promise<Result<void>>): Promise<boolean> => {
-    pendingId.set(id)
-    error.set(undefined)
-    const result = await operation()
-    pendingId.set(undefined)
-    if (!result.success) {
-      fail(result)
-      return false
-    }
-    return true
+    actionError.set(undefined)
+    const result = await mutateResult(id, operation)
+    if (result.success) return true
+    refusalShow(result)
+    return false
   }
 
   createEffect(
@@ -310,33 +324,40 @@ export function directoryUserProfilePageStateCreate(
       if (current === undefined || current === null) return true
       const leading = teams.get().find((team) => team.id === current.id)
       if (leading !== undefined && leading.leader.userId === userId) {
-        formError.set(messageTranslate("admin.teams.removeLeaderDenied"))
+        formError.set({ message: messageTranslate("admin.teams.removeLeaderDenied") })
         return false
       }
-      const unassigned = await mutate(`team:unassign:${current.id}:${userId}`, () =>
+      const unassigned = await mutateResult(`team:unassign:${current.id}:${userId}`, () =>
         adapter.teamMemberUnassign(current.id, userId),
       )
-      if (unassigned === undefined) {
-        formError.set(
-          (error.get() ?? "").length > 0 && errorCodeGet() === "teams.leader-conflict"
-            ? messageTranslate("admin.teams.removeLeaderDenied")
-            : (error.get() ?? messageTranslate("common.error")),
-        )
+      if (!unassigned.success) {
+        if (sessionExpiredGet(unassigned)) fail(unassigned)
+        else
+          formError.set(
+            unassigned.code === "teams.leader-conflict"
+              ? { ...productionErrorDetailGet(unassigned), message: messageTranslate("admin.teams.removeLeaderDenied") }
+              : productionErrorDetailGet(unassigned),
+          )
         return false
       }
       userTeam.set(null)
       notice.set(messageTranslate("admin.userProfile.teamRemoved", { name: user.userName }))
       return true
     }
-    const assigned = await mutate(`team:assign:${teamId}:${userId}`, () => adapter.teamMemberAssign(teamId, { userId }))
-    if (assigned === undefined) {
-      formError.set(
-        errorCodeGet() === "teams.leader-conflict"
-          ? messageTranslate("admin.teams.leaderConflict")
-          : (error.get() ?? messageTranslate("common.error")),
-      )
+    const assignedResult = await mutateResult(`team:assign:${teamId}:${userId}`, () =>
+      adapter.teamMemberAssign(teamId, { userId }),
+    )
+    if (!assignedResult.success) {
+      if (sessionExpiredGet(assignedResult)) fail(assignedResult)
+      else
+        formError.set(
+          assignedResult.code === "teams.leader-conflict"
+            ? { ...productionErrorDetailGet(assignedResult), message: messageTranslate("admin.teams.leaderConflict") }
+            : productionErrorDetailGet(assignedResult),
+        )
       return false
     }
+    const assigned = assignedResult.data
     const assignedTeam = teams.get().find((team) => team.id === teamId)
     userTeam.set(
       assignedTeam === undefined
@@ -388,7 +409,7 @@ export function directoryUserProfilePageStateCreate(
       assignRoleKeys.set(assignmentGroups().find((item) => item.projectId === projectId)?.roleKeys ?? [])
       const result = await adapter.projectRoleList(projectId)
       if (!result.success) {
-        formError.set(result.errorMessage)
+        formError.set(productionErrorDetailGet(result))
         return
       }
       projectRoles.set([...result.data])
@@ -400,12 +421,12 @@ export function directoryUserProfilePageStateCreate(
       formError.set(undefined)
       const existing = assignmentGroups().find((item) => item.projectId === projectId)
       if (existing === undefined) {
-        const created = await mutate(`assignment:create:${projectId}`, () =>
+        const created = await dialogMutate(`assignment:create:${projectId}`, () =>
           adapter.assignmentCreate(projectId, { roleKeys: [...assignRoleKeys.get()], userId }),
         )
         if (created === undefined) return false
       } else {
-        const updated = await mutate(`assignment:update:${existing.assignmentId}`, () =>
+        const updated = await dialogMutate(`assignment:update:${existing.assignmentId}`, () =>
           adapter.assignmentUpdate(projectId, existing.assignmentId, { roleKeys: [...assignRoleKeys.get()] }),
         )
         if (updated === undefined) return false
@@ -443,7 +464,7 @@ export function directoryUserProfilePageStateCreate(
       if (userId === undefined || user === undefined) return false
       formError.set(undefined)
       if (deleteConfirm.get().trim() !== user.userName) {
-        formError.set(messageTranslate("admin.userProfile.deleteConfirmMismatch"))
+        formError.set({ message: messageTranslate("admin.userProfile.deleteConfirmMismatch") })
         return false
       }
       if (!(await dialogMutateVoid(`user:delete:${userId}`, () => adapter.userDelete(userId)))) return false
@@ -458,13 +479,14 @@ export function directoryUserProfilePageStateCreate(
       if (userId === undefined || user === undefined) return false
       formError.set(undefined)
       if (purgeConfirm.get().trim() !== user.userName) {
-        formError.set(messageTranslate("admin.userProfile.deleteConfirmMismatch"))
+        formError.set({ message: messageTranslate("admin.userProfile.deleteConfirmMismatch") })
         return false
       }
       if (!(await dialogMutateVoid(`user:purge:${userId}`, () => adapter.userPurge(userId)))) return false
       notice.set(messageTranslate("admin.userProfile.purged", { userName: user.userName }))
       return true
     },
+    actionErrorGet: actionError.get,
     errorGet: error.get,
     formErrorClear: () => formError.set(undefined),
     formErrorGet: formError.get,
@@ -569,11 +591,11 @@ export function directoryUserProfilePageStateCreate(
       if (userId === undefined) return false
       formError.set(undefined)
       if (password.get().length < 8) {
-        formError.set(messageTranslate("admin.userProfile.passwordTooShort"))
+        formError.set({ message: messageTranslate("admin.userProfile.passwordTooShort") })
         return false
       }
       if (password.get() !== passwordConfirm.get()) {
-        formError.set(messageTranslate("admin.userProfile.passwordMismatch"))
+        formError.set({ message: messageTranslate("admin.userProfile.passwordMismatch") })
         return false
       }
       const changed = await dialogMutate(`password:set:${userId}`, () => adapter.passwordSet(userId, password.get()))
@@ -613,7 +635,7 @@ export function directoryUserProfilePageStateCreate(
       }
       const displayName = draft.displayName.trim()
       if (displayName.length === 0) {
-        formError.set(messageTranslate("admin.users.displayNameRequired"))
+        formError.set({ message: messageTranslate("admin.users.displayNameRequired") })
         return false
       }
       const updated = await dialogMutate(`user:profile:${userId}`, () =>
@@ -635,7 +657,7 @@ export function directoryUserProfilePageStateCreate(
       if (projects.get().length > 0) return
       const result = await adapter.projectList()
       if (!result.success) {
-        formError.set(result.errorMessage)
+        formError.set(productionErrorDetailGet(result))
         return
       }
       const organizationId = options.organizationId()
@@ -650,7 +672,7 @@ export function directoryUserProfilePageStateCreate(
     projectsLoad: async () => {
       const result = await adapter.projectList()
       if (!result.success) {
-        formError.set(result.errorMessage)
+        formError.set(productionErrorDetailGet(result))
         return
       }
       const organizationId = options.organizationId()
@@ -757,13 +779,13 @@ export function directoryUserProfilePageStateCreate(
       formError.set(undefined)
       const listed = await adapter.emailList(userId)
       if (!listed.success) {
-        formError.set(listed.errorMessage)
+        formError.set(productionErrorDetailGet(listed))
         return
       }
       const target =
         listed.data.items.find((item) => item.isPrimary) ?? listed.data.items.find((item) => item.email === user.email)
       if (target === undefined) {
-        formError.set(messageTranslate("admin.userProfile.emailMissing"))
+        formError.set({ message: messageTranslate("admin.userProfile.emailMissing") })
         return
       }
       const accepted = await confirmed({

@@ -1,9 +1,12 @@
 import { createEffect, untrack } from "solid-js"
-import type { Result } from "#result"
+import type { Result, ResultErr } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionErrorDetailGet } from "../../../ui/production/productionErrorDetailGet.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import { productionPageMemory } from "../../../ui/production/productionPageMemory.js"
 import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
+import { productionStepUpRefusalIs } from "../../../ui/production/productionStepUpRefusalIs.js"
 import type { MachineUserCreateRequest } from "../../machineUsers/public/machineUserCreateRequestSchema.js"
 import type { MachineUser } from "../../machineUsers/public/machineUserSchema.js"
 import { machineAdminScopeListParse } from "../../machineUsers/ui/machineAdminScopeListParse.js"
@@ -19,14 +22,16 @@ import type { DirectoryAdminScope } from "./directoryAdminScopeSchema.js"
 import type { DirectoryAdminTab } from "./directoryAdminTabSchema.js"
 import { directoryAdminUsersQueryParse } from "./directoryAdminUsersQuerySchema.js"
 import { directoryInvitationLinkCreate } from "./directoryInvitationLinkCreate.js"
+import { directorySessionExpiredGet } from "./directorySessionExpiredGet.js"
 
 type FailedResult = { readonly code?: string; readonly errorMessage: string; readonly statusCode?: number }
 
 export type DirectoryAdminUsersStatus =
-  "loading" | "ready" | "empty" | "error" | "permission-denied" | "assurance-required"
+  "loading" | "ready" | "empty" | "error" | "permission-denied" | "assurance-required" | "expired"
 
 /** Maps a coded API failure onto the status the users page presents. */
 export function directoryAdminUsersFailureStatusSelect(failure: FailedResult): DirectoryAdminUsersStatus {
+  if (directorySessionExpiredGet(failure)) return "expired"
   if (failure.code === "sessions.assurance-required" || failure.code === "organizations.assurance-required")
     return "assurance-required"
   if (failure.code === "organizations.forbidden" || failure.statusCode === 401 || failure.statusCode === 403)
@@ -82,6 +87,10 @@ export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersP
   const error = createSignalObject<string | undefined>(undefined)
   const notice = createSignalObject<string | undefined>(undefined)
   const validationMessage = createSignalObject<string | undefined>(undefined)
+  /** Refused inline action (invitation revoke): shown on the page, the page stays. */
+  const actionRefusal = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
+  /** Refused submit of an open dialog: shown inside the dialog, the dialog stays open. */
+  const formRefusal = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
   const pendingId = createSignalObject<string | undefined>(undefined)
   const summary = createSignalObject<DirectoryOrganizationUserSummary | undefined>(undefined)
   const serviceAccounts = createSignalObject<readonly MachineUser[]>([])
@@ -110,9 +119,17 @@ export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersP
   const contentIdentity = () => `${contentScope()}:${tab()}`
   const pageReload = productionPageReloadStateCreate()
 
+  /** Load failures only: this replaces the page state. */
   const fail = (result: FailedResult) => {
     error.set(result.errorMessage)
     status.set(directoryAdminUsersFailureStatusSelect(result))
+  }
+  /** A refused mutation shows inline or inside the open dialog; a lost session or a step-up request uses the page state. */
+  const refusalShow = (failure: ResultErr, channel: "action" | "form") => {
+    if (directorySessionExpiredGet(failure) || productionStepUpRefusalIs(failure)) return fail(failure)
+    const detail = productionErrorDetailGet(failure)
+    if (channel === "form") formRefusal.set(detail)
+    else actionRefusal.set(detail)
   }
   const confirmed = async (message: string) => (await options.confirm(message)) === true
 
@@ -245,18 +262,23 @@ export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersP
     return applyPeople(listed.data, listed.data.summary)
   }
 
-  const mutate = async <T>(id: string, operation: () => Promise<Result<T>>): Promise<T | undefined> => {
+  const mutate = async <T>(
+    id: string,
+    operation: () => Promise<Result<T>>,
+    channel: "action" | "form",
+  ): Promise<T | undefined> => {
     const requestRealmId = options.realmId()
     const requestOrganizationId = options.organizationId()
     pendingId.set(id)
-    error.set(undefined)
+    if (channel === "form") formRefusal.set(undefined)
+    else actionRefusal.set(undefined)
     const result = await operation()
     pendingId.set(undefined)
     // The tenant context may have changed while the mutation was in flight; a stale
     // completion must not repaint another organization's rows, secrets, or errors.
     if (requestRealmId !== options.realmId() || requestOrganizationId !== options.organizationId()) return undefined
     if (!result.success) {
-      fail(result)
+      refusalShow(result, channel)
       return undefined
     }
     return result.data
@@ -347,18 +369,17 @@ export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersP
         validationMessage.set(messageTranslate("admin.users.inviteRolesInvalid"))
         return
       }
-      const created = await mutate("invitation:create", () =>
-        adapter.invitationCreate({
-          email,
-          roles: [...input.roles],
-          ...(input.teamId === undefined ? {} : { teamId: input.teamId }),
-        }),
+      const created = await mutate(
+        "invitation:create",
+        () =>
+          adapter.invitationCreate({
+            email,
+            roles: [...input.roles],
+            ...(input.teamId === undefined ? {} : { teamId: input.teamId }),
+          }),
+        "form",
       )
-      if (created === undefined) {
-        // The page-level error is invisible inside the dialog; mirror it into the dialog channel.
-        validationMessage.set(error.get() ?? messageTranslate("common.error"))
-        return
-      }
+      if (created === undefined) return
       invitationToken.set(created.token)
       notice.set(messageTranslate("admin.users.inviteSent"))
       await load()
@@ -368,7 +389,7 @@ export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersP
       const organizationId = options.organizationId()
       if (!(await confirmed(messageTranslate("admin.users.inviteRevokeConfirm", { email })))) return
       if (realmId !== options.realmId() || organizationId !== options.organizationId()) return
-      const revoked = await mutate(`invitation:${invitationId}`, () => adapter.invitationRevoke(invitationId))
+      const revoked = await mutate(`invitation:${invitationId}`, () => adapter.invitationRevoke(invitationId), "action")
       if (revoked === undefined) return
       notice.set(messageTranslate("admin.users.inviteRevoked"))
       await load()
@@ -415,12 +436,8 @@ export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersP
         ...(scopes.length === 0 ? {} : { scopes: [...scopes] }),
         userName,
       }
-      const created = await mutate("service-account:create", () => adapter.serviceAccountCreate(request))
-      if (created === undefined) {
-        // The page-level error is invisible inside the dialog; mirror it into the dialog channel.
-        validationMessage.set(error.get() ?? messageTranslate("common.error"))
-        return false
-      }
+      const created = await mutate("service-account:create", () => adapter.serviceAccountCreate(request), "form")
+      if (created === undefined) return false
       serviceAccounts.set([...serviceAccounts.get(), created.machineUser])
       status.set("ready")
       notice.set(messageTranslate("admin.users.serviceAccountCreated"))
@@ -455,31 +472,31 @@ export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersP
       }
       const requestOrganizationId = options.organizationId()
       const addToOrganization = scope() === "organization"
-      const created = await mutate("user:create", () =>
-        adapter.directoryUserCreate({
-          email,
-          profile: {
-            ...(displayName.length === 0 ? {} : { displayName }),
-            ...(firstName.length === 0 ? {} : { firstName }),
-            ...(lastName.length === 0 ? {} : { lastName }),
-          },
-          userName,
-        }),
+      const created = await mutate(
+        "user:create",
+        () =>
+          adapter.directoryUserCreate({
+            email,
+            profile: {
+              ...(displayName.length === 0 ? {} : { displayName }),
+              ...(firstName.length === 0 ? {} : { firstName }),
+              ...(lastName.length === 0 ? {} : { lastName }),
+            },
+            userName,
+          }),
+        "form",
       )
-      if (created === undefined) {
-        // The page-level error is invisible inside the dialog; mirror it into the dialog channel.
-        validationMessage.set(error.get() ?? messageTranslate("common.error"))
-        return
-      }
+      if (created === undefined) return
       // Creating a user does not join it to the organization; the organization scope adds the default member role.
       if (addToOrganization) {
-        const membership = await mutate(`membership:create:${created.user.id}`, () =>
-          adapter.membershipCreate(requestOrganizationId, { roles: ["member"], userId: created.user.id }),
+        const membership = await mutate(
+          `membership:create:${created.user.id}`,
+          () => adapter.membershipCreate(requestOrganizationId, { roles: ["member"], userId: created.user.id }),
+          "form",
         )
         if (membership === undefined) {
           if (requestOrganizationId !== options.organizationId()) return
           // The user exists but is not a member: keep the dialog open with the reason, then reload the list.
-          validationMessage.set(error.get() ?? messageTranslate("common.error"))
           await load()
           notice.set(messageTranslate("admin.users.createdNotMember", { userName: created.user.userName }))
           return
@@ -489,6 +506,8 @@ export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersP
       notice.set(messageTranslate("admin.users.created", { userName: created.user.userName }))
       await load()
     },
+    actionRefusal: actionRefusal.get,
+    formRefusal: formRefusal.get,
     validationMessage: validationMessage.get,
   }
 }

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { flush as flushSync } from "solid-js"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
+import { resultErrorCodedCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
 import type { ProjectListItem } from "../../projects/public/projectListItemSchema.js"
 import type { ProjectRole } from "../../projects/public/projectRoleSchema.js"
 import type { DirectoryRolesAdapter } from "./directoryRolesAdapter.js"
@@ -134,6 +135,76 @@ describe("directory roles page state", () => {
 
     expect(state.status()).toBe("error")
     expect(state.error()).toBe("The projects could not be read.")
+    dispose()
+  })
+})
+
+describe("directory roles refused actions", () => {
+  test("a refused role create is reported in the dialog with code and request id; the page stays ready", async () => {
+    const calls: AdapterCalls = { projectList: 0 }
+    const refused = resultErrorCodedCreate("projectRoleCreate", "The role key is taken.", "projects.conflict", {
+      requestId: "req-role-0001",
+    })
+    const { state, dispose } = createState(
+      adapterCreate(calls, { projectRoleCreate: async () => refused }),
+      "roles-refused-create",
+    )
+    await flushLoad()
+
+    const created = await state.roleCreate(projectOneId, { key: "editor", displayName: "Editor" })
+
+    flushSync()
+    expect(created).toBe(false)
+    expect(state.status()).toBe("ready")
+    expect(state.formRefusal()?.message).toBe("The role key is taken.")
+    expect(state.formRefusal()?.requestId).toBe("req-role-0001")
+    expect(state.entry(projectOneId)?.roles.map((role) => role.key)).toEqual(["editor"])
+    dispose()
+  })
+
+  test("a refused role delete is an inline refusal; the role stays listed", async () => {
+    const calls: AdapterCalls = { projectList: 0 }
+    const refused = Object.assign(
+      resultErrorCodedCreate("projectRoleDelete", "The role is in use.", "projects.conflict", {
+        requestId: "req-role-0002",
+      }),
+      { statusCode: 409 },
+    )
+    const { state, dispose } = createState(
+      adapterCreate(calls, { projectRoleDelete: async () => refused }),
+      "roles-refused-delete",
+    )
+    await flushLoad()
+
+    await state.roleDelete(projectOneId, "01900000-0000-7000-8000-000000000041")
+
+    flushSync()
+    expect(state.status()).toBe("ready")
+    expect(state.actionRefusal()).toEqual({
+      code: "projects.conflict",
+      message: "The role is in use.",
+      requestId: "req-role-0002",
+      status: 409,
+    })
+    dispose()
+  })
+
+  test("a lost session during a role save takes the page to its expired state", async () => {
+    const calls: AdapterCalls = { projectList: 0 }
+    const lost = Object.assign(
+      resultErrorCodedCreate("projectRoleUpdate", "Your session has expired.", "sessions.unauthorized"),
+      { statusCode: 401 },
+    )
+    const { state, dispose } = createState(
+      adapterCreate(calls, { projectRoleUpdate: async () => lost }),
+      "roles-expired",
+    )
+    await flushLoad()
+
+    await state.roleUpdate(projectOneId, "role-1", { displayName: "Editor" })
+
+    flushSync()
+    expect(state.status()).toBe("expired")
     dispose()
   })
 })
