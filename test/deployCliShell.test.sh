@@ -219,6 +219,19 @@ if grep -Fq '$HOME' "$system_launcher"; then fail 'System launcher references an
 [[ "$("$SYSTEM_BIN_DIR/authworks" --version)" == '0.3.0' ]] || fail 'System launcher could not run the CLI'
 [[ -r "$system_release/authworks.bundle" ]] || fail 'System release bundle is not readable'
 
+# systemd system units start without HOME: a system-wide install must not read it, and a per-user install must fail clearly.
+nohome_bundle="$TEST_DIR/nohome/authworks.bundle"
+mkdir -p "$(dirname -- "$nohome_bundle")"
+printf '#!/bin/sh\n' > "$nohome_bundle"
+env -u HOME AUTHWORKS_CLI_SYSTEM_PREFIX="$TEST_DIR/nohome prefix" AUTHWORKS_CLI_SYSTEM_BIN_DIR="$TEST_DIR/nohome bin" \
+  bash "$ROOT_DIR/ops/install-cli.sh" --system "$nohome_bundle" >"$TEST_DIR/out" 2>"$TEST_DIR/err" \
+  || fail "System-wide install without HOME failed: $(<"$TEST_DIR/err")"
+[[ "$("$TEST_DIR/nohome bin/authworks" --version)" == '0.3.0' ]] || fail 'System launcher without HOME could not run the CLI'
+if env -u HOME bash "$ROOT_DIR/ops/install-cli.sh" "$nohome_bundle" >"$TEST_DIR/out" 2>"$TEST_DIR/err"; then
+  fail 'Per-user install without HOME unexpectedly succeeded'
+fi
+assert_contains "$(<"$TEST_DIR/err")" 'HOME must be set'
+
 # Only the last three releases are kept; the active one is never pruned.
 for _ in 1 2 3 4; do
   AUTHWORKS_CLI_DEPLOY_TARGETS=system bash "$SCRIPT" >/dev/null 2>"$TEST_DIR/err" \

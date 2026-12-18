@@ -74,6 +74,11 @@ if ((system_mode == 1)); then
   bin_dir="${AUTHWORKS_CLI_SYSTEM_BIN_DIR:-$SYSTEM_BIN_DIR_FALLBACK}"
   upload_dir=""
 else
+  # Per-user installs live under the account home. Systemd system units start without HOME,
+  # so fail with a clear message instead of an unbound-variable error.
+  if [[ -z "${HOME:-}" ]]; then
+    fail "HOME must be set for a per-user installation of $INSTALL_NAME."
+  fi
   install_root="$HOME/.local/share/$INSTALL_NAME"
   releases_dir=""
   bin_dir="$HOME/.local/bin"
@@ -147,7 +152,8 @@ fi
 if ((system_mode == 1)) && [[ ! -x "$runtime" ]]; then
   fail "Bun is not executable: $runtime"
 fi
-if ((system_mode == 1)) && [[ "$runtime" == "$HOME/"* ]]; then
+# System mode may run without HOME (systemd system units); the home check only applies when it is set.
+if ((system_mode == 1)) && [[ -n "${HOME:-}" && "$runtime" == "$HOME/"* ]]; then
   printf 'Warning: Bun resolved to %s, which lives under the installing account home and may be unusable for other users; prefer /usr/local/bin/bun.\n' "$runtime" >&2
 fi
 
