@@ -160,6 +160,12 @@ const liveSuites: readonly E2eSuite[] = [
     targets: ["local"],
   },
   {
+    files: ["e2e/liveActionErrors.spec.ts", "e2e/liveActionErrorsDiagnostics.spec.ts", "e2e/liveProjectRemove.spec.ts"],
+    kind: "live",
+    name: "liveActionErrors",
+    targets: ["local"],
+  },
+  {
     files: ["e2e/productionAuthentication.spec.ts"],
     kind: "live",
     name: "productionAuthentication",
