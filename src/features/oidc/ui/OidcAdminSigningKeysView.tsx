@@ -16,6 +16,7 @@ import type { AuthenticatedDataTableColumn } from "../../../ui/authenticated/aut
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { OidcSigningKey } from "../public/oidcSigningKeySchema.js"
 import { OidcAdminNotice } from "./OidcAdminNotice.js"
+import { OidcAdminRefusalNotice } from "./OidcAdminRefusalNotice.js"
 import { OidcAdminStateBoundary } from "./OidcAdminStateBoundary.js"
 import type { OidcAdminPageState } from "./oidcAdminPageStateCreate.js"
 import { oidcAdminSigningKeyStatusTone } from "./oidcAdminSigningKeyStatusTone.js"
@@ -122,6 +123,7 @@ export function OidcAdminSigningKeysView(props: { readonly state: OidcAdminPageS
       <p class="m-0 text-xs text-muted-foreground">{messageTranslate("admin.oidc.keys.privateNotice")}</p>
 
       <OidcAdminNotice notice={state.notice()} />
+      <Show when={state.actionErrorGet()}>{(detail) => <OidcAdminRefusalNotice detail={detail()} />}</Show>
 
       <OidcAdminStateBoundary
         emptyDetail={messageTranslate("admin.oidc.keys.empty")}

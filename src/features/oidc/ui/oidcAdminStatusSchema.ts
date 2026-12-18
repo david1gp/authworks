@@ -8,6 +8,7 @@ export const oidcAdminStatusSchema = v.picklist([
   "permission-denied",
   "assurance-required",
   "cross-tenant",
+  "expired",
 ])
 
 export type OidcAdminStatus = v.InferOutput<typeof oidcAdminStatusSchema>

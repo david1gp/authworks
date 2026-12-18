@@ -12,14 +12,15 @@ import { AuthenticatedFieldList } from "../../../ui/authenticated/AuthenticatedF
 import { AuthenticatedFormFooter } from "../../../ui/authenticated/AuthenticatedFormFooter.js"
 import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
-import { AuthenticatedRelativeTime } from "../../../ui/authenticated/AuthenticatedRelativeTime.js"
 import { AuthenticatedPageHeader } from "../../../ui/authenticated/AuthenticatedPageHeader.js"
+import { AuthenticatedRelativeTime } from "../../../ui/authenticated/AuthenticatedRelativeTime.js"
 import { AuthenticatedStatus } from "../../../ui/authenticated/AuthenticatedStatus.js"
 import { AuthenticatedTabs } from "../../../ui/authenticated/AuthenticatedTabs.js"
 import { authenticatedTabHrefBuild } from "../../../ui/authenticated/authenticatedTabHrefBuild.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { OidcAdminClientFormFields } from "./OidcAdminClientFormFields.js"
 import { OidcAdminNotice } from "./OidcAdminNotice.js"
+import { OidcAdminRefusalNotice } from "./OidcAdminRefusalNotice.js"
 import { OidcAdminSecretPanel } from "./OidcAdminSecretPanel.js"
 import { OidcAdminStateBoundary } from "./OidcAdminStateBoundary.js"
 import { OidcAdminUriList } from "./OidcAdminUriList.js"
@@ -106,6 +107,7 @@ export function OidcAdminClientDetailView(props: {
               />
 
               <OidcAdminNotice notice={state.page.notice()} />
+              <Show when={state.page.actionErrorGet()}>{(detail) => <OidcAdminRefusalNotice detail={detail()} />}</Show>
               <Show when={state.page.issuedSecret()}>
                 {(issued) => (
                   <OidcAdminSecretPanel

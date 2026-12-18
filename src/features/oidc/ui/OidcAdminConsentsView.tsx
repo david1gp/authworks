@@ -1,4 +1,5 @@
 import { mdiCancel } from "@adaptive-ds/mdi/mdiCancel.js"
+import { Show } from "solid-js"
 import { Label } from "#ui/input/label/Label.jsx"
 import { AuthenticatedDataTable } from "../../../ui/authenticated/AuthenticatedDataTable.js"
 import { AuthenticatedIconButton } from "../../../ui/authenticated/AuthenticatedIconButton.js"
@@ -13,6 +14,7 @@ import type { AuthenticatedDataTableColumn } from "../../../ui/authenticated/aut
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { OidcConsent } from "../public/oidcConsentSchema.js"
 import { OidcAdminNotice } from "./OidcAdminNotice.js"
+import { OidcAdminRefusalNotice } from "./OidcAdminRefusalNotice.js"
 import { OidcAdminScopeList } from "./OidcAdminScopeList.js"
 import { OidcAdminStateBoundary } from "./OidcAdminStateBoundary.js"
 import type { oidcAdminConsentsViewStateCreate } from "./oidcAdminConsentsViewStateCreate.js"
@@ -95,6 +97,7 @@ export function OidcAdminConsentsView(props: { readonly state: ReturnType<typeof
       </AuthenticatedPageToolbar>
 
       <OidcAdminNotice notice={state.page.notice()} />
+      <Show when={state.page.actionErrorGet()}>{(detail) => <OidcAdminRefusalNotice detail={detail()} />}</Show>
 
       <OidcAdminStateBoundary
         emptyDetail={messageTranslate("admin.oidc.consents.empty")}

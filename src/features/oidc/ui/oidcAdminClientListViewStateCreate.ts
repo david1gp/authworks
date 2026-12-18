@@ -1,5 +1,5 @@
-import type { Result } from "#result"
 import * as v from "valibot"
+import type { Result } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { ProjectApplication } from "../../projects/public/projectApplicationSchema.js"
@@ -9,9 +9,9 @@ import { oidcClientCreateRequestSchema } from "../public/oidcClientCreateRequest
 import { oidcIdTokenLifetimeSecondsSchema } from "../public/oidcIdTokenLifetimeSecondsSchema.js"
 import { oidcRefreshTokenAbsoluteLifetimeSecondsSchema } from "../public/oidcRefreshTokenAbsoluteLifetimeSecondsSchema.js"
 import { oidcRefreshTokenIdleLifetimeSecondsSchema } from "../public/oidcRefreshTokenIdleLifetimeSecondsSchema.js"
-import type { OidcAdminPageState } from "./oidcAdminPageStateCreate.js"
 import { oidcAdminGrantTypesSupported } from "./oidcAdminGrantTypesSupported.js"
 import { oidcAdminLifetimeParse } from "./oidcAdminLifetimeParse.js"
+import type { OidcAdminPageState } from "./oidcAdminPageStateCreate.js"
 import { oidcAdminResponseTypesSupported } from "./oidcAdminResponseTypesSupported.js"
 import { oidcAdminScopesSupported } from "./oidcAdminScopesSupported.js"
 import { oidcAdminUriListParse } from "./oidcAdminUriListParse.js"
@@ -174,6 +174,7 @@ export function oidcAdminClientListViewStateCreate(options: {
     createOpen: options.createOpen,
     createOpenSet: (open: boolean) => {
       formError.set(undefined)
+      options.page.dialogErrorClear()
       if (open) void projectsLoad()
       options.createOpenSet(open)
     },

@@ -1,5 +1,5 @@
-import { mdiContentSave } from "@adaptive-ds/mdi/mdiContentSave.js"
 import { mdiChevronRight } from "@adaptive-ds/mdi/mdiChevronRight.js"
+import { mdiContentSave } from "@adaptive-ds/mdi/mdiContentSave.js"
 import { mdiMagnify } from "@adaptive-ds/mdi/mdiMagnify.js"
 import { mdiPlus } from "@adaptive-ds/mdi/mdiPlus.js"
 import { Show } from "solid-js"
@@ -22,6 +22,7 @@ import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { OidcClient } from "../public/oidcClientSchema.js"
 import { OidcAdminClientFormFields } from "./OidcAdminClientFormFields.js"
 import { OidcAdminNotice } from "./OidcAdminNotice.js"
+import { OidcAdminRefusalNotice } from "./OidcAdminRefusalNotice.js"
 import { OidcAdminSecretPanel } from "./OidcAdminSecretPanel.js"
 import { OidcAdminStateBoundary } from "./OidcAdminStateBoundary.js"
 import type { oidcAdminClientListViewStateCreate } from "./oidcAdminClientListViewStateCreate.js"
@@ -154,6 +155,7 @@ export function OidcAdminClientListView(props: {
                 scopesSupported={state.scopesSupported}
                 trusted={state.trusted}
               />
+              <Show when={state.page.dialogErrorGet()}>{(detail) => <OidcAdminRefusalNotice detail={detail()} />}</Show>
               <Show when={state.formError()}>
                 {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
               </Show>
@@ -185,6 +187,7 @@ export function OidcAdminClientListView(props: {
       </AuthenticatedPageToolbar>
 
       <OidcAdminNotice notice={state.page.notice()} />
+      <Show when={state.page.actionErrorGet()}>{(detail) => <OidcAdminRefusalNotice detail={detail()} />}</Show>
       <Show when={state.page.issuedSecret()}>
         {(issued) => (
           <OidcAdminSecretPanel

@@ -1,10 +1,13 @@
 import { createEffect, untrack } from "solid-js"
-import type { Result } from "#result"
+import type { Result, ResultErr } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionErrorDetailGet } from "../../../ui/production/productionErrorDetailGet.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import { productionPageMemory } from "../../../ui/production/productionPageMemory.js"
 import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
+import { productionStepUpRefusalIs } from "../../../ui/production/productionStepUpRefusalIs.js"
 import type { OidcClientCreateRequest } from "../public/oidcClientCreateRequestSchema.js"
 import type { OidcClient } from "../public/oidcClientSchema.js"
 import type { OidcClientStatus } from "../public/oidcClientStatusSchema.js"
@@ -21,6 +24,11 @@ import type { OidcAdminStatus } from "./oidcAdminStatusSchema.js"
 
 type DirectoryUser = { readonly id: string; readonly label: string }
 type FailedResult = { readonly code?: string; readonly errorMessage: string; readonly statusCode?: number }
+
+/** Only a 401 carrying a session code ends the session; every other refusal stays with the action that failed. */
+const sessionExpiredGet = (failure: FailedResult): boolean =>
+  failure.statusCode === 401 &&
+  (failure.code === "sessions.unauthorized" || failure.code === "sessions.authentication-required")
 
 /**
  * Last-good list and document data of one OIDC screen. The one-time client secret and any freshly generated
@@ -83,13 +91,19 @@ export function oidcAdminPageStateCreate(options: OidcAdminPageStateCreateOption
   const pageTokens = createSignalObject<readonly string[]>([])
   const userNextPageToken = createSignalObject<string | undefined>(undefined)
   const userPageTokens = createSignalObject<readonly string[]>([])
+  /** Inline notice for a refused action on the page (menu items, confirmations, inline forms). */
+  const actionError = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
+  /** Refused submit of an open dialog: shown inside the dialog, which stays open for a retry. */
+  const dialogError = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
 
   /** Every destructive action awaits an explicit confirmation that the operator can cancel. */
   const confirmed = async (key: Parameters<typeof messageTranslate>[0]) =>
     (await options.confirm(messageTranslate(key))) === true
 
+  /** Load failures and session expiry only: this replaces the page state. */
   const fail = (result: FailedResult) => {
     error.set(result.errorMessage)
+    if (sessionExpiredGet(result)) return status.set("expired")
     status.set(oidcAdminFailureStatusSelect(result))
   }
   const pageToken = () => pageTokens.get().at(-1)
@@ -166,6 +180,7 @@ export function oidcAdminPageStateCreate(options: OidcAdminPageStateCreateOption
     )
     if (!attempt.keepContent) status.set("loading")
     error.set(undefined)
+    actionError.set(undefined)
     notice.set(undefined)
     try {
       await loadContent(attempt)
@@ -247,13 +262,33 @@ export function oidcAdminPageStateCreate(options: OidcAdminPageStateCreateOption
     status.set("ready")
   }
 
+  /** A refused action with no dialog open: an inline notice; a lost session or a step-up request uses the page state. */
+  const refusalShow = (result: ResultErr) => {
+    if (sessionExpiredGet(result) || productionStepUpRefusalIs(result)) return fail(result)
+    actionError.set(productionErrorDetailGet(result))
+  }
+
   const mutate = async <T>(id: string, operation: () => Promise<Result<T>>): Promise<T | undefined> => {
     pendingId.set(id)
-    error.set(undefined)
+    actionError.set(undefined)
     const result = await operation()
     pendingId.set(undefined)
     if (!result.success) {
-      fail(result)
+      refusalShow(result)
+      return undefined
+    }
+    return result.data
+  }
+
+  /** `mutate` for the submit of an open dialog: the refusal is shown in the dialog and the dialog stays open. */
+  const dialogMutate = async <T>(id: string, operation: () => Promise<Result<T>>): Promise<T | undefined> => {
+    pendingId.set(id)
+    dialogError.set(undefined)
+    const result = await operation()
+    pendingId.set(undefined)
+    if (!result.success) {
+      if (sessionExpiredGet(result) || productionStepUpRefusalIs(result)) fail(result)
+      else dialogError.set(productionErrorDetailGet(result))
       return undefined
     }
     return result.data
@@ -282,9 +317,10 @@ export function oidcAdminPageStateCreate(options: OidcAdminPageStateCreateOption
   )
 
   return {
+    actionErrorGet: actionError.get,
     client: client.get,
     clientCreate: async (input: OidcClientCreateRequest) => {
-      const created = await mutate("client:create", () => adapter.clientCreate(input))
+      const created = await dialogMutate("client:create", () => adapter.clientCreate(input))
       if (created === undefined) return false
       clients.set([...clients.get(), created.client])
       status.set("ready")
@@ -356,6 +392,8 @@ export function oidcAdminPageStateCreate(options: OidcAdminPageStateCreateOption
       if (remaining.length === 0) status.set("empty")
     },
     consents: consents.get,
+    dialogErrorClear: () => dialogError.set(undefined),
+    dialogErrorGet: dialogError.get,
     discovery: discovery.get,
     error: error.get,
     hasNextPage: () => nextPageToken.get() !== undefined,
