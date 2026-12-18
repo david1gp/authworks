@@ -12,20 +12,29 @@
     "indentStyle": "space",
     "lineWidth": 120
   },
-  "javascript": {
-    "formatter": {
-      "semicolons": "asNeeded"
-    }
-  },
   "css": {
     "parser": {
       "tailwindDirectives": true
     }
   },
+  "javascript": {
+    "formatter": {
+      "semicolons": "asNeeded"
+    }
+  },
+  "files": {
+    "includes": ["**", "!public/**/*.html"]
+  },
   "linter": {
     "enabled": true,
     "rules": {
       "preset": "recommended",
+      "a11y": {
+        "useSemanticElements": "warn",
+        "noStaticElementInteractions": "warn",
+        "useKeyWithClickEvents": "warn",
+        "noLabelWithoutControl": "warn"
+      },
       "suspicious": {
         "noExplicitAny": "off",
         "noTsIgnore": "off"
