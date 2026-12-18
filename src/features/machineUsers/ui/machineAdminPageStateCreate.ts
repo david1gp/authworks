@@ -1,10 +1,13 @@
 import { createEffect, untrack } from "solid-js"
-import type { Result } from "#result"
+import type { Result, ResultErr } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionErrorDetailGet } from "../../../ui/production/productionErrorDetailGet.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import { productionPageMemory } from "../../../ui/production/productionPageMemory.js"
 import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
+import { productionStepUpRefusalIs } from "../../../ui/production/productionStepUpRefusalIs.js"
 import type { MachineCredential } from "../public/machineCredentialSchema.js"
 import type { MachineUserCreateRequest } from "../public/machineUserCreateRequestSchema.js"
 import type { MachineUser } from "../public/machineUserSchema.js"
@@ -17,6 +20,11 @@ import type { MachineAdminScreen } from "./machineAdminScreenSchema.js"
 import type { MachineAdminStatus } from "./machineAdminStatusSchema.js"
 
 type FailedResult = { readonly code?: string; readonly errorMessage: string; readonly statusCode?: number }
+
+/** Only a 401 carrying a session code ends the session; every other refusal stays with the action that failed. */
+const sessionExpiredGet = (failure: FailedResult): boolean =>
+  failure.statusCode === 401 &&
+  (failure.code === "sessions.unauthorized" || failure.code === "sessions.authentication-required")
 
 /**
  * Last-good list and detail data of one machine-user screen. Secrets shown once (a created API key, a personal access
@@ -71,9 +79,15 @@ export function machineAdminPageStateCreate(options: MachineAdminPageStateCreate
   const secretAcknowledged = createSignalObject(false)
   const nextPageToken = createSignalObject<string | undefined>(undefined)
   const pageTokens = createSignalObject<readonly string[]>([])
+  /** Inline notice for a refused action on the page (menu items, confirmations, inline forms). */
+  const actionError = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
+  /** Refused submit of an open dialog: shown inside the dialog, which stays open for a retry. */
+  const dialogError = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
 
+  /** Load failures and session expiry only: this replaces the page state. */
   const fail = (result: FailedResult) => {
     error.set(result.errorMessage)
+    if (sessionExpiredGet(result)) return status.set("expired")
     status.set(machineAdminFailureStatusSelect(result))
   }
   const pageToken = () => pageTokens.get().at(-1)
@@ -131,6 +145,7 @@ export function machineAdminPageStateCreate(options: MachineAdminPageStateCreate
     )
     if (!attempt.keepContent) status.set("loading")
     error.set(undefined)
+    actionError.set(undefined)
     notice.set(undefined)
     try {
       await loadContent(attempt)
@@ -195,13 +210,33 @@ export function machineAdminPageStateCreate(options: MachineAdminPageStateCreate
     status.set(listed.data.items.length === 0 ? "empty" : "ready")
   }
 
+  /** A refused action with no dialog open: an inline notice; a lost session or a step-up request uses the page state. */
+  const refusalShow = (result: ResultErr) => {
+    if (sessionExpiredGet(result) || productionStepUpRefusalIs(result)) return fail(result)
+    actionError.set(productionErrorDetailGet(result))
+  }
+
   const mutate = async <T>(id: string, operation: () => Promise<Result<T>>): Promise<T | undefined> => {
     pendingId.set(id)
-    error.set(undefined)
+    actionError.set(undefined)
     const result = await operation()
     pendingId.set(undefined)
     if (!result.success) {
-      fail(result)
+      refusalShow(result)
+      return undefined
+    }
+    return result.data
+  }
+
+  /** `mutate` for the submit of an open dialog: the refusal is shown in the dialog and the dialog stays open. */
+  const dialogMutate = async <T>(id: string, operation: () => Promise<Result<T>>): Promise<T | undefined> => {
+    pendingId.set(id)
+    dialogError.set(undefined)
+    const result = await operation()
+    pendingId.set(undefined)
+    if (!result.success) {
+      if (sessionExpiredGet(result) || productionStepUpRefusalIs(result)) fail(result)
+      else dialogError.set(productionErrorDetailGet(result))
       return undefined
     }
     return result.data
@@ -251,8 +286,11 @@ export function machineAdminPageStateCreate(options: MachineAdminPageStateCreate
   )
 
   return {
+    actionErrorGet: actionError.get,
+    dialogErrorClear: () => dialogError.set(undefined),
+    dialogErrorGet: dialogError.get,
     apiKeyCreate: async (machineUserId: string, input: MachineCredentialIssueInput) => {
-      const issued = await mutate("credential:api-key", () =>
+      const issued = await dialogMutate("credential:api-key", () =>
         adapter.apiKeyCreate(machineUserId, { ...input, machineUserId }),
       )
       if (issued === undefined) return false
@@ -306,7 +344,7 @@ export function machineAdminPageStateCreate(options: MachineAdminPageStateCreate
     },
     machineUser: machineUser.get,
     machineUserCreate: async (input: MachineUserCreateRequest) => {
-      const created = await mutate("machine-user:create", () => adapter.machineUserCreate(input))
+      const created = await dialogMutate("machine-user:create", () => adapter.machineUserCreate(input))
       if (created === undefined) return false
       machineUsers.set([...machineUsers.get(), created.machineUser])
       status.set("ready")
@@ -358,7 +396,7 @@ export function machineAdminPageStateCreate(options: MachineAdminPageStateCreate
     pagePrevious: () => pageTokens.set(pageTokens.get().slice(0, -1)),
     pendingId: pendingId.get,
     personalAccessTokenCreate: async (machineUserId: string, input: MachineCredentialIssueInput) => {
-      const issued = await mutate("credential:pat", () =>
+      const issued = await dialogMutate("credential:pat", () =>
         adapter.personalAccessTokenCreate(machineUserId, { ...input, machineUserId }),
       )
       if (issued === undefined) return false

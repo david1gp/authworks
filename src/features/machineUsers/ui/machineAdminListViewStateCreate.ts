@@ -57,6 +57,7 @@ export function machineAdminListViewStateCreate(options: {
     createOpen: options.createOpen,
     createOpenSet: (open: boolean) => {
       formError.set(undefined)
+      options.page.dialogErrorClear()
       options.createOpenSet(open)
     },
     createSubmit,

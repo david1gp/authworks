@@ -8,6 +8,7 @@ export const machineAdminStatusSchema = v.picklist([
   "permission-denied",
   "assurance-required",
   "cross-tenant",
+  "expired",
 ])
 
 export type MachineAdminStatus = v.InferOutput<typeof machineAdminStatusSchema>

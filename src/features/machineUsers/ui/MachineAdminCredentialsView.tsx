@@ -66,7 +66,7 @@ export function MachineAdminCredentialsView(props: {
         </div>
       </AuthenticatedPageToolbar>
 
-      <MachineAdminNotice notice={state.page.notice()} />
+      <MachineAdminNotice notice={state.page.notice()} refusal={state.page.actionErrorGet()} />
       <Show when={state.page.issuedSecret()}>
         {(issued) => <MachineAdminSecretPanel issued={issued()} onAcknowledge={state.page.issuedSecretAcknowledge} />}
       </Show>

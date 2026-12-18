@@ -6,6 +6,7 @@ import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { AuthenticatedSelect } from "../../../ui/authenticated/AuthenticatedSelect.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { MachineAdminRefusalNotice } from "./MachineAdminRefusalNotice.js"
 import type { machineAdminCredentialFormStateCreate } from "./machineAdminCredentialFormStateCreate.js"
 
 /** The shared issue form for personal access tokens and API keys. */
@@ -76,6 +77,7 @@ export function MachineAdminCredentialForm(props: {
         </div>
       </div>
 
+      <Show when={state.page.dialogErrorGet()}>{(detail) => <MachineAdminRefusalNotice detail={detail()} />}</Show>
       <Show when={state.formError()}>{(message) => <AuthenticatedNotice message={message()} tone="danger" />}</Show>
 
       {/* The issued value is shown once, so the warning sits directly above the irreversible action. */}

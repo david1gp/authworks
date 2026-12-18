@@ -1,5 +1,5 @@
-import { mdiPlus } from "@adaptive-ds/mdi/mdiPlus.js"
 import { mdiContentSave } from "@adaptive-ds/mdi/mdiContentSave.js"
+import { mdiPlus } from "@adaptive-ds/mdi/mdiPlus.js"
 import { Show } from "solid-js"
 import { Label } from "#ui/input/label/Label.jsx"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
@@ -19,6 +19,7 @@ import type { AuthenticatedDataTableColumn } from "../../../ui/authenticated/aut
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { MachineUser } from "../public/machineUserSchema.js"
 import { MachineAdminNotice } from "./MachineAdminNotice.js"
+import { MachineAdminRefusalNotice } from "./MachineAdminRefusalNotice.js"
 import { MachineAdminScopeList } from "./MachineAdminScopeList.js"
 import { MachineAdminSecretPanel } from "./MachineAdminSecretPanel.js"
 import { MachineAdminStateBoundary } from "./MachineAdminStateBoundary.js"
@@ -130,6 +131,9 @@ export function MachineAdminListView(props: { readonly state: ReturnType<typeof 
                 </p>
               </div>
 
+              <Show when={state.page.dialogErrorGet()}>
+                {(detail) => <MachineAdminRefusalNotice detail={detail()} />}
+              </Show>
               <Show when={state.formError()}>
                 {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
               </Show>
@@ -165,7 +169,7 @@ export function MachineAdminListView(props: { readonly state: ReturnType<typeof 
         />
       </AuthenticatedPageToolbar>
 
-      <MachineAdminNotice notice={state.page.notice()} />
+      <MachineAdminNotice notice={state.page.notice()} refusal={state.page.actionErrorGet()} />
       <Show when={state.page.issuedSecret()}>
         {(issued) => <MachineAdminSecretPanel issued={issued()} onAcknowledge={state.page.issuedSecretAcknowledge} />}
       </Show>

@@ -48,7 +48,10 @@ export function machineAdminDetailViewStateCreate(options: {
     issueKind: options.issueKind,
     issueKindSet: options.issueKindSet,
     issueOpen: options.issueOpen,
-    issueOpenSet: options.issueOpenSet,
+    issueOpenSet: (open: boolean) => {
+      options.page.dialogErrorClear()
+      options.issueOpenSet(open)
+    },
     machineUserRemove: async (id: string) => {
       await options.page.machineUserLifecycleSet(id, "removed")
       if (options.page.machineUser()?.status === "removed") options.onRemoved()

@@ -29,7 +29,8 @@ export function MachineAdminStateBoundary(props: {
     if (
       props.status === "permission-denied" ||
       props.status === "assurance-required" ||
-      props.status === "cross-tenant"
+      props.status === "cross-tenant" ||
+      props.status === "expired"
     )
       return "inaccessible" as const
     return "error" as const
@@ -47,7 +48,11 @@ export function MachineAdminStateBoundary(props: {
         <ProductionStatePanel
           detail={detail()}
           onRetry={props.status === "error" ? props.onRetry : undefined}
-          onSignInAgain={props.status === "assurance-required" ? authenticatedSignInAgainNavigate : undefined}
+          onSignInAgain={
+            props.status === "assurance-required" || props.status === "expired"
+              ? authenticatedSignInAgainNavigate
+              : undefined
+          }
           state={panelState()}
           title={title()}
         />

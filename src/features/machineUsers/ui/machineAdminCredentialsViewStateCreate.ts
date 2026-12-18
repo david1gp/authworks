@@ -34,7 +34,10 @@ export function machineAdminCredentialsViewStateCreate(options: {
     issueKind: options.issueKind,
     issueKindSet: options.issueKindSet,
     issueOpen: options.issueOpen,
-    issueOpenSet: options.issueOpenSet,
+    issueOpenSet: (open: boolean) => {
+      options.page.dialogErrorClear()
+      options.issueOpenSet(open)
+    },
     machineUserDetailHref: () => `${basePath()}/machine-users/${activeMachineUserId()}`,
     serviceAccountsHref: () => `${basePath()}/users?tab=service-accounts`,
     machineUserIdSignal: {
