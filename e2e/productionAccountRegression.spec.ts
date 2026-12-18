@@ -90,6 +90,8 @@ type ProductionConsoleDiagnostic =
   | { readonly kind: "console-error" }
   | { readonly diagnostic: ProductionInvalidResponseDiagnostic; readonly kind: "invalid-response" }
   | { readonly kind: "native-network"; readonly status: number }
+  /** The browser's `authworks.api.error` log for a failed API call (one per failed Result). */
+  | { readonly kind: "api-error"; readonly status: number }
 
 function productionAccountDiagnosticsCreate(page: Page) {
   const responses: ProductionResponseDiagnostic[] = []
@@ -141,10 +143,13 @@ function productionAccountDiagnosticsCreate(page: Page) {
       consoleDiagnostics.push({ kind: "native-network", status: nativeStatus })
       return
     }
-    const record = productionAccountConsoleDiagnosticRead(message).then((diagnostic) => {
-      consoleDiagnostics.push(
-        diagnostic === undefined ? { kind: "console-error" } : { diagnostic, kind: "invalid-response" },
-      )
+    const record = Promise.all([
+      productionAccountConsoleDiagnosticRead(message),
+      productionAccountApiErrorStatusRead(message),
+    ]).then(([diagnostic, apiErrorStatus]) => {
+      if (diagnostic !== undefined) consoleDiagnostics.push({ diagnostic, kind: "invalid-response" })
+      else if (apiErrorStatus !== undefined) consoleDiagnostics.push({ kind: "api-error", status: apiErrorStatus })
+      else consoleDiagnostics.push({ kind: "console-error" })
     })
     pendingRecords.add(record)
     void record.finally(() => pendingRecords.delete(record))
@@ -209,20 +214,35 @@ function productionAccountUnexpectedConsoleErrors(
   consoleDiagnostics: readonly ProductionConsoleDiagnostic[],
   responses: readonly ProductionResponseDiagnostic[],
 ) {
-  const expectedResourceErrorCountByStatus = new Map<number, number>()
-  for (const response of responses) {
-    if (!productionAccountResponseExpected(response)) continue
-    const current = expectedResourceErrorCountByStatus.get(response.status) ?? 0
-    expectedResourceErrorCountByStatus.set(response.status, current + 1)
+  // Each expected failed response is explained once by the browser's native network error and once by its api-error log.
+  const expectedCountByStatusCreate = () => {
+    const counts = new Map<number, number>()
+    for (const response of responses) {
+      if (!productionAccountResponseExpected(response)) continue
+      counts.set(response.status, (counts.get(response.status) ?? 0) + 1)
+    }
+    return counts
   }
+  const nativeExpected = expectedCountByStatusCreate()
+  const apiErrorExpected = expectedCountByStatusCreate()
   return consoleDiagnostics.filter((diagnostic) => {
-    if (diagnostic.kind !== "native-network") return true
-    const status = diagnostic.status
-    const expected = expectedResourceErrorCountByStatus.get(status) ?? 0
+    if (diagnostic.kind !== "native-network" && diagnostic.kind !== "api-error") return true
+    const counts = diagnostic.kind === "native-network" ? nativeExpected : apiErrorExpected
+    const expected = counts.get(diagnostic.status) ?? 0
     if (expected === 0) return true
-    expectedResourceErrorCountByStatus.set(status, expected - 1)
+    counts.set(diagnostic.status, expected - 1)
     return false
   })
+}
+
+async function productionAccountApiErrorStatusRead(message: ConsoleMessage): Promise<number | undefined> {
+  for (const argument of message.args()) {
+    const value: unknown = await argument.jsonValue().catch(() => undefined)
+    if (value === null || typeof value !== "object") continue
+    const record = value as Record<string, unknown>
+    if (record.event === "authworks.api.error" && typeof record.status === "number") return record.status
+  }
+  return undefined
 }
 
 function productionAccountRequestIdGet(value: string | null): string | undefined {

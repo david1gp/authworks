@@ -238,7 +238,10 @@ test("production consent and invitation adapters expose permission and expiry fa
   await consentList.getByRole("button", { name: "Revoke", exact: true }).click()
   await expect(page.getByRole("alertdialog")).toBeVisible()
   await page.getByRole("alertdialog").getByRole("button", { name: "Revoke", exact: true }).click()
-  await expect(page.getByText("You do not have permission to perform this action.")).toBeVisible()
+  // A refused action shows inline with its code and request id; the consent list stays on screen.
+  await expect(accessSection.getByText("Consent cannot be revoked.", { exact: true })).toBeVisible()
+  await expect(accessSection.getByText("oidc.forbidden", { exact: true })).toBeVisible()
+  await expect(consentList.getByRole("listitem")).toHaveCount(1)
 
   await page.goto("/invitations/accept?token=expired-fixture")
   await expect(page.getByText("This invitation has expired.")).toBeVisible()
