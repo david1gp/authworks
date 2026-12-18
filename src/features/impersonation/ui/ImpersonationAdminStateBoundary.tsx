@@ -26,7 +26,8 @@ export function ImpersonationAdminStateBoundary(props: {
     if (
       props.status === "permission-denied" ||
       props.status === "assurance-required" ||
-      props.status === "nested-rejected"
+      props.status === "nested-rejected" ||
+      props.status === "expired"
     )
       return "inaccessible" as const
     return "error" as const
@@ -45,7 +46,11 @@ export function ImpersonationAdminStateBoundary(props: {
         <ProductionStatePanel
           detail={detail()}
           onRetry={props.status === "error" ? props.onRetry : undefined}
-          onSignInAgain={props.status === "assurance-required" ? authenticatedSignInAgainNavigate : undefined}
+          onSignInAgain={
+            props.status === "assurance-required" || props.status === "expired"
+              ? authenticatedSignInAgainNavigate
+              : undefined
+          }
           state={panelState()}
           title={title()}
         />

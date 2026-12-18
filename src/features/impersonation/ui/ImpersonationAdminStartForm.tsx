@@ -6,9 +6,10 @@ import { AuthenticatedInput } from "../../../ui/authenticated/AuthenticatedInput
 import { AuthenticatedNotice } from "../../../ui/authenticated/AuthenticatedNotice.js"
 import { authenticatedWarningOutlineButtonClass } from "../../../ui/authenticated/authenticatedWarningOutlineButtonClass.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { ImpersonationAdminRefusalNotice } from "./ImpersonationAdminRefusalNotice.js"
+import { ImpersonationAdminSelectField } from "./ImpersonationAdminSelectField.js"
 import { impersonationAdminDurationOptions } from "./impersonationAdminDurationOptions.js"
 import type { ImpersonationAdminPageState } from "./impersonationAdminPageStateCreate.js"
-import { ImpersonationAdminSelectField } from "./ImpersonationAdminSelectField.js"
 
 /**
  * The guarded start form. A target, a mandatory reason, and a bounded duration are always
@@ -88,6 +89,7 @@ export function ImpersonationAdminStartForm(props: { readonly state: Impersonati
       <Show when={state.validationMessage()}>
         {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
       </Show>
+      <Show when={state.actionErrorGet()}>{(detail) => <ImpersonationAdminRefusalNotice detail={detail()} />}</Show>
       <div class="flex justify-end">
         <AuthenticatedButton
           class={authenticatedWarningOutlineButtonClass}

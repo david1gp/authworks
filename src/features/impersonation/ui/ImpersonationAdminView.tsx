@@ -10,10 +10,11 @@ import { AuthenticatedSection } from "../../../ui/authenticated/AuthenticatedSec
 import type { AuthenticatedDataTableColumn } from "../../../ui/authenticated/authenticatedDataTableColumn.js"
 import { authenticatedTableClasses } from "../../../ui/authenticated/authenticatedTableClasses.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
-import type { ImpersonationAdminSession } from "./impersonationAdminAdapter.js"
 import { ImpersonationAdminBanner } from "./ImpersonationAdminBanner.js"
+import { ImpersonationAdminRefusalNotice } from "./ImpersonationAdminRefusalNotice.js"
 import { ImpersonationAdminStartForm } from "./ImpersonationAdminStartForm.js"
 import { ImpersonationAdminStateBoundary } from "./ImpersonationAdminStateBoundary.js"
+import type { ImpersonationAdminSession } from "./impersonationAdminAdapter.js"
 import type { ImpersonationAdminPageState } from "./impersonationAdminPageStateCreate.js"
 import { impersonationAdminRemainingFormat } from "./impersonationAdminRemainingFormat.js"
 
@@ -115,6 +116,7 @@ export function ImpersonationAdminView(props: {
       </Show>
 
       <Show when={state.notice()}>{(notice) => <AuthenticatedNotice message={notice()} />}</Show>
+      <Show when={state.actionErrorGet()}>{(detail) => <ImpersonationAdminRefusalNotice detail={detail()} />}</Show>
 
       <ImpersonationAdminStateBoundary
         error={state.error()}

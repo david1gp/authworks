@@ -4,6 +4,8 @@ import { Show } from "solid-js"
 import { Icon } from "#ui/static/icon/Icon.jsx"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
+import { ImpersonationAdminRefusalNotice } from "./ImpersonationAdminRefusalNotice.js"
 import type { ImpersonationAdminSession } from "./impersonationAdminAdapter.js"
 import { impersonationAdminRemainingFormat } from "./impersonationAdminRemainingFormat.js"
 
@@ -15,6 +17,8 @@ import { impersonationAdminRemainingFormat } from "./impersonationAdminRemaining
 export function ImpersonationAdminBanner(props: {
   readonly eventsHref: string
   readonly onEnd: () => void
+  /** A refused end, shown inside the banner with its message, code, and request id. */
+  readonly refusal?: ProductionErrorDetailValue
   readonly pending: boolean
   readonly remainingSeconds: number
   readonly session: ImpersonationAdminSession
@@ -26,6 +30,7 @@ export function ImpersonationAdminBanner(props: {
       class="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-warning/35 bg-warning-soft px-4 sm:px-6 py-2 text-sm text-warning"
       data-impersonation-banner
     >
+      <Show when={props.refusal}>{(detail) => <ImpersonationAdminRefusalNotice detail={detail()} />}</Show>
       <div class="flex min-w-0 flex-1 basis-full items-start gap-2.5 sm:basis-0">
         <Icon aria-hidden="true" class="mt-0.5 size-4 shrink-0" path={mdiAccountSwitchOutline} />
         <p class="min-w-0 break-words font-medium" data-impersonation-summary>

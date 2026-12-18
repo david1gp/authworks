@@ -1,10 +1,13 @@
 import { createEffect } from "solid-js"
-import type { Result } from "#result"
+import type { Result, ResultErr } from "#result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
+import { productionErrorDetailGet } from "../../../ui/production/productionErrorDetailGet.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import { productionPageMemory } from "../../../ui/production/productionPageMemory.js"
 import { productionPageReloadStateCreate } from "../../../ui/production/productionPageReloadStateCreate.js"
+import { productionStepUpRefusalIs } from "../../../ui/production/productionStepUpRefusalIs.js"
 import type { User } from "../../users/public/userSchema.js"
 import type {
   ImpersonationAdminAdapter,
@@ -18,6 +21,11 @@ import type { ImpersonationAdminStatus } from "./impersonationAdminStatusSchema.
 import { impersonationAdminUserLabel } from "./impersonationAdminUserLabel.js"
 
 type FailedResult = { readonly code?: string; readonly errorMessage: string; readonly statusCode?: number }
+
+/** Only a 401 carrying a session code ends the session; every other refusal stays with the action that failed. */
+const sessionExpiredGet = (failure: FailedResult): boolean =>
+  failure.statusCode === 401 &&
+  (failure.code === "sessions.unauthorized" || failure.code === "sessions.authentication-required")
 
 /**
  * Last-good content of the impersonation screen: the guard, the active session summary, and the lists it shows. The
@@ -67,9 +75,13 @@ export function impersonationAdminPageStateCreate(options: ImpersonationAdminPag
   const organizationId = createSignalObject("")
   const reason = createSignalObject("")
   const durationSeconds = createSignalObject(600)
+  /** Inline notice for a refused start or end: shown beside the action, never as a page-wide state. */
+  const actionError = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
 
+  /** Load failures and session expiry only: this replaces the page state. */
   const fail = (result: FailedResult) => {
     error.set(result.errorMessage)
+    if (sessionExpiredGet(result)) return status.set("expired")
     status.set(impersonationAdminFailureStatusSelect(result))
   }
 
@@ -100,6 +112,7 @@ export function impersonationAdminPageStateCreate(options: ImpersonationAdminPag
     const attempt = pageReload.start(identity, status.get() === "ready" || pageReload.shows(identity))
     if (!attempt.keepContent) status.set("loading")
     error.set(undefined)
+    actionError.set(undefined)
     notice.set(undefined)
     try {
       await loadContent(attempt)
@@ -154,13 +167,19 @@ export function impersonationAdminPageStateCreate(options: ImpersonationAdminPag
     status.set("ready")
   }
 
+  /** A refused action: an inline notice beside it; a lost session or a step-up request uses the page state. */
+  const refusalShow = (result: ResultErr) => {
+    if (sessionExpiredGet(result) || productionStepUpRefusalIs(result)) return fail(result)
+    actionError.set(productionErrorDetailGet(result))
+  }
+
   const mutate = async <T>(id: string, operation: () => Promise<Result<T>>): Promise<T | undefined> => {
     pendingId.set(id)
-    error.set(undefined)
+    actionError.set(undefined)
     const result = await operation()
     pendingId.set(undefined)
     if (!result.success) {
-      fail(result)
+      refusalShow(result)
       return undefined
     }
     return result.data
@@ -172,6 +191,7 @@ export function impersonationAdminPageStateCreate(options: ImpersonationAdminPag
   )
 
   return {
+    actionErrorGet: actionError.get,
     active: active.get,
     durationSeconds,
     eligibility: eligibility.get,

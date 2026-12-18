@@ -3,6 +3,8 @@ import { createEffect, createSignal, untrack } from "solid-js"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { productionApiFetch } from "../../../ui/production/productionApiFetch.js"
+import { productionErrorDetailGet } from "../../../ui/production/productionErrorDetailGet.js"
+import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import { productionOrganizationBasePathGet } from "../../../ui/production/productionOrganizationBasePathGet.js"
 import { productionRealmIdResolve } from "../../../ui/production/productionRealmIdResolve.js"
 import { productionSessionContextGet } from "../../../ui/production/productionSessionContextGet.js"
@@ -38,6 +40,8 @@ export function impersonationAdminShellBannerStateCreate(options: {
     realmId: realmId.get,
   })
   const active = createSignalObject<ImpersonationAdminSession | null>(null)
+  /** A refused end, shown inside the banner; the banner never changes the page state. */
+  const refusal = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
   const pending = createSignalObject(false)
   const [now, nowSet] = createSignal(Date.now())
 
@@ -89,12 +93,17 @@ export function impersonationAdminShellBannerStateCreate(options: {
       )
       if (confirmed !== true) return
       pending.set(true)
+      refusal.set(undefined)
       const result = await adapter.impersonationEnd(current.sessionId)
       pending.set(false)
-      if (!result.success) return
+      if (!result.success) {
+        refusal.set(productionErrorDetailGet(result))
+        return
+      }
       active.set(null)
     },
     pending: pending.get,
+    refusal: refusal.get,
     remainingSeconds: () => {
       const current = active.get()
       if (current === null) return 0

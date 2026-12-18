@@ -16,6 +16,7 @@ export function ProductionImpersonationBannerSlot() {
             eventsHref={state.eventsHref(session().sessionId)}
             onEnd={() => void state.end()}
             pending={state.pending()}
+            refusal={state.refusal()}
             remainingSeconds={state.remainingSeconds()}
             session={session()}
           />

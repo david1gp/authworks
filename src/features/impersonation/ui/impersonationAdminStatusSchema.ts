@@ -7,6 +7,7 @@ export const impersonationAdminStatusSchema = v.picklist([
   "permission-denied",
   "assurance-required",
   "nested-rejected",
+  "expired",
 ])
 
 export type ImpersonationAdminStatus = v.InferOutput<typeof impersonationAdminStatusSchema>
