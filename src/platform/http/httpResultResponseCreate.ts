@@ -33,6 +33,7 @@ export function httpResultResponseCreate<T>(
   if (!result.success) metadataContext.set?.("httpOperation", result.op)
   if (!result.success) {
     const mapped = httpErrorResultCreate({ requestId, result })
+    metadataContext.set?.("httpErrorCode", mapped.body.error.code)
     const response = context.json(mapped.body, mapped.status as ContentfulStatusCode)
     response.headers.set("x-request-id", requestId)
     if (mapped.retryAfterSeconds !== undefined) response.headers.set("retry-after", String(mapped.retryAfterSeconds))

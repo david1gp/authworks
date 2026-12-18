@@ -43,12 +43,14 @@ test("browser API diagnostics correlate invalid JSON/schema responses without re
       schema: responseSchema,
     })
 
-    expect(invalidSchema).toEqual({
+    expect(invalidSchema).toMatchObject({
       code: "platform.invalid-response",
       errorMessage: "The server returned an invalid response.",
       op: "userMeGet",
       success: false,
     })
+    expect(invalidSchema.success).toBe(false)
+    if (!invalidSchema.success) expect(invalidSchema.errorData).toContain('"requestId"')
     expect(invalidJson).toMatchObject({ code: "platform.invalid-response", success: false })
     expect(diagnostics).toEqual([
       {
@@ -158,6 +160,7 @@ test("server success logs use the registered route instead of the browser operat
   expect(response.status).toBe(200)
   expect(diagnostics).toEqual([
     {
+      durationMs: expect.any(Number),
       event: "authworks.http.request",
       method: "GET",
       op: "/realms/:realmId/me",
@@ -181,17 +184,16 @@ test("server request error logs retain the response request ID and operation wit
   })
 
   expect(response.status).toBe(400)
-  expect(response.headers.get("x-request-id")).toMatch(
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
-  )
-  expect(response.headers.get("x-request-id")).not.toBe("request-server")
+  expect(response.headers.get("x-request-id")).toBe("request-server")
   expect(diagnostics).toEqual([
     {
+      code: "platform.invalid",
+      durationMs: expect.any(Number),
       event: "authworks.http.error",
       method: "GET",
       op: "userMeGet",
       path: "/realms/[redacted]/me",
-      requestId: response.headers.get("x-request-id"),
+      requestId: "request-server",
       status: 400,
     },
   ])
@@ -232,6 +234,7 @@ test("successful static asset requests are not logged while failing ones are", a
     expect((await app.request("https://identity.example.test/favicon.ico")).status).toBe(404)
     expect(diagnostics).toEqual([
       {
+        durationMs: expect.any(Number),
         event: "authworks.http.error",
         method: "GET",
         path: "/[redacted]",

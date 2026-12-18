@@ -13,10 +13,10 @@ import { httpErrorResponseCreate } from "../../src/platform/http/httpErrorRespon
 import { httpErrorResponseSchema } from "../../src/platform/http/httpErrorResponseSchema.js"
 import { httpErrorStatusGet } from "../../src/platform/http/httpErrorStatusGet.js"
 import { uuidv7Create } from "../../src/platform/ids/uuidv7Create.js"
+import { rateLimitConsume } from "../../src/platform/rateLimit/rateLimitConsume.js"
 import { secretCreate } from "../../src/platform/secrets/secretCreate.js"
 import { secretGenerate } from "../../src/platform/secrets/secretGenerate.js"
 import { secretMatches } from "../../src/platform/secrets/secretMatches.js"
-import { rateLimitConsume } from "../../src/platform/rateLimit/rateLimitConsume.js"
 import { storageDatabaseOpen } from "../../src/platform/storage/storageDatabaseOpen.js"
 import { platformTestkitCreate } from "../../src/platform/testkit/platformTestkitCreate.js"
 
@@ -171,12 +171,14 @@ test("HTTP API clients share headers, transport errors, and response validation"
     path: "/resource",
     schema,
   })
-  expect(invalid).toEqual({
+  expect(invalid).toMatchObject({
     code: "platform.invalid-response",
     errorMessage: "The server returned an invalid response.",
     op: "testRequest",
     success: false,
   })
+  expect(invalid.success).toBe(false)
+  if (!invalid.success) expect(invalid.errorData).toMatch(/"requestId":"[A-Za-z0-9._-]{8,128}"/)
 
   let jsonCalls = 0
   const notModifiedResponse = new Response(null, { status: 304 })
@@ -223,12 +225,14 @@ test("HTTP API clients share headers, transport errors, and response validation"
     path: "/resource",
     schema,
   })
-  expect(unreachable).toEqual({
+  expect(unreachable).toMatchObject({
     code: "platform.unreachable",
     errorMessage: "The server could not be reached.",
     op: "testRequest",
     success: false,
   })
+  expect(unreachable.success).toBe(false)
+  if (!unreachable.success) expect(unreachable.errorData).toMatch(/"requestId":"[A-Za-z0-9._-]{8,128}"/)
 })
 
 test("rate-limit cleanup is bounded, keeps active windows, and resets expired abandoned rows", async () => {

@@ -447,10 +447,14 @@ test("all public API clients reject malformed success responses and preserve tra
     baseUrl: "http://127.0.0.1:1",
     token: "client-token",
   }).realmList()
-  expect(unreachable).toEqual({
+  expect(unreachable).toMatchObject({
     code: "platform.unreachable",
     errorMessage: "The server could not be reached.",
     op: "realmApiClientRequest",
     success: false,
+  })
+  // Every failed call carries the id the browser and server logs share, even when no response arrived.
+  expect(JSON.parse(String(unreachable.success ? undefined : unreachable.errorData))).toEqual({
+    requestId: expect.stringMatching(/^[A-Za-z0-9._-]{8,128}$/),
   })
 })

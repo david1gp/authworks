@@ -60,6 +60,7 @@ import { resultCreate } from "../platform/errors/resultCreate.js"
 import { resultErrorCreate } from "../platform/errors/resultErrorCreate.js"
 import { healthServerAppCreate } from "../platform/http/healthServerAppCreate.js"
 import { httpServerDiagnosticsMiddlewareCreate } from "../platform/http/httpServerDiagnosticsMiddlewareCreate.js"
+import { httpServerErrorHandlersInstall } from "../platform/http/httpServerErrorHandlersInstall.js"
 import { uiStaticServerAppCreate } from "../platform/http/uiStaticServerAppCreate.js"
 import { runtimeCreate } from "../platform/runtime/runtimeCreate.js"
 import { systemSecretProductionValidate } from "../platform/secrets/systemSecretProductionValidate.js"
@@ -174,6 +175,7 @@ export function serverApplicationCreate(
   })
   const application = new Hono()
   const diagnosticsEnabled = options.httpDiagnostics ?? options.production === true
+  httpServerErrorHandlersInstall(application)
   application.use("*", httpServerDiagnosticsMiddlewareCreate({ enabled: diagnosticsEnabled }))
   application.use("*", sessionBrowserModeOriginMiddlewareCreate({ browserMode: options.browserMode, publicOrigin }))
   const wahaRepository = wahaHealthCandidateRepositoryCreate(database.data.db)
