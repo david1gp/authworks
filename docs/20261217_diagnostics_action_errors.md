@@ -90,9 +90,8 @@
    detected by `src/ui/production/productionStepUpRefusalIs.ts` still switch to `assurance-required` page status;
    consent `empty` is correct, no change)
 6. Final verification: `bun run check`, full `bun run test:e2e`, browser check of error UI, commits, merge, deploy. —
-   status: verified (check green; full local e2e 26 suites green); commit/merge/deploy pending
+   status: done (merged to main, deployed to production, `/health` ok)
 
 ## Current context
 
-- All implementation tasks done; `bun run check` and full local e2e green in the worktree. Remaining: commits, merge into
-  main, production deploy + `/health` check, worktree cleanup.
+- All tasks done.
