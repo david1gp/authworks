@@ -21,7 +21,7 @@ export function AuthenticatedSubNav(props: {
             <a
               aria-current={item.value === props.active ? "page" : undefined}
               class={classMerge(
-                "flex min-w-0 shrink-0 items-center gap-2.5 rounded px-2.5 py-2 text-start text-foreground transition-colors hover:bg-hover lg:w-full",
+                "flex min-w-0 shrink-0 items-center gap-2.5 rounded-[0.25rem] px-2.5 py-2 text-start text-foreground transition-colors hover:bg-hover lg:w-full",
                 item.value === props.active && "bg-hover",
               )}
               href={item.href}
