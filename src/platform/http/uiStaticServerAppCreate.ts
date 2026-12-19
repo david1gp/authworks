@@ -2,6 +2,7 @@ import { existsSync } from "node:fs"
 import { extname, isAbsolute, join, relative, resolve } from "node:path"
 import { Hono } from "hono"
 import { httpDiagnosticSkipVariable } from "./httpDiagnosticSkipVariable.js"
+import { uiDirectoryCandidatesResolve } from "./uiDirectoryCandidatesResolve.js"
 
 type UiStaticServerAppCreateOptions = {
   readonly production?: boolean
@@ -114,10 +115,10 @@ function uiStaticCacheControlResolve(pathname: string): string {
 }
 
 function uiDirectoryResolve(): string {
-  const candidates = [
-    join(import.meta.dir, "../ui"),
-    join(import.meta.dir, "../../../dist/ui"),
-    join(process.cwd(), "dist/ui"),
-  ]
+  const candidates = uiDirectoryCandidatesResolve({
+    appRoot: process.env.APP_ROOT,
+    cwd: process.cwd(),
+    moduleDirectory: import.meta.dir,
+  })
   return candidates.find((candidate) => existsSync(join(candidate, "index.html"))) ?? candidates[0] ?? "dist/ui"
 }
