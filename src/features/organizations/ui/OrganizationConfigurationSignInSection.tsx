@@ -64,7 +64,7 @@ export function OrganizationConfigurationSignInSection(props: {
 }) {
   const policy = () => props.screen.policyDraft()
   const optionClass =
-    "grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 rounded px-2 py-1.5 text-sm font-medium hover:bg-hover"
+    "grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 rounded-sm px-2 py-1.5 text-sm font-medium hover:bg-hover"
   return (
     <OrganizationAdminState
       emptyDetail={messageTranslate("admin.organizations.configuration.signInDescription")}
@@ -170,7 +170,7 @@ export function OrganizationConfigurationSignInSection(props: {
                   <For each={props.page.providers()}>
                     {(provider) => (
                       <label
-                        class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5 rounded px-2 py-1.5 text-sm font-medium hover:bg-hover"
+                        class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5 rounded-sm px-2 py-1.5 text-sm font-medium hover:bg-hover"
                         for={`configuration-policy-provider-${provider.id}`}
                       >
                         <input

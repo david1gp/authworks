@@ -41,7 +41,7 @@ export function AuthenticatedTabs(props: {
             <span>{item.label}</span>
             <Show when={item.count !== undefined}>
               {(count) => (
-                <span class="rounded bg-hover px-1.5 text-xs tabular-nums text-muted-foreground">{count()}</span>
+                <span class="rounded-sm bg-hover px-1.5 text-xs tabular-nums text-muted-foreground">{count()}</span>
               )}
             </Show>
           </a>

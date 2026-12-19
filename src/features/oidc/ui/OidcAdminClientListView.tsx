@@ -61,7 +61,7 @@ export function OidcAdminClientListView(props: {
         <span class="flex min-w-0 items-center gap-2" title={client.redirectUris.join("\n")}>
           <span class="min-w-0 truncate font-mono text-xs text-muted-foreground">{client.redirectUris[0]}</span>
           <Show when={client.redirectUris.length > 1}>
-            <span class="shrink-0 rounded bg-hover px-1.5 text-xs tabular-nums text-muted-foreground">
+            <span class="shrink-0 rounded-sm bg-hover px-1.5 text-xs tabular-nums text-muted-foreground">
               +{client.redirectUris.length - 1}
             </span>
           </Show>
