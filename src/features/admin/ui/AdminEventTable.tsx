@@ -43,7 +43,7 @@ export function AdminEventTable(props: {
                   </TableCell>
                   <TableCell class={`${authenticatedTableClasses.cell} whitespace-nowrap`}>
                     <span
-                      class={`rounded px-1.5 py-0.5 font-mono text-xs ${item.eventType.startsWith("user.") ? "bg-accent-soft text-accent" : item.eventType.startsWith("oidc.") ? "bg-success-soft text-success" : item.eventType.startsWith("impersonation.") ? "bg-warning-soft text-warning" : item.eventType.startsWith("realm.") ? "bg-danger-soft text-danger" : "bg-surface-hover text-muted-foreground"}`}
+                      class={`rounded-sm px-1.5 py-0.5 font-mono text-xs ${item.eventType.startsWith("user.") ? "bg-accent-soft text-accent" : item.eventType.startsWith("oidc.") ? "bg-success-soft text-success" : item.eventType.startsWith("impersonation.") ? "bg-warning-soft text-warning" : item.eventType.startsWith("realm.") ? "bg-danger-soft text-danger" : "bg-surface-hover text-muted-foreground"}`}
                       title={item.eventType}
                     >
                       {item.eventType}
@@ -52,7 +52,7 @@ export function AdminEventTable(props: {
                   <TableCell class={`${authenticatedTableClasses.cell} whitespace-nowrap`}>
                     <span class="inline-flex items-center gap-2">
                       <span
-                        class="rounded bg-surface-hover px-1.5 py-0.5 text-xs text-muted-foreground"
+                        class="rounded-sm bg-surface-hover px-1.5 py-0.5 text-xs text-muted-foreground"
                         title={item.aggregateType}
                       >
                         {item.aggregateType}
@@ -103,7 +103,7 @@ export function AdminEventTable(props: {
                       <p class="mb-1.5 text-xs text-muted-foreground">
                         {messageTranslate("admin.events.redactionNotice")}
                       </p>
-                      <pre class="max-h-64 overflow-auto rounded bg-surface-hover p-3 font-mono text-xs">
+                      <pre class="max-h-64 overflow-auto rounded-sm bg-surface-hover p-3 font-mono text-xs">
                         {adminEventPayloadDisplay(item.payload)}
                       </pre>
                     </TableCell>

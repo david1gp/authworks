@@ -47,7 +47,7 @@ function AdminDemoSidebar(props: {
       navigationLabel={messageTranslate("admin.navigation.label")}
       onCollapseToggle={state.shell.collapseToggle}
       notice={
-        <p class="m-0 truncate rounded border border-warning/40 bg-warning-soft px-2 py-0.5 text-center text-xs font-semibold text-warning">
+        <p class="m-0 truncate rounded-sm border border-warning/40 bg-warning-soft px-2 py-0.5 text-center text-xs font-semibold text-warning">
           {messageTranslate("demo.nav.fixtureBadge")}
         </p>
       }

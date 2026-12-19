@@ -14,7 +14,7 @@ export function ProjectFaviconImage(props: {
   return (
     <span
       aria-label={props.name}
-      class="grid size-6 shrink-0 place-items-center overflow-hidden rounded bg-muted text-xs font-medium text-muted-foreground"
+      class="grid size-6 shrink-0 place-items-center overflow-hidden rounded-sm bg-muted text-xs font-medium text-muted-foreground"
       role="img"
     >
       <Show fallback={<span aria-hidden="true">{state.initial()}</span>} when={state.src()}>
