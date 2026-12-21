@@ -5,13 +5,15 @@ Wants=network-online.target
 
 [Service]
 Type=simple
+# Runs from the release root (the server finds dist/ui from the cwd). prodctl compiles the AOT binary before the switch.
 WorkingDirectory=%h/current
 EnvironmentFile=%h/.config/authworks/authworks.env
+EnvironmentFile=-%h/current/.prodctl-runtime.env
 Environment=PATH=%h/.bun/bin:%h/.local/bin:/usr/local/bin:/usr/bin:/bin
 Environment=NODE_ENV=production
 Environment=AUTHWORKS_HOST=127.0.0.1
 Environment=AUTHWORKS_DATABASE_PATH=%h/.local/share/authworks/authworks.sqlite
-ExecStart=/usr/bin/env bash %h/current/ops/prod/start.bash
+ExecStart=/usr/local/bin/bun --aot-program-file .bun-aot/authworks.aot
 Restart=on-failure
 RestartSec=2
 UMask=0077

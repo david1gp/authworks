@@ -9,6 +9,7 @@ bun.lockb
 # Output
 out
 dist
+.bun-aot/
 *.tgz
 /build/
 

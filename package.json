@@ -75,7 +75,7 @@
     "verify:outputs": "bun run test:build",
     "check": "bun run format:check && bun run check:no-literal-ui-text && bun run typecheck && bun run test && bun run build && AUTHWORKS_REQUIRE_BUILT_OUTPUTS=1 bun test --max-concurrency=1 --dots --bail=1 test/build",
     "release": "bash ./ops/release.sh",
-    "deploy": "prodctl deploy && bun run deploy:cli",
+    "deploy": "bash ops/prodctl/deploy.bash && bun run deploy:cli",
     "deploy:preflight": "bash ./ops/deploy.sh",
     "deploy:cli": "bash ./ops/deploy-cli.sh",
     "production:logs": "prodctl logs",
