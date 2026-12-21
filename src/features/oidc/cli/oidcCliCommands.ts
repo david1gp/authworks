@@ -639,8 +639,6 @@ const authworksAkademieProductionEnsureCommand = oidcProjectEnsureCommandCreate(
 const authworksAkademieDevelopmentEnsureCommand = oidcProjectEnsureCommandCreate("akademie", "development")
 const authworksArchiveProductionEnsureCommand = oidcProjectEnsureCommandCreate("archive", "production")
 const authworksArchiveDevelopmentEnsureCommand = oidcProjectEnsureCommandCreate("archive", "development")
-const authworksSalesProductionEnsureCommand = oidcProjectEnsureCommandCreate("sales", "production")
-const authworksSalesDevelopmentEnsureCommand = oidcProjectEnsureCommandCreate("sales", "development")
 const authworksBillingProductionEnsureCommand = oidcProjectEnsureCommandCreate("billing", "production")
 const authworksBillingDevelopmentEnsureCommand = oidcProjectEnsureCommandCreate("billing", "development")
 const authworksServicesProductionEnsureCommand = oidcProjectEnsureCommandCreate("services", "production")
@@ -1310,8 +1308,6 @@ export const oidcCliCommands = buildRouteMap({
     authworksAkademieDevelopmentEnsure: authworksAkademieDevelopmentEnsureCommand,
     authworksArchiveProductionEnsure: authworksArchiveProductionEnsureCommand,
     authworksArchiveDevelopmentEnsure: authworksArchiveDevelopmentEnsureCommand,
-    authworksSalesProductionEnsure: authworksSalesProductionEnsureCommand,
-    authworksSalesDevelopmentEnsure: authworksSalesDevelopmentEnsureCommand,
     authworksBillingProductionEnsure: authworksBillingProductionEnsureCommand,
     authworksBillingDevelopmentEnsure: authworksBillingDevelopmentEnsureCommand,
     authworksServicesProductionEnsure: authworksServicesProductionEnsureCommand,

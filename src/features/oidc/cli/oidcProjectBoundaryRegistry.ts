@@ -130,15 +130,6 @@ const oidcProjectBoundaryConfigs: readonly OidcProjectBoundaryConfig[] = [
     // No live development client exists; the registry type requires both
     // environments, so development stays an empty list the server would
     // reject on ensure until a live development callback is known.
-    slug: "sales",
-    displayName: "Sales",
-    productionName: "Sales production",
-    developmentName: "Sales development",
-    productionRedirectUris: ["https://api.sales.contentoren.de/login/authworks/callback"],
-    developmentRedirectUris: [],
-  },
-  {
-    // No live development client exists; see the sales entry.
     slug: "billing",
     displayName: "Billing",
     productionName: "Billing production",
@@ -147,7 +138,7 @@ const oidcProjectBoundaryConfigs: readonly OidcProjectBoundaryConfig[] = [
     developmentRedirectUris: [],
   },
   {
-    // No live development client exists; see the sales entry.
+    // No live development client exists; see the billing entry.
     slug: "services",
     displayName: "Services",
     productionName: "Services production",
@@ -156,7 +147,7 @@ const oidcProjectBoundaryConfigs: readonly OidcProjectBoundaryConfig[] = [
     developmentRedirectUris: [],
   },
   {
-    // No live development client exists; see the sales entry.
+    // No live development client exists; see the billing entry.
     slug: "site-crawler",
     displayName: "Site Crawler",
     productionName: "Site Crawler production",
@@ -181,7 +172,7 @@ const oidcProjectBoundaryConfigs: readonly OidcProjectBoundaryConfig[] = [
     developmentPostLogoutRedirectUris: ["https://multisub-dev.wonder1.de/", "https://multisub-dev.leonardomora.de/"],
   },
   {
-    // No live development client exists; see the sales entry.
+    // No live development client exists; see the billing entry.
     slug: "work",
     displayName: "Work",
     productionName: "Work production",

@@ -83,10 +83,6 @@ const expectedRedirectUris: Record<string, { development: string[]; production: 
     ],
     production: ["https://multisub.contentoren.de/auth/authworks/callback"],
   },
-  sales: {
-    development: [],
-    production: ["https://api.sales.contentoren.de/login/authworks/callback"],
-  },
   semesterkur: {
     development: [
       "http://127.0.0.1:3053/login/authworks/callback",
@@ -187,7 +183,7 @@ test("project production and development boundaries register the fixed confident
     const clients = await fixture.oidc.oidcClientList(fixture.realmId, { pageSize: 100 })
     expect(clients.success).toBe(true)
     if (!clients.success) return
-    expect(clients.data.items).toHaveLength(27)
+    expect(clients.data.items).toHaveLength(26)
     for (const slug of Object.keys(expectedRedirectUris).sort()) {
       const expected = expectedRedirectUris[slug]
       if (expected === undefined) throw new Error(`Missing expected redirect URIs for ${slug}.`)
