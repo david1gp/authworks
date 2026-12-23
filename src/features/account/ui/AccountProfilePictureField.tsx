@@ -73,7 +73,6 @@ export function AccountProfilePictureField(props: {
               />
             </Show>
           </div>
-          {/* biome-ignore lint/a11y/useSemanticElements: the drag target also opens the native file picker */}
           <div
             aria-disabled={state.busy() ? "true" : "false"}
             aria-label={messageTranslate("account.profile.pictureChoose")}
@@ -84,6 +83,7 @@ export function AccountProfilePictureField(props: {
             onDragOver={state.onDragOver}
             onDrop={state.onDrop}
             onKeyDown={state.onKeyDown}
+            // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- the drag target also opens the native file picker
             role="button"
             tabindex={state.busy() ? -1 : 0}
           >

@@ -7,7 +7,7 @@ export function ensureGtag(): void {
     window.gtag ??
     function gtag() {
       // gtag relies on the live `arguments` object being pushed onto the dataLayer.
-      // biome-ignore lint/complexity/noArguments: required by the gtag.js contract
+      // eslint-disable-next-line prefer-rest-params -- required by the gtag.js contract
       window.dataLayer?.push(arguments)
     }
 }

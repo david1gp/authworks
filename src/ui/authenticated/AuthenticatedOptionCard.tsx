@@ -25,8 +25,7 @@ export function AuthenticatedOptionCard(props: {
   })
   return (
     // Keyboard handling is wired explicitly: the card toggles on Enter/Space like a native radio.
-    // biome-ignore lint/a11y/noStaticElementInteractions: selectable card with explicit keyboard support
-    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: aria-checked rides the explicit radio/checkbox role
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- selectable card with explicit keyboard support; aria-checked rides the explicit radio/checkbox role
     <div
       aria-checked={(props.selected ?? false) ? "true" : "false"}
       aria-disabled={props.disabled === undefined ? undefined : props.disabled ? "true" : "false"}

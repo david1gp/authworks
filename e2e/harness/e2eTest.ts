@@ -50,8 +50,7 @@ export const e2eTest = base.extend<E2ePageErrorFixtures>({
     { scope: "test" },
   ],
   pageErrorsAllowed: [
-    // Biome flags the empty destructuring pattern, but Playwright requires it.
-    // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature.
+    // Playwright fixture signature: the empty destructuring pattern is required.
     async ({}, use) => {
       await use(false)
     },

@@ -79,24 +79,19 @@
     "deploy:preflight": "bash ./ops/deploy.sh",
     "deploy:cli": "bash ./ops/deploy-cli.sh",
     "production:logs": "prodctl logs",
-    "format": "biome format --write .",
-    "format:check": "biome format .",
+    "format": "bun fmt --no-script",
+    "format:check": "bun fmt --no-script --check",
     "ui": "rsync -avh --delete ../solid-ui/ui/ ./ui/",
     "ui:push": "rsync -avh --delete ./ui/ ../solid-ui/ui/",
     "update": "bun update",
     "update:commit": "bun update && git add package.json && bun run tsc && git commit -m \"chore(deps): update dependencies\" && git push",
     "clean": "rm -rf ./dist",
     "reset": "rm -rf ./node_modules",
-    "lint": "biome check ."
+    "lint": "bun lint --no-script"
   },
   "peerDependencies": {
     "@adaptive-ds/result": ">=0.4.0",
     "valibot": "^1.4.2"
-  },
-  "prettier": {
-    "semi": false,
-    "printWidth": 120,
-    "trailingComma": "all"
   },
   "imports": {
     "#result": "@adaptive-ds/result",
@@ -240,7 +235,6 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
-    "@biomejs/biome": "^2.6.11",
     "@playwright/test": "^1.66.1",
     "@solidjs/vite-plugin": "^3.0.1",
     "@tailwindcss/vite": "^4.3.3",

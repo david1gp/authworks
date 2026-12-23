@@ -239,7 +239,7 @@ export function buttonCva2(
 }
 
 export function buttonCvaIconOnly(
-  // biome-ignore lint/style/useDefaultParameterLast: optional variant kept first for existing callers
+  // eslint-disable-next-line default-param-last -- optional variant kept first for existing callers
   variant: ButtonVariant = buttonVariant.ghost,
   isLoading: boolean | undefined,
   isDisabled: boolean | undefined,

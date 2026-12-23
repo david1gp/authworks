@@ -43,7 +43,8 @@ bun test          # bun tests
 bun run test:build # build and test distributable outputs
 bun run test:all  # source and distributable tests
 bun run build     # emit dist/
-bun run format   # biome
+bun run format   # bun fmt
+bun run lint     # bun lint
 bun run check    # repository checks
 bun run release  # git-cliff changelog + tag
 bun run deploy   # prodctl deploy plus CLI rollout to configured targets

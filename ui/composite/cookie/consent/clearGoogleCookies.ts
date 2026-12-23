@@ -13,7 +13,7 @@ export function clearGoogleCookies(): void {
     if (!name || !googleCookiePrefixes.some((prefix) => name.startsWith(prefix))) continue
 
     for (const domain of domains) {
-      // biome-ignore lint/suspicious/noDocumentCookie: clearing third-party cookies needs the classic API
+      // eslint-disable-next-line unicorn/no-document-cookie -- clearing third-party cookies needs the classic API
       document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; path=/; SameSite=Lax${
         domain ? `; domain=${domain}` : ""
       }`

@@ -129,7 +129,7 @@ function TabContent(p: TabOptionProps): JSXElement {
       data-state={isSelected(p) ? "active" : "inactive"}
       aria-labelledby={makeTriggerId(p.baseId, p.value)}
       hidden={!isSelected(p)}
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: WAI-ARIA tabs pattern requires the tabpanel to be focusable
+      // WAI-ARIA tabs pattern requires the tabpanel to be focusable
       tabindex={0}
       class={classArr("")}
     >

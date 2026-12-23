@@ -38,7 +38,7 @@ export function AccountOrganizationPanel(props: {
     organizationId: () => props.membership.organization.id,
   })
   return (
-    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: Both conditional roles support aria-labelledby.
+    // Both conditional roles support aria-labelledby.
     <div
       aria-labelledby={`${props.id}-membership-title`}
       class="grid min-w-0 [&>*]:min-w-0"

@@ -16,7 +16,7 @@ const log = false
 
 export function generateDemoRoutes(
   demoList: DemoListType,
-  // biome-ignore lint/style/useDefaultParameterLast: optional prefix kept before Nav for existing callers
+  // eslint-disable-next-line default-param-last -- optional prefix kept before Nav for existing callers
   prefix = pathDemos,
   Nav: (p: DemoNavDataProps) => JSX.Element,
 ): RouteObject[] {
@@ -36,7 +36,7 @@ export function generateDemoRoutes(
 
 function getDemosL2(
   demoList: DemoListType,
-  // biome-ignore lint/style/useDefaultParameterLast: optional prefix kept before Nav for existing callers
+  // eslint-disable-next-line default-param-last -- optional prefix kept before Nav for existing callers
   prefix = pathDemos,
   Nav: (p: DemoNavDataProps) => JSX.Element,
 ): RouteObject[] {
@@ -61,7 +61,7 @@ function getDemosL2(
 
 function getDemosL1(
   demoList: DemoListType,
-  // biome-ignore lint/style/useDefaultParameterLast: optional prefix kept before Nav for existing callers
+  // eslint-disable-next-line default-param-last -- optional prefix kept before Nav for existing callers
   prefix = pathDemos,
   Nav: (p: DemoNavDataProps) => JSX.Element,
 ): RouteObject[] {
@@ -98,7 +98,7 @@ function getDemosL1(
 
 function getDemosL0(
   demoList: DemoListType,
-  // biome-ignore lint/style/useDefaultParameterLast: optional prefix kept before Nav for existing callers
+  // eslint-disable-next-line default-param-last -- optional prefix kept before Nav for existing callers
   prefix: string = pathDemos,
   Nav: (p: DemoNavDataProps) => JSX.Element,
   overridePath?: string,
@@ -147,7 +147,7 @@ function getDemosL0(
 
 function getDemos404(
   demoList: DemoListType,
-  // biome-ignore lint/style/useDefaultParameterLast: optional prefix kept before Nav for existing callers
+  // eslint-disable-next-line default-param-last -- optional prefix kept before Nav for existing callers
   prefix = pathDemos,
   Nav: (p: DemoNavDataProps) => JSX.Element,
 ): RouteObject[] {

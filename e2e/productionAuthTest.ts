@@ -11,7 +11,7 @@ type ProductionAuthFixtures = {
 }
 
 export const productionAuthTest = base.extend<ProductionAuthFixtures>({
-  // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature.
+  // Playwright fixture signature.
   productionAuth: async ({}, use) => {
     const credentials = productionE2eCredentialsGet()
     if (!credentials.success) throw new Error(credentials.errorMessage)
