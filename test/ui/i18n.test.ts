@@ -248,7 +248,9 @@ test("Arabic account-session labels, guard, and navigation text render translate
   expect(messageTranslate("shell.guard.contextRequired")).toBe("السياق مطلوب")
   expect(messageTranslate("shell.guard.contextRequiredDetail")).toBe("اختر النطاق أو المنظمة المطلوبة قبل المتابعة.")
   expect(messageTranslate("shell.guard.destinationUnavailable")).toBe("الوجهة غير متاحة")
-  expect(messageTranslate("shell.guard.destinationUnavailableDetail")).toBe("الوجهة المطلوبة ليست جزءاً من هذا التطبيق.")
+  expect(messageTranslate("shell.guard.destinationUnavailableDetail")).toBe(
+    "الوجهة المطلوبة ليست جزءاً من هذا التطبيق.",
+  )
   expect(messageTranslate("shell.guard.pageNotFound")).toBe("الصفحة غير موجودة")
   expect(messageTranslate("shell.guard.accessUnavailable")).toBe("الوصول غير متاح")
 

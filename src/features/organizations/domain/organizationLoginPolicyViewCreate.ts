@@ -40,9 +40,7 @@ export function organizationLoginPolicyViewCreate(
     (realm?.minimumStepUpAssurance as OrganizationLoginPolicy["minimumStepUpAssurance"] | null | undefined) ??
     organizationLoginPolicyDefaults.minimumStepUpAssurance
   const organizationMinimumStepUpAssurance = organization?.minimumStepUpAssurance as
-    | OrganizationLoginPolicy["minimumStepUpAssurance"]
-    | null
-    | undefined
+    OrganizationLoginPolicy["minimumStepUpAssurance"] | null | undefined
   const minimumStepUpAssurance =
     organizationMinimumStepUpAssurance === "multi_factor" ||
     (organizationMinimumStepUpAssurance === "authenticated" && realmMinimumStepUpAssurance === "none")

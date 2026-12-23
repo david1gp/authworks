@@ -21,8 +21,8 @@ const previousGlobals = new Map<string, unknown>()
 const compiledTablePath = join(import.meta.dirname, `.authenticated-row-link-table-${randomUUID()}.mjs`)
 const compiledTilePath = join(import.meta.dirname, `.authenticated-row-link-tile-${randomUUID()}.mjs`)
 
-let dataTable: typeof import("../../src/ui/authenticated/AuthenticatedDataTable.js")["AuthenticatedDataTable"]
-let statTile: typeof import("../../src/ui/authenticated/AuthenticatedStatTile.js")["AuthenticatedStatTile"]
+let dataTable: (typeof import("../../src/ui/authenticated/AuthenticatedDataTable.js"))["AuthenticatedDataTable"]
+let statTile: (typeof import("../../src/ui/authenticated/AuthenticatedStatTile.js"))["AuthenticatedStatTile"]
 let createComponent: typeof import("solid-js").createComponent
 
 const domSetup = () => {

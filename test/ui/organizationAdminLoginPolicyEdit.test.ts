@@ -42,25 +42,19 @@ mock.module("solid-js", () => ({
   untrack: <T>(read: () => T) => read(),
 }))
 
-const { organizationAdminProviderCreateRequestBuild } = await import(
-  "../../src/features/organizations/ui/organizationAdminProviderCreateRequestBuild.js"
-)
-const { organizationAdminProviderEditDraftCreate, organizationAdminProviderEditRequestBuild } = await import(
-  "../../src/features/organizations/ui/organizationAdminProviderEditRequestBuild.js"
-)
-const { organizationAdminPolicyLifetimeValidate } = await import(
-  "../../src/features/organizations/ui/organizationAdminPolicyLifetimeValidate.js"
-)
-const { organizationAdminFormStateCreate } = await import(
-  "../../src/features/organizations/ui/organizationAdminFormStateCreate.js"
-)
+const { organizationAdminProviderCreateRequestBuild } =
+  await import("../../src/features/organizations/ui/organizationAdminProviderCreateRequestBuild.js")
+const { organizationAdminProviderEditDraftCreate, organizationAdminProviderEditRequestBuild } =
+  await import("../../src/features/organizations/ui/organizationAdminProviderEditRequestBuild.js")
+const { organizationAdminPolicyLifetimeValidate } =
+  await import("../../src/features/organizations/ui/organizationAdminPolicyLifetimeValidate.js")
+const { organizationAdminFormStateCreate } =
+  await import("../../src/features/organizations/ui/organizationAdminFormStateCreate.js")
 const { messageTranslate } = await import("../../src/ui/i18n/model/messageTranslate.js")
-const { organizationAdminPageStateCreate } = await import(
-  "../../src/features/organizations/ui/organizationAdminPageStateCreate.js"
-)
-const { organizationAdminDemoAdapterCreate } = await import(
-  "../../src/features/organizations/ui/organizationAdminDemoAdapterCreate.js"
-)
+const { organizationAdminPageStateCreate } =
+  await import("../../src/features/organizations/ui/organizationAdminPageStateCreate.js")
+const { organizationAdminDemoAdapterCreate } =
+  await import("../../src/features/organizations/ui/organizationAdminDemoAdapterCreate.js")
 
 const organizationId = "01900000-0000-7000-8000-000000000011"
 

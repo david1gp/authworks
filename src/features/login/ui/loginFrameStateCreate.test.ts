@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, mock, test } from "bu
 import { Window } from "happy-dom"
 import { flush } from "solid-js"
 
-type LoginFrameStateCreate = typeof import("./loginFrameStateCreate.js")["loginFrameStateCreate"]
+type LoginFrameStateCreate = (typeof import("./loginFrameStateCreate.js"))["loginFrameStateCreate"]
 
 let createRoot: typeof import("solid-js").createRoot
 let loginFrameStateCreate: LoginFrameStateCreate

@@ -111,8 +111,7 @@ test("unhandled route errors return a JSON platform.internal body without stack 
     expect(body.error).toMatchObject({ code: "platform.internal", requestId: "boom-request-01", status: 500 })
 
     const httpError = consoleErrors.find((entry) => (entry as { event?: string }).event === "authworks.http.error") as
-      | Record<string, unknown>
-      | undefined
+      Record<string, unknown> | undefined
     expect(httpError).toMatchObject({
       errorName: "Error",
       event: "authworks.http.error",

@@ -40,15 +40,12 @@ mock.module("solid-js", () => ({
   untrack: <T>(read: () => T) => read(),
 }))
 
-const { organizationAdminPasswordPolicyValidate } = await import(
-  "../../src/features/organizations/ui/organizationAdminPasswordPolicyValidate.js"
-)
-const { organizationAdminDemoAdapterCreate } = await import(
-  "../../src/features/organizations/ui/organizationAdminDemoAdapterCreate.js"
-)
-const { organizationAdminPageStateCreate } = await import(
-  "../../src/features/organizations/ui/organizationAdminPageStateCreate.js"
-)
+const { organizationAdminPasswordPolicyValidate } =
+  await import("../../src/features/organizations/ui/organizationAdminPasswordPolicyValidate.js")
+const { organizationAdminDemoAdapterCreate } =
+  await import("../../src/features/organizations/ui/organizationAdminDemoAdapterCreate.js")
+const { organizationAdminPageStateCreate } =
+  await import("../../src/features/organizations/ui/organizationAdminPageStateCreate.js")
 const { passwordPolicyDefaults } = await import("../../src/features/passwords/public/passwordPolicyDefaults.js")
 
 describe("organization administration password policy validation", () => {

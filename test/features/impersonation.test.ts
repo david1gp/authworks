@@ -722,9 +722,8 @@ test("impersonation audit events distinguish the ending subject and commit atomi
 })
 
 test("impersonation security notifications log without secret material", async () => {
-  const { impersonationSecurityNotificationLogCreate } = await import(
-    "../../src/features/impersonation/server/impersonationSecurityNotificationLogCreate.js"
-  )
+  const { impersonationSecurityNotificationLogCreate } =
+    await import("../../src/features/impersonation/server/impersonationSecurityNotificationLogCreate.js")
   const logged: string[] = []
   const originalInfo = console.info
   console.info = (message?: unknown) => {

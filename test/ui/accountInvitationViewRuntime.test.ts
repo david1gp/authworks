@@ -7,7 +7,7 @@ import solid from "@solidjs/vite-plugin"
 import { Window } from "happy-dom"
 
 type AccountInvitationView =
-  typeof import("../../src/features/account/ui/AccountInvitationView.js")["AccountInvitationView"]
+  (typeof import("../../src/features/account/ui/AccountInvitationView.js"))["AccountInvitationView"]
 
 const globalValues = globalThis as unknown as Record<string, unknown>
 const globalNames = ["window", "document", "Node", "Element", "HTMLElement", "SVGElement", "Text"] as const

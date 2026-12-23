@@ -22,7 +22,7 @@ export function connectionProfileCliOutputRedact(
   let jsonStringRangeIndex = 0
   let redacted = ""
 
-  for (let index = 0; index < output.length; ) {
+  for (let index = 0; index < output.length;) {
     const jsonStringRange = jsonStringRanges[jsonStringRangeIndex]
     if (jsonStringRange?.start === index) {
       redacted += '"'

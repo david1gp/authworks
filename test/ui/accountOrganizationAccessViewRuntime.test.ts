@@ -9,7 +9,7 @@ import type { AccountEffectiveAccessGroup } from "../../src/features/account/pub
 import type { OrganizationMe } from "../../src/features/organizations/public/organizationMeSchema.js"
 
 type AccountOrganizationAccessView =
-  typeof import("../../src/features/account/ui/AccountOrganizationAccessView.js")["AccountOrganizationAccessView"]
+  (typeof import("../../src/features/account/ui/AccountOrganizationAccessView.js"))["AccountOrganizationAccessView"]
 
 const globalValues = globalThis as unknown as Record<string, unknown>
 const globalNames = ["window", "document", "Node", "Element", "HTMLElement", "SVGElement", "Text"] as const

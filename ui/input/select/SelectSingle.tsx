@@ -22,7 +22,8 @@ import type { MayHaveId } from "#ui/utils/MayHaveId.js"
 import type { MayHaveInnerClass } from "#ui/utils/MayHaveInnerClass.js"
 
 export interface SelectSingleProps
-  extends HasValueSignalString,
+  extends
+    HasValueSignalString,
     MayHaveId,
     MayHaveClass,
     MayHaveInnerClass,

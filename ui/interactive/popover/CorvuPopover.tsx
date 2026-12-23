@@ -12,7 +12,8 @@ import type { MayHaveClass } from "#ui/utils/MayHaveClass.js"
 import type { MayHaveInnerClass } from "#ui/utils/MayHaveInnerClass.js"
 
 export interface CorvuPopoverProps
-  extends Omit<ComponentProps<"button">, "class" | "ref" | "type">,
+  extends
+    Omit<ComponentProps<"button">, "class" | "ref" | "type">,
     ButtonCvaProps,
     MayHaveClass,
     MayHaveInnerClass,

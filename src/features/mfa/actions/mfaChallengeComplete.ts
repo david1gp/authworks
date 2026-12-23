@@ -323,11 +323,7 @@ function mfaChallengeCompleteTransaction(options: MfaChallengeCompleteTransactio
       actorId: options.actorId ?? challenge.data.userId,
       assurance: "multi_factor",
       authenticationMethod: challenge.data.primaryAuthenticationMethod as
-        | "email_otp"
-        | "external_identity"
-        | "password"
-        | "passkey"
-        | "whatsapp_otp",
+        "email_otp" | "external_identity" | "password" | "passkey" | "whatsapp_otp",
       commandIndex: 1,
       correlationId: options.correlationId,
       deviceMetadata: {

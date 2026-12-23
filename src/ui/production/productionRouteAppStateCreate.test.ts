@@ -16,7 +16,7 @@ mock.module("@solidjs/router", () => ({
 const previousWindow = globalThis.window
 const cleanups: Array<() => void> = []
 let createRoot: typeof import("solid-js").createRoot
-let productionRouteAppStateCreate: typeof import("./productionRouteAppStateCreate.js")["productionRouteAppStateCreate"]
+let productionRouteAppStateCreate: (typeof import("./productionRouteAppStateCreate.js"))["productionRouteAppStateCreate"]
 
 beforeAll(async () => {
   createRoot = (await import("solid-js")).createRoot

@@ -11,7 +11,7 @@ import type { LoginScreen } from "../model/loginScreenSchema.js"
 import type { LoginAdapter, LoginDiscovery } from "./loginAdapter.js"
 import { loginDemoAdapterCreate } from "./loginDemoAdapterCreate.js"
 
-type LoginPageStateCreate = typeof import("./loginPageStateCreate.js")["loginPageStateCreate"]
+type LoginPageStateCreate = (typeof import("./loginPageStateCreate.js"))["loginPageStateCreate"]
 
 let createRoot: typeof import("solid-js").createRoot
 let createSignal: typeof import("solid-js").createSignal

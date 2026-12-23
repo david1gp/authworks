@@ -15,11 +15,7 @@ import type { MayHaveId } from "#ui/utils/MayHaveId.js"
 import type { MayHaveInnerClass } from "#ui/utils/MayHaveInnerClass.js"
 
 export interface CheckMultipleProps<T extends string>
-  extends MayHaveId,
-    MayHaveButtonVariant,
-    MayHaveClass,
-    MayHaveInnerClass,
-    MayHaveDisabled {
+  extends MayHaveId, MayHaveButtonVariant, MayHaveClass, MayHaveInnerClass, MayHaveDisabled {
   // state
   valueSignal: SignalObject<T[]>
   getOptions: () => T[]

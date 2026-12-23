@@ -11,11 +11,7 @@ import type { MayHaveChildren } from "#ui/utils/MayHaveChildren.js"
 import type { MayHaveClass } from "#ui/utils/MayHaveClass.js"
 
 export interface SidebarToggleProps
-  extends SidebarState,
-    SidebarToggleClasses,
-    MayHaveChildren,
-    MayHaveClass,
-    MayHaveButtonVariant {
+  extends SidebarState, SidebarToggleClasses, MayHaveChildren, MayHaveClass, MayHaveButtonVariant {
   iconClass?: string
 }
 

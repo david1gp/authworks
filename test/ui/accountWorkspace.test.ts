@@ -11,9 +11,8 @@ mock.module("@solidjs/router", () => ({
 
 import { accountWorkspaceSectionIds } from "../../src/features/account/ui/accountWorkspaceSectionIds.js"
 
-const { productionAuthenticatedShellStateCreate } = await import(
-  "../../src/ui/production/productionAuthenticatedShellStateCreate.js"
-)
+const { productionAuthenticatedShellStateCreate } =
+  await import("../../src/ui/production/productionAuthenticatedShellStateCreate.js")
 
 describe("account workspace", () => {
   test("keeps stable anchors for every workspace section", () => {

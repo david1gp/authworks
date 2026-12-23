@@ -15,9 +15,8 @@ mock.module("solid-js", () => ({
   untrack: <T>(read: () => T) => read(),
 }))
 
-const { organizationAdminSecurityPolicyDraftCreate } = await import(
-  "../../src/features/organizations/ui/organizationAdminSecurityPolicyDraftCreate.js"
-)
+const { organizationAdminSecurityPolicyDraftCreate } =
+  await import("../../src/features/organizations/ui/organizationAdminSecurityPolicyDraftCreate.js")
 
 const realmPolicy: OrganizationLoginPolicy = {
   allowDomainDiscovery: true,

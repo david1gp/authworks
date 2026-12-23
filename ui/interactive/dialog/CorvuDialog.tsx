@@ -16,11 +16,7 @@ import type { MayHaveClass } from "#ui/utils/MayHaveClass.js"
 import type { MayHaveInnerClass } from "#ui/utils/MayHaveInnerClass.js"
 
 export interface CorvuDialogProps
-  extends Omit<ComponentProps<"button">, "class">,
-    ButtonCvaProps,
-    MayHaveClass,
-    MayHaveInnerClass,
-    MayHaveChildren {
+  extends Omit<ComponentProps<"button">, "class">, ButtonCvaProps, MayHaveClass, MayHaveInnerClass, MayHaveChildren {
   icon?: string
   iconRight?: string
   iconClass?: string

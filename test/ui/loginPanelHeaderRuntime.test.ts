@@ -18,8 +18,9 @@ type LoginPanelHeader = (props: {
   readonly title: string
 }) => JSX.Element
 type PasswordResetStateCreate =
-  typeof import("../../src/features/passwords/ui/passwordResetStateCreate.js")["passwordResetStateCreate"]
-type LoginPageStateCreate = typeof import("../../src/features/login/ui/loginPageStateCreate.js")["loginPageStateCreate"]
+  (typeof import("../../src/features/passwords/ui/passwordResetStateCreate.js"))["passwordResetStateCreate"]
+type LoginPageStateCreate =
+  (typeof import("../../src/features/login/ui/loginPageStateCreate.js"))["loginPageStateCreate"]
 
 const globalValues = globalThis as unknown as Record<string, unknown>
 const globalNames = [

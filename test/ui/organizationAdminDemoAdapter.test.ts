@@ -45,20 +45,16 @@ const { demoAdminOrganizationDomains } = await import("../../src/features/demo/d
 const { demoAdminOrganizationInvitations } = await import("../../src/features/demo/demoAdminOrganizationInvitations.js")
 const { demoAdminOrganizationProviders } = await import("../../src/features/demo/demoAdminOrganizationProviders.js")
 const { demoAdminOrganizationRoles } = await import("../../src/features/demo/demoAdminOrganizationRoles.js")
-const { externalIdentityProviderSchema } = await import(
-  "../../src/features/externalIdentities/public/externalIdentityProviderSchema.js"
-)
+const { externalIdentityProviderSchema } =
+  await import("../../src/features/externalIdentities/public/externalIdentityProviderSchema.js")
 const { organizationDomainSchema } = await import("../../src/features/organizations/public/organizationDomainSchema.js")
-const { organizationInvitationSchema } = await import(
-  "../../src/features/organizations/public/organizationInvitationSchema.js"
-)
+const { organizationInvitationSchema } =
+  await import("../../src/features/organizations/public/organizationInvitationSchema.js")
 const { organizationRoleSchema } = await import("../../src/features/organizations/public/organizationRoleSchema.js")
-const { organizationAdminDemoAdapterCreate } = await import(
-  "../../src/features/organizations/ui/organizationAdminDemoAdapterCreate.js"
-)
-const { organizationAdminPageStateCreate } = await import(
-  "../../src/features/organizations/ui/organizationAdminPageStateCreate.js"
-)
+const { organizationAdminDemoAdapterCreate } =
+  await import("../../src/features/organizations/ui/organizationAdminDemoAdapterCreate.js")
+const { organizationAdminPageStateCreate } =
+  await import("../../src/features/organizations/ui/organizationAdminPageStateCreate.js")
 type DemoFixtureState = import("../../src/features/demo/demoFixtureStateSchema.js").DemoFixtureState
 
 const organizationId = "01900000-0000-7000-8000-000000000011"

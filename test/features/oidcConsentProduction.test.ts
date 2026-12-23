@@ -19,7 +19,7 @@ import { storageDatabaseOpen } from "../../src/platform/storage/storageDatabaseO
 import { platformTestkitCreate } from "../../src/platform/testkit/platformTestkitCreate.js"
 
 type ConsentStateCreate =
-  typeof import("../../src/features/oidc/ui/oidcConsentProductionStateCreate.js")["oidcConsentProductionStateCreate"]
+  (typeof import("../../src/features/oidc/ui/oidcConsentProductionStateCreate.js"))["oidcConsentProductionStateCreate"]
 
 let createRoot: typeof import("solid-js").createRoot
 let consentStateCreate: ConsentStateCreate

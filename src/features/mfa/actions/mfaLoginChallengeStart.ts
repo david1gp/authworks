@@ -154,11 +154,7 @@ function mfaLoginChallengeStartTransaction(
   )
     return resultErrorCreate("mfaLoginChallengeStart", "The primary authentication method is invalid.", "mfa.invalid")
   const primaryMethod = primaryAuthenticationMethod as
-    | "email_otp"
-    | "external_identity"
-    | "password"
-    | "passkey"
-    | "whatsapp_otp"
+    "email_otp" | "external_identity" | "password" | "passkey" | "whatsapp_otp"
   if (options.factor !== undefined && options.factor === primaryMethod)
     return resultErrorCreate(
       "mfaLoginChallengeStart",

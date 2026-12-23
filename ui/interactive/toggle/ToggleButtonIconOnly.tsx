@@ -13,7 +13,8 @@ import { isDisabled } from "#ui/utils/MayHaveDisabledAccessor.js"
 import { isLoading, type MayHaveIsLoading } from "#ui/utils/MayHaveIsLoading.js"
 
 export interface ToggleButtonIconOnlyProps
-  extends Omit<ComponentProps<"button">, "title" | "onClick">,
+  extends
+    Omit<ComponentProps<"button">, "title" | "onClick">,
     ButtonCvaProps,
     HasTitle,
     HasIcon,

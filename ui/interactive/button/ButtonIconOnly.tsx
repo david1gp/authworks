@@ -12,7 +12,8 @@ import { isDisabled } from "#ui/utils/MayHaveDisabledAccessor.js"
 import { isLoading, type MayHaveIsLoading } from "#ui/utils/MayHaveIsLoading.js"
 
 export interface ButtonIconOnlyProps
-  extends Omit<ComponentProps<"button">, "title">,
+  extends
+    Omit<ComponentProps<"button">, "title">,
     ButtonCvaProps,
     HasTitle,
     HasIcon,

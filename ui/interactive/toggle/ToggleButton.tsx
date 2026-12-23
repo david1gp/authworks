@@ -11,7 +11,8 @@ import { isDisabled, type MayHaveDisabledAccessor } from "#ui/utils/MayHaveDisab
  * https://github.com/mui/base-ui/blob/master/packages/react/src/toggle/useToggle.ts
  */
 export interface ToggleButtonProps
-  extends ToggleButtonStateProps,
+  extends
+    ToggleButtonStateProps,
     MayHaveClass,
     MayHaveChildren,
     Omit<MayHaveDisabledAccessor, "disabled">,

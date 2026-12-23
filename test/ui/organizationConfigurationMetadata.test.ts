@@ -40,15 +40,12 @@ mock.module("solid-js", () => ({
   untrack: <T>(read: () => T) => read(),
 }))
 
-const { organizationAdminDemoAdapterCreate } = await import(
-  "../../src/features/organizations/ui/organizationAdminDemoAdapterCreate.js"
-)
-const { organizationAdminPageStateCreate } = await import(
-  "../../src/features/organizations/ui/organizationAdminPageStateCreate.js"
-)
-const { organizationAdminFormStateCreate } = await import(
-  "../../src/features/organizations/ui/organizationAdminFormStateCreate.js"
-)
+const { organizationAdminDemoAdapterCreate } =
+  await import("../../src/features/organizations/ui/organizationAdminDemoAdapterCreate.js")
+const { organizationAdminPageStateCreate } =
+  await import("../../src/features/organizations/ui/organizationAdminPageStateCreate.js")
+const { organizationAdminFormStateCreate } =
+  await import("../../src/features/organizations/ui/organizationAdminFormStateCreate.js")
 
 const organizationId = "01900000-0000-7000-8000-000000000011"
 

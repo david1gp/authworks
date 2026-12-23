@@ -245,8 +245,7 @@ describe("directory admin users organization context", () => {
   test("late organization summary cannot replace the new context and invitation secret is cleared", async () => {
     let activeOrg = "a"
     let resolveSummary:
-      | ((value: Awaited<ReturnType<DirectoryAdminAdapter["organizationUserSummary"]>>) => void)
-      | undefined
+      ((value: Awaited<ReturnType<DirectoryAdminAdapter["organizationUserSummary"]>>) => void) | undefined
     const { page, organizationSet, adminSet, dispose } = createRoot((dispose) => {
       const [organizationId, organizationSet] = createSignal("a")
       const [realmAdministrator, adminSet] = createSignal(false)

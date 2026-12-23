@@ -3,7 +3,7 @@ import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
 import type { OidcInteractionDetails } from "../public/oidcInteractionDetailsSchema.js"
 
-type ConsentStateCreate = typeof import("./oidcConsentProductionStateCreate.js")["oidcConsentProductionStateCreate"]
+type ConsentStateCreate = (typeof import("./oidcConsentProductionStateCreate.js"))["oidcConsentProductionStateCreate"]
 type ConsentClient = {
   oidcConsentBrowserDecide: (
     realmId: string,

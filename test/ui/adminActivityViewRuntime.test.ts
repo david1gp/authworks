@@ -11,7 +11,7 @@ import type { AdminActivityAdapter } from "../../src/features/admin/ui/adminActi
 import { adminDemoEventFixtures } from "../../src/features/admin/ui/adminDemoEventFixtures.js"
 
 const compiledPath = join(import.meta.dirname, `.activity-${randomUUID()}.mjs`)
-let View: typeof import("../../src/features/admin/ui/AdminActivityView.js")["AdminActivityView"]
+let View: (typeof import("../../src/features/admin/ui/AdminActivityView.js"))["AdminActivityView"]
 
 beforeAll(async () => {
   const root = resolve(import.meta.dirname, "../..")

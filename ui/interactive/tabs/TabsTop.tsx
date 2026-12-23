@@ -11,11 +11,7 @@ import type { MayHaveChildren } from "#ui/utils/MayHaveChildren.js"
 import type { MayHaveClass } from "#ui/utils/MayHaveClass.js"
 
 export interface TabsTopProps
-  extends HasValueSignalString,
-    HasGetOptions,
-    MayHaveValueText,
-    MayHaveChildren,
-    MayHaveClass {
+  extends HasValueSignalString, HasGetOptions, MayHaveValueText, MayHaveChildren, MayHaveClass {
   valueIcon?: (value: string) => string
   valueAmount?: (value: string) => number | undefined
   valueChildren: (value: string) => JSXElement

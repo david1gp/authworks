@@ -46,15 +46,12 @@ const { demoAdminMachineSecret } = await import("../../src/features/demo/demoAdm
 const { demoAdminMachineUsers } = await import("../../src/features/demo/demoAdminMachineUsers.js")
 const { machineCredentialSchema } = await import("../../src/features/machineUsers/public/machineCredentialSchema.js")
 const { machineUserSchema } = await import("../../src/features/machineUsers/public/machineUserSchema.js")
-const { machineAdminDemoAdapterCreate } = await import(
-  "../../src/features/machineUsers/ui/machineAdminDemoAdapterCreate.js"
-)
-const { machineCredentialStateSelect } = await import(
-  "../../src/features/machineUsers/ui/machineCredentialStateSelect.js"
-)
-const { machineAdminPageStateCreate } = await import(
-  "../../src/features/machineUsers/ui/machineAdminPageStateCreate.js"
-)
+const { machineAdminDemoAdapterCreate } =
+  await import("../../src/features/machineUsers/ui/machineAdminDemoAdapterCreate.js")
+const { machineCredentialStateSelect } =
+  await import("../../src/features/machineUsers/ui/machineCredentialStateSelect.js")
+const { machineAdminPageStateCreate } =
+  await import("../../src/features/machineUsers/ui/machineAdminPageStateCreate.js")
 type DemoFixtureState = import("../../src/features/demo/demoFixtureStateSchema.js").DemoFixtureState
 
 const billingSyncId = "01900000-0000-7000-8000-000000000071"

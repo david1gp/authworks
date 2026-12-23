@@ -11,11 +11,7 @@ import type { MayHaveId } from "#ui/utils/MayHaveId.js"
 import type { MayHaveInnerClass } from "#ui/utils/MayHaveInnerClass.js"
 
 export interface CheckBooleanSingleProps
-  extends MayHaveId,
-    MayHaveButtonVariant,
-    MayHaveClass,
-    MayHaveInnerClass,
-    MayHaveDisabled {
+  extends MayHaveId, MayHaveButtonVariant, MayHaveClass, MayHaveInnerClass, MayHaveDisabled {
   valueSignal: SignalObject<boolean>
   valueText: (value: boolean) => string
   optionClass?: string

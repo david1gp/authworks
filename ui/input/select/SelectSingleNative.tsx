@@ -16,7 +16,8 @@ import type { MayHaveId } from "#ui/utils/MayHaveId.js"
 export type StringStringFn = (value: string) => string
 
 export interface SelectSingleNativeProps
-  extends HasValueSignalString,
+  extends
+    HasValueSignalString,
     HasGetOptions,
     MayHaveValueText,
     MayHaveClass,

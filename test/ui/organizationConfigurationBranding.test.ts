@@ -12,21 +12,16 @@ mock.module("solid-js", () => ({
   untrack: <T>(read: () => T) => read(),
 }))
 
-const { organizationAdminDemoAdapterCreate } = await import(
-  "../../src/features/organizations/ui/organizationAdminDemoAdapterCreate.js"
-)
-const { organizationAdminFormStateCreate } = await import(
-  "../../src/features/organizations/ui/organizationAdminFormStateCreate.js"
-)
-const { organizationAdminPageStateCreate } = await import(
-  "../../src/features/organizations/ui/organizationAdminPageStateCreate.js"
-)
-const { organizationConfigurationBrandingStateCreate } = await import(
-  "../../src/features/organizations/ui/organizationConfigurationBrandingStateCreate.js"
-)
-const { organizationBrandingDefaultCreate } = await import(
-  "../../src/features/organizations/domain/organizationBrandingDefaultCreate.js"
-)
+const { organizationAdminDemoAdapterCreate } =
+  await import("../../src/features/organizations/ui/organizationAdminDemoAdapterCreate.js")
+const { organizationAdminFormStateCreate } =
+  await import("../../src/features/organizations/ui/organizationAdminFormStateCreate.js")
+const { organizationAdminPageStateCreate } =
+  await import("../../src/features/organizations/ui/organizationAdminPageStateCreate.js")
+const { organizationConfigurationBrandingStateCreate } =
+  await import("../../src/features/organizations/ui/organizationConfigurationBrandingStateCreate.js")
+const { organizationBrandingDefaultCreate } =
+  await import("../../src/features/organizations/domain/organizationBrandingDefaultCreate.js")
 
 const organizationId = "01900000-0000-7000-8000-000000000011"
 

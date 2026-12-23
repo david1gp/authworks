@@ -3,8 +3,10 @@ import type { ParentComponent } from "solid-js"
 import { type Component, type Element as JSXElement, merge, omit, Show } from "solid-js"
 import { classMerge } from "#ui/utils/classMerge.js"
 
-export interface TimelinePropsItem
-  extends Omit<TimelineItemProps, "isActive" | "isActiveBullet" | "bulletSize" | "lineSize"> {
+export interface TimelinePropsItem extends Omit<
+  TimelineItemProps,
+  "isActive" | "isActiveBullet" | "bulletSize" | "lineSize"
+> {
   bulletSize?: number
 }
 

@@ -179,9 +179,8 @@ test("SMTP delivery forwards an explicit TLS server name to nodemailer", async (
       },
     },
   }))
-  const { smtpMailDeliveryPortCreate: createPort } = await import(
-    "../../src/features/email/server/smtpMailDeliveryPortCreate.js"
-  )
+  const { smtpMailDeliveryPortCreate: createPort } =
+    await import("../../src/features/email/server/smtpMailDeliveryPortCreate.js")
 
   const withName = createPort({
     from: "sender@example.test",

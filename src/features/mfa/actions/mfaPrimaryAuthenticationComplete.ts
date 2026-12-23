@@ -71,11 +71,7 @@ export function mfaPrimaryAuthenticationComplete<TSession>(
     const available = mfaFactorAvailabilityResolve({
       executor: options.executor,
       primaryAuthenticationMethod: options.primaryAuthenticationMethod as
-        | "email_otp"
-        | "external_identity"
-        | "password"
-        | "passkey"
-        | "whatsapp_otp",
+        "email_otp" | "external_identity" | "password" | "passkey" | "whatsapp_otp",
       realmId: options.realmId,
       userId: options.userId,
     })
