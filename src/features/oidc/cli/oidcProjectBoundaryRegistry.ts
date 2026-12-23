@@ -40,6 +40,14 @@ const oidcProjectBoundaryConfigs: readonly OidcProjectBoundaryConfig[] = [
     ],
   },
   {
+    slug: "gruppenplan-v2",
+    displayName: "Gruppenplan-v2",
+    productionName: "Gruppenplan-v2 production",
+    developmentName: "Gruppenplan-v2 development",
+    productionRedirectUris: ["https://gruppenplan-v2-api.contentoren.de/api/auth/authworks/callback"],
+    developmentRedirectUris: ["https://gruppenplan-v2-api.wonder1.de/api/auth/authworks/callback"],
+  },
+  {
     slug: "semesterkur",
     displayName: "Semesterkur",
     productionName: "Semesterkur production",

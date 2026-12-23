@@ -616,6 +616,8 @@ const authworksEventorenProductionEnsureCommand = oidcProjectEnsureCommandCreate
 const authworksEventorenDevelopmentEnsureCommand = oidcProjectEnsureCommandCreate("eventoren", "development")
 const authworksSolidConvexProductionEnsureCommand = oidcProjectEnsureCommandCreate("solid-convex", "production")
 const authworksSolidConvexDevelopmentEnsureCommand = oidcProjectEnsureCommandCreate("solid-convex", "development")
+const authworksGruppenplanV2ProductionEnsureCommand = oidcProjectEnsureCommandCreate("gruppenplan-v2", "production")
+const authworksGruppenplanV2DevelopmentEnsureCommand = oidcProjectEnsureCommandCreate("gruppenplan-v2", "development")
 const authworksSemesterkurProductionEnsureCommand = oidcProjectEnsureCommandCreate("semesterkur", "production")
 const authworksSemesterkurDevelopmentEnsureCommand = oidcProjectEnsureCommandCreate("semesterkur", "development")
 const authworksCoachingcompanyProductionEnsureCommand = oidcProjectEnsureCommandCreate("coachingcompany", "production")
@@ -1294,6 +1296,8 @@ export const oidcCliCommands = buildRouteMap({
     authworksEventorenDevelopmentEnsure: authworksEventorenDevelopmentEnsureCommand,
     authworksSolidConvexProductionEnsure: authworksSolidConvexProductionEnsureCommand,
     authworksSolidConvexDevelopmentEnsure: authworksSolidConvexDevelopmentEnsureCommand,
+    authworksGruppenplanV2ProductionEnsure: authworksGruppenplanV2ProductionEnsureCommand,
+    authworksGruppenplanV2DevelopmentEnsure: authworksGruppenplanV2DevelopmentEnsureCommand,
     authworksSemesterkurProductionEnsure: authworksSemesterkurProductionEnsureCommand,
     authworksSemesterkurDevelopmentEnsure: authworksSemesterkurDevelopmentEnsureCommand,
     authworksCoachingcompanyProductionEnsure: authworksCoachingcompanyProductionEnsureCommand,
