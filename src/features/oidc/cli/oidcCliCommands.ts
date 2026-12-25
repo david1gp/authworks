@@ -645,8 +645,6 @@ const authworksBillingProductionEnsureCommand = oidcProjectEnsureCommandCreate("
 const authworksBillingDevelopmentEnsureCommand = oidcProjectEnsureCommandCreate("billing", "development")
 const authworksServicesProductionEnsureCommand = oidcProjectEnsureCommandCreate("services", "production")
 const authworksServicesDevelopmentEnsureCommand = oidcProjectEnsureCommandCreate("services", "development")
-const authworksSiteCrawlerProductionEnsureCommand = oidcProjectEnsureCommandCreate("site-crawler", "production")
-const authworksSiteCrawlerDevelopmentEnsureCommand = oidcProjectEnsureCommandCreate("site-crawler", "development")
 const authworksMultisubProductionEnsureCommand = oidcProjectEnsureCommandCreate("multisub", "production")
 const authworksMultisubDevelopmentEnsureCommand = oidcProjectEnsureCommandCreate("multisub", "development")
 const authworksWorkProductionEnsureCommand = oidcProjectEnsureCommandCreate("work", "production")
@@ -1316,8 +1314,6 @@ export const oidcCliCommands = buildRouteMap({
     authworksBillingDevelopmentEnsure: authworksBillingDevelopmentEnsureCommand,
     authworksServicesProductionEnsure: authworksServicesProductionEnsureCommand,
     authworksServicesDevelopmentEnsure: authworksServicesDevelopmentEnsureCommand,
-    authworksSiteCrawlerProductionEnsure: authworksSiteCrawlerProductionEnsureCommand,
-    authworksSiteCrawlerDevelopmentEnsure: authworksSiteCrawlerDevelopmentEnsureCommand,
     authworksMultisubProductionEnsure: authworksMultisubProductionEnsureCommand,
     authworksMultisubDevelopmentEnsure: authworksMultisubDevelopmentEnsureCommand,
     authworksWorkProductionEnsure: authworksWorkProductionEnsureCommand,

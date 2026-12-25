@@ -95,10 +95,6 @@ const expectedRedirectUris: Record<string, { development: string[]; production: 
     development: [],
     production: ["https://services.contentoren.de/login/authworks/callback"],
   },
-  "site-crawler": {
-    development: [],
-    production: ["https://site-crawler.wonder1.de/api/auth/authworks/callback"],
-  },
   "gruppenplan-v2": {
     development: ["https://gruppenplan-v2-api.wonder1.de/api/auth/authworks/callback"],
     production: ["https://gruppenplan-v2-api.contentoren.de/api/auth/authworks/callback"],
@@ -133,7 +129,6 @@ const expectedPostLogoutUris: Record<string, { development: string[]; production
     development: ["https://multisub-dev.wonder1.de/", "https://multisub-dev.leonardomora.de/"],
     production: ["https://multisub.contentoren.de/"],
   },
-  "site-crawler": { development: [], production: ["https://site-crawler.wonder1.de/sso"] },
 }
 
 test("project production and development boundaries register the fixed confidential clients", async () => {
@@ -187,7 +182,7 @@ test("project production and development boundaries register the fixed confident
     const clients = await fixture.oidc.oidcClientList(fixture.realmId, { pageSize: 100 })
     expect(clients.success).toBe(true)
     if (!clients.success) return
-    expect(clients.data.items).toHaveLength(28)
+    expect(clients.data.items).toHaveLength(27)
     for (const slug of Object.keys(expectedRedirectUris).sort()) {
       const expected = expectedRedirectUris[slug]
       if (expected === undefined) throw new Error(`Missing expected redirect URIs for ${slug}.`)
@@ -222,7 +217,7 @@ test("project production and development boundaries register the fixed confident
 
 test("migrated development callbacks keep their same-prefix wonder1.de alias", () => {
   // These live production callbacks intentionally run on the wonder1 host.
-  const productionWonder1Exempt = new Set(["crm", "site-crawler", "work"])
+  const productionWonder1Exempt = new Set(["crm", "work"])
   // Retired hosts have no same-prefix wonder1.de alias expectation; every
   // remaining legacy development callback must keep its alias.
   const legacyWithoutAlias = new Set<string>([])
