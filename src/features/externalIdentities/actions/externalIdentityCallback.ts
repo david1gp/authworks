@@ -16,6 +16,8 @@ import { oidcInteractionOrganizationContextValidate } from "../../oidc/server/oi
 import { organizationLoginPolicyEnforce } from "../../organizations/actions/organizationLoginPolicyEnforce.js"
 import { organizationLoginPolicyResolve } from "../../organizations/actions/organizationLoginPolicyResolve.js"
 import { organizationLoginContextValidate } from "../../organizations/server/organizationLoginContextValidate.js"
+import { passwordLockoutExpired } from "../../passwords/server/passwordLockoutExpired.js"
+import { passwordLockoutExpiredUnlock } from "../../passwords/server/passwordLockoutExpiredUnlock.js"
 import { sessionIssue } from "../../sessions/actions/sessionIssue.js"
 import type { SessionDeviceMetadata } from "../../sessions/public/sessionDeviceMetadataSchema.js"
 import { userEmailNormalize } from "../../users/domain/userEmailNormalize.js"
@@ -395,6 +397,7 @@ function externalIdentitySignInCommit(
   let userId: string | undefined
   let identityRow = existing.data
   let autoLinked = false
+  let lockoutExpired = false
   let normalizedEmail: string | undefined
   if (identityRow !== null) {
     if (identityRow.realmId !== options.realmId) {
@@ -406,7 +409,16 @@ function externalIdentitySignInCommit(
       .from(userTable)
       .where(and(eq(userTable.realmId, options.realmId), eq(userTable.id, identityRow.userId)))
       .get()
-    if (user === undefined || user.state !== "active" || user.deletedAt !== null) {
+    if (user !== undefined && user.state === "locked" && user.deletedAt === null) {
+      const expired = passwordLockoutExpired(options.database, {
+        now: options.now,
+        realmId: options.realmId,
+        userId: user.id,
+      })
+      if (!expired.success) return expired
+      lockoutExpired = expired.data
+    }
+    if (user === undefined || (user.state !== "active" && !lockoutExpired) || user.deletedAt !== null) {
       options.trace.failure = { reason: "user_inactive", step: "sign_in" }
       return resultErrorCreate(
         op,
@@ -439,18 +451,23 @@ function externalIdentitySignInCommit(
       .where(and(eq(userTable.realmId, options.realmId), eq(userTable.email, email.data)))
       .get()
     if (existingEmail !== undefined) {
-      const eligibleEmail = options.database
-        .select({ id: userTable.id })
+      const emailUser = options.database
+        .select({ id: userTable.id, state: userTable.state })
         .from(userTable)
         .where(
-          and(
-            eq(userTable.realmId, options.realmId),
-            eq(userTable.email, email.data),
-            eq(userTable.state, "active"),
-            isNull(userTable.deletedAt),
-          ),
+          and(eq(userTable.realmId, options.realmId), eq(userTable.email, email.data), isNull(userTable.deletedAt)),
         )
         .get()
+      if (emailUser?.state === "locked") {
+        const expired = passwordLockoutExpired(options.database, {
+          now: options.now,
+          realmId: options.realmId,
+          userId: emailUser.id,
+        })
+        if (!expired.success) return expired
+        lockoutExpired = expired.data
+      }
+      const eligibleEmail = emailUser?.state === "active" || lockoutExpired ? emailUser : undefined
       const providerSupportsAutoLinking =
         options.provider.type === "google" ||
         options.provider.type === "github" ||
@@ -569,6 +586,17 @@ function externalIdentitySignInCommit(
   if (consumed.data === null) {
     options.trace.failure = { reason: "transaction_consumed", step: "transaction" }
     return resultErrorCreate(op, externalIdentityTransactionExpiryMessage, "external-identities.invalid")
+  }
+  if (lockoutExpired) {
+    const unlocked = passwordLockoutExpiredUnlock(options.database, {
+      correlationId: options.correlationId,
+      now: options.now,
+      realmId: options.realmId,
+      runtime: options.runtime,
+      source: "external_identities",
+      userId,
+    })
+    if (!unlocked.success) return unlocked
   }
   if (identityRow === null) {
     const created = repository.externalIdentityCreate({

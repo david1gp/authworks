@@ -32,6 +32,7 @@ import { passwordEmailVerify } from "../../src/features/passwords/actions/passwo
 import { passwordLogin } from "../../src/features/passwords/actions/passwordLogin.js"
 import { passwordRegister } from "../../src/features/passwords/actions/passwordRegister.js"
 import { passwordCredentialTable } from "../../src/features/passwords/persistence/passwordCredentialTable.js"
+import { passwordLockoutTable } from "../../src/features/passwords/persistence/passwordLockoutTable.js"
 import { realmCreate } from "../../src/features/realms/actions/realmCreate.js"
 import { realmSystemContextCreate } from "../../src/features/realms/domain/realmSystemContextCreate.js"
 import { realmTenantContextCreate } from "../../src/features/realms/domain/realmTenantContextCreate.js"
@@ -39,6 +40,7 @@ import { sessionAuthenticate } from "../../src/features/sessions/actions/session
 import { sessionIssue } from "../../src/features/sessions/actions/sessionIssue.js"
 import { sessionCsrfTokenCreate } from "../../src/features/sessions/domain/sessionCsrfTokenCreate.js"
 import { sessionBrowserModeHeaderName } from "../../src/features/sessions/public/sessionBrowserModeHeaderName.js"
+import { userLifecycleSet } from "../../src/features/users/actions/userLifecycleSet.js"
 import { userProfileTable } from "../../src/features/users/persistence/userProfileTable.js"
 import { userTable } from "../../src/features/users/persistence/userTable.js"
 import { resultCreate } from "../../src/platform/errors/resultCreate.js"
@@ -2467,3 +2469,112 @@ test("account creation disabled, disabled auto-linking, and an inactive user are
     expect(database.db.select().from(externalIdentityTable).all()).toHaveLength(0)
   })
 })
+
+/** A verified user, either already linked to the external identity or only sharing its verified email. */
+async function lockoutScenarioCreate(
+  database: StorageDatabase,
+  testkit: ReturnType<typeof platformTestkitCreate>,
+  path: "linked" | "auto-link",
+) {
+  const realm = await createRealm(database, "lockout.example.com")
+  const provider = await createProvider(database, realm.id)
+  const user = await createVerifiedUser(database, testkit, realm.id, "locked@example.com", "locked-user")
+  const ports = { google: testPort("locked@example.com") }
+  const signIn = () => externalIdentityLogin(database, testkit, realm.id, provider.id, ports)
+  if (path === "linked") expect((await signIn()).success).toBe(true)
+  return {
+    lockByWrongPasswords() {
+      for (let attempt = 0; attempt < 20 && row().state !== "locked"; attempt += 1)
+        passwordLogin({
+          context: realmTenantContextCreate(realm.id, "anonymous"),
+          database,
+          input: { identifier: "locked@example.com", password: "Wrong Horse 12" },
+          realmId: realm.id,
+          runtime: testkit.runtime,
+        })
+      expect(row().state).toBe("locked")
+    },
+    setState(state: "active" | "inactive" | "locked") {
+      const changed = userLifecycleSet({
+        context: realmSystemContextCreate(),
+        database,
+        input: { state },
+        realmId: realm.id,
+        runtime: testkit.runtime,
+        userId: user.id,
+      })
+      expect(changed.success).toBe(true)
+    },
+    row,
+    signIn,
+  }
+
+  function row() {
+    const found = database.db.select().from(userTable).where(eq(userTable.id, user.id)).get()
+    if (found === undefined) throw new Error("missing user")
+    return found
+  }
+}
+
+function eventsRead(database: StorageDatabase, eventType: string) {
+  return database.db.select().from(storageEventTable).where(eq(storageEventTable.eventType, eventType)).all()
+}
+
+for (const path of ["linked", "auto-link"] as const) {
+  test(`an expired password lockout does not block ${path} external sign-in and is reset`, async () => {
+    await withDatabase(async (database, testkit) => {
+      const scenario = await lockoutScenarioCreate(database, testkit, path)
+      scenario.lockByWrongPasswords()
+      testkit.advance(16 * 60 * 1_000)
+      expect(await scenario.signIn()).toMatchObject({ data: { kind: "authenticated" }, success: true })
+      expect(scenario.row().state).toBe("active")
+      expect(database.db.select().from(passwordLockoutTable).get()).toMatchObject({
+        failedAttempts: 0,
+        lockedUntil: null,
+      })
+      expect(eventsRead(database, "password.unlocked")).toHaveLength(1)
+      expect(eventsRead(database, "user.state_changed").at(-1)?.payload).toEqual({ from: "locked", to: "active" })
+    })
+  })
+
+  for (const [name, block] of [
+    ["a password lockout that has not expired", () => {}],
+    [
+      "an administrator lock",
+      (scenario, testkit) => {
+        testkit.advance(16 * 60 * 1_000)
+        scenario.setState("active")
+        // The expired lockout row is still there when the administrator locks again.
+        scenario.setState("locked")
+      },
+    ],
+    [
+      "a deactivated user with an expired lockout",
+      (scenario, testkit) => {
+        testkit.advance(16 * 60 * 1_000)
+        scenario.setState("active")
+        scenario.setState("inactive")
+      },
+    ],
+  ] satisfies [
+    string,
+    (
+      scenario: Awaited<ReturnType<typeof lockoutScenarioCreate>>,
+      testkit: ReturnType<typeof platformTestkitCreate>,
+    ) => void,
+  ][])
+    test(`${name} still blocks ${path} external sign-in as user_inactive`, async () => {
+      await withDatabase(async (database, testkit) => {
+        const scenario = await lockoutScenarioCreate(database, testkit, path)
+        scenario.lockByWrongPasswords()
+        block(scenario, testkit)
+        const before = scenario.row()
+        expect((await scenario.signIn()).success).toBe(false)
+        expect(scenario.row()).toEqual(before)
+        expect(eventsRead(database, "password.unlocked")).toHaveLength(0)
+        expect(eventsRead(database, "external_identity.authentication_failed").at(-1)?.payload).toMatchObject({
+          reason: "user_inactive",
+        })
+      })
+    })
+}
