@@ -175,6 +175,23 @@ only this service and takes effect with the unit installed by a deploy.
 
 ### Rollback and registration verification
 
+To roll back to the known release `dfd041fd`, run the documented deploy command from a clean checkout of it, as a
+separate worktree so that the current checkout stays untouched. `bun run deploy` also rolls the matching CLI out to
+the configured targets (`bun run deploy:cli` repeats only that step):
+
+```bash
+git worktree add ../authworks-rollback dfd041fd
+cp .env.deploy-cli ../authworks-rollback/ # if present: it is untracked and names the CLI targets
+cd ../authworks-rollback
+bun install --frozen-lockfile
+bun run deploy
+authworks --version
+```
+
+Then check `curl -fsS https://auth.example.com/health` (your public origin) and sign in once with Google. Roll back
+code only: do not restore an older database over newer data. Sessions that were revoked stay revoked, so those users
+sign in again.
+
 Releases up to `afaa8b3e`, including the `dfd041fd` hotfix built on it, verify emails without recording registration verification, and they import users
 without the state events that keep an imported lock from expiring. While such a release runs, **pause the ZITADEL
 import**: do not run `authworks zitadel-migration import` or `zitadel-migration run` (including scheduled runs)

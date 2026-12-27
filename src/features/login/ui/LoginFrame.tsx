@@ -38,12 +38,12 @@ export function LoginFrame(props: LoginFrameProps) {
       }}
     >
       <main class="login-frame">
+        <BrandHeader
+          name={state.bootstrap().organization.name}
+          logoUrl={state.assetUrl()}
+          onLogoError={state.assetFail}
+        />
         <section aria-busy={props.busy === undefined ? undefined : props.busy ? "true" : "false"} class="login-card">
-          <BrandHeader
-            name={state.bootstrap().organization.name}
-            logoUrl={state.assetUrl()}
-            onLogoError={state.assetFail}
-          />
           <div class="login-card-content" ref={state.contentRegister}>
             {props.children}
           </div>

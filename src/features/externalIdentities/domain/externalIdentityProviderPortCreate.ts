@@ -1,4 +1,4 @@
-import { createPublicKey, verify } from "node:crypto"
+import { type KeyObject, verify } from "node:crypto"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate as resultErrorCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
 import type { ExternalIdentityProviderType } from "../public/externalIdentityProviderTypeSchema.js"
@@ -553,12 +553,18 @@ export async function providerJwtClaimsVerify(
       (typeof expiration !== "number" || !Number.isFinite(expiration) || expiration <= Math.floor(Date.now() / 1_000))
     )
       throw new Error("expired jwt")
-    const jwk = await externalIdentityJwksCacheForFetchGet(fetcher).keyGet({ keyId, timeoutMs, url: jwksEndpoint })
-    if (!jwk.success) return jwk
+    const cache = externalIdentityJwksCacheForFetchGet(fetcher)
     const signature = base64UrlDecode(parts[2])
-    const publicKey = createPublicKey({ format: "jwk", key: jwk.data as never })
-    if (!verify("RSA-SHA256", Buffer.from(`${parts[0]}.${parts[1]}`), publicKey, signature))
-      throw new Error("invalid signature")
+    const signed = Buffer.from(`${parts[0]}.${parts[1]}`)
+    const signatureMatches = (key: KeyObject) => verify("RSA-SHA256", signed, key, signature)
+    const key = await cache.keyGet({ keyId, timeoutMs, url: jwksEndpoint })
+    if (!key.success) return key
+    if (!signatureMatches(key.data)) {
+      // The provider may have published new material under the same key ID; the cache limits these refreshes.
+      const renewed = await cache.keyGet({ keyId, rejectedKey: key.data, timeoutMs, url: jwksEndpoint })
+      if (!renewed.success) return renewed
+      if (!signatureMatches(renewed.data)) throw new Error("invalid signature")
+    }
     return resultCreate(claims as Record<string, unknown>)
   } catch (_error) {
     return externalIdentityProviderFailureCreate(

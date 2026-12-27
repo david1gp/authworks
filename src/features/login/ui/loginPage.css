@@ -183,13 +183,13 @@
     box-shadow: var(--login-card-shadow);
   }
 
-  .login-card-header {
+  /* Sits on the page above the card; the inline padding (plus the card border) lines it up with the card content. */
+  .login-brand-header {
     display: flex;
-    min-height: 3rem;
+    min-width: 0;
     align-items: center;
     gap: 0.625rem;
-    padding: 0.5rem 1.25rem;
-    border-bottom: 1px solid var(--border);
+    padding-inline: calc(1.25rem + 1px);
   }
 
   .login-brand-identity {

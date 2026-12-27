@@ -12,14 +12,14 @@ export function ProductionFocusShell(props: { readonly children: JSX.Element; re
   return (
     <div class="login-page-shell login-page-shell-fallback" data-login-background="directory">
       <main class="login-frame" data-shell="focus">
+        <header class="login-brand-header">
+          <AuthenticatedBrandMark />
+          <div class="min-w-0">
+            <p class="truncate text-sm font-semibold">{messageTranslate("app.name")}</p>
+            <p class="truncate text-xs text-muted-foreground">{state.realmLabel()}</p>
+          </div>
+        </header>
         <section class="login-card">
-          <header class="login-card-header">
-            <AuthenticatedBrandMark />
-            <div class="min-w-0">
-              <p class="truncate text-sm font-semibold">{messageTranslate("app.name")}</p>
-              <p class="truncate text-xs text-muted-foreground">{state.realmLabel()}</p>
-            </div>
-          </header>
           <div class="login-card-content">
             <h1 class="mb-3 text-xl font-semibold tracking-tight">{props.title}</h1>
             {props.children}

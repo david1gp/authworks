@@ -1836,15 +1836,20 @@ function oidcBearerTokenGet(authorization: string | undefined): string | null {
 function oidcAuthorizationRequestInputCreate(context: {
   req: { query: (name: string) => string | undefined }
 }): Record<string, string> {
-  const acrValues = context.req.query("acr_values")
+  // Voluntary values: only the ones this server knows are kept, so a long list cannot lose one of them.
+  // A raw value over 4096 characters stays as it is and is refused by the request schema.
+  const acrValuesRaw = context.req.query("acr_values")
+  const acrValues =
+    acrValuesRaw === undefined || acrValuesRaw.length > 4096
+      ? acrValuesRaw
+      : [...new Set(acrValuesRaw.split(" "))]
+          .filter((value) => value === "multi_factor" || value === "authenticated")
+          .join(" ") || undefined
   const maxAge = context.req.query("max_age")
   const nonce = context.req.query("nonce")
   const prompt = context.req.query("prompt")
   return {
-    // Voluntary values: an oversized list must not fail the request, only the value this server enforces counts.
-    ...(acrValues === undefined || (acrValues.length > 256 && !acrValues.split(" ").includes("multi_factor"))
-      ? {}
-      : { acr_values: acrValues.length > 256 ? "multi_factor" : acrValues }),
+    ...(acrValues === undefined ? {} : { acr_values: acrValues }),
     client_id: context.req.query("client_id") ?? "",
     code_challenge: context.req.query("code_challenge") ?? "",
     code_challenge_method: context.req.query("code_challenge_method") ?? "",

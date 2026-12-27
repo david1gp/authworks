@@ -1,10 +1,30 @@
 import { expect, test } from "bun:test"
+import { generateKeyPairSync, type KeyObject } from "node:crypto"
 import { externalIdentityJwksCacheCreate } from "./externalIdentityJwksCacheCreate.js"
 import { externalIdentityProviderFailureRead } from "./externalIdentityProviderFailureRead.js"
 
 const url = "https://keys.test/certs"
 const second = 1_000
 const hour = 60 * 60 * second
+
+function publicJwkCreate(type: "ec" | "rsa" = "rsa"): Record<string, unknown> {
+  const pair =
+    type === "rsa"
+      ? generateKeyPairSync("rsa", { modulusLength: 2048 })
+      : generateKeyPairSync("ec", { namedCurve: "prime256v1" })
+  return { ...pair.publicKey.export({ format: "jwk" }) }
+}
+
+const publicJwks = { first: publicJwkCreate(), replacement: publicJwkCreate(), second: publicJwkCreate() }
+const ecJwk = publicJwkCreate("ec")
+
+function jwk(kid: string, material: keyof typeof publicJwks = "first") {
+  return { ...publicJwks[material], alg: "RS256", kid, use: "sig" }
+}
+
+function documentResponse(keys: readonly unknown[]): Response {
+  return new Response(JSON.stringify({ keys }))
+}
 
 /** A cache over a scripted keys endpoint and a manual clock; change `reply` to change the provider. */
 function scenarioCreate(cacheControl?: string) {
@@ -27,11 +47,24 @@ function scenarioCreate(cacheControl?: string) {
     const result = await cache.keyGet({ keyId, timeoutMs: 1_000, url })
     return result.success ? "key" : externalIdentityProviderFailureRead(result)
   }
-  return { keyGet, state }
+  /** Which generated key pair the cache hands out; `rejected` is a key whose signature check failed. */
+  const materialGet = async (keyId: string, rejected?: KeyObject) => {
+    const result = await cache.keyGet({
+      keyId,
+      ...(rejected === undefined ? {} : { rejectedKey: rejected }),
+      timeoutMs: 1_000,
+      url,
+    })
+    if (!result.success) return { key: undefined, material: externalIdentityProviderFailureRead(result) }
+    const { n } = result.data.export({ format: "jwk" })
+    const material = Object.entries(publicJwks).find(([, candidate]) => candidate.n === n)?.[0]
+    return { key: result.data, material }
+  }
+  return { keyGet, materialGet, state }
 }
 
 function keysResponse(keyIds: readonly string[], cacheControl?: string): Response {
-  return new Response(JSON.stringify({ keys: keyIds.map((kid) => ({ kid, kty: "RSA" })) }), {
+  return new Response(JSON.stringify({ keys: keyIds.map((kid) => jwk(kid)) }), {
     headers: cacheControl === undefined ? {} : { "cache-control": cacheControl },
   })
 }
@@ -129,7 +162,14 @@ for (const [name, reply] of [
   ["a body that is not JSON", () => new Response("<html>")],
   ["a body without a key list", () => new Response("{}")],
   ["an empty key list", () => keysResponse([])],
-  ["keys without a key ID", () => new Response(JSON.stringify({ keys: [{ kty: "RSA" }] }))],
+  ["keys without a key ID", () => documentResponse([publicJwks.first])],
+  ["a key ID without key material", () => documentResponse([{ kid: "first", kty: "RSA" }])],
+  ["a key ID with a damaged modulus", () => documentResponse([{ ...jwk("first"), n: "AQAB" }])],
+  ["a key ID without a key type", () => documentResponse([{ kid: "first" }])],
+  ["only an encryption key", () => documentResponse([{ ...jwk("first"), use: "enc" }])],
+  ["only a key for another algorithm", () => documentResponse([{ ...jwk("first"), alg: "RSA-OAEP" }])],
+  ["only a key that may not verify", () => documentResponse([{ ...jwk("first"), key_ops: ["encrypt"] }])],
+  ["only an elliptic-curve key", () => documentResponse([{ ...ecJwk, kid: "first", use: "sig" }])],
 ] as const)
   test(`a refresh answered with ${name} does not replace good keys`, async () => {
     const { keyGet, state } = scenarioCreate()
@@ -144,4 +184,128 @@ test("an unreachable keys endpoint without earlier keys is reported without a st
   const { keyGet, state } = scenarioCreate()
   state.reply = () => Promise.reject(new TypeError("offline"))
   expect(await keyGet("first")).toEqual({ reason: "jwks_unavailable", step: "id_token" })
+})
+
+for (const [name, reply] of [
+  ["a key ID without key material", () => documentResponse([{ kid: "first", kty: "RSA" }])],
+  ["a 403", forbidden],
+] as const)
+  test(`a first fetch answered with ${name} is not cached and sign-in recovers after five seconds`, async () => {
+    const { keyGet, state } = scenarioCreate()
+    state.reply = reply
+    expect(await keyGet("first")).toMatchObject({ reason: "jwks_unavailable" })
+    state.reply = () => keysResponse(["first"])
+    state.now += 5 * second
+    expect(await keyGet("first")).toBe("key")
+  })
+
+test("an unusable refresh while good keys are expired is retried after five seconds, not after the lifetime", async () => {
+  const { keyGet, materialGet, state } = scenarioCreate()
+  await keyGet("first")
+  state.reply = () => documentResponse([{ kid: "first", kty: "RSA" }])
+  state.now += hour
+  expect((await materialGet("first")).material).toBe("first")
+  state.reply = () => documentResponse([jwk("first", "replacement")])
+  state.now += 5 * second
+  expect((await materialGet("first")).material).toBe("replacement")
+  expect(state.fetches).toBe(3)
+})
+
+test("an unknown key ID after a failed refresh is looked up again after five seconds", async () => {
+  const { keyGet, state } = scenarioCreate()
+  await keyGet("first")
+  state.reply = forbidden
+  state.now += 30 * second
+  expect(await keyGet("second")).toEqual(unavailable)
+  state.reply = () => keysResponse(["first", "second"])
+  state.now += 5 * second
+  expect(await keyGet("second")).toBe("key")
+  expect(state.fetches).toBe(3)
+})
+
+test("unsuitable entries are ignored without discarding the usable keys", async () => {
+  const { keyGet, materialGet, state } = scenarioCreate()
+  state.reply = () =>
+    documentResponse([
+      null,
+      "text",
+      { ...ecJwk, kid: "elliptic", use: "sig" },
+      { kid: "symmetric", k: "c2VjcmV0", kty: "oct" },
+      { ...jwk("shared", "replacement"), use: "enc" },
+      jwk("shared", "second"),
+      { e: publicJwks.first.e, kid: "without-alg-and-use", kty: "RSA", n: publicJwks.first.n },
+    ])
+  expect((await materialGet("shared")).material).toBe("second")
+  expect((await materialGet("without-alg-and-use")).material).toBe("first")
+  expect(await keyGet("elliptic")).toEqual(unknownKey)
+  expect(await keyGet("symmetric")).toEqual(unknownKey)
+  expect(state.fetches).toBe(1)
+})
+
+test("a key that arrives damaged keeps its earlier copy while the other new keys are taken over", async () => {
+  const { keyGet, materialGet, state } = scenarioCreate()
+  await keyGet("first")
+  state.reply = () => documentResponse([{ kid: "first", kty: "RSA" }, jwk("second", "second")])
+  state.now += hour
+  expect((await materialGet("first")).material).toBe("first")
+  expect((await materialGet("second")).material).toBe("second")
+  state.reply = () => documentResponse([jwk("first", "replacement"), jwk("second", "second")])
+  state.now += 5 * second
+  expect((await materialGet("first")).material).toBe("replacement")
+  expect(state.fetches).toBe(3)
+})
+
+test("a key that stays damaged is used for no longer than six hours past its own expiry", async () => {
+  const { keyGet, state } = scenarioCreate()
+  await keyGet("first")
+  state.reply = () => documentResponse([{ kid: "first", kty: "RSA" }, jwk("second", "second")])
+  state.now += 7 * hour - second
+  expect(await keyGet("first")).toBe("key")
+  state.now += 5 * second
+  expect(await keyGet("first")).toMatchObject({ reason: "jwks_unavailable" })
+})
+
+test("a damaged new key is fetched again after five seconds while a forged key ID stays rejected", async () => {
+  const { keyGet, state } = scenarioCreate()
+  state.reply = () => documentResponse([jwk("first"), { kid: "second", kty: "RSA" }])
+  expect(await keyGet("second")).toEqual({ providerStatus: 200, reason: "jwks_unavailable", step: "id_token" })
+  expect(await keyGet("forged")).toEqual(unknownKey)
+  state.reply = () => keysResponse(["first", "second"])
+  state.now += 5 * second
+  expect(await keyGet("second")).toBe("key")
+  expect(state.fetches).toBe(2)
+})
+
+test("a rejected signature refreshes new material under the same key ID at most once per 30 seconds", async () => {
+  const { materialGet, state } = scenarioCreate()
+  const { key } = await materialGet("first")
+  if (key === undefined) throw new Error("missing key")
+  state.reply = () => documentResponse([jwk("first", "replacement")])
+  expect((await materialGet("first", key)).material).toEqual(unknownKey)
+  expect(state.fetches).toBe(1)
+  state.now += 30 * second
+  const replaced = await materialGet("first", key)
+  expect(replaced.material).toBe("replacement")
+  expect(state.fetches).toBe(2)
+  // A request that still holds the old key gets the new one without another fetch.
+  expect((await materialGet("first", key)).material).toBe("replacement")
+  for (let index = 0; index < 20; index += 1)
+    expect((await materialGet("first", replaced.key)).material).toEqual(unknownKey)
+  expect(state.fetches).toBe(2)
+  state.now += 30 * second
+  for (let index = 0; index < 20; index += 1)
+    expect((await materialGet("first", replaced.key)).material).toEqual(unknownKey)
+  expect(state.fetches).toBe(3)
+})
+
+test("a rejected signature with a failing keys endpoint reports the keys as unavailable and keeps them", async () => {
+  const { materialGet, state } = scenarioCreate()
+  const { key } = await materialGet("first")
+  state.reply = forbidden
+  state.now += 30 * second
+  expect((await materialGet("first", key)).material).toEqual(unavailable)
+  expect((await materialGet("first")).material).toBe("first")
+  state.reply = () => documentResponse([jwk("first", "replacement")])
+  state.now += 5 * second
+  expect((await materialGet("first", key)).material).toBe("replacement")
 })

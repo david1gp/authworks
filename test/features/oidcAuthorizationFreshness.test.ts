@@ -442,6 +442,44 @@ describe("acr_values=multi_factor", () => {
     })
   })
 
+  for (const [name, padding] of [
+    ["below the 256 character limit", 10],
+    ["above the 256 character limit", 300],
+  ] as const) {
+    const unknown = `urn:example:${"x".repeat(padding)}`
+
+    test(`a list ${name} keeps the accepted single-factor alternative`, async () => {
+      await withSetup(async (setup) => {
+        const session = setup.signIn()
+        for (const acr of [`multi_factor authenticated ${unknown}`, `${unknown} authenticated multi_factor`]) {
+          const callback = callbackRead(await setup.authorize({ acr_values: acr }, session))
+          expect(callback.searchParams.get("code")).toBeString()
+        }
+      })
+    })
+
+    test(`a list ${name} without the alternative still enforces multi_factor`, async () => {
+      await withSetup(async (setup) => {
+        const session = setup.signIn()
+        const callback = callbackRead(await setup.authorize({ acr_values: `${unknown} multi_factor` }, session))
+        expect(callback.searchParams.get("error")).toBe("unmet_authentication_requirements")
+      })
+    })
+  }
+
+  test("a list longer than 4096 characters is refused instead of being silently weakened", async () => {
+    await withSetup(async (setup) => {
+      const session = setup.signIn()
+      const listCreate = (length: number) => "multi_factor authenticated ".padEnd(length, "x")
+      expect(
+        callbackRead(await setup.authorize({ acr_values: listCreate(4096) }, session)).searchParams.get("code"),
+      ).toBeString()
+      const refused = await setup.authorize({ acr_values: listCreate(4097) }, session)
+      expect(refused.status).toBe(400)
+      expect(refused.headers.get("location")).toBeNull()
+    })
+  })
+
   test("voluntary values this server cannot enforce do not change the request", async () => {
     await withSetup(async (setup) => {
       const session = setup.signIn()
