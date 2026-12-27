@@ -67,6 +67,23 @@ the public provider credential bundle schema. The bundle is validated before imp
 contents are never included in errors or output. `--credential-output` retains its existing generated-credential
 behavior.
 
+## Home organization memberships
+
+ZITADEL lists only organization managers as members; every user additionally has a home organization
+(`resourceOwner`), exported as `users[].homeOrganizationId`. When an import creates a user, it also grants the plain
+`member` role there, if the organization exists in Authworks and its effective registration policy allows
+registration. A manager role from the snapshot wins, also when it arrives in a later import. Existing and recreated
+users never get one, so removed members stay removed. Deleted source users get none; other states are unchanged.
+
+The home organization is resolved like other memberships: the imported organization, else the same ID. It is never
+matched by name. Where the Authworks organization has its own ID, pass `--organization-mapping zitadelOrgId=authworksOrgId`
+(repeatable, `import` and `run`). It affects memberships only. Because only newly created users are granted, pass it on
+the first import of those users.
+
+The report's `homeOrganizationMemberships` counts granted, missing home organization (older snapshots),
+closed registration, inactive organization, deleted users, and unmatched organization IDs. `--dry-run` computes it
+by running the import and rolling it back.
+
 ## Tasks
 
 - [x] 1. Add source-record persistence and storage composition with realm/source/entity uniqueness and isolation tests.

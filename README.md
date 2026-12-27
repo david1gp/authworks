@@ -413,7 +413,8 @@ Migration fidelity: the snapshot schema
 round-trips users, organizations, organization memberships, projects, project
 roles, project grants, OIDC applications, machine users, domains, login
 policies, identity providers, and external identity links — the importer
-consumes every one of those collections. Dropped, never round-tripped:
+consumes every one of those collections. Newly imported users also become `member` of their home organization
+where registration is open (see the migration doc). Dropped, never round-tripped:
 password credentials (`password-credentials-not-portable`), machine or
 otherwise unsupported user records, non-OIDC application protocols, OIDC
 applications with unsupported auth methods, application types, or settings
