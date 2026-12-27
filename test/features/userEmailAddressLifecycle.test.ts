@@ -213,7 +213,8 @@ test("current-user email addresses support verified secondary lifecycle and safe
     })
     expect(database.sqlite.query("SELECT updated_at, version FROM users WHERE id = ?").get(user.id)).toEqual({
       updated_at: testkit.runtime.now(),
-      version: beforePromotion.version + 1,
+      // Email projection, then the registration verification this promotion establishes.
+      version: beforePromotion.version + 2,
     })
     expect(database.sqlite.query("SELECT email FROM users WHERE id = ?").get(user.id)).toEqual({
       email: "secondary@example.com",

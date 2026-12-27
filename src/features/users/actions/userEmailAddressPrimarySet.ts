@@ -12,6 +12,7 @@ import type { Session } from "../../sessions/public/sessionSchema.js"
 import { userEmailAddressContextValidate } from "../domain/userEmailAddressContextValidate.js"
 import { userEmailAddressPublicViewCreate } from "../domain/userEmailAddressPublicViewCreate.js"
 import { userEmailChangeRecentAuthenticationValidate } from "../domain/userEmailChangeRecentAuthenticationValidate.js"
+import { userRegistrationVerificationEmailSet } from "../domain/userRegistrationVerificationEmailSet.js"
 import { userEmailAddressPrimarySetEventPayloadSchema } from "../events/userEmailAddressPrimarySetEventPayloadSchema.js"
 import { userEventTypes } from "../events/userEventTypes.js"
 import { userEmailRepositoryCreate } from "../persistence/userEmailRepositoryCreate.js"
@@ -94,6 +95,17 @@ export function userEmailAddressPrimarySet(
       runtime,
     )
     if (!event.success) return event
+    const registration = userRegistrationVerificationEmailSet({
+      actorId: options.context.actorId,
+      commandIndex: 1,
+      correlationId,
+      database: transaction,
+      now,
+      realmId: options.realmId,
+      runtime,
+      userId: options.userId,
+    })
+    if (!registration.success) return registration
     return resultCreate({ email: userEmailAddressPublicViewCreate(promoted.data) })
   })
 }
