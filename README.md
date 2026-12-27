@@ -168,6 +168,9 @@ repository. After a release, rebuild and restart with
 `bun run deploy:preflight` when needed (`bun run check`, plus the public
 smoke when `AUTHWORKS_SMOKE_URL` is set).
 
+The production unit sets `BUN_OPTIONS=--dns-result-order=ipv4first`, because
+`https://www.googleapis.com/oauth2/v3/certs` answers 403 over the server's IPv6 egress and 200 over IPv4.
+
 Run the public smoke without storing its URL in the repository:
 
 ```bash
