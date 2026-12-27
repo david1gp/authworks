@@ -176,7 +176,7 @@ export function DirectoryUserProfileView(props: { readonly state: DirectoryUserP
             {messageTranslate("admin.userProfile.editProfile")}
           </AuthenticatedButton>
         </Show>
-        <Show when={can.activate && current?.state === "active"}>
+        <Show when={can.activate && (current?.state === "active" || current?.state === "locked")}>
           <AuthenticatedIconButton
             disabled={pendingAny()}
             icon={mdiAccountOffOutline}
