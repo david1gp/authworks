@@ -26,6 +26,7 @@ import { userEmailNormalize } from "../../users/domain/userEmailNormalize.js"
 import { userNameNormalize } from "../../users/domain/userNameNormalize.js"
 import type { UserRecord } from "../../users/persistence/userRepositoryCreate.js"
 import { userRepositoryCreate } from "../../users/persistence/userRepositoryCreate.js"
+import { zitadelMigrationUserRegistrationVerificationResolve } from "../domain/zitadelMigrationUserRegistrationVerificationResolve.js"
 import { zitadelMigrationOrganizationRolesMap } from "../domain/zitadelMigrationOrganizationRolesMap.js"
 import {
   normalizeSourceInstance,
@@ -1001,11 +1002,13 @@ function importUser(
     if (naturalMatch !== undefined) return skipResult(state, "users", input.id, "native-conflict")
   }
 
+  const emailVerifiedAt = input.emailVerified ? (input.emailVerifiedAt ?? input.updatedAt) : null
   const source = {
+    ...zitadelMigrationUserRegistrationVerificationResolve(current.data, emailVerifiedAt),
     createdAt: input.createdAt,
     deletedAt: input.deletedAt,
     email: email.data,
-    emailVerifiedAt: input.emailVerified ? (input.emailVerifiedAt ?? input.updatedAt) : null,
+    emailVerifiedAt,
     id: destinationId,
     realmId,
     state: input.state,
@@ -1680,6 +1683,8 @@ function userEqual(
     deletedAt: number | null
     email: string
     emailVerifiedAt: number | null
+    registrationVerifiedAt: number | null
+    registrationVerificationMethod: string | null
     state: string
     updatedAt: number
     userName: string
@@ -1698,6 +1703,8 @@ function userEqual(
     current.deletedAt === source.deletedAt &&
     current.email === source.email &&
     current.emailVerifiedAt === source.emailVerifiedAt &&
+    current.registrationVerifiedAt === source.registrationVerifiedAt &&
+    current.registrationVerificationMethod === source.registrationVerificationMethod &&
     current.state === source.state &&
     current.updatedAt === source.updatedAt &&
     current.userName === source.userName &&
