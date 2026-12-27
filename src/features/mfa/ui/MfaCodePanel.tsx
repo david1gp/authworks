@@ -13,6 +13,7 @@ type MfaCodePanelProps = {
   readonly code: string
   readonly errorMessage?: string
   readonly kind: Extract<MfaFactor, "recovery_code" | "totp">
+  readonly backLabel?: string
   readonly onBack: () => void
   readonly onCode: (value: string) => void
   readonly onSubmit: (event: SubmitEvent) => void
@@ -54,7 +55,7 @@ export function MfaCodePanel(props: MfaCodePanelProps) {
       </form>
       <LoginBackLink
         disabled={props.pending}
-        label={messageTranslate("login.mfa.backToChoices")}
+        label={props.backLabel ?? messageTranslate("login.mfa.backToChoices")}
         onBack={props.onBack}
       />
     </section>

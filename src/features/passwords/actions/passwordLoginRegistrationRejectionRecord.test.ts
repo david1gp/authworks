@@ -9,9 +9,13 @@ import { realmTenantContextCreate } from "../../realms/domain/realmTenantContext
 import { passwordLogin } from "./passwordLogin.js"
 import { passwordRegister } from "./passwordRegister.js"
 
-test("a correct password rejected by the registration gate is recorded, stays generic, and never locks", async () => {
+test("a sign-in rejected by the registration gate is recorded up to the lockout maximum, stays generic, and never locks", async () => {
+  let now = 1_700_000_000_000
   const directory = await mkdtemp(join(tmpdir(), "authworks-registration-rejection-"))
-  const opened = storageDatabaseOpen(join(directory, "authworks.sqlite"))
+  const opened = storageDatabaseOpen(join(directory, "authworks.sqlite"), {
+    now: () => now,
+    randomBytes: (length) => crypto.getRandomValues(new Uint8Array(length)),
+  })
   if (!opened.success) throw new Error(opened.errorMessage)
   const database = opened.data
   try {
@@ -41,12 +45,19 @@ test("a correct password rejected by the registration gate is recorded, stays ge
     const events = database.sqlite
       .query("SELECT payload, metadata FROM events WHERE event_type = 'password.login_failed'")
       .all() as Array<{ metadata: string; payload: string }>
-    expect(events).toHaveLength(12)
+    expect(events).toHaveLength(5)
     expect(JSON.parse(events[0]!.payload)).toEqual({ reason: "not_verified" })
     expect(JSON.stringify(events)).not.toContain(password)
     expect(JSON.stringify(events)).not.toContain("ada-login")
     expect(database.sqlite.query("SELECT * FROM password_lockouts").all()).toEqual([])
     expect(database.sqlite.query("SELECT state FROM users").get()).toEqual({ state: "active" })
+
+    // A later window records again, so support sees that the rejection persists.
+    now += 16 * 60 * 1_000
+    signIn("Wrong Horse 12")
+    expect(
+      database.sqlite.query("SELECT COUNT(*) AS count FROM events WHERE event_type = 'password.login_failed'").get(),
+    ).toEqual({ count: 6 })
   } finally {
     database.close()
     await rm(directory, { force: true, recursive: true })

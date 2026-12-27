@@ -8,6 +8,7 @@ import type { ExternalIdentityProviderPort } from "../../src/features/externalId
 import { externalIdentityLinkBrowserResponseCreate } from "../../src/features/externalIdentities/server/externalIdentityLinkBrowserResponseCreate.js"
 import { externalIdentityServerAppCreate } from "../../src/features/externalIdentities/server/externalIdentityServerAppCreate.js"
 import { mfaChallengeComplete } from "../../src/features/mfa/actions/mfaChallengeComplete.js"
+import { mfaChallengeRead } from "../../src/features/mfa/actions/mfaChallengeRead.js"
 import { mfaPolicySet } from "../../src/features/mfa/actions/mfaPolicySet.js"
 import { mfaTotpEnrollmentConfirm } from "../../src/features/mfa/actions/mfaTotpEnrollmentConfirm.js"
 import { mfaTotpEnrollmentStart } from "../../src/features/mfa/actions/mfaTotpEnrollmentStart.js"
@@ -19,6 +20,7 @@ import { realmSystemContextCreate } from "../../src/features/realms/domain/realm
 import { sessionIssue } from "../../src/features/sessions/actions/sessionIssue.js"
 import { sessionBrowserModeHeaderName } from "../../src/features/sessions/public/sessionBrowserModeHeaderName.js"
 import { userCreate } from "../../src/features/users/actions/userCreate.js"
+import { userLifecycleSet } from "../../src/features/users/actions/userLifecycleSet.js"
 import { userRepositoryCreate } from "../../src/features/users/persistence/userRepositoryCreate.js"
 import { resultCreate } from "../../src/platform/errors/resultCreate.js"
 import type { StorageDatabase } from "../../src/platform/storage/storageDatabaseOpen.js"
@@ -735,6 +737,14 @@ test("interaction browser callbacks keep the MFA challenge alongside the OIDC re
     expect(challengeToken).toBeString()
     expect(callback.headers.get("set-cookie")).toBeNull()
     expect(await callback.text()).toBe("")
+    const failureCount = () =>
+      database.sqlite
+        .query("SELECT payload FROM events WHERE event_type LIKE 'external_identity.%'")
+        .all()
+        .filter((event) => (event as { payload: string }).payload.includes("authentication_failed")).length
+    expect(failureCount()).toBe(0)
+    const read = mfaChallengeRead({ database, realmId: realm.data.realm.id, token: challengeToken ?? "" })
+    expect(read.success && read.data.challenge.availableFactors).toEqual(["totp", "email_otp"])
     const code = mfaTotpCodeCreate(enrolled.secret, Math.floor(testkit.runtime.now() / 30_000))
     expect(code.success).toBe(true)
     if (!code.success || challengeToken === null) return
@@ -749,6 +759,31 @@ test("interaction browser callbacks keep the MFA challenge alongside the OIDC re
     if (!completed.success) return
     expect(completed.data.session?.session.assurance).toBe("multi_factor")
     expect(completed.data.authentication.userId).toBe(enrolled.userId)
+    expect(failureCount()).toBe(0)
+
+    // The same sign-in by a user an administrator has locked in the meantime gets no second factor page.
+    expect(
+      userLifecycleSet({
+        context: realmSystemContextCreate(),
+        database,
+        input: { state: "locked" },
+        realmId: realm.data.realm.id,
+        userId: enrolled.userId,
+      }).success,
+    ).toBe(true)
+    const blockedStart = await app.request(
+      `https://external-mfa-interaction.example.com/realms/${realm.data.realm.id}/external-identity/${provider.data.provider.id}/start`,
+      { body: "{}", headers: { "content-type": "application/json" }, method: "POST" },
+    )
+    const blockedState = new URL(
+      ((await blockedStart.json()) as { authorizationUrl: string }).authorizationUrl,
+    ).searchParams.get("state")
+    const blocked = await app.request(
+      `https://external-mfa-interaction.example.com/realms/${realm.data.realm.id}/external-identity/${provider.data.provider.id}/callback?code=provider-code&state=${encodeURIComponent(blockedState ?? "")}`,
+      { headers: { accept: "text/html" } },
+    )
+    expect(blocked.headers.get("location")).toBe(`/login/idp/${encodeURIComponent(provider.data.provider.id)}/failure`)
+    expect(failureCount()).toBe(1)
   })
 })
 

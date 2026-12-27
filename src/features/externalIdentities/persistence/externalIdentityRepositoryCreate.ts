@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, isNull } from "drizzle-orm"
+import { and, asc, desc, eq, gt, isNull, sql } from "drizzle-orm"
 import { type Result } from "#result"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate as resultErrorCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
@@ -279,20 +279,55 @@ export function externalIdentityRepositoryCreate(database: StorageExecutor) {
       }
     },
 
+    /**
+     * Claims the single failure event of a pending transaction. The conditional update is the only check, so
+     * concurrent callbacks cannot both win. Returns null when the event is already taken or the transaction
+     * belongs to another provider or is expired, consumed or validated.
+     */
+    externalIdentityOAuthTransactionFailureClaim(
+      id: string,
+      providerId: string,
+      now: number,
+    ): Result<ExternalIdentityOAuthTransactionRow | null> {
+      try {
+        return resultCreate(
+          database
+            .update(externalIdentityOAuthTransactionTable)
+            .set({ version: 2 })
+            .where(
+              and(
+                eq(externalIdentityOAuthTransactionTable.id, id),
+                eq(externalIdentityOAuthTransactionTable.providerId, providerId),
+                eq(externalIdentityOAuthTransactionTable.version, 1),
+                isNull(externalIdentityOAuthTransactionTable.consumedAt),
+                isNull(externalIdentityOAuthTransactionTable.callbackValidatedAt),
+                gt(externalIdentityOAuthTransactionTable.expiresAt, now),
+              ),
+            )
+            .returning()
+            .get() ?? null,
+        )
+      } catch (_error) {
+        return resultErrorCreate(
+          "externalIdentityOAuthTransactionFailureClaim",
+          "The external authentication transaction could not be updated.",
+          "external-identities.write-failed",
+        )
+      }
+    },
+
     externalIdentityOAuthTransactionConsume(
       id: string,
-      expectedVersion: number,
       consumedAt: number,
     ): Result<ExternalIdentityOAuthTransactionRow | null> {
       try {
         return resultCreate(
           database
             .update(externalIdentityOAuthTransactionTable)
-            .set({ consumedAt, version: expectedVersion + 1 })
+            .set({ consumedAt, version: sql`${externalIdentityOAuthTransactionTable.version} + 1` })
             .where(
               and(
                 eq(externalIdentityOAuthTransactionTable.id, id),
-                eq(externalIdentityOAuthTransactionTable.version, expectedVersion),
                 isNull(externalIdentityOAuthTransactionTable.consumedAt),
               ),
             )
@@ -310,19 +345,22 @@ export function externalIdentityRepositoryCreate(database: StorageExecutor) {
 
     externalIdentityOAuthTransactionValidateAndStore(
       id: string,
-      expectedVersion: number,
       input: Partial<typeof externalIdentityOAuthTransactionTable.$inferInsert>,
     ): Result<ExternalIdentityOAuthTransactionRow | null> {
       try {
         return resultCreate(
           database
             .update(externalIdentityOAuthTransactionTable)
-            .set({ ...input, callbackValidatedAt: input.callbackValidatedAt ?? null, version: expectedVersion + 1 })
+            .set({
+              ...input,
+              callbackValidatedAt: input.callbackValidatedAt ?? null,
+              version: sql`${externalIdentityOAuthTransactionTable.version} + 1`,
+            })
             .where(
               and(
                 eq(externalIdentityOAuthTransactionTable.id, id),
-                eq(externalIdentityOAuthTransactionTable.version, expectedVersion),
                 isNull(externalIdentityOAuthTransactionTable.consumedAt),
+                isNull(externalIdentityOAuthTransactionTable.callbackValidatedAt),
               ),
             )
             .returning()

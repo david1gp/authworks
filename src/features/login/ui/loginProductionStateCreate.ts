@@ -62,7 +62,8 @@ export function loginProductionStateCreate() {
       next.searchParams.delete("token")
       window.history.replaceState(window.history.state, "", `${next.pathname}${next.search}${next.hash}`)
     },
-    navigate: (path) => navigate(`${path}${window.location.search}`),
+    mfaChallengeRequired: () => true,
+    navigate: (path, navigateOptions) => navigate(`${path}${window.location.search}`, navigateOptions),
     initialMfaChallengeToken: mfaChallengeToken,
     initialEmailOtpChallengeId: () =>
       loginEmailOtpChallengeIdSelect(new URLSearchParams(window.location.search).get("challenge_id")),

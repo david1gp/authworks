@@ -1770,13 +1770,13 @@ login.emailOtp.verifying,確認中...
 login.error.codeInvalid,コードが正しくないか、有効期限が切れています。
 login.error.organizationAccessDenied,この組織にアクセスする権限がありません。
 login.error.codeRequired,6桁の確認コードを入力してください。
-login.error.credentialsInvalid,ユーザー名またはパスワードが正しくありません。
+login.error.credentialsInvalid,この情報ではサインインできませんでした。完全なメールアドレスまたはユーザー名とパスワードを確認するか、パスワードを再設定してください。
 login.error.credentialsRequired,ユーザー名とパスワードを入力してください。
 login.error.emailRecoveryRequired,アカウントのメールアドレスを入力してください。
 login.error.emailRequired,有効なメールアドレスを入力してください。
 login.error.enrollmentMissing,コードを確認する前に認証アプリの設定を開始してください。
 login.error.mfaEnrollmentRequired,組織では2段階認証が必須ですが、利用できる方法がありません。管理者にお問い合わせください。
-login.error.identifierRequired,ユーザー名またはメールアドレスを入力してください。
+login.error.identifierRequired,完全なメールアドレスまたはユーザー名を入力してください。
 login.error.nameRequired,アカウントに表示する名前を入力してください。
 login.error.newPasswordRequired,新しいパスワードを入力してください。
 login.error.passwordMismatch,パスワードが一致しません。
@@ -1818,9 +1818,13 @@ login.mfa.enrollDescription,アカウントの2段階認証を設定する方法
 login.mfa.enrollTitle,2段階認証を設定
 login.mfa.enterRecoveryCode,保存したリカバリーコードを入力してください。
 login.mfa.enterSixDigits,6桁を入力してください。
+login.mfa.expiredDescription,この確認ステップの有効期限が切れたか、ページが再読み込みされました。続けるにはサインインをやり直してください。
+login.mfa.expiredTitle,もう一度サインインしてください
 login.mfa.factorUnavailable,現在のログイン契約ではこの要素を利用できません。
 login.mfa.loadingOptions,2段階認証の選択肢を読み込み中...
 login.mfa.loadingOptionsDescription,利用可能な2つ目の認証要素を取得しています。
+login.mfa.noFactorsDescription,このアカウントには、ここで使える 2 段階目の確認方法がありません。管理者にお問い合わせください。
+login.mfa.noFactorsTitle,利用できる確認方法がありません
 login.mfa.optionalDescription,セキュリティを高めるため2段階認証を設定するか、今はスキップできます。
 login.mfa.optionalTitle,任意の2段階認証
 login.mfa.optionsUnavailableDescription,利用可能な2つ目の認証要素を読み込めませんでした。
@@ -1841,6 +1845,7 @@ login.mfa.recoveryCodeDetail,保存したワンタイムリカバリーコード
 login.mfa.recoveryCodeLabel,復旧コード
 login.mfa.resend,コードを再送信
 login.mfa.resendIn,{seconds}秒後に再送信
+login.mfa.restart,サインインをやり直す
 login.mfa.retryOptions,選択肢の読み込みを再試行
 login.mfa.satisfiedDescription,このサインインはすでに2段階認証ポリシーを満たしています。
 login.mfa.satisfiedTitle,2段階認証済み
@@ -1876,7 +1881,8 @@ login.password.description,{organization} アカウントの認証情報を入�
 login.password.expiredDescription,パスワードの有効期限が切れています。続行するには新しいパスワードを設定してください。
 login.password.forgot,パスワードをお忘れですか？
 login.password.hide,パスワードを隠す
-login.password.identifier,ユーザー名またはメールアドレス
+login.password.identifier,完全なメールアドレスまたはユーザー名
+login.password.identifierHint,@ 以降を含む完全なアドレス、または設定したユーザー名を入力してください。
 login.password.label,パスワード
 login.password.new,新しいパスワード
 login.password.passwordRequired,パスワードを入力してください。

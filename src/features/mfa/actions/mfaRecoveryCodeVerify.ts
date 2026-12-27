@@ -7,6 +7,7 @@ import { runtimeCreate } from "../../../platform/runtime/runtimeCreate.js"
 import type { StorageDatabase } from "../../../platform/storage/storageDatabaseOpen.js"
 import { storageTransactionRun } from "../../../platform/storage/storageTransactionRun.js"
 import { eventSecurityEventAppend } from "../../events/server/eventSecurityEventAppend.js"
+import { userSessionContextValidate } from "../../users/server/userSessionContextValidate.js"
 import { mfaRecoveryCodeHashCreate } from "../domain/mfaRecoveryCodeHashCreate.js"
 import { mfaEventPayloadSchema } from "../events/mfaEventPayloadSchema.js"
 import { mfaEventTypes } from "../events/mfaEventTypes.js"
@@ -33,6 +34,12 @@ export function mfaRecoveryCodeVerify(options: MfaRecoveryCodeVerifyOptions): Re
     return resultErrorCreate(op, "The recovery code timestamp is invalid.", "mfa.invalid-timestamp")
   const correlationId = options.correlationId ?? uuidv7Create(runtime)
   return storageTransactionRun(options.database, (transaction) => {
+    const activeUser = userSessionContextValidate({
+      executor: transaction,
+      realmId: options.realmId,
+      userId: options.userId,
+    })
+    if (!activeUser.success) return resultErrorCreate(op, "The MFA code is invalid.", "mfa.unauthorized")
     const repository = mfaRepositoryCreate(transaction)
     const found = repository.mfaRecoveryCodeGet(
       options.realmId,

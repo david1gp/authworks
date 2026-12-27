@@ -30,6 +30,6 @@ export function organizationInvitationMeAccept(
   return organizationInvitationAccept({
     database: options.database,
     input: { token: parsed.output.token, userId: subject.data.userId },
-    subject: { email: subject.data.email, realmId: options.realmId, userId: subject.data.userId },
+    realmId: options.realmId,
   })
 }

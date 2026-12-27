@@ -2,6 +2,7 @@ import { expect, test } from "bun:test"
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { eq } from "drizzle-orm"
 import { Hono } from "hono"
 import * as v from "valibot"
 import { authorizationPolicyEvaluate } from "../../src/features/authorization/actions/authorizationPolicyEvaluate.js"
@@ -31,6 +32,7 @@ import { sessionBrowserModeHeaderName } from "../../src/features/sessions/public
 import { sessionResponseSchema } from "../../src/features/sessions/public/sessionResponseSchema.js"
 import { sessionProtectedMiddlewareCreate } from "../../src/features/sessions/server/sessionProtectedMiddlewareCreate.js"
 import { sessionServerAppCreate } from "../../src/features/sessions/server/sessionServerAppCreate.js"
+import { userTable } from "../../src/features/users/persistence/userTable.js"
 import type { StorageDatabase } from "../../src/platform/storage/storageDatabaseOpen.js"
 import { storageDatabaseOpen } from "../../src/platform/storage/storageDatabaseOpen.js"
 import { platformTestkitCreate } from "../../src/platform/testkit/platformTestkitCreate.js"
@@ -1251,6 +1253,8 @@ test("realm session search filters server-side across the whole realm before pag
       })
       expect(registered.success).toBe(true)
       if (!registered.success) throw new Error(registered.errorMessage)
+      // Only active users can get a session.
+      database.db.update(userTable).set({ state: "active" }).where(eq(userTable.id, userId)).run()
       return userId
     }
     const aliceId = register("alice@example.com", "alice-user", "Alice Anderson")

@@ -583,24 +583,20 @@ test("realm and organization system commands ignore profile and AUTHWORKS_TOKEN 
     const invitationAccept = await cliRunWithEnvironment(
       { ...noSystemSecret, AUTHWORKS_TOKEN: undefined },
       "organizations",
-      "invitation-accept",
+      "invitation-me-accept",
       "--profile",
       "system",
-      "--token",
+      "--invitation-token",
       "invitation-payload-token",
-      "--user-id",
-      "user",
     )
     const invitationDecline = await cliRunWithEnvironment(
       { ...noSystemSecret, AUTHWORKS_TOKEN: undefined },
       "organizations",
-      "invitation-decline",
+      "invitation-me-decline",
       "--profile",
       "system",
-      "--token",
+      "--invitation-token",
       "invitation-payload-token",
-      "--user-id",
-      "user",
     )
     expect(invitationAccept.exitCode).not.toBe(0)
     expect(invitationDecline.exitCode).not.toBe(0)
@@ -610,13 +606,11 @@ test("realm and organization system commands ignore profile and AUTHWORKS_TOKEN 
     const invitationEnvironment = await cliRunWithEnvironment(
       { ...noSystemSecret, AUTHWORKS_TOKEN: "environment-token" },
       "organizations",
-      "invitation-accept",
+      "invitation-me-accept",
       "--profile",
       "system",
-      "--token",
+      "--invitation-token",
       "invitation-payload-token",
-      "--user-id",
-      "user",
     )
     expect(invitationEnvironment.exitCode).not.toBe(0)
     expect(requests.at(-1)?.authorization).toBe("Bearer environment-token")
@@ -723,6 +717,32 @@ test("CLI redacts payload and connection tokens from echoed errors while preserv
   }
   const commands = [
     {
+      args: [
+        "organizations",
+        "invitationMeAccept",
+        "--realm-id",
+        realmId,
+        "--invitation-token",
+        payloadTokens.organizationAccept,
+      ],
+      body: `{"token":"${payloadTokens.organizationAccept}"}`,
+      payloadToken: payloadTokens.organizationAccept,
+      pathname: `/realms/${realmId}/me/invitations/accept`,
+    },
+    {
+      args: [
+        "organizations",
+        "invitationMeDecline",
+        "--realm-id",
+        realmId,
+        "--invitation-token",
+        payloadTokens.organizationDecline,
+      ],
+      body: `{"token":"${payloadTokens.organizationDecline}"}`,
+      payloadToken: payloadTokens.organizationDecline,
+      pathname: `/realms/${realmId}/me/invitations/decline`,
+    },
+    {
       args: ["passwords", "verify", "--realm-id", realmId, "--token", payloadTokens.passwordVerify],
       body: `{"token":"${payloadTokens.passwordVerify}"}`,
       payloadToken: payloadTokens.passwordVerify,
@@ -743,32 +763,6 @@ test("CLI redacts payload and connection tokens from echoed errors while preserv
       body: `{"newPassword":"new-password","token":"${payloadTokens.passwordRecovery}"}`,
       payloadToken: payloadTokens.passwordRecovery,
       pathname: `/realms/${realmId}/password/recovery/complete`,
-    },
-    {
-      args: [
-        "organizations",
-        "invitationAccept",
-        "--token",
-        payloadTokens.organizationAccept,
-        "--user-id",
-        "accepting-user",
-      ],
-      body: `{"token":"${payloadTokens.organizationAccept}","userId":"accepting-user"}`,
-      payloadToken: payloadTokens.organizationAccept,
-      pathname: "/organizations/invitations/accept",
-    },
-    {
-      args: [
-        "organizations",
-        "invitationDecline",
-        "--token",
-        payloadTokens.organizationDecline,
-        "--user-id",
-        "declining-user",
-      ],
-      body: `{"token":"${payloadTokens.organizationDecline}","userId":"declining-user"}`,
-      payloadToken: payloadTokens.organizationDecline,
-      pathname: "/organizations/invitations/decline",
     },
   ]
   const requests: RequestRecord[] = []

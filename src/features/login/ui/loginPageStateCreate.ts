@@ -45,7 +45,12 @@ type LoginPageStateOptions = {
   readonly initialProviderId?: () => string | undefined
   readonly initialProviderSubroute?: () => ExternalIdentityLoginSubroute | undefined
   readonly initialStatus?: () => LoginViewStatus | undefined
-  readonly navigate: (path: string) => void
+  /**
+   * Set where second-factor screens only work with a challenge token, so that a screen without one (reload) offers
+   * a restart. The demo pages open these screens directly and leave it unset.
+   */
+  readonly mfaChallengeRequired?: () => boolean
+  readonly navigate: (path: string, navigateOptions?: { readonly replace: boolean }) => void
   readonly passwordChangeExpired?: () => boolean
   readonly recoveryToken?: () => string
   readonly recoveryRequestStep?: () => "loading" | "email" | "sent" | "fatal"
@@ -100,6 +105,11 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
         : undefined,
     ),
   )
+  // Second factors the server reports for the active challenge; `state` tracks the read of them.
+  const challengeFactors = createSignalObject<{
+    readonly factors: readonly MfaFactor[]
+    readonly state: "loading" | "ready" | "expired" | "unavailable"
+  }>({ factors: [], state: "loading" })
   const selectedProviderId = createSignalObject<string | undefined>(untrack(() => options.initialProviderId?.()))
   const resendAt = createSignalObject(0)
   const resendCountdown = createSignalObject(0)
@@ -302,7 +312,7 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     whatsappOtpVerifyRetryCountdownUpdate(nextRetryAt)
   }
 
-  const go = (screen: LoginScreen, refreshChooser = true) => {
+  const go = (screen: LoginScreen, refreshChooser = true, replace = false) => {
     const previousScreen = selectedScreen
     selectedScreen = screen
     requestedScreen = screen === synchronizedRouteScreen ? undefined : screen
@@ -320,6 +330,7 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
       screen === "provider" && selectedProvider !== undefined
         ? loginProviderPathGet(selectedProvider, options.basePath)
         : loginScreenPathGet(screen, options.basePath),
+      ...(replace ? [{ replace: true }] : []),
     )
     if (refreshChooser && screen === "chooser" && previousScreen !== "chooser") void loadForced()
   }
@@ -402,6 +413,7 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
         return
       }
       enrollmentFactors.set(undefined)
+      challengeFactors.set({ factors: [], state: "loading" })
       go("mfa")
       return
     }
@@ -829,8 +841,43 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     if (screen === "mfa-enroll") return "enroll" as const
     if (screen === "mfa-optional") return "optional" as const
     if (screen === "mfa-satisfied") return "satisfied" as const
-    return "select" as const
+    if (mfaChallengeLost()) return "expired" as const
+    if (options.adapter.mfaChallengeFactors === undefined || enrollmentFactors.get() !== undefined)
+      return "select" as const
+    const read = challengeFactors.get().state
+    if (read !== "ready") return read
+    return mfaFactors().length === 0 ? ("none" as const) : ("select" as const)
   }
+  // The token lives in memory only (never in storage or the URL), so a reload loses it.
+  const mfaChallengeLost = () =>
+    options.mfaChallengeRequired?.() === true &&
+    challengeToken.get().length === 0 &&
+    mfaChallengeScreens.has(activeScreen.get())
+  const mfaChallengeFactorsLoad = async () => {
+    const read = options.adapter.mfaChallengeFactors
+    if (read === undefined) return
+    const token = challengeToken.get()
+    challengeFactors.set({ factors: [], state: "loading" })
+    errorMessage.set(undefined)
+    const result = await read()
+    if (token !== challengeToken.get()) return
+    if (!result.success) {
+      challengeFactors.set({ factors: [], state: result.code === "mfa.invalid" ? "expired" : "unavailable" })
+      return
+    }
+    challengeFactors.set({ factors: result.data, state: "ready" })
+    const availability = mfaFactorAvailability()
+    const usable = result.data.filter((factor) => availability[factor] !== false)
+    const only = usable.length === 1 ? usable[0] : undefined
+    // Replace the history entry: going back to a one-item list would only send the user forward again.
+    if (only !== undefined && activeScreen.get() === "mfa") go(mfaFactorScreenGet(only), true, true)
+  }
+  const mfaRestart = () => {
+    challengeToken.set("")
+    challengeFactors.set({ factors: [], state: "loading" })
+    go("chooser")
+  }
+  const mfaSingleFactor = () => enrollmentFactors.get() === undefined && mfaFactors().length === 1
   // The roster and its order come from the resolved login policy the discovery response
   // carries: the server already intersects preferred order, allowed factors, and runtime
   // availability. Recovery codes stay appended as the per-user emergency fallback — the server
@@ -838,6 +885,10 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
   const mfaFactors = (): readonly MfaFactor[] => {
     const forced = enrollmentFactors.get()
     if (forced !== undefined) return forced
+    if (options.adapter.mfaChallengeFactors !== undefined) {
+      const availability = mfaFactorAvailability()
+      return challengeFactors.get().factors.filter((factor) => availability[factor] !== false)
+    }
     const policy = discovery.get()?.policy
     const order = policy?.preferredFactorOrder ?? (["totp", "email_otp", "passkey"] as const)
     const allowed = new Set<MfaFactor>(policy?.allowedFactors ?? order)
@@ -1028,6 +1079,16 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
       if (currentScreen === "recovery-complete") recoveryResetStep.set("complete")
     },
   )
+  // Reads the choices whenever the factor list is shown: after any primary sign-in and after an external redirect.
+  createEffect(
+    () =>
+      activeScreen.get() === "mfa" && status.get() === "ready" && discovery.get() !== undefined
+        ? challengeToken.get()
+        : "",
+    (token) => {
+      if (token.length > 0) untrack(() => void mfaChallengeFactorsLoad())
+    },
+  )
   createEffect(activeScreen.get, (screen) => {
     const focusRequest = ++screenFocusRequest
     if (
@@ -1114,13 +1175,18 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
         : options.screen() === "mfa-email-otp-code"
           ? "code"
           : "send",
+    mfaBack: () => (mfaSingleFactor() ? mfaRestart() : go("mfa")),
+    mfaChallengeLost,
     mfaEnrollmentForced: () => enrollmentFactors.get() !== undefined,
     mfaFactors,
     mfaFactorAvailability,
     mfaMode,
-    mfaOptionsRetry: () => go("mfa"),
+    mfaOptionsRetry: () =>
+      options.adapter.mfaChallengeFactors === undefined ? go("mfa") : void mfaChallengeFactorsLoad(),
     mfaPasskeyAvailable: () => options.adapter.mfaPasskeyAuthenticate !== undefined,
     mfaPasskeyAuthenticate,
+    mfaRestart,
+    mfaSingleFactor,
     newPassword,
     passkeyAuthenticate,
     passkeyStatus: passkeyStatus.get,
@@ -1222,6 +1288,26 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
 }
 
 export type LoginPageState = ReturnType<typeof loginPageStateCreate>
+
+const mfaChallengeScreens: ReadonlySet<LoginScreen> = new Set([
+  "mfa",
+  "mfa-email-otp",
+  "mfa-email-otp-code",
+  "mfa-email-otp-enroll",
+  "mfa-enroll",
+  "mfa-passkey",
+  "mfa-passkey-enroll",
+  "mfa-recovery-code",
+  "mfa-totp",
+  "mfa-totp-enroll",
+])
+
+function mfaFactorScreenGet(factor: MfaFactor): LoginScreen {
+  if (factor === "totp") return "mfa-totp"
+  if (factor === "email_otp") return "mfa-email-otp"
+  if (factor === "passkey") return "mfa-passkey"
+  return "mfa-recovery-code"
+}
 
 /**
  * Factors an enrollment challenge can set up before any session exists. The challenge may list more, but only

@@ -1770,13 +1770,13 @@ login.emailOtp.verifying,Verificando...
 login.error.codeInvalid,El código es incorrecto o ha caducado.
 login.error.organizationAccessDenied,No tiene acceso a esta organización.
 login.error.codeRequired,Introduzca el código de verificación de seis dígitos.
-login.error.credentialsInvalid,El nombre de usuario o la contraseña no son correctos.
+login.error.credentialsInvalid,"No se pudo iniciar sesión con estos datos. Comprueba tu dirección de correo completa o nombre de usuario y tu contraseña, o restablece la contraseña."
 login.error.credentialsRequired,Introduzca su nombre de usuario y contraseña.
 login.error.emailRecoveryRequired,Introduzca la dirección de correo electrónico de su cuenta.
 login.error.emailRequired,Introduzca una dirección de correo válida.
 login.error.enrollmentMissing,Inicie la configuración de la aplicación de autenticación antes de confirmar un código.
 login.error.mfaEnrollmentRequired,"Tu organización exige la verificación en dos pasos, pero no hay ningún método disponible que puedas usar. Contacta con tu administrador."
-login.error.identifierRequired,Introduzca su nombre de usuario o dirección de correo electrónico.
+login.error.identifierRequired,Introduce tu dirección de correo completa o tu nombre de usuario.
 login.error.nameRequired,Introduzca el nombre que se mostrará en su cuenta.
 login.error.newPasswordRequired,Introduzca una contraseña nueva.
 login.error.passwordMismatch,Las contraseñas no coinciden.
@@ -1818,9 +1818,13 @@ login.mfa.enrollDescription,Seleccione un método para configurar la verificaci�
 login.mfa.enrollTitle,Configurar la verificación en dos pasos
 login.mfa.enterRecoveryCode,Introduzca un código de recuperación guardado.
 login.mfa.enterSixDigits,Introduzca 6 dígitos.
+login.mfa.expiredDescription,Esta verificación ha caducado o se ha recargado la página. Vuelve a iniciar sesión para continuar.
+login.mfa.expiredTitle,Inicia sesión de nuevo
 login.mfa.factorUnavailable,Este factor no está disponible en el contrato de inicio de sesión actual.
 login.mfa.loadingOptions,Cargando las opciones de verificación en dos pasos...
 login.mfa.loadingOptionsDescription,Obteniendo las opciones de segundo factor disponibles.
+login.mfa.noFactorsDescription,Tu cuenta no tiene un segundo paso que se pueda usar aquí. Contacta con tu administrador.
+login.mfa.noFactorsTitle,No hay ningún método de verificación disponible
 login.mfa.optionalDescription,Configure la verificación en dos pasos para mayor seguridad u omítala por ahora.
 login.mfa.optionalTitle,Verificación en dos pasos opcional
 login.mfa.optionsUnavailableDescription,No se han podido cargar las opciones de segundo factor disponibles.
@@ -1841,6 +1845,7 @@ login.mfa.recoveryCodeDetail,Use uno de sus códigos de recuperación guardados 
 login.mfa.recoveryCodeLabel,Código de recuperación
 login.mfa.resend,Reenviar código
 login.mfa.resendIn,Reenviar en {seconds} segundos
+login.mfa.restart,Volver a iniciar sesión
 login.mfa.retryOptions,Reintentar cargar las opciones
 login.mfa.satisfiedDescription,Su inicio de sesión ya cumple la política de verificación en dos pasos.
 login.mfa.satisfiedTitle,Verificación en dos pasos satisfecha
@@ -1876,7 +1881,8 @@ login.password.description,Introduzca las credenciales de su cuenta de {organiza
 login.password.expiredDescription,Su contraseña ha caducado. Establezca una nueva para continuar.
 login.password.forgot,¿Olvidó su contraseña?
 login.password.hide,Ocultar contraseña
-login.password.identifier,Nombre de usuario o correo electrónico
+login.password.identifier,Dirección de correo completa o nombre de usuario
+login.password.identifierHint,"Usa tu dirección completa, incluida la parte después de la @, o el nombre de usuario que elegiste."
 login.password.label,Contraseña
 login.password.new,Contraseña nueva
 login.password.passwordRequired,Introduzca su contraseña.

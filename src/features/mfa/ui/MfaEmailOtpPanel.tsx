@@ -19,6 +19,7 @@ export function MfaEmailOtpPanel(props: {
   readonly email?: string
   readonly errorMessage?: string
   readonly notice?: string
+  readonly backLabel?: string
   readonly onBack: () => void
   readonly onCode: (value: string) => void
   readonly onEnroll: () => void
@@ -145,7 +146,7 @@ export function MfaEmailOtpPanel(props: {
       </Show>
       <LoginBackLink
         disabled={props.pending}
-        label={messageTranslate("login.mfa.backToChoices")}
+        label={props.backLabel ?? messageTranslate("login.mfa.backToChoices")}
         onBack={props.onBack}
       />
     </section>

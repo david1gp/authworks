@@ -7,6 +7,7 @@ import { runtimeCreate } from "../../../platform/runtime/runtimeCreate.js"
 import type { StorageDatabase } from "../../../platform/storage/storageDatabaseOpen.js"
 import { storageEventAppend } from "../../../platform/storage/storageEventAppend.js"
 import { storageTransactionRun } from "../../../platform/storage/storageTransactionRun.js"
+import { passwordLockoutAutomatic } from "../../passwords/server/passwordLockoutAutomatic.js"
 import type { RealmSystemContext, RealmTenantContext } from "../../realms/server/index.js"
 import { userPublicViewCreate } from "../domain/userPublicViewCreate.js"
 import { userStateTransitionAllowed } from "../domain/userStateTransitionAllowed.js"
@@ -16,6 +17,7 @@ import { userRepositoryCreate } from "../persistence/userRepositoryCreate.js"
 import { type UserLifecycleRequest, userLifecycleRequestSchema } from "../public/userLifecycleRequestSchema.js"
 import type { User } from "../public/userSchema.js"
 import type { UserState } from "../public/userStateSchema.js"
+import { userAccessRevoke } from "./userAccessRevoke.js"
 
 type UserLifecycleSetOptions = {
   readonly context: RealmSystemContext | RealmTenantContext
@@ -48,7 +50,14 @@ export function userLifecycleSet(options: UserLifecycleSetOptions): Result<{ use
     if (!current.success) return current
     if (current.data === null || current.data.state === "deleted")
       return resultErrorCreate(op, "The user was not found.", "users.not-found")
-    if (!userStateTransitionAllowed(current.data.state as UserState, parsed.output.state))
+    // Locking an automatically locked user again turns it into an administrator's lock, which does not expire.
+    let lockTakeover = false
+    if (current.data.state === "locked" && parsed.output.state === "locked") {
+      const automatic = passwordLockoutAutomatic(transaction, { realmId: options.realmId, userId: options.userId })
+      if (!automatic.success) return automatic
+      lockTakeover = automatic.data
+    }
+    if (!lockTakeover && !userStateTransitionAllowed(current.data.state as UserState, parsed.output.state))
       return resultErrorCreate(op, "The user lifecycle transition is not allowed.", "users.lifecycle-forbidden")
     const updated = repository.userUpdate(options.realmId, options.userId, {
       state: parsed.output.state,
@@ -81,6 +90,19 @@ export function userLifecycleSet(options: UserLifecycleSetOptions): Result<{ use
       runtime,
     )
     if (!event.success) return event
+    if (updated.data.state === "locked" || updated.data.state === "suspended" || updated.data.state === "inactive") {
+      const revoked = userAccessRevoke({
+        actorId: options.context.actorId,
+        correlationId,
+        database: options.database,
+        now: updatedAt,
+        realmId: options.realmId,
+        runtime,
+        transaction,
+        userId: options.userId,
+      })
+      if (!revoked.success) return revoked
+    }
     return resultCreate({ user: userPublicViewCreate(updated.data) })
   })
 }

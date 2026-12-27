@@ -17,6 +17,7 @@ import { sessionBrowserModeRequested } from "../../sessions/server/sessionBrowse
 import { sessionProtectedMiddlewareCreate } from "../../sessions/server/sessionProtectedMiddlewareCreate.js"
 import { mfaChallengeComplete } from "../actions/mfaChallengeComplete.js"
 import { mfaChallengeFactorSelect } from "../actions/mfaChallengeFactorSelect.js"
+import { mfaChallengeRead } from "../actions/mfaChallengeRead.js"
 import { mfaEmailOtpStart } from "../actions/mfaEmailOtpStart.js"
 import { mfaEnrollmentChallengeTotpConfirm } from "../actions/mfaEnrollmentChallengeTotpConfirm.js"
 import { mfaEnrollmentChallengeTotpStart } from "../actions/mfaEnrollmentChallengeTotpStart.js"
@@ -35,6 +36,7 @@ import { mfaTotpEnrollmentStart } from "../actions/mfaTotpEnrollmentStart.js"
 import { mfaTotpVerify } from "../actions/mfaTotpVerify.js"
 import { mfaChallengeCompleteRequestSchema } from "../public/mfaChallengeCompleteRequestSchema.js"
 import { mfaChallengeFactorSelectRequestSchema } from "../public/mfaChallengeFactorSelectRequestSchema.js"
+import { mfaChallengeReadRequestSchema } from "../public/mfaChallengeReadRequestSchema.js"
 import type { MfaEmailOtpDelivery } from "../public/mfaEmailOtpDeliverySchema.js"
 import { mfaEmailOtpStartRequestSchema } from "../public/mfaEmailOtpStartRequestSchema.js"
 import { mfaEnrollmentChallengeTotpConfirmRequestSchema } from "../public/mfaEnrollmentChallengeTotpConfirmRequestSchema.js"
@@ -383,6 +385,23 @@ export function mfaServerAppCreate(options: MfaServerAppCreateOptions) {
       sessionBrowserModeRequested(context, options.browserMode)
         ? sessionBrowserCredentialResponseCreate(context, completed)
         : completed,
+    )
+  })
+
+  // POST keeps the token out of URLs and access logs. It changes nothing: the token holder has passed the first factor
+  // and reads which second factors can complete this challenge (the redirect sign-ins only hand over the token).
+  app.post("/realms/:realmId/mfa/challenge/read", async (context) => {
+    const body = await mfaJsonRead(context)
+    if (!body.success) return mfaErrorResponseCreate(context, body.errorMessage, "mfa.invalid")
+    const input = v.safeParse(mfaChallengeReadRequestSchema, body.data)
+    if (!input.success) return mfaErrorResponseCreate(context, "The MFA challenge is invalid.", "mfa.invalid")
+    return mfaResultResponseCreate(
+      context,
+      mfaChallengeRead({
+        database: options.database,
+        realmId: context.req.param("realmId"),
+        token: input.output.token,
+      }),
     )
   })
 

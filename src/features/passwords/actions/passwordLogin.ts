@@ -34,6 +34,8 @@ import { passwordUnlockedEventPayloadSchema } from "../events/passwordUnlockedEv
 import { passwordRepositoryCreate } from "../persistence/passwordRepositoryCreate.js"
 import { type PasswordLoginRequest, passwordLoginRequestSchema } from "../public/passwordLoginRequestSchema.js"
 import type { PasswordLoginResponse } from "../public/passwordLoginResponseSchema.js"
+import { passwordLockoutExpired } from "../server/passwordLockoutExpired.js"
+import { passwordLoginGateResolve } from "../server/passwordLoginGateResolve.js"
 import { passwordLoginFailureRecord } from "./passwordLoginFailureRecord.js"
 import { passwordLoginRateLimitConsume } from "./passwordLoginRateLimitConsume.js"
 import { passwordLoginRegistrationRejectionRecord } from "./passwordLoginRegistrationRejectionRecord.js"
@@ -136,8 +138,6 @@ export function passwordLogin(options: PasswordLoginOptions): Result<PasswordLog
     return resultErrorCreate(op, "The credentials are invalid.", "passwords.unauthorized")
   }
   const verified = passwordHashVerify(parsed.output.password, credential.data?.hash ?? passwordDummyHash)
-  if (!verified.success || !verified.data)
-    return passwordLoginFailureRecord(options, userRow.id, "invalid_credentials", organizationId)
   const runtime = options.runtime ?? options.database.runtime
   const now = runtime.now()
   if (!Number.isSafeInteger(now) || now < 0)
@@ -150,8 +150,25 @@ export function passwordLogin(options: PasswordLoginOptions): Result<PasswordLog
   if (!resolved.success) return resultErrorCreate(op, "The credentials are invalid.", "passwords.unauthorized")
   const passwordPolicy = resolved.data
   const correlationId = options.correlationId ?? uuidv7Create(runtime)
+  // Rejections that do not depend on the password are answered before it is looked at again.
+  const gate = passwordLoginGateResolve(options.database.db, { now, realmId: options.realmId, user: userRow })
+  if (!gate.success) return resultErrorCreate(op, "The credentials are invalid.", "passwords.unauthorized")
+  if (gate.data === "not_verified")
+    // The response ignores the outcome of the record.
+    passwordLoginRegistrationRejectionRecord({
+      actorId: options.context.actorId,
+      correlationId,
+      database: options.database,
+      now,
+      policy: passwordPolicy,
+      realmId: options.realmId,
+      runtime,
+      userId: userRow.id,
+    })
+  if (gate.data !== "open") return resultErrorCreate(op, "The credentials are invalid.", "passwords.unauthorized")
+  if (!verified.success || !verified.data)
+    return passwordLoginFailureRecord(options, userRow.id, "invalid_credentials", organizationId)
 
-  let registrationRejected = false
   const authenticated = storageTransactionRun<PasswordLoginResponse>(options.database, (transaction) => {
     const currentRepository = passwordRepositoryCreate(transaction)
     const current = currentRepository.passwordUserGet(options.realmId, userRow.id)
@@ -166,9 +183,11 @@ export function passwordLogin(options: PasswordLoginOptions): Result<PasswordLog
       return resultErrorCreate(op, "The credentials are invalid.", "passwords.unauthorized")
     const currentLockout = currentRepository.passwordLockoutGet(options.realmId, current.data.id)
     if (!currentLockout.success) return resultErrorCreate(op, "The credentials are invalid.", "passwords.unauthorized")
-    const lockedUntil = currentLockout.data?.lockedUntil
-    if (current.data.state === "locked" && (lockedUntil === null || lockedUntil === undefined || lockedUntil > now))
-      return resultErrorCreate(op, "The credentials are invalid.", "passwords.unauthorized")
+    if (current.data.state === "locked") {
+      const expired = passwordLockoutExpired(transaction, { now, realmId: options.realmId, userId: current.data.id })
+      if (!expired.success || !expired.data)
+        return resultErrorCreate(op, "The credentials are invalid.", "passwords.unauthorized")
+    }
     const currentOtpLockout = otpLockoutRepositoryCreate(transaction).otpLockoutGet(options.realmId, current.data.id)
     if (!currentOtpLockout.success)
       return resultErrorCreate(op, "The credentials are invalid.", "passwords.unauthorized")
@@ -211,10 +230,8 @@ export function passwordLogin(options: PasswordLoginOptions): Result<PasswordLog
     }
     if (current.data.state !== "active" && current.data.state !== "locked")
       return resultErrorCreate(op, "The credentials are invalid.", "passwords.unauthorized")
-    if (!passwordLoginRegistrationVerified(current.data)) {
-      registrationRejected = true
+    if (!passwordLoginRegistrationVerified(current.data))
       return resultErrorCreate(op, "The credentials are invalid.", "passwords.unauthorized")
-    }
     const lockoutVersion = (currentLockout.data?.version ?? 0) + 1
     const lockout = currentRepository.passwordLockoutSet({
       failedAttempts: 0,
@@ -328,16 +345,5 @@ export function passwordLogin(options: PasswordLoginOptions): Result<PasswordLog
     if (!authenticationResult.success) return authenticationResult
     return resultCreate({ authentication, ...authenticationResult.data })
   })
-  // Recorded after the login transaction, which rolls back on rejection. The response ignores the outcome.
-  if (registrationRejected)
-    passwordLoginRegistrationRejectionRecord({
-      actorId: options.context.actorId,
-      correlationId,
-      database: options.database,
-      now,
-      realmId: options.realmId,
-      runtime,
-      userId: userRow.id,
-    })
   return authenticated
 }

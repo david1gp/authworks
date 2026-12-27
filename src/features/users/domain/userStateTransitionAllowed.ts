@@ -6,6 +6,7 @@ export function userStateTransitionAllowed(from: UserState, to: UserState): bool
   if (from === "initial") return to === "active" || to === "inactive"
   if (from === "active") return to === "inactive" || to === "locked" || to === "suspended"
   if (from === "inactive") return to === "active"
-  if (from === "locked" || from === "suspended") return to === "active"
+  if (from === "locked") return to === "active" || to === "suspended" || to === "inactive"
+  if (from === "suspended") return to === "active"
   return false
 }

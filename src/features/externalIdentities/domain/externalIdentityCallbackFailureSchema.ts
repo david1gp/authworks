@@ -43,6 +43,7 @@ export const externalIdentityCallbackFailureSchema = v.strictObject({
     "transaction_mismatch",
     "transaction_missing",
     "transaction_read_failed",
+    "unexpected_error",
     "user_inactive",
     "userinfo_invalid",
     "userinfo_rejected",

@@ -132,6 +132,16 @@ export function loginProductionAdapterCreate(options: LoginProductionAdapterOpti
       challengeToken = token
       challengeEnrollment = purpose === "enroll"
     },
+    mfaChallengeFactors: async () => {
+      const realm = realmId()
+      if (realm === undefined) return notDiscovered("loginMfaChallengeFactors")
+      const token = challengeTokenRequired("loginMfaChallengeFactors")
+      if (!token.success) return token
+      const result = await api.mfaChallengeRead(realm, token.data)
+      if (!result.success) return result
+      if (token.data === challengeToken) challengeFactor = result.data.challenge.factor
+      return resultCreate(result.data.challenge.availableFactors ?? [])
+    },
     mfaEmailOtpEnroll: async () => {
       const realm = realmId()
       if (realm === undefined) return notDiscovered("loginMfaEmailOtpEnroll")

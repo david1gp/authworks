@@ -42,7 +42,7 @@ test("task 17 composed production scenario keeps browser sessions and tenants is
       new URL(response.url()).pathname.endsWith("/password/login"),
     )
     await page.goto("/login/password?return_to=%2Faccount%23profile")
-    await page.getByLabel("Username or email").fill(fixture.member.email)
+    await page.getByLabel("Full email address or username").fill(fixture.member.email)
     await page.getByLabel("Password", { exact: true }).fill(fixture.member.password)
     await page.getByRole("button", { name: "Sign in", exact: true }).click()
 
@@ -367,7 +367,7 @@ test("task 17 consent sign-in link resumes the interaction after login and appro
     await expect(page).toHaveURL(new RegExp(`/login\\?interaction=${interaction}`))
 
     await page.goto(`/login/password?interaction=${interaction}`)
-    await page.getByLabel("Username or email").fill(fixture.member.email)
+    await page.getByLabel("Full email address or username").fill(fixture.member.email)
     await page.getByLabel("Password", { exact: true }).fill(fixture.member.password)
     await page.getByRole("button", { name: "Sign in", exact: true }).click()
 
@@ -418,7 +418,7 @@ test("task 17 composed production scenario displays and revokes machine secrets,
     await page.goto(
       `/login/password?return_to=${encodeURIComponent(`/orgs/${organizationSlug}/machine-users/${fixture.machineUser.id}`)}`,
     )
-    await page.getByLabel("Username or email", { exact: true }).fill(fixture.administrator.email)
+    await page.getByLabel("Full email address or username", { exact: true }).fill(fixture.administrator.email)
     await page.getByLabel("Password", { exact: true }).fill(fixture.administrator.password)
     await page.getByRole("button", { name: "Sign in", exact: true }).click()
     await expect(page).toHaveURL(/\/login\/mfa\?return_to=/)
@@ -489,7 +489,7 @@ test("task 17 composed production scenario displays and revokes machine secrets,
     await expect(page).toHaveURL(`/login?return_to=${encodeURIComponent(invitationPath)}`)
     await page.getByRole("button", { name: /^Password Sign in with password/ }).click()
     expect(new URL(page.url()).searchParams.get("return_to")).toBe(invitationPath)
-    await page.getByLabel("Username or email", { exact: true }).fill(fixture.member.email)
+    await page.getByLabel("Full email address or username", { exact: true }).fill(fixture.member.email)
     await page.getByLabel("Password", { exact: true }).fill(fixture.member.password)
     await page.getByRole("button", { name: "Sign in", exact: true }).click()
     await expect(page).toHaveURL(/\/login\/mfa/)

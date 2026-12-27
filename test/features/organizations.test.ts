@@ -35,6 +35,7 @@ import { realmResourceIdSchema } from "../../src/features/realms/public/realmRes
 import { sessionIssue } from "../../src/features/sessions/actions/sessionIssue.js"
 import { sessionCsrfTokenCreate } from "../../src/features/sessions/domain/sessionCsrfTokenCreate.js"
 import { userCreate } from "../../src/features/users/actions/userCreate.js"
+import { userEmailVerificationSet } from "../../src/features/users/actions/userEmailVerificationSet.js"
 import { userLifecycleSet } from "../../src/features/users/actions/userLifecycleSet.js"
 import { resultCreate } from "../../src/platform/errors/resultCreate.js"
 import type { StorageDatabase } from "../../src/platform/storage/storageDatabaseOpen.js"
@@ -567,6 +568,19 @@ test("membership role validation and membership identity stay tenant scoped", as
   })
 })
 
+async function createVerifiedUser(database: StorageDatabase, realmId: string, email: string) {
+  const user = await createActiveUser(database, realmId, email)
+  const verified = userEmailVerificationSet({
+    context: realmSystemContextCreate("system"),
+    database,
+    input: { state: "verified" },
+    realmId,
+    userId: user.id,
+  })
+  if (!verified.success) throw new Error(verified.errorMessage)
+  return user
+}
+
 test("invitations are hashed, one-time, atomic, and realm-scoped", async () => {
   await withDatabase(async (database, testkit) => {
     const alpha = await createRealm(database, "invite.example.com")
@@ -591,14 +605,23 @@ test("invitations are hashed, one-time, atomic, and realm-scoped", async () => {
     expect(invitation.data.token).not.toBe(JSON.stringify(invitation.data.invitation))
     expect(JSON.stringify(database.db.select().from(storageEventTable).all())).not.toContain(invitation.data.token)
 
+    const person = await createVerifiedUser(database, alpha.id, "person@example.com")
+    const decliner = await createVerifiedUser(database, alpha.id, "decline@example.com")
+    const revoked = await createVerifiedUser(database, alpha.id, "revoke@example.com")
+    const late = await createVerifiedUser(database, alpha.id, "expired@example.com")
+
     const accepted = organizationInvitationAccept({
       database,
-      input: { token: invitation.data.token, userId: "user-accepted" },
+      input: { token: invitation.data.token, userId: person.id },
+      realmId: alpha.id,
     })
     expect(accepted.success).toBe(true)
     expect(
-      organizationInvitationAccept({ database, input: { token: invitation.data.token, userId: "user-replay" } })
-        .success,
+      organizationInvitationAccept({
+        database,
+        input: { token: invitation.data.token, userId: person.id },
+        realmId: alpha.id,
+      }).success,
     ).toBe(false)
 
     const second = organizationInvitationCreate({
@@ -611,10 +634,18 @@ test("invitations are hashed, one-time, atomic, and realm-scoped", async () => {
     expect(second.success).toBe(true)
     if (!second.success) return
     expect(
-      organizationInvitationDecline({ database, input: { token: second.data.token, userId: "user-declined" } }).success,
+      organizationInvitationDecline({
+        database,
+        input: { token: second.data.token, userId: decliner.id },
+        realmId: alpha.id,
+      }).success,
     ).toBe(true)
     expect(
-      organizationInvitationAccept({ database, input: { token: second.data.token, userId: "user-replay" } }).success,
+      organizationInvitationAccept({
+        database,
+        input: { token: second.data.token, userId: decliner.id },
+        realmId: alpha.id,
+      }).success,
     ).toBe(false)
 
     const third = organizationInvitationCreate({
@@ -636,7 +667,11 @@ test("invitations are hashed, one-time, atomic, and realm-scoped", async () => {
       }).success,
     ).toBe(true)
     expect(
-      organizationInvitationAccept({ database, input: { token: third.data.token, userId: "user-replay" } }).success,
+      organizationInvitationAccept({
+        database,
+        input: { token: third.data.token, userId: revoked.id },
+        realmId: alpha.id,
+      }).success,
     ).toBe(false)
 
     const expired = organizationInvitationCreate({
@@ -650,7 +685,11 @@ test("invitations are hashed, one-time, atomic, and realm-scoped", async () => {
     if (!expired.success) return
     testkit.advance(20)
     expect(
-      organizationInvitationAccept({ database, input: { token: expired.data.token, userId: "user-expired" } }).success,
+      organizationInvitationAccept({
+        database,
+        input: { token: expired.data.token, userId: late.id },
+        realmId: alpha.id,
+      }).success,
     ).toBe(false)
     expect(JSON.stringify(database.db.select().from(storageEventTable).all())).toContain(
       organizationEventTypes.invitationExpired,
@@ -678,6 +717,8 @@ test("invitation replacement and acceptance remain organization-scoped", async (
     expect(beta.success).toBe(true)
     if (!alpha.success || !beta.success) return
 
+    const person = await createVerifiedUser(database, realm.id, "person@example.com")
+
     const original = organizationInvitationCreate({
       context: system,
       database,
@@ -701,13 +742,15 @@ test("invitation replacement and acceptance remain organization-scoped", async (
     expect(
       organizationInvitationAccept({
         database,
-        input: { token: original.data.token, userId: "replay-user" },
+        input: { token: original.data.token, userId: person.id },
+        realmId: realm.id,
       }).success,
     ).toBe(false)
 
     const accepted = organizationInvitationAccept({
       database,
-      input: { token: replacement.data.token, userId: "replacement-user" },
+      input: { token: replacement.data.token, userId: person.id },
+      realmId: realm.id,
     })
     expect(accepted.success).toBe(true)
     if (!accepted.success) return
@@ -725,7 +768,8 @@ test("invitation replacement and acceptance remain organization-scoped", async (
     expect(
       organizationInvitationAccept({
         database,
-        input: { token: otherOrganizationInvitation.data.token, userId: "other-user" },
+        input: { token: otherOrganizationInvitation.data.token, userId: person.id },
+        realmId: realm.id,
       }).success,
     ).toBe(true)
   })
@@ -808,6 +852,16 @@ test("subject-bound organization self-service stays isolated and protects invita
       !betaOrganization.success
     )
       return
+
+    expect(
+      userEmailVerificationSet({
+        context: system,
+        database,
+        input: { state: "verified" },
+        realmId: alpha.id,
+        userId: alphaUser.id,
+      }).success,
+    ).toBe(true)
 
     const invitation = organizationInvitationCreate({
       context: system,

@@ -16,6 +16,7 @@ type PasskeyPanelProps = {
   readonly identifierInputRegister: (element: HTMLInputElement) => void
   readonly mfaContinuation: boolean
   readonly mfaAvailable?: boolean
+  readonly backLabel?: string
   readonly onBack: () => void
   readonly onContinue: () => void
   readonly onIdentifier: (value: string) => void
@@ -83,7 +84,7 @@ export function PasskeyPanel(props: PasskeyPanelProps) {
         </Show>
         <Show
           when={state.canVerify() && props.status !== "unsupported"}
-          fallback={<LoginBackLink disabled={props.pending} onBack={props.onBack} />}
+          fallback={<LoginBackLink disabled={props.pending} label={props.backLabel} onBack={props.onBack} />}
         >
           <form
             class="grid gap-3"
@@ -137,7 +138,7 @@ export function PasskeyPanel(props: PasskeyPanelProps) {
               pendingLabel={messageTranslate("login.common.working")}
             />
           </form>
-          <LoginBackLink disabled={props.pending} onBack={props.onBack} />
+          <LoginBackLink disabled={props.pending} label={props.backLabel} onBack={props.onBack} />
         </Show>
       </div>
     </section>

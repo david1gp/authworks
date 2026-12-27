@@ -307,7 +307,7 @@ async function passwordSignIn(
   loginRecoveryCode?: string,
 ): Promise<void> {
   await page.goto(`/login/password?return_to=${encodeURIComponent(returnTo)}`)
-  await page.getByLabel("Username or email", { exact: true }).fill(user.email)
+  await page.getByLabel("Full email address or username", { exact: true }).fill(user.email)
   await page.getByLabel("Password", { exact: true }).fill(user.password)
   await page.getByRole("button", { name: "Sign in", exact: true }).click()
   if (loginRecoveryCode !== undefined) {

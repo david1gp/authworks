@@ -519,26 +519,6 @@ const organizationInvitationCreateCommand = buildCommand({
   docs: { brief: "Create an organization invitation" },
 })
 
-const organizationInvitationDeclineCommand = buildCommand({
-  async func(this: ApplicationContext, flags: OrganizationCliFlags & { token: string; userId: string }) {
-    const { token: payloadToken, ...connectionFlags } = flags
-    const connection = await organizationCliConnectionResolve(this, connectionFlags, false)
-    if (connection === undefined) return
-    organizationCliResultWrite(
-      this,
-      await organizationCliClientCreate(connection).organizationInvitationDecline({
-        token: flags.token,
-        userId: flags.userId,
-      }),
-      [payloadToken, connection.token],
-    )
-  },
-  parameters: {
-    flags: { ...organizationCommonFlags(), token: textFlag("Invitation token"), userId: textFlag("Declining user ID") },
-  },
-  docs: { brief: "Decline an organization invitation" },
-})
-
 const organizationInvitationListCommand = buildCommand({
   async func(this: ApplicationContext, flags: OrganizationNestedListCliFlags) {
     const resolved = await organizationCliScopeResolve(this, flags)
@@ -589,26 +569,6 @@ const organizationInvitationRevokeCommand = buildCommand({
     },
   },
   docs: { brief: "Revoke an organization invitation" },
-})
-
-const organizationInvitationAcceptCommand = buildCommand({
-  async func(this: ApplicationContext, flags: OrganizationCliFlags & { token: string; userId: string }) {
-    const { token: payloadToken, ...connectionFlags } = flags
-    const connection = await organizationCliConnectionResolve(this, connectionFlags, false)
-    if (connection === undefined) return
-    organizationCliResultWrite(
-      this,
-      await organizationCliClientCreate(connection).organizationInvitationAccept({
-        token: flags.token,
-        userId: flags.userId,
-      }),
-      [payloadToken, connection.token],
-    )
-  },
-  parameters: {
-    flags: { ...organizationCommonFlags(), token: textFlag("Invitation token"), userId: textFlag("Accepting user ID") },
-  },
-  docs: { brief: "Accept an organization invitation" },
 })
 
 const organizationSwitchCommand = buildCommand({
@@ -825,7 +785,7 @@ const organizationDomainDiscoverCommand = buildCommand({
 
 const organizationInvitationMeListCommand = buildCommand({
   async func(this: ApplicationContext, flags: OrganizationListCliFlags & { realmId?: string }) {
-    const resolved = await organizationCliRealmResolve(this, flags)
+    const resolved = await organizationCliRealmResolve(this, flags, false)
     if (resolved === undefined) return
     organizationCliResultWrite(
       this,
@@ -842,7 +802,7 @@ const organizationInvitationMeListCommand = buildCommand({
 
 const organizationInvitationMeAcceptCommand = buildCommand({
   async func(this: ApplicationContext, flags: OrganizationCliFlags & { invitationToken: string; realmId?: string }) {
-    const resolved = await organizationCliRealmResolve(this, flags)
+    const resolved = await organizationCliRealmResolve(this, flags, false)
     if (resolved === undefined) return
     organizationCliResultWrite(
       this,
@@ -860,7 +820,7 @@ const organizationInvitationMeAcceptCommand = buildCommand({
 
 const organizationInvitationMeDeclineCommand = buildCommand({
   async func(this: ApplicationContext, flags: OrganizationCliFlags & { invitationToken: string; realmId?: string }) {
-    const resolved = await organizationCliRealmResolve(this, flags)
+    const resolved = await organizationCliRealmResolve(this, flags, false)
     if (resolved === undefined) return
     organizationCliResultWrite(
       this,
@@ -944,7 +904,7 @@ const organizationDomainSeedCommand = buildCommand({
 
 const organizationInvitationMeInspectCommand = buildCommand({
   async func(this: ApplicationContext, flags: OrganizationCliFlags & { invitationToken: string; realmId?: string }) {
-    const resolved = await organizationCliRealmResolve(this, flags)
+    const resolved = await organizationCliRealmResolve(this, flags, false)
     if (resolved === undefined) return
     organizationCliResultWrite(
       this,
@@ -971,9 +931,7 @@ export const organizationCliCommands = buildRouteMap({
     memberRemove: organizationMemberRemoveCommand,
     memberUpdate: organizationMemberUpdateCommand,
     purge: organizationPurgeCommand,
-    invitationAccept: organizationInvitationAcceptCommand,
     invitationCreate: organizationInvitationCreateCommand,
-    invitationDecline: organizationInvitationDeclineCommand,
     invitationList: organizationInvitationListCommand,
     invitationMeAccept: organizationInvitationMeAcceptCommand,
     invitationMeDecline: organizationInvitationMeDeclineCommand,
@@ -1037,8 +995,9 @@ async function organizationCliScopeResolve(
 async function organizationCliRealmResolve(
   context: ApplicationContext,
   flags: OrganizationCliFlags & { readonly realmId?: string },
+  systemAuthentication = true,
 ) {
-  const connection = await organizationCliConnectionResolve(context, flags)
+  const connection = await organizationCliConnectionResolve(context, flags, systemAuthentication)
   if (connection === undefined) return undefined
   const realmId = scopeIdResolve(context, connection.realmId, "realm")
   if (realmId === undefined) return undefined

@@ -1770,13 +1770,13 @@ login.emailOtp.verifying,Перевірка...
 login.error.codeInvalid,Код неправильний або термін його дії сплив.
 login.error.organizationAccessDenied,У вас немає доступу до цієї організації.
 login.error.codeRequired,Введіть шестицифровий код підтвердження.
-login.error.credentialsInvalid,Неправильне ім’я користувача або пароль.
+login.error.credentialsInvalid,Не вдалося увійти з цими даними. Перевірте повну адресу ел. пошти або ім’я користувача та пароль чи скиньте пароль.
 login.error.credentialsRequired,Введіть ім’я користувача та пароль.
 login.error.emailRecoveryRequired,Введіть адресу електронної пошти облікового запису.
 login.error.emailRequired,Введіть дійсну адресу електронної пошти.
 login.error.enrollmentMissing,Почніть налаштування автентифікатора перед підтвердженням коду.
 login.error.mfaEnrollmentRequired,"Ваша організація вимагає двоетапну перевірку, але немає доступного для вас способу. Зверніться до адміністратора."
-login.error.identifierRequired,Введіть ім’я користувача або адресу електронної пошти.
+login.error.identifierRequired,Введіть повну адресу ел. пошти або ім’я користувача.
 login.error.nameRequired,"Введіть ім’я, яке буде показано у вашому обліковому записі."
 login.error.newPasswordRequired,Введіть новий пароль.
 login.error.passwordMismatch,Паролі не збігаються.
@@ -1818,9 +1818,13 @@ login.mfa.enrollDescription,Виберіть спосіб налаштуванн
 login.mfa.enrollTitle,Налаштувати двоетапну перевірку
 login.mfa.enterRecoveryCode,Введіть збережений код відновлення.
 login.mfa.enterSixDigits,Введіть 6 цифр.
+login.mfa.expiredDescription,"Час цього кроку перевірки минув або сторінку перезавантажено. Почніть вхід спочатку, щоб продовжити."
+login.mfa.expiredTitle,Увійдіть знову
 login.mfa.factorUnavailable,Цей фактор недоступний у поточному контракті входу.
 login.mfa.loadingOptions,Завантаження варіантів двоетапної перевірки...
 login.mfa.loadingOptionsDescription,Отримання доступних варіантів другого фактора.
+login.mfa.noFactorsDescription,"У вашому обліковому записі немає другого кроку, який можна використати тут. Зверніться до адміністратора."
+login.mfa.noFactorsTitle,Немає доступних способів підтвердження
 login.mfa.optionalDescription,Налаштуйте двоетапну перевірку для додаткової безпеки або пропустіть її зараз.
 login.mfa.optionalTitle,Необов’язкова двоетапна перевірка
 login.mfa.optionsUnavailableDescription,Не вдалося завантажити доступні варіанти другого фактора.
@@ -1841,6 +1845,7 @@ login.mfa.recoveryCodeDetail,Використайте один зі збереж
 login.mfa.recoveryCodeLabel,Код відновлення
 login.mfa.resend,Надіслати код повторно
 login.mfa.resendIn,Повторно надіслати через {seconds} секунд
+login.mfa.restart,Почати вхід спочатку
 login.mfa.retryOptions,Повторити завантаження варіантів
 login.mfa.satisfiedDescription,Ваш вхід уже відповідає політиці двоетапної перевірки.
 login.mfa.satisfiedTitle,Двоетапну перевірку виконано
@@ -1876,7 +1881,8 @@ login.password.description,Введіть дані облікового запи
 login.password.expiredDescription,"Термін дії пароля минув. Установіть новий пароль, щоб продовжити."
 login.password.forgot,Забули пароль?
 login.password.hide,Приховати пароль
-login.password.identifier,Ім’я користувача або електронна пошта
+login.password.identifier,Повна адреса ел. пошти або ім’я користувача
+login.password.identifierHint,"Вкажіть адресу повністю, разом із частиною після @, або вибране вами ім’я користувача."
 login.password.label,Пароль
 login.password.new,Новий пароль
 login.password.passwordRequired,Введіть пароль.
