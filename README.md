@@ -175,7 +175,7 @@ only this service and takes effect with the unit installed by a deploy.
 
 ### Rollback and registration verification
 
-Releases up to `afaa8b3e` verify emails without recording registration verification, and they import users
+Releases up to `afaa8b3e`, including the `dfd041fd` hotfix built on it, verify emails without recording registration verification, and they import users
 without the state events that keep an imported lock from expiring. While such a release runs, **pause the ZITADEL
 import**: do not run `authworks zitadel-migration import` or `zitadel-migration run` (including scheduled runs)
 until the newer release runs again.
