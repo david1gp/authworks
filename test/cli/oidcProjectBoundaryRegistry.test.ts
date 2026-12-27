@@ -97,10 +97,7 @@ const expectedRedirectUris: Record<string, { development: string[]; production: 
   },
   "gruppenplan-v2": {
     development: ["https://gruppenplan-v2-api.wonder1.de/api/auth/authworks/callback"],
-    production: [
-      "https://gruppenplan-v2-api.contentoren.de/api/auth/authworks/callback",
-      "https://api.gruppenplan.de/api/auth/authworks/callback",
-    ],
+    production: ["https://api.gruppenplan.de/api/auth/authworks/callback"],
   },
   "solid-convex": {
     development: [
