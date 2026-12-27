@@ -23,7 +23,6 @@ import type { LoginPreference } from "../model/loginPreferenceSchema.js"
 import { loginPrimaryMethodsGet } from "../model/loginPrimaryMethodsGet.js"
 import { loginProviderPathGet } from "../model/loginProviderPathGet.js"
 import type { LoginRecentAccount } from "../model/loginRecentAccountSchema.js"
-import { loginRecentAccountSignInScreenGet } from "../model/loginRecentAccountSignInScreenGet.js"
 import { loginRetryAfterSecondsGet } from "../model/loginRetryAfterSecondsGet.js"
 import { loginScreenPathGet } from "../model/loginScreenPathGet.js"
 import type { LoginScreen } from "../model/loginScreenSchema.js"
@@ -116,8 +115,6 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
   const resendCountdown = createSignalObject(0)
   const emailOtpNotice = createSignalObject<string | undefined>(undefined)
   const recentAccounts = createSignalObject<readonly LoginRecentAccount[]>([])
-  // The running request only accepts a new sign-in, so a remembered account must not resume its session.
-  const signInRequired = createSignalObject(false)
   const totpSecret = createSignalObject<{ readonly enrollmentId: string; readonly secret: string } | undefined>(
     undefined,
   )
@@ -315,6 +312,24 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     whatsappOtpVerifyRetryCountdownUpdate(nextRetryAt)
   }
 
+  // Values of one sign-in must not reach the next one, which may belong to another account. "/login/*" is one
+  // page, so they are dropped when the sign-in is left: for the account choice or out of its later steps.
+  const signInForget = (previous: LoginScreen, next: LoginScreen) => {
+    const accountChoice = next === "chooser" || next === "recent-accounts"
+    if (!accountChoice && !(signInStepScreens.has(previous) && !signInStepScreens.has(next))) return
+    password.set("")
+    newPassword.set("")
+    confirmPassword.set("")
+    code.set("")
+    challengeToken.set("")
+    challengeId.set("")
+    mfaEmailOtpChallengeId.set("")
+    whatsappOtpChallengeId.set("")
+    totpSecret.set(undefined)
+    totpSetup.set(undefined)
+    forcedPasswordChange.set(undefined)
+  }
+
   const go = (screen: LoginScreen, refreshChooser = true, replace = false) => {
     const previousScreen = selectedScreen
     selectedScreen = screen
@@ -323,6 +338,7 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     errorMessage.set(undefined)
     validationMessage.set(undefined)
     code.set("")
+    signInForget(previousScreen, screen)
     emailOtpNotice.set(undefined)
     mfaEmailOtpNotice.set(undefined)
     if (screen === "provider") providerStatus.set(options.initialProviderSubroute?.() ?? "ready")
@@ -454,14 +470,17 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     status.set("ready")
     await recentAccountsLoad()
   }
+  let recentAccountsRequest = 0
+  // A remembered account resumes its session, which cannot complete a request that needs a new sign-in. So they
+  // are offered only once the server has said that it does not; a later load outdates an open answer.
   const recentAccountsLoad = async () => {
+    const request = ++recentAccountsRequest
     const recent = await options.adapter.recentAccounts()
-    if (!recent.success) return
-    // Asked before the accounts are shown, so none can be selected while the answer is open. Without an answer a
-    // new sign-in is the safe choice: resuming could only send the user back to this page.
+    if (!recent.success || request !== recentAccountsRequest) return
     if (recent.data.length > 0 && options.adapter.interactionSignInRequired !== undefined) {
       const required = await options.adapter.interactionSignInRequired()
-      signInRequired.set(!required.success || required.data)
+      if (request !== recentAccountsRequest) return
+      if (!required.success || required.data) return recentAccounts.set([])
     }
     recentAccounts.set(recent.data)
   }
@@ -1016,23 +1035,6 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     const revoked = await run(() => options.adapter.logout())
     if (revoked !== undefined) go("logout-done")
   }
-  const primaryMethods = () => {
-    const found = discovery.get()
-    return found === undefined
-      ? []
-      : loginPrimaryMethodsGet(found.policy, found.providers.length, options.adapter.whatsappOtpAvailable?.() ?? false)
-  }
-  const recentAccountSignInScreen = (account: LoginRecentAccount) =>
-    loginRecentAccountSignInScreenGet(
-      account.authenticationMethod,
-      primaryMethods().filter((method) => method !== "passkey" || options.adapter.passkeySupported()),
-    )
-  const signInAgainStart = (account: LoginRecentAccount) => {
-    const screen = recentAccountSignInScreen(account) ?? "chooser"
-    if (screen === "email-otp") email.set(account.identifier)
-    if (screen === "whatsapp-otp") phoneNumber.set(account.identifier)
-    go(screen)
-  }
   const recentAccountSelect = async (account: LoginRecentAccount | undefined) => {
     identifier.set(account?.identifier ?? "")
     if (account !== undefined) {
@@ -1041,10 +1043,6 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     }
     if (account === undefined) {
       go("password")
-      return
-    }
-    if (signInRequired.get()) {
-      signInAgainStart(account)
       return
     }
     const resumed = await run(() => options.adapter.recentAccountResume(account.sessionId))
@@ -1073,6 +1071,8 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     }
     if (routeScreen === synchronizedRouteScreen) return
     const previousRouteScreen = synchronizedRouteScreen
+    // Back and forward leave a sign-in too.
+    if (!routeWasRequested) untrack(() => signInForget(previousRouteScreen, routeScreen))
     synchronizedRouteScreen = routeScreen
     selectedScreen = routeScreen
     activeScreen.set(routeScreen)
@@ -1179,7 +1179,16 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     },
     load: () => void load(true),
     logout,
-    methods: primaryMethods,
+    methods: () => {
+      const found = discovery.get()
+      return found === undefined
+        ? []
+        : loginPrimaryMethodsGet(
+            found.policy,
+            found.providers.length,
+            options.adapter.whatsappOtpAvailable?.() ?? false,
+          )
+    },
     mfaSubmit,
     mfaCodeInputMode: () => (options.screen() === "mfa-recovery-code" ? "text" : "numeric"),
     mfaCodeSet: (value: string) => {
@@ -1237,10 +1246,7 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     },
     providerStatus: providerStatus.get,
     providerSelect,
-    recentAccounts: () =>
-      signInRequired.get()
-        ? recentAccounts.get().filter((account) => recentAccountSignInScreen(account) !== undefined)
-        : recentAccounts.get(),
+    recentAccounts: recentAccounts.get,
     recentAccountSelect,
     recoveryRequestStep: () =>
       options.recoveryRequestStep?.() ?? (discovery.get()?.policy.allowPasswordRecovery === false ? "fatal" : "email"),
@@ -1331,6 +1337,9 @@ const mfaChallengeScreens: ReadonlySet<LoginScreen> = new Set([
   "mfa-totp",
   "mfa-totp-enroll",
 ])
+
+/** Screens that continue a sign-in after its first step. */
+const signInStepScreens: ReadonlySet<LoginScreen> = new Set([...mfaChallengeScreens, "password-change-required"])
 
 function mfaFactorScreenGet(factor: MfaFactor): LoginScreen {
   if (factor === "totp") return "mfa-totp"

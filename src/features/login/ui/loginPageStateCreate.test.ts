@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, mock, test } from "bun:test"
 import { Window } from "happy-dom"
 import { flush } from "solid-js"
+import type { Result } from "#result"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
 import { englishCatalog } from "../../../ui/i18n/model/englishCatalog.js"
@@ -1275,40 +1276,11 @@ describe("loginPageStateCreate second-factor choices", () => {
     sessionId: `session-${authenticationMethod}`,
   })
 
-  for (const [method, screen] of [
-    ["password", "password"],
-    ["email_otp", "email-otp"],
-    ["passkey", "passkey"],
-  ] as const) {
-    test(`a remembered ${method} account starts a new sign-in with its name filled in when one is required`, async () => {
-      const [route] = createSignal<LoginScreen>("chooser")
-      let resumed = 0
-      const state = stateCreate(route, "ready", undefined, "success", {
-        interactionSignInRequired: async () => resultCreate(true),
-        recentAccountResume: async () => {
-          resumed += 1
-          return resultCreate({ resumed: true as const })
-        },
-        recentAccounts: async () => resultCreate([rememberedAccount(method)]),
-      })
-      await flushEffects()
-      await flushEffects()
-
-      await state.recentAccountSelect(state.recentAccounts()[0])
-      flush()
-      expect(resumed).toBe(0)
-      expect(state.screen()).toBe(screen)
-      expect(state.identifier.get()).toBe("alex@acme.example")
-      if (method === "email_otp") expect(state.email.get()).toBe("alex@acme.example")
-    })
-  }
-
-  test("does not offer accounts whose sign-in cannot be restarted when a new sign-in is required", async () => {
+  test("offers no remembered accounts when the request needs a fresh sign-in", async () => {
     const [route] = createSignal<LoginScreen>("chooser")
     const state = stateCreate(route, "ready", undefined, "success", {
       interactionSignInRequired: async () => resultCreate(true),
-      passkeySupported: () => false,
-      recentAccounts: async () => resultCreate([rememberedAccount("external_identity"), rememberedAccount("passkey")]),
+      recentAccounts: async () => resultCreate([rememberedAccount("password")]),
     })
     await flushEffects()
     await flushEffects()
@@ -1316,7 +1288,23 @@ describe("loginPageStateCreate second-factor choices", () => {
     expect(state.recentAccounts()).toEqual([])
   })
 
-  test("requires a new sign-in when the server cannot say whether the session is enough", async () => {
+  test("offers no remembered accounts while the answer about a fresh sign-in is open", async () => {
+    const [route] = createSignal<LoginScreen>("chooser")
+    const answer = Promise.withResolvers<Result<boolean>>()
+    const state = stateCreate(route, "ready", undefined, "success", {
+      interactionSignInRequired: () => answer.promise,
+      recentAccounts: async () => resultCreate([rememberedAccount("password")]),
+    })
+    await flushEffects()
+    await flushEffects()
+    expect(state.recentAccounts()).toEqual([])
+
+    answer.resolve(resultCreate(false))
+    await flushEffects()
+    expect(state.recentAccounts()).toHaveLength(1)
+  })
+
+  test("offers no remembered accounts when the answer about a fresh sign-in fails", async () => {
     const [route] = createSignal<LoginScreen>("chooser")
     const state = stateCreate(route, "ready", undefined, "success", {
       interactionSignInRequired: async () =>
@@ -1326,9 +1314,79 @@ describe("loginPageStateCreate second-factor choices", () => {
     await flushEffects()
     await flushEffects()
 
-    await state.recentAccountSelect(state.recentAccounts()[0])
+    expect(state.recentAccounts()).toEqual([])
+  })
+
+  test("ignores an outdated answer about a fresh sign-in", async () => {
+    const [route] = createSignal<LoginScreen>("chooser")
+    const outdated = Promise.withResolvers<Result<boolean>>()
+    let asked = 0
+    const state = stateCreate(route, "ready", undefined, "success", {
+      interactionSignInRequired: () => (++asked === 1 ? outdated.promise : Promise.resolve(resultCreate(true))),
+      recentAccounts: async () => resultCreate([rememberedAccount("password")]),
+    })
+    await flushEffects()
+    await flushEffects()
+    state.load()
+    await settle()
+    expect(asked).toBe(2)
+
+    outdated.resolve(resultCreate(false))
+    await flushEffects()
+    expect(state.recentAccounts()).toEqual([])
+  })
+
+  test("going back to the chooser forgets the typed password before another account is chosen", async () => {
+    const [route, setRoute] = createSignal<LoginScreen>("password")
+    const state = stateCreate(route, "ready", undefined, "success", {
+      recentAccountResume: async () =>
+        resultErrorCodedCreate("loginRecentResume", "The session ended.", "sessions.invalid"),
+    })
+    await flushEffects()
+    state.identifier.set("first@acme.example")
+    state.password.set("first password")
     flush()
+
+    state.go("chooser")
+    flush()
+    setRoute("chooser")
+    await state.recentAccountSelect(rememberedAccount("password"))
+    flush()
+
     expect(state.screen()).toBe("password")
+    expect(state.identifier.get()).toBe("alex@acme.example")
+    expect(state.password.get()).toBe("")
+  })
+
+  test("history leaving a second factor forgets its password, code and challenge", async () => {
+    for (const left of ["password", "chooser"] as const) {
+      const [route, setRoute] = createSignal<LoginScreen>("mfa-totp")
+      const state = seeded("mfa-totp", {}, [], "c".repeat(43), route)
+      await flushEffects()
+      state.password.set("first password")
+      state.code.set("123456")
+      flush()
+
+      setRoute(left)
+      await flushEffects()
+
+      expect([state.password.get(), state.code.get(), state.challengeToken.get()]).toEqual(["", "", ""])
+      setRoute("mfa-totp")
+      await flushEffects()
+      expect(state.mfaChallengeLost()).toBe(true)
+      for (const cleanup of cleanups.splice(0)) cleanup()
+    }
+  })
+
+  test("history within the second factor keeps its challenge", async () => {
+    const [route, setRoute] = createSignal<LoginScreen>("mfa-totp")
+    const state = seeded("mfa-totp", {}, [], "c".repeat(43), route)
+    await flushEffects()
+
+    setRoute("mfa")
+    await flushEffects()
+
+    expect(state.challengeToken.get()).toBe("c".repeat(43))
   })
 
   const seeded = (
@@ -1336,8 +1394,8 @@ describe("loginPageStateCreate second-factor choices", () => {
     adapter: Partial<LoginAdapter>,
     navigated: string[] = [],
     token: string | undefined = "s".repeat(43),
+    screen: () => LoginScreen = createSignal<LoginScreen>(route)[0],
   ) => {
-    const [screen] = createSignal<LoginScreen>(route)
     return stateCreate(
       screen,
       "ready",

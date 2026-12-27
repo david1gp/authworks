@@ -2,7 +2,6 @@ import type { Page, Route } from "@playwright/test"
 import { expect } from "@playwright/test"
 import { sessionBrowserModeHeaderName } from "../src/features/sessions/public/sessionBrowserModeHeaderName.js"
 import { anonymousLoginContextRouteFulfill } from "./fixtures/anonymousLoginContextRouteFulfill.js"
-import { consentInteractionFixture } from "./fixtures/consentInteractionFixture.js"
 import { loginCsrfFixture } from "./fixtures/loginCsrfFixture.js"
 import { loginDiscoveryFixture } from "./fixtures/loginDiscoveryFixture.js"
 import { loginRecentSessionsFixture } from "./fixtures/loginRecentSessionsFixture.js"
@@ -36,6 +35,11 @@ const whatsappDiscovery = {
   ...discovery,
   policy: { ...discovery.policy, allowWhatsappOtp: true },
 }
+
+const errorResponse = (status: number, code: string) => ({
+  json: { error: { code, message: "The request failed.", op: "loginMock", status } },
+  status,
+})
 
 type LoginRouteHandler = (route: Route, pathname: string) => Promise<unknown> | unknown
 
@@ -92,24 +96,48 @@ function factorSelections(requests: readonly { body: string; pathname: string }[
     .map((request) => JSON.parse(request.body) as { factor: string; token: string })
 }
 
-test("a remembered account fills in the password form when the application asks for a new sign-in", async ({
-  page,
-}) => {
-  const requests = await loginBackendMock(page, (route, pathname) =>
-    pathname === "/oauth2/interaction"
-      ? route.fulfill({ json: { ...consentInteractionFixture.body, sign_in_required: true } })
-      : route.fulfill({ json: { authentication } }),
-  )
-  // Registered after the general mock, so it takes precedence for the remembered accounts.
-  await page.route(/\/sessions\/recent$/, (route) => route.fulfill({ json: { items: [rememberedSession] } }))
-  await page.goto(`/login?interaction=${"a".repeat(43)}`)
+for (const [name, signInRoute] of [
+  ["the application asks for a new sign-in", { json: { sign_in_required: true } }],
+  ["the server has no answer about a new sign-in", errorResponse(404, "platform.not-found")],
+] as const)
+  test(`no remembered account is offered when ${name}`, async ({ page }) => {
+    const requests = await loginBackendMock(page, (route, pathname) =>
+      pathname === "/oauth2/interaction/sign-in"
+        ? route.fulfill(signInRoute)
+        : route.fulfill({ json: { authentication } }),
+    )
+    // Registered after the general mock, so it takes precedence for the remembered accounts.
+    await page.route(/\/sessions\/recent$/, (route) => route.fulfill({ json: { items: [rememberedSession] } }))
+    const answered = page.waitForResponse(/\/oauth2\/interaction\/sign-in/)
+    await page.goto(`/login?interaction=${"a".repeat(43)}`)
+    await answered
 
-  await page.getByRole("button", { name: "alex@northwind.example" }).click()
+    await expect(page.getByRole("button", { name: /Password/ })).toBeVisible()
+    await expect(page.getByRole("button", { name: "alex@northwind.example" })).toHaveCount(0)
+    expect(requests.map((request) => request.pathname)).toContain("/oauth2/interaction/sign-in")
+  })
 
-  await expect(page).toHaveURL(/\/login\/password\?interaction=/)
-  await expect(page.locator('input[autocomplete="username"]')).toHaveValue("alex@northwind.example")
-  expect(requests.map((request) => request.pathname).filter((path) => path.endsWith("/recent/resume"))).toEqual([])
-})
+for (const [name, back] of [
+  ["the back button of the form", (page: Page) => page.getByRole("button", { name: "Back" }).click()],
+  ["browser back", (page: Page) => page.goBack()],
+] as const)
+  test(`a typed password is gone after leaving with ${name} and choosing another account`, async ({ page }) => {
+    await loginBackendMock(page, (route, pathname) =>
+      pathname.endsWith("/recent/resume")
+        ? route.fulfill(errorResponse(401, "sessions.unauthorized"))
+        : route.fulfill({ json: { authentication } }),
+    )
+    await page.route(/\/sessions\/recent$/, (route) => route.fulfill({ json: { items: [rememberedSession] } }))
+    await page.goto("/login")
+    await page.getByRole("button", { name: /Password/ }).click()
+    await page.locator('input[autocomplete="username"]').fill("sam@northwind.example")
+    await page.locator('input[autocomplete="current-password"]').fill("first password")
+
+    await back(page)
+    await page.getByRole("button", { name: "alex@northwind.example" }).click()
+
+    await expect(page.locator('input[autocomplete="current-password"]')).toHaveValue("")
+  })
 
 test("production sign-in discovers the realm at runtime and never hardcodes an identifier", async ({ page }) => {
   const requests = await loginBackendMock(page, (route) => route.fulfill({ json: { authentication } }))
@@ -501,6 +529,31 @@ test("a production sign-in failure is shown in place without disclosing the acco
     "Those sign-in details didn't work. Check your full email address or username and password, or reset your password.",
   )
   await expect(page).toHaveURL(/\/login\/password$/)
+})
+
+test("a second-factor challenge is gone after going back to the password page", async ({ page }) => {
+  await loginBackendMock(page, (route) =>
+    route.fulfill({
+      json: {
+        authentication,
+        challenge: {
+          challenge: { expiresAt: 2, id: "challenge-1", purpose: "login", requiredAssurance: "multi_factor" },
+          token: "t".repeat(43),
+        },
+      },
+    }),
+  )
+  await page.goto("/login/password")
+  await page.getByLabel("Full email address or username").fill("alex@acme.example")
+  await page.getByLabel("Password", { exact: true }).fill("correct-horse")
+  await page.getByRole("button", { name: "Sign in", exact: true }).click()
+  await expect(page).toHaveURL(/\/login\/mfa$/)
+
+  await page.goBack()
+  await expect(page.getByLabel("Password", { exact: true })).toHaveValue("")
+  await page.goForward()
+
+  await expect(page.getByRole("button", { name: "Start sign-in again" })).toBeVisible()
 })
 
 test("a second-factor challenge advances the production sign-in to verification", async ({ page }) => {

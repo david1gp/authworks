@@ -12,9 +12,9 @@ import { mfaLoginResponseSchema } from "../../mfa/public/mfaLoginResponseSchema.
 import { mfaTotpEnrollmentConfirmResponseSchema } from "../../mfa/public/mfaTotpEnrollmentConfirmResponseSchema.js"
 import { mfaTotpEnrollmentStartResponseSchema } from "../../mfa/public/mfaTotpEnrollmentStartResponseSchema.js"
 import {
-  type OidcInteractionDetails,
-  oidcInteractionDetailsSchema,
-} from "../../oidc/public/oidcInteractionDetailsSchema.js"
+  type OidcInteractionSignIn,
+  oidcInteractionSignInSchema,
+} from "../../oidc/public/oidcInteractionSignInSchema.js"
 import { organizationApiClientCreate } from "../../organizations/client/organizationApiClientCreate.js"
 import { organizationDiscoveryMemoGet } from "../../organizations/client/organizationDiscoveryMemoGet.js"
 import {
@@ -123,14 +123,14 @@ export function loginApiCreate(options: { readonly baseUrl: string; readonly fet
         { challengeId, code, ...(organizationId === undefined ? {} : { organizationId }) },
         emailOtpVerifyResponseSchema,
       ),
-    interactionGet: (handle: string): Promise<HttpGetResult<OidcInteractionDetails>> =>
-      httpApiClientGetRequest<OidcInteractionDetails>({
+    interactionSignInGet: (handle: string): Promise<HttpGetResult<OidcInteractionSignIn>> =>
+      httpApiClientGetRequest<OidcInteractionSignIn>({
         baseUrl: options.baseUrl,
         fetch: browserFetch,
         init: { cache: "no-store", credentials: "include", method: "GET" },
-        op: "loginInteractionGet",
-        path: `/oauth2/interaction?${new URLSearchParams({ interaction: handle }).toString()}`,
-        schema: oidcInteractionDetailsSchema,
+        op: "loginInteractionSignInGet",
+        path: `/oauth2/interaction/sign-in?${new URLSearchParams({ interaction: handle }).toString()}`,
+        schema: oidcInteractionSignInSchema,
       }),
     logout: (realmId: string) =>
       guarded(realmId, `${realmPath(realmId)}/sessions/logout`, {}, sessionRevocationResponseSchema),

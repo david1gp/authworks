@@ -44,6 +44,7 @@ import { oidcConsentList } from "../actions/oidcConsentList.js"
 import { oidcConsentRevoke } from "../actions/oidcConsentRevoke.js"
 import { oidcDiscoveryGet } from "../actions/oidcDiscoveryGet.js"
 import { oidcInteractionDetailsGet } from "../actions/oidcInteractionDetailsGet.js"
+import { oidcInteractionSignInGet } from "../actions/oidcInteractionSignInGet.js"
 import { oidcJwksGet } from "../actions/oidcJwksGet.js"
 import { oidcLogout } from "../actions/oidcLogout.js"
 import { oidcMeAccessGet } from "../actions/oidcMeAccessGet.js"
@@ -346,20 +347,30 @@ export function oidcServerAppCreate(options: OidcServerAppCreateOptions) {
     return context.redirect(redirect.toString(), 302)
   })
 
+  const oidcInteractionReadOptionsCreate = (context: OidcInteractionContext, realmId: string) => ({
+    binding: oidcInteractionBindingGet(context),
+    database: options.database,
+    encryptionSecret: options.systemSecret,
+    handle: context.req.query("interaction") ?? "",
+    publicOrigin: options.publicOrigin ?? oidcRequestOriginGet(context),
+    realmId,
+    sessionToken: oidcBrowserSessionTokenGet(context) ?? "",
+  })
+
   app.get("/oauth2/interaction", (context) => {
     const realm = oidcPublicRealmResolve(options.database, context.req.header("host"), context.req.url)
     if (!realm.success) return oidcErrorResponseCreate(context, realm)
-    const details = oidcInteractionDetailsGet({
-      binding: oidcInteractionBindingGet(context),
-      database: options.database,
-      encryptionSecret: options.systemSecret,
-      handle: context.req.query("interaction") ?? "",
-      publicOrigin: options.publicOrigin ?? oidcRequestOriginGet(context),
-      realmId: realm.data.realmId,
-      sessionToken: oidcBrowserSessionTokenGet(context) ?? "",
-    })
+    const details = oidcInteractionDetailsGet(oidcInteractionReadOptionsCreate(context, realm.data.realmId))
     if (!details.success) return oidcManagementErrorResponseCreate(context, details)
     return context.json(details.data)
+  })
+
+  app.get("/oauth2/interaction/sign-in", (context) => {
+    const realm = oidcPublicRealmResolve(options.database, context.req.header("host"), context.req.url)
+    if (!realm.success) return oidcErrorResponseCreate(context, realm)
+    const signIn = oidcInteractionSignInGet(oidcInteractionReadOptionsCreate(context, realm.data.realmId))
+    if (!signIn.success) return oidcManagementErrorResponseCreate(context, signIn)
+    return context.json(signIn.data)
   })
 
   app.post("/oauth2/consent", async (context) => {

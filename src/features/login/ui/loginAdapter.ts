@@ -31,7 +31,8 @@ export type LoginAdapter = {
   readonly interactionResume: () => void
   /**
    * Whether the server says the running authorization request only accepts a new sign-in (`prompt=login`,
-   * `max_age`, a missing second factor). Without it (demo fixtures) a remembered account always resumes.
+   * `max_age`, a missing second factor); remembered accounts are not offered then, nor without an answer.
+   * Without it (demo fixtures) they are always offered.
    */
   readonly interactionSignInRequired?: () => Promise<Result<boolean>>
   readonly logout: () => Promise<Result<{ readonly revoked: boolean }>>

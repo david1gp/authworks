@@ -8,7 +8,6 @@ const body = {
   realm_id: realmId,
   redirect_uri: "https://client.example/callback",
   scopes: ["openid", "profile", "mystery-scope"],
-  sign_in_required: false,
 }
 
 export const consentInteractionFixture = {

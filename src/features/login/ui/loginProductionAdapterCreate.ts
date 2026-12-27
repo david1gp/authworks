@@ -123,7 +123,7 @@ export function loginProductionAdapterCreate(options: LoginProductionAdapterOpti
     interactionSignInRequired: async () => {
       const handle = options.interactionHandle()
       if (handle === undefined) return resultCreate(false)
-      const result = await api.interactionGet(handle)
+      const result = await api.interactionSignInGet(handle)
       if (!result.success) return result
       // The request is never cached, so an "unchanged" answer cannot occur; treat it like no answer.
       return resultCreate(result.status === "unchanged" || result.data.sign_in_required)

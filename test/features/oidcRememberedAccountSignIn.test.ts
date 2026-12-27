@@ -179,7 +179,12 @@ async function setupCreate() {
     )
 
   /** Opens the hosted login as production wires it; `resumed` is the response the application's browser gets. */
-  const loginPageOpen = async (handle: string | undefined) => {
+  const loginPageOpen = async (handle: string | undefined, server?: "sign-in-route-missing") => {
+    const loginFetch: typeof browserFetch = async (input, init) => {
+      const response = await browserFetch(input, init)
+      const missing = server !== undefined && String(input).includes("/oauth2/interaction/sign-in")
+      return missing ? new Response("Not Found", { status: 404 }) : response
+    }
     const [screen, screenSet] = createSignal<LoginScreen>("chooser")
     let discovery: LoginDiscovery | undefined
     let resumed: Promise<Response> | undefined
@@ -188,7 +193,7 @@ async function setupCreate() {
       dispose = rootDispose
       return loginPageStateCreate({
         adapter: loginProductionAdapterCreate({
-          api: loginApiCreate({ baseUrl: origin, fetch: browserFetch }),
+          api: loginApiCreate({ baseUrl: origin, fetch: loginFetch }),
           discovery: () => discovery,
           discoverySet: (found) => {
             discovery = found
@@ -225,6 +230,15 @@ async function setupCreate() {
     await settle()
   }
 
+  /** Signs in through the normal password method, as the chooser offers it. */
+  const otherMethodSignIn = async (page: Awaited<ReturnType<typeof loginPageOpen>>) => {
+    page.state.go("password")
+    await settle()
+    page.state.identifier.set("remembered-user")
+    flush()
+    await passwordSignIn(page)
+  }
+
   let totpSecret = ""
   const totpCode = () => {
     const code = mfaTotpCodeCreate(totpSecret, Math.floor(testkit.runtime.now() / 30_000))
@@ -247,7 +261,18 @@ async function setupCreate() {
     testkit.advance(60_000)
   }
 
-  return { authorize, browserFetch, loginPageOpen, passwordSignIn, requests, submit, testkit, totpCode, totpEnroll }
+  return {
+    authorize,
+    browserFetch,
+    loginPageOpen,
+    otherMethodSignIn,
+    passwordSignIn,
+    requests,
+    submit,
+    testkit,
+    totpCode,
+    totpEnroll,
+  }
 }
 
 function handleRead(response: Response): string {
@@ -257,8 +282,8 @@ function handleRead(response: Response): string {
   return new URL(location, origin).searchParams.get("interaction") ?? ""
 }
 
-async function signedInBrowserCreate() {
-  const setup = await setupCreate()
+async function signedInBrowserCreate(prepared?: Awaited<ReturnType<typeof setupCreate>>) {
+  const setup = prepared ?? (await setupCreate())
   const page = await setup.loginPageOpen(undefined)
   page.state.identifier.set(email)
   flush()
@@ -274,37 +299,19 @@ describe("a remembered account while the application asks for a fresh sign-in", 
     ["an outlived max_age", { max_age: "30" }],
   ]
   for (const [name, params] of freshRequests) {
-    test(`${name}: selecting it asks for the password again and the application receives its code`, async () => {
+    test(`${name}: no remembered account is offered, signing in again gives the application its code`, async () => {
       const setup = await signedInBrowserCreate()
       const page = await setup.loginPageOpen(handleRead(await setup.authorize(params)))
-      expect(page.state.recentAccounts().map((account) => account.identifier)).toEqual(["remembered-user"])
+      expect(page.state.recentAccounts()).toEqual([])
 
-      await page.state.recentAccountSelect(page.state.recentAccounts()[0])
-      await settle()
-      expect(page.resumed()).toBeUndefined()
-      expect(page.state.screen()).toBe("password")
-      expect(page.state.identifier.get()).toBe("remembered-user")
-      expect(setup.requests.some((path) => path.endsWith("/sessions/recent/resume"))).toBe(false)
+      await setup.otherMethodSignIn(page)
 
-      await setup.passwordSignIn(page)
       const callback = new URL((await page.resumed())?.headers.get("location") ?? "")
       expect(callback.origin + callback.pathname).toBe(redirectUri)
       expect(callback.searchParams.get("code")).toBeString()
+      expect(setup.requests.some((path) => path.endsWith("/sessions/recent/resume"))).toBe(false)
     })
   }
-
-  test("select_account: signing in through another method also completes", async () => {
-    const setup = await signedInBrowserCreate()
-    const page = await setup.loginPageOpen(handleRead(await setup.authorize({ prompt: "select_account" })))
-
-    page.state.go("password")
-    await settle()
-    page.state.identifier.set("remembered-user")
-    flush()
-    await setup.passwordSignIn(page)
-
-    expect((await page.resumed())?.headers.get("location")).toStartWith(`${redirectUri}?code=`)
-  })
 
   const secondFactorRequests: readonly (readonly [string, Record<string, string>])[] = [
     ["prompt=login", { prompt: "login" }],
@@ -317,14 +324,10 @@ describe("a remembered account while the application asks for a fresh sign-in", 
       // The remembered session stays single-factor: the factor is added after it signed in.
       setup.totpEnroll()
       const handle = handleRead(await setup.authorize(params))
-      const details = await setup.browserFetch(`${origin}/oauth2/interaction?interaction=${handle}`)
-      expect(await details.json()).toMatchObject({ sign_in_required: true })
       const page = await setup.loginPageOpen(handle)
+      expect(page.state.recentAccounts()).toEqual([])
 
-      await page.state.recentAccountSelect(page.state.recentAccounts()[0])
-      await settle()
-      expect(setup.requests.some((path) => path.endsWith("/sessions/recent/resume"))).toBe(false)
-      await setup.passwordSignIn(page)
+      await setup.otherMethodSignIn(page)
       if (page.state.screen() === "mfa") page.state.go("mfa-totp")
       await settle()
       expect(page.state.screen()).toBe("mfa-totp")
@@ -348,4 +351,46 @@ test("without a request for a fresh sign-in a remembered account resumes as befo
 
   expect(page.resumed()).toBeDefined()
   expect(setup.requests.some((path) => path.endsWith("/sessions/recent/resume"))).toBe(true)
+})
+
+test("the interaction answer is unchanged and a separate route tells the login page about a fresh sign-in", async () => {
+  const setup = await signedInBrowserCreate()
+  const handle = handleRead(await setup.authorize({ prompt: "login" }))
+
+  const details = await setup.browserFetch(`${origin}/oauth2/interaction?interaction=${handle}`)
+  expect(Object.keys(await details.json()).sort()).toEqual([
+    "client_id",
+    "client_name",
+    "realm_id",
+    "redirect_uri",
+    "scopes",
+  ])
+  const signIn = await setup.browserFetch(`${origin}/oauth2/interaction/sign-in?interaction=${handle}`)
+  expect(await signIn.json()).toEqual({ sign_in_required: true })
+  // A browser that did not start the request (no interaction cookie) gets no answer.
+  const foreign = await setup.browserFetch(`${origin}/oauth2/interaction/sign-in?interaction=${"a".repeat(43)}`)
+  expect(foreign.ok).toBe(false)
+})
+
+/** A request that started signed out, with the browser signed in since (another tab): any sign-in completes it. */
+async function signedInDuringRequestCreate() {
+  const setup = await setupCreate()
+  const handle = handleRead(await setup.authorize({}))
+  await signedInBrowserCreate(setup)
+  return { handle, setup }
+}
+
+test("without a required fresh sign-in the remembered account stays offered", async () => {
+  const { handle, setup } = await signedInDuringRequestCreate()
+  const page = await setup.loginPageOpen(handle)
+
+  expect(page.state.recentAccounts().map((account) => account.identifier)).toEqual(["remembered-user"])
+})
+
+test("a server without the sign-in route (rollback) offers no remembered account", async () => {
+  const { handle, setup } = await signedInDuringRequestCreate()
+  const page = await setup.loginPageOpen(handle, "sign-in-route-missing")
+
+  expect(setup.requests).toContain("/oauth2/interaction/sign-in")
+  expect(page.state.recentAccounts()).toEqual([])
 })

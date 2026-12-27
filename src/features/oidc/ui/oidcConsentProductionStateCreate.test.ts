@@ -39,7 +39,6 @@ const details: OidcInteractionDetails = {
   realm_id: "realm-1",
   redirect_uri: "https://client.example/callback",
   scopes: ["openid", "profile", "email", "mystery-scope"],
-  sign_in_required: false,
 }
 
 const clientCreate = (overrides: Partial<ConsentClient> = {}): ConsentClient => ({
