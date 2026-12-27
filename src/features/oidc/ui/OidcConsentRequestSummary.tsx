@@ -11,7 +11,7 @@ export function OidcConsentRequestSummary(props: {
   readonly scopes: readonly string[]
 }) {
   return (
-    <div class="grid gap-3">
+    <div class="grid min-w-0 grid-cols-1 gap-3">
       <div class="grid gap-1.5">
         <h2 class="text-sm font-semibold">{props.scopeTitle}</h2>
         <ul aria-label={props.scopeTitle} class="flex flex-wrap gap-1.5">
@@ -20,7 +20,7 @@ export function OidcConsentRequestSummary(props: {
           </For>
         </ul>
       </div>
-      <dl class="grid gap-2 rounded-control border border-border-subtle bg-surface px-3 py-2 text-xs">
+      <dl class="grid grid-cols-1 gap-2 rounded-control border border-border-subtle bg-surface px-3 py-2 text-xs">
         <div>
           <dt class="font-semibold text-muted-foreground">{props.clientIdLabel}</dt>
           <dd class="break-all font-mono">{props.clientId}</dd>

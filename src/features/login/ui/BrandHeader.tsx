@@ -9,7 +9,7 @@ type BrandHeaderProps = {
 
 export function BrandHeader(props: BrandHeaderProps) {
   return (
-    <header class="login-card-header">
+    <header class="login-brand-header">
       <div class="login-brand-identity">
         <Show when={props.logoUrl} fallback={<BrandLogo name={props.name} />}>
           <img class="login-brand-logo" src={props.logoUrl} alt={props.name} onError={props.onLogoError} />
