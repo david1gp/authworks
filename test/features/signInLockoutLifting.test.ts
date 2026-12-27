@@ -7,6 +7,8 @@ import { emailOtpStart } from "../../src/features/emailOtp/actions/emailOtpStart
 import { emailOtpVerify } from "../../src/features/emailOtp/actions/emailOtpVerify.js"
 import { passwordEmailVerify } from "../../src/features/passwords/actions/passwordEmailVerify.js"
 import { passwordLogin } from "../../src/features/passwords/actions/passwordLogin.js"
+import { passwordRecoveryComplete } from "../../src/features/passwords/actions/passwordRecoveryComplete.js"
+import { passwordRecoveryRequest } from "../../src/features/passwords/actions/passwordRecoveryRequest.js"
 import { passwordRegister } from "../../src/features/passwords/actions/passwordRegister.js"
 import { realmCreate } from "../../src/features/realms/actions/realmCreate.js"
 import { realmSystemContextCreate } from "../../src/features/realms/domain/realmSystemContextCreate.js"
@@ -16,6 +18,7 @@ import { userTable } from "../../src/features/users/persistence/userTable.js"
 import { whatsappOtpStart } from "../../src/features/whatsappOtp/actions/whatsappOtpStart.js"
 import { whatsappOtpVerify } from "../../src/features/whatsappOtp/actions/whatsappOtpVerify.js"
 import { type StorageDatabase, storageDatabaseOpen } from "../../src/platform/storage/storageDatabaseOpen.js"
+import { storageUserRegistrationVerificationBackfill } from "../../src/platform/storage/storageUserRegistrationVerificationBackfill.js"
 import { platformTestkitCreate } from "../../src/platform/testkit/platformTestkitCreate.js"
 
 const methods = ["password", "email code", "WhatsApp code"] as const
@@ -133,6 +136,36 @@ function scenarioCreate(database: StorageDatabase, testkit: ReturnType<typeof pl
       })
       expect(changed.success).toBe(true)
     },
+    /** The data of a user who registered before registration verification was tracked, then the upgrade. */
+    registrationBackfillRun() {
+      database.db
+        .update(userTable)
+        .set({ registrationVerificationMethod: null, registrationVerifiedAt: null })
+        .where(eq(userTable.id, userId))
+        .run()
+      database.sqlite
+        .query("DELETE FROM storage_data_migrations WHERE name = 'users_registration_verification_backfill_v1'")
+        .run()
+      storageUserRegistrationVerificationBackfill(database.db)
+      const user = database.db.select().from(userTable).where(eq(userTable.id, userId)).get()
+      expect(user?.registrationVerificationMethod).toBe("email")
+    },
+    recoveryStart() {
+      let token = ""
+      const requested = passwordRecoveryRequest({
+        context,
+        database,
+        input: { email },
+        realmId,
+        runtime,
+        onRecoveryToken: (delivery) => {
+          token = delivery.token
+        },
+      })
+      expect(requested.success).toBe(true)
+      const input = { newPassword: "Battery Staple 34", token }
+      return () => passwordRecoveryComplete({ context, database, input, realmId, runtime })
+    },
     stateWriteWithoutHistory: () =>
       database.db.update(userTable).set({ state: "locked" }).where(eq(userTable.id, userId)).run(),
   }
@@ -207,6 +240,40 @@ test("wrong passwords after an expired code lockout are counted and lock the use
     for (let attempt = 0; attempt < 5; attempt += 1) scenario.passwordSignIn("Wrong Horse 12")
     expect(scenario.state()).toBe("locked")
     expect(scenario.signIn("email code").success).toBe(false)
+  })
+})
+
+const attemptsAfterBackfill = {
+  "a correct password": (scenario: ReturnType<typeof scenarioCreate>) => scenario.signIn("password"),
+  "a wrong password": (scenario: ReturnType<typeof scenarioCreate>) => scenario.passwordSignIn("Wrong Horse 12"),
+  "an email code": (scenario: ReturnType<typeof scenarioCreate>) => scenario.signIn("email code"),
+  "a WhatsApp code": (scenario: ReturnType<typeof scenarioCreate>) => scenario.signIn("WhatsApp code"),
+}
+
+for (const [name, attempt] of Object.entries(attemptsAfterBackfill)) {
+  test(`${name} cannot lift an administrator lock over an expired lockout after the backfill`, async () => {
+    await withScenario((scenario) => {
+      scenario.lockByFailures("password")
+      scenario.lockoutExpire()
+      scenario.stateSet("active")
+      scenario.stateSet("locked")
+      scenario.registrationBackfillRun()
+      expect(attempt(scenario).success).toBe(false)
+      expect(scenario.state()).toBe("locked")
+    })
+  })
+}
+
+test("password recovery cannot lift an administrator lock over an expired lockout after the backfill", async () => {
+  await withScenario((scenario) => {
+    scenario.lockByFailures("password")
+    scenario.lockoutExpire()
+    scenario.stateSet("active")
+    const complete = scenario.recoveryStart()
+    scenario.stateSet("locked")
+    scenario.registrationBackfillRun()
+    expect(complete().success).toBe(true)
+    expect(scenario.state()).toBe("locked")
   })
 })
 

@@ -30,6 +30,7 @@ import { sessionCsrfTokenCreate } from "../../src/features/sessions/domain/sessi
 import { sessionBrowserModeHeaderName } from "../../src/features/sessions/public/sessionBrowserModeHeaderName.js"
 import type { StorageDatabase } from "../../src/platform/storage/storageDatabaseOpen.js"
 import { storageDatabaseOpen } from "../../src/platform/storage/storageDatabaseOpen.js"
+import { storageUserRegistrationVerificationBackfill } from "../../src/platform/storage/storageUserRegistrationVerificationBackfill.js"
 import { platformTestkitCreate } from "../../src/platform/testkit/platformTestkitCreate.js"
 
 const rpId = "example.com"
@@ -1071,6 +1072,14 @@ for (const [name, block, allowed] of [
           expect(changed.success).toBe(true)
         },
       })
+      // The upgrade backfill must not change who may sign in.
+      database.db
+        .update(userTable)
+        .set({ registrationVerificationMethod: null, registrationVerifiedAt: null, emailVerifiedAt: 1 })
+        .where(eq(userTable.id, fixture.userId))
+        .run()
+      database.sqlite.query("DELETE FROM storage_data_migrations").run()
+      storageUserRegistrationVerificationBackfill(database.db)
       const started = await passkeyAuthenticationStart({ ...ceremony, purpose: "passwordless" })
       if (!started.success) throw new Error(started.errorMessage)
       const authenticated = await passkeyAuthenticationComplete({

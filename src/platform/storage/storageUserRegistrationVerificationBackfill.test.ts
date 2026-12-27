@@ -72,6 +72,10 @@ test("the backfill lets email-verified users sign in once and leaves every other
           "UPDATE users SET state = 'active', email_verified_at = ?, registration_verified_at = ?, registration_verification_method = ? WHERE user_name = ?",
         )
         .run(row.email_verified_at, row.registration_verified_at, row.registration_verification_method, userName)
+      // A verified address is recorded on the user and on its email row.
+      database.sqlite
+        .query("UPDATE user_emails SET verified_at = ? WHERE email = ?")
+        .run(row.email_verified_at, `${userName}@example.com`)
     }
     const signIn = (identifier: string) =>
       passwordLogin({ context, database: database!, input: { identifier, password }, realmId }).success
@@ -82,6 +86,7 @@ test("the backfill lets email-verified users sign in once and leaves every other
         )
         .get(userName) as Row
     expect(signIn("migrated")).toBe(false)
+    expect(signIn("migrated@example.com")).toBe(false)
 
     // An existing database has no marker the first time it is opened with the migration.
     database.sqlite
@@ -96,9 +101,11 @@ test("the backfill lets email-verified users sign in once and leaves every other
       registration_verification_method: "email",
     })
     expect(signIn("migrated")).toBe(true)
+    expect(signIn("migrated@example.com")).toBe(true)
     for (const userName of ["methodonly", "timeonly", "unverified"]) {
       expect(rowGet(userName)).toEqual(rows[userName]!)
       expect(signIn(userName)).toBe(false)
+      expect(signIn(`${userName}@example.com`)).toBe(false)
     }
 
     // A second open must not run the migration again.

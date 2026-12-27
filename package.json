@@ -52,7 +52,7 @@
     "dev": "bun run --parallel dev:api dev:ui",
     "dev:api": "bun run --watch src/outputs/server.ts",
     "dev:ui": "vite",
-    "test": "bun --conditions=browser test --timeout=30000 --isolate --max-concurrency=1 --dots --bail=1 test/packageName.test.ts test/libraryExports.test.ts test/platform test/features test/cli test/conformance test/ui src/features",
+    "test": "bun --conditions=browser test --timeout=30000 --isolate --max-concurrency=1 --dots --bail=1 test/packageName.test.ts test/libraryExports.test.ts test/platform test/features test/cli test/conformance test/ui src/features src/platform",
     "test:e2e": "bun scripts/e2eRun.ts --target local",
     "test:e2e:production": "bun scripts/e2eRun.ts --target production",
     "test:deploy-cli": "bash ./test/deployCliShell.test.sh",
