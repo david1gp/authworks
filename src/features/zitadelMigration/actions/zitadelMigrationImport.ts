@@ -26,6 +26,8 @@ import { projectRepositoryCreate } from "../../projects/persistence/projectRepos
 import { realmDomainNormalize } from "../../realms/domain/realmDomainNormalize.js"
 import { realmRepositoryCreate } from "../../realms/persistence/realmRepositoryCreate.js"
 import { passwordLockoutAutomatic } from "../../passwords/server/passwordLockoutAutomatic.js"
+import { realmSystemContextCreate } from "../../realms/domain/realmSystemContextCreate.js"
+import { userAccessRevoke } from "../../users/actions/userAccessRevoke.js"
 import { userEmailNormalize } from "../../users/domain/userEmailNormalize.js"
 import { userNameNormalize } from "../../users/domain/userNameNormalize.js"
 import { userEventTypes } from "../../users/events/userEventTypes.js"
@@ -95,6 +97,7 @@ type ImportState = {
 }
 type ImportStateEvents = {
   readonly correlationId: string
+  readonly database: StorageDatabase
   readonly runtime: StorageDatabase["runtime"]
   readonly transaction: StorageTransaction
 }
@@ -226,6 +229,7 @@ export function zitadelMigrationImport(options: ZitadelMigrationImportOptions): 
     const sourceRecords = zitadelMigrationSourceRecordRepositoryCreate(transaction)
     const stateEvents = {
       correlationId: uuidv7Create(options.database.runtime),
+      database: options.database,
       runtime: options.database.runtime,
       transaction,
     }
@@ -1099,6 +1103,17 @@ function importUser(
       stateEvents.runtime,
     )
     if (!event.success) return event
+    // Like a block set by an administrator here, an imported block ends the existing access for good.
+    if (source.state !== "active" && source.state !== "initial") {
+      const revoked = userAccessRevoke({
+        ...stateEvents,
+        actorId: realmSystemContextCreate().actorId,
+        now: stateEvents.runtime.now(),
+        realmId,
+        userId: destinationId,
+      })
+      if (!revoked.success) return revoked
+    }
   }
   const profileUpdated = repository.userProfileUpdate(realmId, destinationId, profile)
   if (!profileUpdated.success) return profileUpdated

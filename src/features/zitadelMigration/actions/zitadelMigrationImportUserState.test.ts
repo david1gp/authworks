@@ -10,6 +10,8 @@ import { passwordLogin } from "../../passwords/actions/passwordLogin.js"
 import { realmCreate } from "../../realms/actions/realmCreate.js"
 import { realmSystemContextCreate } from "../../realms/domain/realmSystemContextCreate.js"
 import { realmTenantContextCreate } from "../../realms/domain/realmTenantContextCreate.js"
+import { sessionAuthenticate } from "../../sessions/actions/sessionAuthenticate.js"
+import { sessionIssue } from "../../sessions/actions/sessionIssue.js"
 import { zitadelMigrationImport } from "./zitadelMigrationImport.js"
 
 type Snapshot = { users: Array<Record<string, unknown>> }
@@ -43,7 +45,7 @@ function scenarioCreate(
   })
   if (!created.success) throw new Error(created.errorMessage)
   const realmId = created.data.realm.id
-  const importState = (state: "active" | "locked") => {
+  const importState = (state: "active" | "inactive" | "locked" | "suspended") => {
     Object.assign(snapshot.users[0]!, { state })
     const imported = zitadelMigrationImport({ database, realmId, snapshot })
     if (!imported.success) throw new Error(imported.errorMessage)
@@ -72,8 +74,23 @@ function scenarioCreate(
       runtime: testkit.runtime,
     }).success
 
+  const sessionCreate = () => {
+    const issued = sessionIssue({
+      assurance: "authenticated",
+      authenticationMethod: "password",
+      database,
+      realmId,
+      runtime: testkit.runtime,
+      userId: row().id,
+    })
+    if (!issued.success) throw new Error(issued.errorMessage)
+    const token = issued.data.token
+    return () => sessionAuthenticate({ database, realmId, runtime: testkit.runtime, token }).success
+  }
+
   return {
     importState,
+    sessionCreate,
     signIn,
     state: () => row().state,
     stateEvents: () =>
@@ -115,6 +132,30 @@ test("a lock imported after an import lifted an automatic lockout does not expir
     scenario.lockoutExpire()
     expect(scenario.signIn(password)).toBe(false)
     expect(scenario.state()).toBe("locked")
+  })
+})
+
+test.each(["locked", "suspended", "inactive"] as const)(
+  "an imported %s state ends existing sessions for good",
+  async (state) => {
+    await withImportedUser((scenario) => {
+      const usable = scenario.sessionCreate()
+      scenario.importState(state)
+      expect(usable()).toBe(false)
+      scenario.importState("active")
+      expect(usable()).toBe(false)
+    })
+  },
+)
+
+test("an imported lock over an automatic lockout ends the sessions that the lockout kept", async () => {
+  await withImportedUser((scenario) => {
+    const usable = scenario.sessionCreate()
+    scenario.lockByFailures()
+    expect(usable()).toBe(true)
+    scenario.importState("locked")
+    scenario.importState("active")
+    expect(usable()).toBe(false)
   })
 })
 
