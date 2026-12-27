@@ -3,12 +3,14 @@ import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { eq } from "drizzle-orm"
+import { organizationCreate } from "../../src/features/organizations/actions/organizationCreate.js"
 import { passwordEmailVerify } from "../../src/features/passwords/actions/passwordEmailVerify.js"
 import { passwordLogin } from "../../src/features/passwords/actions/passwordLogin.js"
 import { passwordRecoveryComplete } from "../../src/features/passwords/actions/passwordRecoveryComplete.js"
 import { passwordRecoveryRequest } from "../../src/features/passwords/actions/passwordRecoveryRequest.js"
 import { passwordRegister } from "../../src/features/passwords/actions/passwordRegister.js"
 import { passwordWhatsappVerify } from "../../src/features/passwords/actions/passwordWhatsappVerify.js"
+import { passwordServerAppCreate } from "../../src/features/passwords/server/passwordServerAppCreate.js"
 import { realmCreate } from "../../src/features/realms/actions/realmCreate.js"
 import { realmSystemContextCreate } from "../../src/features/realms/domain/realmSystemContextCreate.js"
 import { realmTenantContextCreate } from "../../src/features/realms/domain/realmTenantContextCreate.js"
@@ -267,3 +269,47 @@ for (const [name, block] of Object.entries(blockedRegistrations)) {
     })
   })
 }
+
+test("only the correct password learns that the user has no access to the organization", async () => {
+  await withRealm(async (realm) => {
+    recoveryScenarioCreate(realm)
+    const { database, realmId } = realm
+    const system = realmSystemContextCreate()
+    let token = ""
+    const owner = passwordRegister({
+      context: realm.context,
+      database,
+      input: { email: "owner@example.com", password, profile: {}, userName: "owner" },
+      realmId,
+      onVerificationToken: (delivery) => {
+        token = delivery.token
+      },
+    })
+    if (!owner.success) throw new Error(owner.errorMessage)
+    const verified = passwordEmailVerify({ context: realm.context, database, input: { token }, realmId })
+    if (!verified.success) throw new Error(verified.errorMessage)
+    const organization = organizationCreate({
+      context: system,
+      database,
+      input: { name: "Elsewhere", ownerUserId: verified.data.user.id },
+      realmId,
+    })
+    if (!organization.success) throw new Error(organization.errorMessage)
+    const app = passwordServerAppCreate({ database })
+    const login = async (value: string) => {
+      const response = await app.request(`https://guard.example.com/realms/${realmId}/password/login`, {
+        body: JSON.stringify({
+          identifier: email,
+          organizationId: organization.data.organization.id,
+          password: value,
+        }),
+        headers: { "content-type": "application/json" },
+        method: "POST",
+      })
+      const body = (await response.json()) as { error?: { code?: string } }
+      return { code: body.error?.code, status: response.status }
+    }
+    expect(await login(password)).toEqual({ code: "sessions.organization-forbidden", status: 403 })
+    expect(await login("Wrong Horse 12")).toEqual({ code: "passwords.unauthorized", status: 401 })
+  })
+})

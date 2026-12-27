@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
 import { createHash, createPrivateKey, createPublicKey, createSign, generateKeyPairSync } from "node:crypto"
-import { mkdtemp, rm } from "node:fs/promises"
+import { mkdtemp, readFile, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { eq } from "drizzle-orm"
@@ -24,6 +24,9 @@ import { realmSystemContextCreate } from "../../src/features/realms/domain/realm
 import { realmTenantContextCreate } from "../../src/features/realms/domain/realmTenantContextCreate.js"
 import { userLifecycleSet } from "../../src/features/users/actions/userLifecycleSet.js"
 import { userTable } from "../../src/features/users/persistence/userTable.js"
+import { sessionTable } from "../../src/features/sessions/persistence/sessionTable.js"
+import { zitadelMigrationImport } from "../../src/features/zitadelMigration/actions/zitadelMigrationImport.js"
+import { zitadelMigrationSourceRecordRepositoryCreate } from "../../src/features/zitadelMigration/persistence/zitadelMigrationSourceRecordRepositoryCreate.js"
 import { sessionAuthenticate } from "../../src/features/sessions/actions/sessionAuthenticate.js"
 import { sessionPasswordCreate } from "../../src/features/sessions/actions/sessionPasswordCreate.js"
 import { sessionCsrfTokenCreate } from "../../src/features/sessions/domain/sessionCsrfTokenCreate.js"
@@ -1113,4 +1116,154 @@ function authenticationResponseCreate(
     credentialId,
     privateKey,
   )
+}
+
+/** A user with a registered passkey; `signInStart` returns the step that completes a passwordless sign-in. */
+async function passkeyUserCreate(database: StorageDatabase, testkit: ReturnType<typeof platformTestkitCreate>) {
+  const fixture = await createUser(database, "passkey-state.example.com")
+  const keys = generateKeyPairSync("ec", { namedCurve: "prime256v1" })
+  const credentialId = Buffer.from(testkit.runtime.randomBytes(32))
+  const ceremony = {
+    database,
+    origins: [origin],
+    realmId: fixture.realm.id,
+    rpId,
+    rpName: "Test RP",
+    runtime: testkit.runtime,
+  }
+  const registration = await passkeyRegistrationStart({
+    ...ceremony,
+    actorId: fixture.userId,
+    userId: fixture.userId,
+  })
+  if (!registration.success) throw new Error(registration.errorMessage)
+  const registered = await passkeyRegistrationComplete({
+    ...ceremony,
+    actorId: fixture.userId,
+    input: {
+      response: registrationResponse(
+        { challenge: registration.data.options.challenge, userId: fixture.userId },
+        credentialId,
+        keys.privateKey,
+      ),
+      token: registration.data.token,
+    },
+    userId: fixture.userId,
+  })
+  if (!registered.success) throw new Error(registered.errorMessage)
+  let counter = 0
+  return {
+    userId: fixture.userId,
+    state: () => database.db.select().from(userTable).where(eq(userTable.id, fixture.userId)).get()?.state,
+    passwordFail: () =>
+      passwordLogin({
+        context: fixture.context,
+        database,
+        input: { identifier: "passkey-state-example-com", password: "Wrong Horse 12" },
+        realmId: fixture.realm.id,
+        runtime: testkit.runtime,
+      }),
+    async signInStart() {
+      const started = await passkeyAuthenticationStart({ ...ceremony, purpose: "passwordless" })
+      if (!started.success) throw new Error(started.errorMessage)
+      counter += 1
+      const response = authenticationResponseCreate(
+        started.data.options.challenge,
+        fixture.userId,
+        credentialId,
+        keys.privateKey,
+        counter,
+      )
+      return () => passkeyAuthenticationComplete({ ...ceremony, input: { response, token: started.data.token } })
+    },
+    stateSet(state: "active" | "inactive" | "locked" | "suspended") {
+      const changed = userLifecycleSet({
+        context: realmSystemContextCreate(),
+        database,
+        input: { state },
+        realmId: fixture.realm.id,
+        runtime: testkit.runtime,
+        userId: fixture.userId,
+      })
+      expect(changed.success).toBe(true)
+    },
+    sessionCount: () => database.db.select().from(sessionTable).all().length,
+  }
+}
+
+for (const state of ["locked", "suspended", "inactive"] as const) {
+  test(`a user moved to ${state} while a passkey sign-in runs gets no session, also not later`, async () => {
+    await withDatabase(async (database, testkit) => {
+      const user = await passkeyUserCreate(database, testkit)
+      const complete = await user.signInStart()
+      // Runs up to the signature verification, after the user state was read for the first time.
+      const completing = complete()
+      user.stateSet(state)
+      expect((await completing).success).toBe(false)
+      expect(user.sessionCount()).toBe(0)
+      user.stateSet("active")
+      expect(user.sessionCount()).toBe(0)
+    })
+  })
+}
+
+for (const state of ["suspended", "inactive", "initial", "deleted"] as const) {
+  test(`a ${state} user cannot sign in with a passkey`, async () => {
+    await withDatabase(async (database, testkit) => {
+      const user = await passkeyUserCreate(database, testkit)
+      const complete = await user.signInStart()
+      // Written directly, so that the state alone has to refuse: nothing is revoked or consumed.
+      database.db
+        .update(userTable)
+        .set({ state, deletedAt: state === "deleted" ? testkit.runtime.now() : null })
+        .where(eq(userTable.id, user.userId))
+        .run()
+      expect((await complete()).success).toBe(false)
+      expect(user.sessionCount()).toBe(0)
+    })
+  })
+}
+
+/** Imports the registered user from Zitadel as `locked`, as a migration of the same person would. */
+async function userLockImport(database: StorageDatabase, userId: string) {
+  const user = database.db.select().from(userTable).where(eq(userTable.id, userId)).get()
+  if (user === undefined) throw new Error("missing user")
+  const fixture = join(import.meta.dir, "../fixtures/zitadel-migration-snapshot.json")
+  const snapshot = JSON.parse(await readFile(fixture, "utf8")) as {
+    sourceInstance: string
+    users: Array<Record<string, unknown>>
+  }
+  const source = snapshot.users[0]!
+  Object.assign(source, { email: user.email, state: "locked", userName: user.userName })
+  const mapped = zitadelMigrationSourceRecordRepositoryCreate(database.db).sourceRecordUpsert({
+    destinationId: userId,
+    entityType: "user",
+    realmId: user.realmId,
+    sourceId: String(source.id),
+    sourceInstance: snapshot.sourceInstance,
+    sourceUpdatedAt: 1,
+    sourceVersion: "1",
+  })
+  if (!mapped.success) throw new Error(mapped.errorMessage)
+  const imported = zitadelMigrationImport({ database, realmId: user.realmId, snapshot })
+  if (!imported.success) throw new Error(imported.errorMessage)
+  expect(imported.data.counts.users).toMatchObject({ updated: 1 })
+}
+
+for (const timing of ["after an automatic lockout expired", "while an automatic lockout runs"] as const) {
+  test(`a lock imported ${timing} refuses passkey sign-in`, async () => {
+    await withDatabase(async (database, testkit) => {
+      const user = await passkeyUserCreate(database, testkit)
+      for (let attempt = 0; attempt < 5; attempt += 1) user.passwordFail()
+      expect(user.state()).toBe("locked")
+      if (timing === "after an automatic lockout expired") testkit.advance(16 * 60 * 1_000)
+      const complete = await user.signInStart()
+      await userLockImport(database, user.userId)
+      expect((await complete()).success).toBe(false)
+      testkit.advance(16 * 60 * 1_000)
+      expect((await (await user.signInStart())()).success).toBe(false)
+      expect(user.state()).toBe("locked")
+      expect(user.sessionCount()).toBe(0)
+    })
+  })
 }

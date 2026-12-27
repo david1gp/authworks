@@ -40,6 +40,7 @@ import { realmSystemContextCreate } from "../../src/features/realms/domain/realm
 import { realmTenantContextCreate } from "../../src/features/realms/domain/realmTenantContextCreate.js"
 import { sessionAuthenticate } from "../../src/features/sessions/actions/sessionAuthenticate.js"
 import { sessionIssue } from "../../src/features/sessions/actions/sessionIssue.js"
+import { sessionTable } from "../../src/features/sessions/persistence/sessionTable.js"
 import { sessionCsrfTokenCreate } from "../../src/features/sessions/domain/sessionCsrfTokenCreate.js"
 import { sessionBrowserModeHeaderName } from "../../src/features/sessions/public/sessionBrowserModeHeaderName.js"
 import { userLifecycleSet } from "../../src/features/users/actions/userLifecycleSet.js"
@@ -2834,4 +2835,74 @@ for (const path of ["linked", "auto-link"] as const) {
         })
       })
     })
+}
+
+for (const path of ["linked", "auto-link"] as const) {
+  for (const state of ["locked", "suspended", "inactive"] as const) {
+    test(`a user moved to ${state} during the provider exchange gets no ${path} external session, also not later`, async () => {
+      await withDatabase(async (database, testkit) => {
+        const realm = await createRealm(database, "blocked-exchange.example.com")
+        const provider = await createProvider(database, realm.id)
+        const user = await createVerifiedUser(database, testkit, realm.id, "blocked@example.com", "blocked-user")
+        const port = testPort("blocked@example.com")
+        if (path === "linked")
+          expect(
+            (await externalIdentityLogin(database, testkit, realm.id, provider.id, { google: port })).success,
+          ).toBe(true)
+        const stateSet = (value: typeof state | "active") =>
+          expect(
+            userLifecycleSet({
+              context: realmSystemContextCreate(),
+              database,
+              input: { state: value },
+              realmId: realm.id,
+              runtime: testkit.runtime,
+              userId: user.id,
+            }).success,
+          ).toBe(true)
+        let exchanges = 0
+        const result = await externalIdentityLogin(database, testkit, realm.id, provider.id, {
+          google: {
+            ...port,
+            async callbackExchange(configuration, input) {
+              const exchanged = await port.callbackExchange(configuration, input)
+              exchanges += 1
+              stateSet(state)
+              return exchanged
+            },
+          },
+        })
+        expect(exchanges).toBe(1)
+        expect(result.success).toBe(false)
+        stateSet("active")
+        expect(
+          database.db
+            .select()
+            .from(sessionTable)
+            .all()
+            .filter((session) => session.revokedAt === null),
+        ).toEqual([])
+      })
+    })
+  }
+}
+
+for (const path of ["linked", "auto-link"] as const) {
+  for (const state of ["suspended", "inactive", "initial", "deleted"] as const) {
+    test(`a ${state} user gets no ${path} external session`, async () => {
+      await withDatabase(async (database, testkit) => {
+        const scenario = await lockoutScenarioCreate(database, testkit, path)
+        const sessionCount = () => database.db.select().from(sessionTable).all().length
+        const sessionsBefore = sessionCount()
+        database.db
+          .update(userTable)
+          .set({ state, deletedAt: state === "deleted" ? testkit.runtime.now() : null })
+          .where(eq(userTable.id, scenario.row().id))
+          .run()
+        expect((await scenario.signIn()).success).toBe(false)
+        expect(sessionCount()).toBe(sessionsBefore)
+        expect(scenario.row().state).toBe(state)
+      })
+    })
+  }
 }

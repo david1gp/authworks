@@ -487,3 +487,24 @@ test("project roles stay in UserInfo and tokens during an automatic lockout", as
     expect(scenario.codeExchange(grant.exchangeCode, scenario.roleClient.id).success).toBe(true)
   })
 })
+
+for (const state of ["suspended", "inactive", "initial", "deleted"] as const) {
+  test(`a ${state} user can neither rotate nor resume a session`, async () => {
+    await withScenario((scenario) => {
+      const { database, realmId, runtime } = scenario
+      const second = resultData(scenario.passwordSignIn("member", password)).session
+      if (second === undefined) throw new Error("No session")
+      // Written directly, so that the state alone has to refuse: the sessions are not revoked.
+      database.db
+        .update(userTable)
+        .set({ state, deletedAt: state === "deleted" ? runtime.now() : null })
+        .where(eq(userTable.id, scenario.user.userId))
+        .run()
+      const token = scenario.user.token
+      expect(sessionRotate({ database, realmId, runtime, token }).success).toBe(false)
+      expect(sessionRecentResume({ database, realmId, runtime, sessionId: second.session.id, token }).success).toBe(
+        false,
+      )
+    })
+  })
+}

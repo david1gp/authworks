@@ -2,23 +2,38 @@ import { expect, test } from "bun:test"
 import { mkdtemp, readFile, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { eq } from "drizzle-orm"
 import { Secret } from "../../../platform/secrets/Secret.js"
 import { type StorageDatabase, storageDatabaseOpen } from "../../../platform/storage/storageDatabaseOpen.js"
 import { platformTestkitCreate } from "../../../platform/testkit/platformTestkitCreate.js"
+import { resultCreate } from "../../../platform/errors/resultCreate.js"
+import { emailOtpStart } from "../../emailOtp/actions/emailOtpStart.js"
+import { emailOtpVerify } from "../../emailOtp/actions/emailOtpVerify.js"
+import { externalIdentityCallback } from "../../externalIdentities/actions/externalIdentityCallback.js"
+import { externalIdentityProviderCreate } from "../../externalIdentities/actions/externalIdentityProviderCreate.js"
+import { externalIdentityStart } from "../../externalIdentities/actions/externalIdentityStart.js"
+import type { ExternalIdentityProviderPort } from "../../externalIdentities/domain/externalIdentityProviderPort.js"
 import { passwordCredentialReplace } from "../../passwords/actions/passwordCredentialReplace.js"
 import { passwordLogin } from "../../passwords/actions/passwordLogin.js"
+import { passwordRecoveryComplete } from "../../passwords/actions/passwordRecoveryComplete.js"
+import { passwordRecoveryRequest } from "../../passwords/actions/passwordRecoveryRequest.js"
 import { realmCreate } from "../../realms/actions/realmCreate.js"
 import { realmSystemContextCreate } from "../../realms/domain/realmSystemContextCreate.js"
 import { realmTenantContextCreate } from "../../realms/domain/realmTenantContextCreate.js"
 import { sessionAuthenticate } from "../../sessions/actions/sessionAuthenticate.js"
 import { sessionIssue } from "../../sessions/actions/sessionIssue.js"
+import { sessionTable } from "../../sessions/persistence/sessionTable.js"
+import { userLifecycleSet } from "../../users/actions/userLifecycleSet.js"
+import { userTable } from "../../users/persistence/userTable.js"
+import { whatsappOtpStart } from "../../whatsappOtp/actions/whatsappOtpStart.js"
+import { whatsappOtpVerify } from "../../whatsappOtp/actions/whatsappOtpVerify.js"
 import { zitadelMigrationImport } from "./zitadelMigrationImport.js"
 
 type Snapshot = { users: Array<Record<string, unknown>> }
 
 const password = "Correct Horse 12"
 
-async function withImportedUser(operation: (scenario: ReturnType<typeof scenarioCreate>) => void) {
+async function withImportedUser(operation: (scenario: ReturnType<typeof scenarioCreate>) => unknown) {
   const directory = await mkdtemp(join(tmpdir(), "authworks-import-state-"))
   const testkit = platformTestkitCreate()
   const opened = storageDatabaseOpen(join(directory, "authworks.sqlite"), testkit.runtime)
@@ -26,7 +41,7 @@ async function withImportedUser(operation: (scenario: ReturnType<typeof scenario
   try {
     const fixture = join(import.meta.dir, "../../../../test/fixtures/zitadel-migration-snapshot.json")
     const snapshot = JSON.parse(await readFile(fixture, "utf8")) as Snapshot
-    operation(scenarioCreate(opened.data, testkit, snapshot))
+    await operation(scenarioCreate(opened.data, testkit, snapshot))
   } finally {
     opened.data.close()
     await rm(directory, { force: true, recursive: true })
@@ -88,7 +103,32 @@ function scenarioCreate(
     return () => sessionAuthenticate({ database, realmId, runtime: testkit.runtime, token }).success
   }
 
+  const context = realmTenantContextCreate(realmId, "anonymous")
+  const runtime = testkit.runtime
+
   return {
+    context,
+    database,
+    realmId,
+    runtime,
+    userId: () => row().id,
+    liveSessionCount: () =>
+      database.db
+        .select()
+        .from(sessionTable)
+        .all()
+        .filter((session) => session.revokedAt === null).length,
+    lockByAdministrator() {
+      const locked = userLifecycleSet({
+        context: realmSystemContextCreate(),
+        database,
+        input: { state: "locked" },
+        realmId,
+        runtime,
+        userId: row().id,
+      })
+      expect(locked.success).toBe(true)
+    },
     importState,
     sessionCreate,
     signIn,
@@ -168,3 +208,179 @@ test("repeating an unchanged import records no further state event", async () =>
     expect(scenario.stateEvents()).toEqual(events)
   })
 })
+
+type ImportScenario = ReturnType<typeof scenarioCreate>
+
+/** Starts what can be started before the lock and returns the step that would complete the sign-in. */
+type SignInPrepare = () => () => boolean | Promise<boolean>
+
+const availability = { whatsappOtpAvailabilityGet: () => ({ data: { available: true }, success: true as const }) }
+const rateLimitSecret = "import-state-rate-secret"
+const phoneNumber = "+491701234567"
+
+function externalSignInCreate(scenario: ImportScenario) {
+  const { database, realmId, runtime } = scenario
+  const provider = externalIdentityProviderCreate({
+    allowDevelopmentFallback: true,
+    context: realmSystemContextCreate(),
+    database,
+    input: {
+      allowAccountCreation: true,
+      clientId: "client-id",
+      clientSecret: "client-secret",
+      displayName: "Google",
+      redirectUri: "https://app.test/callback",
+      type: "google",
+    },
+    realmId,
+  })
+  if (!provider.success) throw new Error(provider.errorMessage)
+  const providerId = provider.data.provider.id
+  const providerPorts: { google: ExternalIdentityProviderPort } = {
+    google: {
+      authorizationUrlCreate: (_configuration, input) =>
+        resultCreate(`https://provider.test/authorize?state=${encodeURIComponent(input.state)}`),
+      callbackExchange: (_configuration, input) =>
+        Promise.resolve(
+          resultCreate({
+            email: "alice@example.com",
+            emailVerified: true,
+            externalSubject: "alice-subject",
+            ...(input.nonce === undefined ? {} : { nonce: input.nonce }),
+            providerType: "google" as const,
+          }),
+        ),
+    },
+  }
+  return async () => {
+    const options = { allowDevelopmentFallback: true, database, providerId, providerPorts, realmId, runtime }
+    const started = await externalIdentityStart({ ...options, input: {} })
+    if (!started.success) throw new Error(started.errorMessage)
+    const state = new URL(started.data.authorizationUrl).searchParams.get("state") ?? ""
+    return (await externalIdentityCallback({ ...options, code: "provider-code", state })).success
+  }
+}
+
+/** A requested code; no delivery already means that the sign-in is refused. */
+function codeSignInPrepare(scenario: ImportScenario, method: "email" | "WhatsApp"): ReturnType<SignInPrepare> {
+  const { context, database, realmId, runtime } = scenario
+  let delivery: { challengeId: string; code: string } | undefined
+  const onDelivery = (value: { challengeId: string; code: string }) => {
+    delivery = value
+  }
+  if (method === "email")
+    emailOtpStart({ context, database, input: { email: "alice@example.com" }, onDelivery, realmId, runtime })
+  else
+    whatsappOtpStart({
+      availability,
+      context,
+      database,
+      input: { phoneNumber },
+      onDelivery,
+      rateLimitSecret,
+      realmId,
+      runtime,
+    })
+  return () => {
+    if (delivery === undefined) return false
+    const input = { challengeId: delivery.challengeId, code: delivery.code }
+    return method === "email"
+      ? emailOtpVerify({ context, database, input, realmId, runtime }).success
+      : whatsappOtpVerify({ availability, context, database, input, rateLimitSecret, realmId, runtime }).success
+  }
+}
+
+const signInMethods: Record<string, (scenario: ImportScenario) => Promise<SignInPrepare>> = {
+  "external sign-in through a linked identity": async (scenario) => {
+    const signIn = externalSignInCreate(scenario)
+    expect(await signIn()).toBe(true)
+    return () => signIn
+  },
+  "external sign-in by auto-linking the email": async (scenario) => {
+    const signIn = externalSignInCreate(scenario)
+    return () => signIn
+  },
+  "email code sign-in": async (scenario) => () => codeSignInPrepare(scenario, "email"),
+  "WhatsApp code sign-in": async (scenario) => {
+    scenario.database.db
+      .update(userTable)
+      .set({ phoneNumber, phoneNumberVerifiedAt: scenario.runtime.now() })
+      .where(eq(userTable.id, scenario.userId()))
+      .run()
+    return () => codeSignInPrepare(scenario, "WhatsApp")
+  },
+  "password recovery": async (scenario) => () => {
+    const { context, database, realmId, runtime } = scenario
+    let token = ""
+    passwordRecoveryRequest({
+      context,
+      database,
+      input: { email: "alice@example.com" },
+      realmId,
+      runtime,
+      onRecoveryToken: (delivery) => {
+        token = delivery.token
+      },
+    })
+    const newPassword = "Battery Staple 34"
+    return () => {
+      passwordRecoveryComplete({ context, database, input: { newPassword, token }, realmId, runtime })
+      return scenario.signIn(newPassword)
+    }
+  },
+}
+
+for (const [method, setup] of Object.entries(signInMethods)) {
+  test(`${method} works after an automatic lockout has expired when nothing is imported`, async () => {
+    await withImportedUser(async (scenario) => {
+      const prepare = await setup(scenario)
+      scenario.lockByFailures()
+      scenario.lockoutExpire()
+      expect(await prepare()()).toBe(true)
+      expect(scenario.state()).toBe("active")
+    })
+  })
+
+  test(`${method} is refused by a lock imported after an automatic lockout expired`, async () => {
+    await withImportedUser(async (scenario) => {
+      const prepare = await setup(scenario)
+      scenario.lockByFailures()
+      scenario.lockoutExpire()
+      const finish = prepare()
+      scenario.importState("locked")
+      expect(await finish()).toBe(false)
+      expect(await prepare()()).toBe(false)
+      expect(scenario.state()).toBe("locked")
+      expect(scenario.liveSessionCount()).toBe(0)
+    })
+  })
+
+  test(`${method} is refused by a lock imported while an automatic lockout runs, also after its end`, async () => {
+    await withImportedUser(async (scenario) => {
+      const prepare = await setup(scenario)
+      const finish = prepare()
+      scenario.lockByFailures()
+      scenario.importState("locked")
+      expect(await finish()).toBe(false)
+      scenario.lockoutExpire()
+      expect(await prepare()()).toBe(false)
+      expect(scenario.state()).toBe("locked")
+      expect(scenario.liveSessionCount()).toBe(0)
+    })
+  })
+
+  test(`${method} is refused when an imported lock meets a user who is already locked here`, async () => {
+    await withImportedUser(async (scenario) => {
+      const prepare = await setup(scenario)
+      scenario.lockByFailures()
+      scenario.lockoutExpire()
+      const finish = prepare()
+      scenario.lockByAdministrator()
+      scenario.importState("locked")
+      expect(await finish()).toBe(false)
+      expect(await prepare()()).toBe(false)
+      expect(scenario.state()).toBe("locked")
+      expect(scenario.liveSessionCount()).toBe(0)
+    })
+  })
+}
