@@ -11,6 +11,7 @@ import { resultCreate } from "../errors/resultCreate.js"
 import { resultErrorCreate } from "../errors/resultErrorCreate.js"
 import { storageDataMigrationTable } from "./storageDataMigrationTable.js"
 import type { StorageExecutor } from "./storageSchema.js"
+import { storageUserRegistrationVerificationBackfill } from "./storageUserRegistrationVerificationBackfill.js"
 
 export function storageSchemaCreate(database: StorageExecutor): Result<void> {
   const op = "storageSchemaCreate"
@@ -912,6 +913,7 @@ export function storageSchemaCreate(database: StorageExecutor): Result<void> {
     )
     database.run("CREATE INDEX IF NOT EXISTS user_metadata_realm_user_idx ON user_metadata (realm_id, user_id)")
     storageRealmAdministratorsBackfill(database)
+    storageUserRegistrationVerificationBackfill(database)
     return resultCreate(undefined)
   } catch (_error) {
     return resultErrorCreate(op, "The SQLite schema could not be created.")

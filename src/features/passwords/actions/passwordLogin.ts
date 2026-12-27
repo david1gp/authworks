@@ -36,6 +36,7 @@ import { type PasswordLoginRequest, passwordLoginRequestSchema } from "../public
 import type { PasswordLoginResponse } from "../public/passwordLoginResponseSchema.js"
 import { passwordLoginFailureRecord } from "./passwordLoginFailureRecord.js"
 import { passwordLoginRateLimitConsume } from "./passwordLoginRateLimitConsume.js"
+import { passwordLoginRegistrationRejectionRecord } from "./passwordLoginRegistrationRejectionRecord.js"
 
 type PasswordLoginOptions = {
   readonly context: RealmSystemContext | RealmTenantContext
@@ -150,6 +151,7 @@ export function passwordLogin(options: PasswordLoginOptions): Result<PasswordLog
   const passwordPolicy = resolved.data
   const correlationId = options.correlationId ?? uuidv7Create(runtime)
 
+  let registrationRejected = false
   const authenticated = storageTransactionRun<PasswordLoginResponse>(options.database, (transaction) => {
     const currentRepository = passwordRepositoryCreate(transaction)
     const current = currentRepository.passwordUserGet(options.realmId, userRow.id)
@@ -209,8 +211,10 @@ export function passwordLogin(options: PasswordLoginOptions): Result<PasswordLog
     }
     if (current.data.state !== "active" && current.data.state !== "locked")
       return resultErrorCreate(op, "The credentials are invalid.", "passwords.unauthorized")
-    if (!passwordLoginRegistrationVerified(current.data))
+    if (!passwordLoginRegistrationVerified(current.data)) {
+      registrationRejected = true
       return resultErrorCreate(op, "The credentials are invalid.", "passwords.unauthorized")
+    }
     const lockoutVersion = (currentLockout.data?.version ?? 0) + 1
     const lockout = currentRepository.passwordLockoutSet({
       failedAttempts: 0,
@@ -324,6 +328,16 @@ export function passwordLogin(options: PasswordLoginOptions): Result<PasswordLog
     if (!authenticationResult.success) return authenticationResult
     return resultCreate({ authentication, ...authenticationResult.data })
   })
-  if (!authenticated.success) return authenticated
+  // Recorded after the login transaction, which rolls back on rejection. The response ignores the outcome.
+  if (registrationRejected)
+    passwordLoginRegistrationRejectionRecord({
+      actorId: options.context.actorId,
+      correlationId,
+      database: options.database,
+      now,
+      realmId: options.realmId,
+      runtime,
+      userId: userRow.id,
+    })
   return authenticated
 }

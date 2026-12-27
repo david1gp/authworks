@@ -1,0 +1,51 @@
+import * as v from "valibot"
+import { type Result } from "#result"
+import { resultErrorCodedCreate as resultErrorCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
+import type { runtimeCreate } from "../../../platform/runtime/runtimeCreate.js"
+import type { StorageDatabase } from "../../../platform/storage/storageDatabaseOpen.js"
+import { storageTransactionRun } from "../../../platform/storage/storageTransactionRun.js"
+import { eventSecurityEventAppend } from "../../events/server/eventSecurityEventAppend.js"
+import { passwordEventTypes } from "../events/passwordEventTypes.js"
+import { passwordLoginEventPayloadSchema } from "../events/passwordLoginEventPayloadSchema.js"
+import { passwordRepositoryCreate } from "../persistence/passwordRepositoryCreate.js"
+
+type PasswordLoginRegistrationRejectionRecordOptions = {
+  readonly actorId: string | null
+  readonly correlationId: string
+  readonly database: StorageDatabase
+  readonly now: number
+  readonly realmId: string
+  readonly runtime: Pick<ReturnType<typeof runtimeCreate>, "now" | "randomBytes">
+  readonly userId: string
+}
+
+/** Records a correct password rejected by the registration gate. Lockout attempts are not touched. */
+export function passwordLoginRegistrationRejectionRecord(
+  options: PasswordLoginRegistrationRejectionRecordOptions,
+): Result<unknown> {
+  const op = "passwordLoginRegistrationRejectionRecord"
+  return storageTransactionRun<unknown>(options.database, (transaction) => {
+    const eventVersion = passwordRepositoryCreate(transaction).passwordEventVersionGet(options.realmId, options.userId)
+    if (!eventVersion.success) return eventVersion
+    const payload = v.safeParse(passwordLoginEventPayloadSchema, { reason: "not_verified" })
+    if (!payload.success) return resultErrorCreate(op, "The login event payload is invalid.", "passwords.event-invalid")
+    return eventSecurityEventAppend(
+      transaction,
+      {
+        actorId: options.actorId,
+        aggregateId: options.userId,
+        aggregateType: "password",
+        aggregateVersion: eventVersion.data + 1,
+        commandIndex: 0,
+        correlationId: options.correlationId,
+        eventType: passwordEventTypes.loginFailed,
+        realmId: options.realmId,
+        metadata: { auditSafe: true, source: "passwords" },
+        occurredAt: options.now,
+        payload: payload.output,
+        userSubjectId: options.userId,
+      },
+      options.runtime,
+    )
+  })
+}
