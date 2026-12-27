@@ -48,6 +48,7 @@ import { resultErrorCodedCreate as resultErrorCreate } from "../../src/platform/
 import type { StorageDatabase } from "../../src/platform/storage/storageDatabaseOpen.js"
 import { storageDatabaseOpen } from "../../src/platform/storage/storageDatabaseOpen.js"
 import { storageEventTable } from "../../src/platform/storage/storageEventTable.js"
+import { storageUserRegistrationVerificationBackfill } from "../../src/platform/storage/storageUserRegistrationVerificationBackfill.js"
 import { platformTestkitCreate } from "../../src/platform/testkit/platformTestkitCreate.js"
 
 async function withDatabase<T>(
@@ -2568,6 +2569,14 @@ for (const path of ["linked", "auto-link"] as const) {
         const scenario = await lockoutScenarioCreate(database, testkit, path)
         scenario.lockByWrongPasswords()
         block(scenario, testkit)
+        // The upgrade backfill must not change who may sign in.
+        database.db
+          .update(userTable)
+          .set({ registrationVerificationMethod: null, registrationVerifiedAt: null, emailVerifiedAt: 1 })
+          .where(eq(userTable.id, scenario.row().id))
+          .run()
+        database.sqlite.query("DELETE FROM storage_data_migrations").run()
+        storageUserRegistrationVerificationBackfill(database.db)
         const before = scenario.row()
         expect((await scenario.signIn()).success).toBe(false)
         expect(scenario.row()).toEqual(before)
