@@ -17,7 +17,11 @@ export function AuthenticatedPageHeader(props: {
 }) {
   return (
     <header class="authenticated-page-bleed sticky top-[var(--shell-header-top,0px)] z-10 flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 border-b bg-background py-1.5">
-      <div class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-0.5" title={props.description}>
+      {/* A header with status badges wraps its actions below rather than squeezing the title away. */}
+      <div
+        class={`flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5 ${props.meta ? "flex-[1_1_10rem]" : "flex-1"}`}
+        title={props.description}
+      >
         <Show when={props.eyebrow}>
           {(eyebrow) => <span class="shrink-0 text-xs font-medium text-accent">{eyebrow()}</span>}
         </Show>

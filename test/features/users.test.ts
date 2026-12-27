@@ -864,7 +864,21 @@ test("subject-bound user routes use the session actor and enforce realm, status,
       }).success,
     ).toBe(true)
 
-    const cookie = `session=${issued.data.token}`
+    const revoked = await app.request(`https://server.test/realms/${alpha.id}/me`, {
+      headers: { authorization: `Bearer ${issued.data.token}` },
+    })
+    expect(revoked.status).toBe(401)
+    const reissued = sessionIssue({
+      assurance: "authenticated",
+      authenticationMethod: "password",
+      database,
+      realmId: alpha.id,
+      runtime: testkit.runtime,
+      userId: alphaCreated.data.user.id,
+    })
+    if (!reissued.success) throw new Error(reissued.errorMessage)
+
+    const cookie = `session=${reissued.data.token}`
     const missingOrigin = await app.request(`https://server.test/realms/${alpha.id}/me`, {
       body: JSON.stringify({ displayName: "No Origin" }),
       headers: { cookie, "content-type": "application/json" },
@@ -897,7 +911,12 @@ test("subject-bound user routes use the session actor and enforce realm, status,
     expect(validUpdate.status).toBe(200)
     expect((await validUpdate.json()).user.profile.displayName).toBe("Browser Self-Service")
 
-    const deleted = await client.userMeDelete(alpha.id)
+    const reissuedClient = userApiClientCreate({
+      baseUrl: "https://server.test",
+      fetch: async (input, init) => app.request(input.toString(), init),
+      token: reissued.data.token,
+    })
+    const deleted = await reissuedClient.userMeDelete(alpha.id)
     expect(deleted).toMatchObject({
       success: true,
       data: { user: { id: alphaCreated.data.user.id, state: "deleted" } },
