@@ -71,19 +71,26 @@ export async function externalIdentityCallback(
   options: ExternalIdentityCallbackOptions,
 ): Promise<Result<ExternalIdentityCallbackResponse>> {
   const trace: ExternalIdentityCallbackTrace = { failure: { reason: "callback_invalid", step: "request" } }
-  const result = await externalIdentityCallbackRun(options, trace)
   // Outside the sign-in transaction, so a rollback cannot discard the record.
-  if (!result.success)
+  const record = (failure: ExternalIdentityCallbackFailure) =>
     externalIdentityCallbackFailureRecord({
       correlationId: options.correlationId,
       database: options.database,
-      failure: trace.failure,
+      failure,
       providerId: options.providerId,
       realmId: options.realmId,
       runtime: options.runtime,
       state: options.state,
     })
-  return result
+  try {
+    const result = await externalIdentityCallbackRun(options, trace)
+    if (!result.success) record(trace.failure)
+    return result
+  } catch (error) {
+    // The thrown value may contain provider text, so only the stage it interrupted is recorded.
+    record({ reason: "unexpected_error", step: trace.failure.step })
+    throw error
+  }
 }
 
 async function externalIdentityCallbackRun(
@@ -166,6 +173,7 @@ async function externalIdentityCallbackRun(
     storedSecret: providerRow.clientSecret,
   })
   if (!clientSecret.success) return failed("secret_unusable", "secret")
+  trace.failure = { reason: "provider_exchange_failed", step: "token_exchange" }
   const identity = await port.callbackExchange(
     {
       ...(providerRow.appleKeyId === null ? {} : { appleKeyId: providerRow.appleKeyId }),
@@ -301,20 +309,16 @@ function externalIdentityLinkCallbackCommit(
   })
   if (!loginContext.success)
     return resultErrorCreate(op, externalIdentityTransactionExpiryMessage, "external-identities.invalid")
-  const updated = repository.externalIdentityOAuthTransactionValidateAndStore(
-    options.transaction.id,
-    options.transaction.version,
-    {
-      callbackValidatedAt: options.now,
-      confirmationTokenHash: externalIdentitySecretHashCreate(options.token),
-      externalDisplayName: options.identity.displayName ?? null,
-      externalEmail: options.identity.email ?? null,
-      externalEmailVerified: options.identity.emailVerified,
-      externalIssuer: options.identity.issuer ?? null,
-      externalSubject: options.identity.externalSubject,
-      externalUsername: options.identity.username ?? null,
-    },
-  )
+  const updated = repository.externalIdentityOAuthTransactionValidateAndStore(options.transaction.id, {
+    callbackValidatedAt: options.now,
+    confirmationTokenHash: externalIdentitySecretHashCreate(options.token),
+    externalDisplayName: options.identity.displayName ?? null,
+    externalEmail: options.identity.email ?? null,
+    externalEmailVerified: options.identity.emailVerified,
+    externalIssuer: options.identity.issuer ?? null,
+    externalSubject: options.identity.externalSubject,
+    externalUsername: options.identity.username ?? null,
+  })
   if (!updated.success) return updated
   if (updated.data === null)
     return resultErrorCreate(
@@ -341,7 +345,7 @@ function externalIdentityLinkCallbackCommit(
       actorId: options.transaction.userId,
       aggregateId: options.transaction.id,
       aggregateType: "external_identity_oauth",
-      aggregateVersion: 2,
+      aggregateVersion: updated.data.version,
       commandIndex: 0,
       correlationId: options.correlationId,
       eventType: externalIdentityEventTypes.authenticationSucceeded,
@@ -437,7 +441,8 @@ function externalIdentitySignInCommit(
           )
         : userEmailNormalize(options.identity.email)
     if (!email.success || !options.identity.emailVerified) {
-      options.trace.failure = { reason: "email_not_verified", step: "claims" }
+      // A failed secondary request that left the email unverified is the real cause.
+      options.trace.failure = options.identity.emailFailure ?? { reason: "email_not_verified", step: "claims" }
       return resultErrorCreate(
         op,
         "The external identity did not provide a verified email address.",
@@ -577,11 +582,7 @@ function externalIdentitySignInCommit(
   }
   if (userId === undefined)
     return resultErrorCreate(op, "The external account could not be resolved.", "external-identities.invalid")
-  const consumed = repository.externalIdentityOAuthTransactionConsume(
-    options.transaction.id,
-    options.transaction.version,
-    options.now,
-  )
+  const consumed = repository.externalIdentityOAuthTransactionConsume(options.transaction.id, options.now)
   if (!consumed.success) return consumed
   if (consumed.data === null) {
     options.trace.failure = { reason: "transaction_consumed", step: "transaction" }
@@ -686,7 +687,7 @@ function externalIdentitySignInCommit(
       actorId: null,
       aggregateId: options.transaction.id,
       aggregateType: "external_identity_oauth",
-      aggregateVersion: options.transaction.version + 1,
+      aggregateVersion: consumed.data.version,
       commandIndex: 1,
       correlationId: options.correlationId,
       eventType: externalIdentityEventTypes.authenticationSucceeded,
