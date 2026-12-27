@@ -5,6 +5,7 @@ import type { ExternalIdentityProviderType } from "../public/externalIdentityPro
 import { appleClientSecretCreate } from "./appleClientSecretCreate.js"
 import { appleUserFieldParse } from "./appleUserFieldParse.js"
 import type { ExternalIdentityCallbackFailure } from "./externalIdentityCallbackFailureSchema.js"
+import { externalIdentityJwksCacheForFetchGet } from "./externalIdentityJwksCacheForFetchGet.js"
 import { externalIdentityOAuthErrorGet } from "./externalIdentityOAuthErrorGet.js"
 import { externalIdentityOidcIssuerValidate } from "./externalIdentityOidcIssuerValidate.js"
 import { externalIdentityProviderFailureCreate } from "./externalIdentityProviderFailureCreate.js"
@@ -77,6 +78,9 @@ function externalIdentityProviderPortCreateFor(
     },
   }
 }
+
+/** Google documents both forms of its issuer. */
+const googleIssuers: readonly string[] = ["https://accounts.google.com", "accounts.google.com"]
 
 type ProviderToken = { readonly accessToken: string; readonly idToken?: string }
 
@@ -171,7 +175,8 @@ async function googleIdentityFetch(
   const userInfoSubject = providerStringGet(userInfo.data, "sub")
   if (
     subject === null ||
-    issuer !== "https://accounts.google.com" ||
+    issuer === null ||
+    !googleIssuers.includes(issuer) ||
     audience !== clientId ||
     nonce !== expectedNonce ||
     (userInfoSubject !== null && userInfoSubject !== subject)
@@ -243,20 +248,13 @@ async function githubIdentityFetch(
     })
     const emails = (await emailsResponse.json().catch(() => undefined)) as unknown
     if (emailsResponse.ok && Array.isArray(emails)) {
-      const verified = emails.find(
-        (candidate) =>
-          typeof candidate === "object" &&
-          candidate !== null &&
-          providerStringGet(candidate, "email") !== null &&
-          providerBooleanGet(candidate, "verified"),
+      const verified = emails.filter(
+        (candidate) => providerStringGet(candidate, "email") !== null && providerBooleanGet(candidate, "verified"),
       )
-      const primary = emails.find(
-        (candidate) => typeof candidate === "object" && candidate !== null && providerBooleanGet(candidate, "primary"),
-      )
-      const selected = verified ?? primary
-      if (selected !== undefined && typeof selected === "object" && selected !== null) {
-        email = providerStringGet(selected, "email") ?? email
-        emailVerified = providerBooleanGet(selected, "verified")
+      const selected = verified.find((candidate) => providerBooleanGet(candidate, "primary")) ?? verified[0]
+      if (selected !== undefined) {
+        email = providerStringGet(selected, "email")
+        emailVerified = true
       }
     } else
       emailFailure = {
@@ -538,7 +536,6 @@ export async function providerJwtClaimsVerify(
   token: string,
   options?: { readonly allowMissingExpiration?: boolean },
 ): Promise<ReturnType<typeof resultCreate<Record<string, unknown>>> | ReturnType<typeof resultErrorCreate>> {
-  let failure: ExternalIdentityCallbackFailure = { reason: "id_token_invalid", step: "id_token" }
   try {
     const parts = token.split(".")
     if (parts.length !== 3 || parts[0] === undefined || parts[1] === undefined || parts[2] === undefined)
@@ -556,25 +553,10 @@ export async function providerJwtClaimsVerify(
       (typeof expiration !== "number" || !Number.isFinite(expiration) || expiration <= Math.floor(Date.now() / 1_000))
     )
       throw new Error("expired jwt")
-    failure = { reason: "jwks_unavailable", step: "id_token" }
-    const keysResponse = await fetcher(jwksEndpoint, { signal: AbortSignal.timeout(timeoutMs) })
-    failure = { providerStatus: keysResponse.status, reason: "jwks_unavailable", step: "id_token" }
-    const keys = (await keysResponse.json().catch(() => undefined)) as unknown
-    if (
-      !keysResponse.ok ||
-      typeof keys !== "object" ||
-      keys === null ||
-      !Array.isArray((keys as Record<string, unknown>).keys)
-    )
-      throw new Error("invalid jwks")
-    failure = { reason: "id_token_invalid", step: "id_token" }
-    const jwk = (keys as { keys: unknown[] }).keys.find(
-      (candidate) =>
-        typeof candidate === "object" && candidate !== null && (candidate as Record<string, unknown>).kid === keyId,
-    )
-    if (typeof jwk !== "object" || jwk === null || Array.isArray(jwk)) throw new Error("missing jwk")
+    const jwk = await externalIdentityJwksCacheForFetchGet(fetcher).keyGet({ keyId, timeoutMs, url: jwksEndpoint })
+    if (!jwk.success) return jwk
     const signature = base64UrlDecode(parts[2])
-    const publicKey = createPublicKey({ format: "jwk", key: jwk as never })
+    const publicKey = createPublicKey({ format: "jwk", key: jwk.data as never })
     if (!verify("RSA-SHA256", Buffer.from(`${parts[0]}.${parts[1]}`), publicKey, signature))
       throw new Error("invalid signature")
     return resultCreate(claims as Record<string, unknown>)
@@ -582,7 +564,7 @@ export async function providerJwtClaimsVerify(
     return externalIdentityProviderFailureCreate(
       "The external provider identity response is invalid.",
       "external-identities.invalid",
-      failure,
+      { reason: "id_token_invalid", step: "id_token" },
     )
   }
 }
