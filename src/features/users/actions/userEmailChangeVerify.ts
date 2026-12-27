@@ -14,6 +14,7 @@ import type { Session } from "../../sessions/public/sessionSchema.js"
 import { userEmailChangeRateLimitConsume } from "../domain/userEmailChangeRateLimitConsume.js"
 import { userEmailChangeRecentAuthenticationValidate } from "../domain/userEmailChangeRecentAuthenticationValidate.js"
 import { userEmailChangeTokenHashCreate } from "../domain/userEmailChangeTokenHashCreate.js"
+import { userRegistrationVerificationEmailSet } from "../domain/userRegistrationVerificationEmailSet.js"
 import { userPublicViewCreate } from "../domain/userPublicViewCreate.js"
 import { userEmailChangedEventPayloadSchema } from "../events/userEmailChangedEventPayloadSchema.js"
 import { userEmailChangeFailedEventPayloadSchema } from "../events/userEmailChangeFailedEventPayloadSchema.js"
@@ -222,6 +223,17 @@ function userEmailChangeVerifyTransaction(
     options.runtime,
   )
   if (!userEvent.success) return userEvent
+  const registration = userRegistrationVerificationEmailSet({
+    actorId: options.context.actorId,
+    commandIndex: 2,
+    correlationId: options.correlationId,
+    database: options.database,
+    now: options.now,
+    realmId: options.realmId,
+    runtime: options.runtime,
+    userId: options.userId,
+  })
+  if (!registration.success) return registration
   return resultCreate({
     notification: {
       email: user.data.email,
@@ -229,7 +241,7 @@ function userEmailChangeVerifyTransaction(
       realmId: options.realmId,
       userId: options.userId,
     },
-    response: { user: userPublicViewCreate(updated.data) },
+    response: { user: userPublicViewCreate(registration.data ?? updated.data) },
   })
 }
 
