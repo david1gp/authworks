@@ -16,6 +16,8 @@ import { oidcInteractionOrganizationContextValidate } from "../../oidc/server/oi
 import { organizationLoginPolicyEnforce } from "../../organizations/actions/organizationLoginPolicyEnforce.js"
 import { organizationLoginPolicyResolve } from "../../organizations/actions/organizationLoginPolicyResolve.js"
 import { organizationLoginContextValidate } from "../../organizations/server/organizationLoginContextValidate.js"
+import { passwordLockoutExpired } from "../../passwords/server/passwordLockoutExpired.js"
+import { passwordLockoutExpiredUnlock } from "../../passwords/server/passwordLockoutExpiredUnlock.js"
 import { sessionIssue } from "../../sessions/actions/sessionIssue.js"
 import type { SessionDeviceMetadata } from "../../sessions/public/sessionDeviceMetadataSchema.js"
 import { userEmailNormalize } from "../../users/domain/userEmailNormalize.js"
@@ -24,9 +26,11 @@ import { userCreatedEventPayloadSchema } from "../../users/events/userCreatedEve
 import { userEventTypes } from "../../users/events/userEventTypes.js"
 import { userRepositoryCreate } from "../../users/persistence/userRepositoryCreate.js"
 import { userTable } from "../../users/persistence/userTable.js"
+import type { ExternalIdentityCallbackFailure } from "../domain/externalIdentityCallbackFailureSchema.js"
 import { externalIdentityOpaqueSecretCreate } from "../domain/externalIdentityOpaqueSecretCreate.js"
 import type { ExternalIdentityProviderIdentity } from "../domain/externalIdentityProviderIdentity.js"
 import type { ExternalIdentityProviderPorts } from "../domain/externalIdentityProviderPort.js"
+import { externalIdentityProviderFailureRead } from "../domain/externalIdentityProviderFailureRead.js"
 import { externalIdentityProviderScopesValidate } from "../domain/externalIdentityProviderScopesValidate.js"
 import { externalIdentityProviderSecretResolve } from "../domain/externalIdentityProviderSecretResolve.js"
 import { externalIdentitySecretHashCreate } from "../domain/externalIdentitySecretHashCreate.js"
@@ -37,6 +41,7 @@ import type { ExternalIdentityOAuthTransactionRow } from "../persistence/externa
 import type { ExternalIdentityProviderRow } from "../persistence/externalIdentityProviderTable.js"
 import { externalIdentityRepositoryCreate } from "../persistence/externalIdentityRepositoryCreate.js"
 import type { ExternalIdentityCallbackResponse } from "../public/externalIdentityCallbackResponseSchema.js"
+import { externalIdentityCallbackFailureRecord } from "./externalIdentityCallbackFailureRecord.js"
 
 const externalIdentityTransactionExpiryMessage = "The external identity callback is invalid."
 
@@ -60,35 +65,61 @@ type ExternalIdentityCallbackOptions = {
   readonly correlationId?: string
 }
 
+type ExternalIdentityCallbackTrace = { failure: ExternalIdentityCallbackFailure }
+
 export async function externalIdentityCallback(
   options: ExternalIdentityCallbackOptions,
 ): Promise<Result<ExternalIdentityCallbackResponse>> {
+  const trace: ExternalIdentityCallbackTrace = { failure: { reason: "callback_invalid", step: "request" } }
+  const result = await externalIdentityCallbackRun(options, trace)
+  // Outside the sign-in transaction, so a rollback cannot discard the record.
+  if (!result.success)
+    externalIdentityCallbackFailureRecord({
+      correlationId: options.correlationId,
+      database: options.database,
+      failure: trace.failure,
+      providerId: options.providerId,
+      realmId: options.realmId,
+      runtime: options.runtime,
+      state: options.state,
+    })
+  return result
+}
+
+async function externalIdentityCallbackRun(
+  options: ExternalIdentityCallbackOptions,
+  trace: ExternalIdentityCallbackTrace,
+): Promise<Result<ExternalIdentityCallbackResponse>> {
   const op = "externalIdentityCallback"
+  const failed = (reason: ExternalIdentityCallbackFailure["reason"], step: ExternalIdentityCallbackFailure["step"]) => {
+    trace.failure = { reason, step }
+    return resultErrorCreate(op, externalIdentityTransactionExpiryMessage, "external-identities.invalid")
+  }
   if (
     options.code.length === 0 ||
     options.code.length > 4096 ||
     options.state.length < 20 ||
     options.state.length > 4096
   )
-    return resultErrorCreate(op, externalIdentityTransactionExpiryMessage, "external-identities.invalid")
+    return failed("callback_invalid", "request")
   const runtime = options.runtime ?? options.database.runtime
   const now = runtime.now()
-  if (!Number.isSafeInteger(now) || now < 0)
-    return resultErrorCreate(op, externalIdentityTransactionExpiryMessage, "external-identities.invalid")
+  if (!Number.isSafeInteger(now) || now < 0) return failed("sign_in_failed", "request")
   const repository = externalIdentityRepositoryCreate(options.database.db)
   const transaction = repository.externalIdentityOAuthTransactionGetByState(
     options.realmId,
     externalIdentitySecretHashCreate(options.state),
   )
-  if (!transaction.success) return transaction
-  if (
-    transaction.data === null ||
-    transaction.data.providerId !== options.providerId ||
-    transaction.data.consumedAt !== null ||
-    transaction.data.expiresAt <= now ||
-    (transaction.data.intent === "link" && transaction.data.callbackValidatedAt !== null)
-  )
-    return resultErrorCreate(op, externalIdentityTransactionExpiryMessage, "external-identities.invalid")
+  if (!transaction.success) {
+    trace.failure = { reason: "transaction_read_failed", step: "transaction" }
+    return transaction
+  }
+  if (transaction.data === null) return failed("transaction_missing", "transaction")
+  if (transaction.data.providerId !== options.providerId) return failed("transaction_mismatch", "transaction")
+  if (transaction.data.consumedAt !== null) return failed("transaction_consumed", "transaction")
+  if (transaction.data.expiresAt <= now) return failed("transaction_expired", "transaction")
+  if (transaction.data.intent === "link" && transaction.data.callbackValidatedAt !== null)
+    return failed("transaction_consumed", "transaction")
   const transactionRow = transaction.data
   const loginContext = organizationLoginContextValidate({
     context: {
@@ -98,8 +129,7 @@ export async function externalIdentityCallback(
     executor: options.database.db,
     expectedRealmId: options.realmId,
   })
-  if (!loginContext.success)
-    return resultErrorCreate(op, externalIdentityTransactionExpiryMessage, "external-identities.invalid")
+  if (!loginContext.success) return failed("login_context_invalid", "transaction")
   if (transactionRow.interactionHandle !== null && loginContext.data.organizationId !== undefined) {
     const interaction = oidcInteractionOrganizationContextValidate({
       database: options.database,
@@ -107,36 +137,35 @@ export async function externalIdentityCallback(
       ...(loginContext.data.organizationId === undefined ? {} : { organizationId: loginContext.data.organizationId }),
       realmId: options.realmId,
     })
-    if (!interaction.success)
-      return resultErrorCreate(op, externalIdentityTransactionExpiryMessage, "external-identities.invalid")
+    if (!interaction.success) return failed("interaction_invalid", "transaction")
   }
   const provider = repository.externalIdentityProviderGet(options.realmId, options.providerId)
-  if (!provider.success) return provider
+  if (!provider.success) {
+    trace.failure = { reason: "sign_in_failed", step: "provider" }
+    return provider
+  }
+  if (provider.data === null) return failed("provider_missing", "provider")
+  if (!provider.data.enabled) return failed("provider_disabled", "provider")
   if (
-    provider.data === null ||
-    !provider.data.enabled ||
     provider.data.redirectUri !== transactionRow.redirectUri ||
     (provider.data.organizationId !== null && provider.data.organizationId !== transactionRow.organizationId)
   )
-    return resultErrorCreate(op, externalIdentityTransactionExpiryMessage, "external-identities.invalid")
+    return failed("provider_changed", "provider")
   const providerRow = provider.data
   const port = options.providerPorts[providerRow.type as keyof ExternalIdentityProviderPorts]
-  if (port === undefined)
-    return resultErrorCreate(op, externalIdentityTransactionExpiryMessage, "external-identities.invalid")
+  if (port === undefined) return failed("provider_unsupported", "provider")
   const scopes = externalIdentityProviderScopesValidate(
     providerRow.type as "apple" | "github" | "google" | "microsoft" | "oidc",
     providerRow.scopes,
   )
-  if (!scopes.success)
-    return resultErrorCreate(op, externalIdentityTransactionExpiryMessage, "external-identities.invalid")
+  if (!scopes.success) return failed("provider_scopes_invalid", "provider")
   const clientSecret = externalIdentityProviderSecretResolve({
     allowDevelopmentFallback: options.allowDevelopmentFallback,
     encryptionSecret: options.encryptionSecret,
     realmId: options.realmId,
     storedSecret: providerRow.clientSecret,
   })
-  if (!clientSecret.success)
-    return resultErrorCreate(op, externalIdentityTransactionExpiryMessage, "external-identities.invalid")
+  if (!clientSecret.success) return failed("secret_unusable", "secret")
   const identity = await port.callbackExchange(
     {
       ...(providerRow.appleKeyId === null ? {} : { appleKeyId: providerRow.appleKeyId }),
@@ -155,13 +184,16 @@ export async function externalIdentityCallback(
       pkceVerifier: transactionRow.pkceVerifier,
     },
   )
-  if (!identity.success)
+  if (!identity.success) {
+    trace.failure = externalIdentityProviderFailureRead(identity)
     return resultErrorCreate(op, externalIdentityTransactionExpiryMessage, "external-identities.invalid")
+  }
   if (!externalIdentityClaimsValidate(identity.data, providerRow.type, transactionRow.nonceHash))
-    return resultErrorCreate(op, externalIdentityTransactionExpiryMessage, "external-identities.invalid")
+    return failed("claims_invalid", "claims")
   const correlationId = options.correlationId ?? uuidv7Create(runtime)
   if (transactionRow.intent === "link") {
     const confirmationToken = externalIdentityOpaqueSecretCreate(runtime)
+    trace.failure = { reason: "link_confirmation_failed", step: "link_confirmation" }
     const committed = storageTransactionRun(options.database, (executor) =>
       externalIdentityLinkCallbackCommit({
         correlationId,
@@ -197,10 +229,11 @@ export async function externalIdentityCallback(
     organizationId: loginContext.data.organizationId,
     providerId: options.providerId,
   })
-  if (!policy.success)
-    return resultErrorCreate(op, externalIdentityTransactionExpiryMessage, "external-identities.invalid")
+  if (!policy.success) return failed("policy_rejected", "policy")
+  trace.failure = { reason: "sign_in_failed", step: "sign_in" }
   const committed = storageTransactionRun(options.database, (executor) =>
     externalIdentitySignInCommit({
+      trace,
       correlationId,
       database: executor,
       deviceMetadata: options.deviceMetadata,
@@ -333,6 +366,7 @@ type ExternalIdentitySignInCommitOptions = {
   readonly now: number
   readonly provider: ExternalIdentityProviderRow
   readonly runtime: Pick<ReturnType<typeof runtimeCreate>, "now" | "randomBytes">
+  readonly trace: ExternalIdentityCallbackTrace
   readonly transaction: ExternalIdentityOAuthTransactionRow
 }
 
@@ -349,8 +383,10 @@ function externalIdentitySignInCommit(
     executor: options.database,
     expectedRealmId: options.realmId,
   })
-  if (!loginContext.success)
+  if (!loginContext.success) {
+    options.trace.failure = { reason: "login_context_invalid", step: "sign_in" }
     return resultErrorCreate(op, externalIdentityTransactionExpiryMessage, "external-identities.invalid")
+  }
   const organizationId = loginContext.data.organizationId
   const existing = repository.externalIdentityGetByProviderSubject(
     options.realmId,
@@ -361,21 +397,35 @@ function externalIdentitySignInCommit(
   let userId: string | undefined
   let identityRow = existing.data
   let autoLinked = false
+  let lockoutExpired = false
   let normalizedEmail: string | undefined
   if (identityRow !== null) {
-    if (identityRow.realmId !== options.realmId)
+    if (identityRow.realmId !== options.realmId) {
+      options.trace.failure = { reason: "provider_changed", step: "sign_in" }
       return resultErrorCreate(op, externalIdentityTransactionExpiryMessage, "external-identities.invalid")
+    }
     const user = options.database
       .select({ id: userTable.id, state: userTable.state, deletedAt: userTable.deletedAt })
       .from(userTable)
       .where(and(eq(userTable.realmId, options.realmId), eq(userTable.id, identityRow.userId)))
       .get()
-    if (user === undefined || user.state !== "active" || user.deletedAt !== null)
+    if (user !== undefined && user.state === "locked" && user.deletedAt === null) {
+      const expired = passwordLockoutExpired(options.database, {
+        now: options.now,
+        realmId: options.realmId,
+        userId: user.id,
+      })
+      if (!expired.success) return expired
+      lockoutExpired = expired.data
+    }
+    if (user === undefined || (user.state !== "active" && !lockoutExpired) || user.deletedAt !== null) {
+      options.trace.failure = { reason: "user_inactive", step: "sign_in" }
       return resultErrorCreate(
         op,
         "The external identity could not authenticate this account.",
         "external-identities.unauthorized",
       )
+    }
     userId = user.id
   } else {
     const email =
@@ -386,12 +436,14 @@ function externalIdentitySignInCommit(
             "external-identities.invalid",
           )
         : userEmailNormalize(options.identity.email)
-    if (!email.success || !options.identity.emailVerified)
+    if (!email.success || !options.identity.emailVerified) {
+      options.trace.failure = { reason: "email_not_verified", step: "claims" }
       return resultErrorCreate(
         op,
         "The external identity did not provide a verified email address.",
         "external-identities.invalid",
       )
+    }
     normalizedEmail = email.data
     const existingEmail = options.database
       .select({ id: userTable.id })
@@ -399,18 +451,23 @@ function externalIdentitySignInCommit(
       .where(and(eq(userTable.realmId, options.realmId), eq(userTable.email, email.data)))
       .get()
     if (existingEmail !== undefined) {
-      const eligibleEmail = options.database
-        .select({ id: userTable.id })
+      const emailUser = options.database
+        .select({ id: userTable.id, state: userTable.state })
         .from(userTable)
         .where(
-          and(
-            eq(userTable.realmId, options.realmId),
-            eq(userTable.email, email.data),
-            eq(userTable.state, "active"),
-            isNull(userTable.deletedAt),
-          ),
+          and(eq(userTable.realmId, options.realmId), eq(userTable.email, email.data), isNull(userTable.deletedAt)),
         )
         .get()
+      if (emailUser?.state === "locked") {
+        const expired = passwordLockoutExpired(options.database, {
+          now: options.now,
+          realmId: options.realmId,
+          userId: emailUser.id,
+        })
+        if (!expired.success) return expired
+        lockoutExpired = expired.data
+      }
+      const eligibleEmail = emailUser?.state === "active" || lockoutExpired ? emailUser : undefined
       const providerSupportsAutoLinking =
         options.provider.type === "google" ||
         options.provider.type === "github" ||
@@ -424,26 +481,35 @@ function externalIdentitySignInCommit(
           organizationId,
           realmId: options.realmId,
         })
-        if (!policy.success)
+        if (!policy.success) {
+          options.trace.failure = { reason: "policy_rejected", step: "policy" }
           return resultErrorCreate(op, "The external identity policy is unavailable.", "external-identities.invalid")
+        }
         if (policy.data.allowExternalIdentityAutoLinking && options.identity.emailVerified) {
           userId = eligibleEmail.id
           autoLinked = true
         }
       }
-      if (!autoLinked)
+      if (!autoLinked) {
+        options.trace.failure = {
+          reason: eligibleEmail === undefined ? "user_inactive" : "email_taken",
+          step: "sign_in",
+        }
         return resultErrorCreate(
           op,
           "An account already exists for this email. Sign in and link this provider.",
           "external-identities.already-exists",
         )
+      }
     } else {
-      if (!options.provider.allowAccountCreation)
+      if (!options.provider.allowAccountCreation) {
+        options.trace.failure = { reason: "account_creation_disabled", step: "sign_in" }
         return resultErrorCreate(
           op,
           "External account creation is disabled for this provider.",
           "external-identities.conflict",
         )
+      }
       userId = uuidv7Create(options.runtime)
       const userName = externalIdentityUserNameCreate(options.database, options.realmId, options.identity, email.data)
       if (!userName.success) return userName
@@ -476,8 +542,10 @@ function externalIdentitySignInCommit(
           userId,
         },
       )
-      if (!user.success)
+      if (!user.success) {
+        options.trace.failure = { reason: "account_write_failed", step: "sign_in" }
         return resultErrorCreate(op, "The external account could not be created.", "external-identities.write-failed")
+      }
       const userPayload = v.safeParse(userCreatedEventPayloadSchema, {
         emailVerified: true,
         phoneNumberVerified: false,
@@ -515,8 +583,21 @@ function externalIdentitySignInCommit(
     options.now,
   )
   if (!consumed.success) return consumed
-  if (consumed.data === null)
+  if (consumed.data === null) {
+    options.trace.failure = { reason: "transaction_consumed", step: "transaction" }
     return resultErrorCreate(op, externalIdentityTransactionExpiryMessage, "external-identities.invalid")
+  }
+  if (lockoutExpired) {
+    const unlocked = passwordLockoutExpiredUnlock(options.database, {
+      correlationId: options.correlationId,
+      now: options.now,
+      realmId: options.realmId,
+      runtime: options.runtime,
+      source: "external_identities",
+      userId,
+    })
+    if (!unlocked.success) return unlocked
+  }
   if (identityRow === null) {
     const created = repository.externalIdentityCreate({
       createdAt: options.now,
@@ -532,8 +613,10 @@ function externalIdentitySignInCommit(
       username: options.identity.username ?? null,
       version: 1,
     })
-    if (!created.success)
+    if (!created.success) {
+      options.trace.failure = { reason: "account_write_failed", step: "sign_in" }
       return resultErrorCreate(op, "The external identity could not be linked.", "external-identities.write-failed")
+    }
     identityRow = created.data
     const identityPayload = v.safeParse(externalIdentityEventPayloadSchema, {
       action: autoLinked ? "linked" : "account_created",
@@ -641,7 +724,10 @@ function externalIdentitySignInCommit(
       }),
     userId,
   })
-  if (!authenticationResult.success) return authenticationResult
+  if (!authenticationResult.success) {
+    options.trace.failure = { reason: "session_failed", step: "sign_in" }
+    return authenticationResult
+  }
   return resultCreate({
     authentication: { authenticatedAt: options.now, realmId: options.realmId, userId },
     identity: externalIdentityViewCreate(identityRow, options.provider.type),

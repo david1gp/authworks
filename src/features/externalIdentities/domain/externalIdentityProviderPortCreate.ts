@@ -4,7 +4,10 @@ import { resultErrorCodedCreate as resultErrorCreate } from "../../../platform/e
 import type { ExternalIdentityProviderType } from "../public/externalIdentityProviderTypeSchema.js"
 import { appleClientSecretCreate } from "./appleClientSecretCreate.js"
 import { appleUserFieldParse } from "./appleUserFieldParse.js"
+import type { ExternalIdentityCallbackFailure } from "./externalIdentityCallbackFailureSchema.js"
+import { externalIdentityOAuthErrorGet } from "./externalIdentityOAuthErrorGet.js"
 import { externalIdentityOidcIssuerValidate } from "./externalIdentityOidcIssuerValidate.js"
+import { externalIdentityProviderFailureCreate } from "./externalIdentityProviderFailureCreate.js"
 import type { ExternalIdentityProviderIdentity } from "./externalIdentityProviderIdentity.js"
 import type {
   ExternalIdentityProviderPort,
@@ -103,31 +106,37 @@ async function providerTokenFetch(
     })
     const raw = (await response.json().catch(() => undefined)) as unknown
     if (!response.ok || typeof raw !== "object" || raw === null)
-      return resultErrorCreate(
-        "externalIdentityProviderCallback",
+      return externalIdentityProviderFailureCreate(
         "The external provider token response is invalid.",
         "external-identities.invalid",
+        {
+          ...(response.ok
+            ? { reason: "token_response_invalid" as const }
+            : { providerError: providerErrorGet(raw), reason: "token_exchange_rejected" as const }),
+          providerStatus: response.status,
+          step: "token_exchange",
+        },
       )
     const accessToken = providerStringGet(raw, "access_token")
     const idToken = providerStringGet(raw, "id_token")
     if (accessToken === null)
-      return resultErrorCreate(
-        "externalIdentityProviderCallback",
+      return externalIdentityProviderFailureCreate(
         "The external provider token response is invalid.",
         "external-identities.invalid",
+        providerTokenMissingFailureCreate(raw, response.status),
       )
     if ((configuration.type === "google" || configuration.type === "microsoft") && idToken === null)
-      return resultErrorCreate(
-        "externalIdentityProviderCallback",
+      return externalIdentityProviderFailureCreate(
         "The external provider identity response is invalid.",
         "external-identities.invalid",
+        { providerStatus: response.status, reason: "token_response_invalid", step: "token_exchange" },
       )
     return resultCreate({ accessToken, ...(idToken === null ? {} : { idToken }) })
-  } catch (_error) {
-    return resultErrorCreate(
-      "externalIdentityProviderCallback",
+  } catch (error) {
+    return externalIdentityProviderFailureCreate(
       "The external provider could not be reached.",
       "external-identities.read-failed",
+      providerFetchFailureCreate(error, "token_exchange"),
     )
   }
 }
@@ -141,10 +150,10 @@ async function googleIdentityFetch(
   clientId: string,
 ): Promise<ReturnType<typeof resultCreate<ExternalIdentityProviderIdentity>> | ReturnType<typeof resultErrorCreate>> {
   if (idToken === undefined)
-    return resultErrorCreate(
-      "externalIdentityProviderCallback",
+    return externalIdentityProviderFailureCreate(
       "The external provider identity response is invalid.",
       "external-identities.invalid",
+      { reason: "id_token_invalid", step: "id_token" },
     )
   const tokenClaims = await providerJwtClaimsVerify(
     fetcher,
@@ -167,10 +176,12 @@ async function googleIdentityFetch(
     nonce !== expectedNonce ||
     (userInfoSubject !== null && userInfoSubject !== subject)
   )
-    return resultErrorCreate(
-      "externalIdentityProviderCallback",
+    return externalIdentityProviderFailureCreate(
       "The external provider identity response is invalid.",
       "external-identities.invalid",
+      userInfoSubject !== null && userInfoSubject !== subject
+        ? { reason: "userinfo_invalid", step: "userinfo" }
+        : { reason: "id_token_invalid", step: "id_token" },
     )
   const picture = providerPictureGet(userInfo.data, "picture") ?? providerPictureGet(tokenClaims.data, "picture")
   return resultCreate({
@@ -202,9 +213,23 @@ async function githubIdentityFetch(
       signal: AbortSignal.timeout(timeoutMs),
     })
     const raw = (await response.json().catch(() => undefined)) as unknown
-    if (!response.ok || typeof raw !== "object" || raw === null) throw new Error("invalid user")
+    if (!response.ok || typeof raw !== "object" || raw === null)
+      return externalIdentityProviderFailureCreate(
+        "The external provider identity response is invalid.",
+        "external-identities.invalid",
+        {
+          providerStatus: response.status,
+          reason: response.ok ? "userinfo_invalid" : "userinfo_rejected",
+          step: "userinfo",
+        },
+      )
     const subject = providerStringGet(raw, "id")
-    if (subject === null) throw new Error("invalid subject")
+    if (subject === null)
+      return externalIdentityProviderFailureCreate(
+        "The external provider identity response is invalid.",
+        "external-identities.invalid",
+        { reason: "userinfo_invalid", step: "userinfo" },
+      )
     let email = providerStringGet(raw, "email")
     let emailVerified = false
     const emailsResponse = await fetcher("https://api.github.com/user/emails", {
@@ -243,11 +268,11 @@ async function githubIdentityFetch(
       providerType: "github",
       username: providerStringGet(raw, "login") ?? undefined,
     })
-  } catch (_error) {
-    return resultErrorCreate(
-      "externalIdentityProviderCallback",
+  } catch (error) {
+    return externalIdentityProviderFailureCreate(
       "The external provider identity response is invalid.",
       "external-identities.invalid",
+      providerFetchFailureCreate(error, "userinfo"),
     )
   }
 }
@@ -260,10 +285,10 @@ async function microsoftIdentityCreate(
   clientId: string,
 ): Promise<ReturnType<typeof resultCreate<ExternalIdentityProviderIdentity>> | ReturnType<typeof resultErrorCreate>> {
   if (idToken === undefined)
-    return resultErrorCreate(
-      "externalIdentityProviderCallback",
+    return externalIdentityProviderFailureCreate(
       "The external provider identity response is invalid.",
       "external-identities.invalid",
+      { reason: "id_token_invalid", step: "id_token" },
     )
   const claims = await providerJwtClaimsVerify(
     fetcher,
@@ -283,10 +308,10 @@ async function microsoftIdentityCreate(
     audience !== clientId ||
     nonce !== expectedNonce
   )
-    return resultErrorCreate(
-      "externalIdentityProviderCallback",
+    return externalIdentityProviderFailureCreate(
       "The external provider identity response is invalid.",
       "external-identities.invalid",
+      { reason: "id_token_invalid", step: "id_token" },
     )
   return resultCreate({
     displayName: providerStringGet(claims.data, "name") ?? undefined,
@@ -346,10 +371,10 @@ async function appleTokenFetch(
     configuration.appleKeyId === undefined ||
     configuration.clientSecret.length === 0
   )
-    return resultErrorCreate(
-      "externalIdentityProviderCallback",
+    return externalIdentityProviderFailureCreate(
       "The external provider identity response is invalid.",
       "external-identities.invalid",
+      { reason: "secret_unusable", step: "secret" },
     )
   const clientSecret = appleClientSecretCreate({
     clientId: configuration.clientId,
@@ -359,10 +384,10 @@ async function appleTokenFetch(
     teamId: configuration.appleTeamId,
   })
   if (!clientSecret.success)
-    return resultErrorCreate(
-      "externalIdentityProviderCallback",
+    return externalIdentityProviderFailureCreate(
       "The external provider identity response is invalid.",
       "external-identities.invalid",
+      { reason: "secret_unusable", step: "secret" },
     )
   const body = new URLSearchParams({
     client_id: configuration.clientId,
@@ -380,24 +405,30 @@ async function appleTokenFetch(
     })
     const raw = (await response.json().catch(() => undefined)) as unknown
     if (!response.ok || typeof raw !== "object" || raw === null)
-      return resultErrorCreate(
-        "externalIdentityProviderCallback",
+      return externalIdentityProviderFailureCreate(
         "The external provider token response is invalid.",
         "external-identities.invalid",
+        {
+          ...(response.ok
+            ? { reason: "token_response_invalid" as const }
+            : { providerError: providerErrorGet(raw), reason: "token_exchange_rejected" as const }),
+          providerStatus: response.status,
+          step: "token_exchange",
+        },
       )
     const idToken = providerStringGet(raw, "id_token")
     if (idToken === null)
-      return resultErrorCreate(
-        "externalIdentityProviderCallback",
+      return externalIdentityProviderFailureCreate(
         "The external provider token response is invalid.",
         "external-identities.invalid",
+        providerTokenMissingFailureCreate(raw, response.status),
       )
     return resultCreate({ idToken })
-  } catch (_error) {
-    return resultErrorCreate(
-      "externalIdentityProviderCallback",
+  } catch (error) {
+    return externalIdentityProviderFailureCreate(
       "The external provider could not be reached.",
       "external-identities.read-failed",
+      providerFetchFailureCreate(error, "token_exchange"),
     )
   }
 }
@@ -426,13 +457,17 @@ async function appleIdentityFetch(
   const emailVerified = appleBooleanGet(tokenClaims.data, "email_verified")
   const audienceMatches = typeof audience === "string" ? audience === clientId : false
   if (subject === null || issuer !== "https://appleid.apple.com" || !audienceMatches || nonce !== expectedNonce)
-    return resultErrorCreate(
-      "externalIdentityProviderCallback",
+    return externalIdentityProviderFailureCreate(
       "The external provider identity response is invalid.",
       "external-identities.invalid",
+      { reason: "id_token_invalid", step: "id_token" },
     )
   const user = appleUserField === undefined ? null : appleUserFieldParse(appleUserField)
-  if (user !== null && !user.success) return user
+  if (user !== null && !user.success)
+    return externalIdentityProviderFailureCreate(user.errorMessage, "external-identities.invalid", {
+      reason: "apple_user_invalid",
+      step: "claims",
+    })
   const givenName = user?.data?.name?.firstName
   const familyName = user?.data?.name?.lastName
   const displayName =
@@ -469,17 +504,22 @@ async function providerClaimsGet(
     })
     const raw = (await response.json().catch(() => undefined)) as unknown
     if (!response.ok || typeof raw !== "object" || raw === null)
-      return resultErrorCreate(
-        "externalIdentityProviderCallback",
+      return externalIdentityProviderFailureCreate(
         "The external provider identity response is invalid.",
         "external-identities.invalid",
+        {
+          ...(response.ok ? {} : { providerError: providerErrorGet(raw) }),
+          providerStatus: response.status,
+          reason: response.ok ? "userinfo_invalid" : "userinfo_rejected",
+          step: "userinfo",
+        },
       )
     return resultCreate(raw as Record<string, unknown>)
-  } catch (_error) {
-    return resultErrorCreate(
-      "externalIdentityProviderCallback",
+  } catch (error) {
+    return externalIdentityProviderFailureCreate(
       `The ${type} provider could not be reached.`,
       "external-identities.read-failed",
+      providerFetchFailureCreate(error, "userinfo"),
     )
   }
 }
@@ -491,6 +531,7 @@ export async function providerJwtClaimsVerify(
   token: string,
   options?: { readonly allowMissingExpiration?: boolean },
 ): Promise<ReturnType<typeof resultCreate<Record<string, unknown>>> | ReturnType<typeof resultErrorCreate>> {
+  let failure: ExternalIdentityCallbackFailure = { reason: "id_token_invalid", step: "id_token" }
   try {
     const parts = token.split(".")
     if (parts.length !== 3 || parts[0] === undefined || parts[1] === undefined || parts[2] === undefined)
@@ -508,7 +549,9 @@ export async function providerJwtClaimsVerify(
       (typeof expiration !== "number" || !Number.isFinite(expiration) || expiration <= Math.floor(Date.now() / 1_000))
     )
       throw new Error("expired jwt")
+    failure = { reason: "jwks_unavailable", step: "id_token" }
     const keysResponse = await fetcher(jwksEndpoint, { signal: AbortSignal.timeout(timeoutMs) })
+    failure = { providerStatus: keysResponse.status, reason: "jwks_unavailable", step: "id_token" }
     const keys = (await keysResponse.json().catch(() => undefined)) as unknown
     if (
       !keysResponse.ok ||
@@ -517,6 +560,7 @@ export async function providerJwtClaimsVerify(
       !Array.isArray((keys as Record<string, unknown>).keys)
     )
       throw new Error("invalid jwks")
+    failure = { reason: "id_token_invalid", step: "id_token" }
     const jwk = (keys as { keys: unknown[] }).keys.find(
       (candidate) =>
         typeof candidate === "object" && candidate !== null && (candidate as Record<string, unknown>).kid === keyId,
@@ -528,10 +572,10 @@ export async function providerJwtClaimsVerify(
       throw new Error("invalid signature")
     return resultCreate(claims as Record<string, unknown>)
   } catch (_error) {
-    return resultErrorCreate(
-      "externalIdentityProviderCallback",
+    return externalIdentityProviderFailureCreate(
       "The external provider identity response is invalid.",
       "external-identities.invalid",
+      failure,
     )
   }
 }
@@ -545,6 +589,29 @@ function base64UrlDecode(value: string): Uint8Array {
   const bytes = new Uint8Array(binary.length)
   for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index)
   return bytes
+}
+
+function providerErrorGet(value: unknown) {
+  return externalIdentityOAuthErrorGet(providerStringGet(value, "error"))
+}
+
+function providerTokenMissingFailureCreate(value: unknown, status: number): ExternalIdentityCallbackFailure {
+  if (providerStringGet(value, "error") === null)
+    return { providerStatus: status, reason: "token_response_invalid", step: "token_exchange" }
+  return {
+    providerError: providerErrorGet(value),
+    providerStatus: status,
+    reason: "token_exchange_rejected",
+    step: "token_exchange",
+  }
+}
+
+function providerFetchFailureCreate(
+  error: unknown,
+  step: "token_exchange" | "userinfo",
+): ExternalIdentityCallbackFailure {
+  const timedOut = error instanceof Error && error.name === "TimeoutError"
+  return { reason: `${step}_${timedOut ? "timeout" : "unreachable"}`, step }
 }
 
 function providerStringGet(value: unknown, key: string): string | null {
@@ -610,13 +677,17 @@ function externalIdentityOidcPortCreate(fetcher: typeof fetch, timeoutMs: number
     async callbackExchange(configuration, input) {
       const issuer = externalIdentityOidcIssuerValidate(configuration.issuer)
       if (!issuer.success)
-        return resultErrorCreate(
-          "externalIdentityProviderCallback",
+        return externalIdentityProviderFailureCreate(
           "The external provider identity response is invalid.",
           "external-identities.invalid",
+          { reason: "discovery_failed", step: "discovery" },
         )
       const discovery = await externalIdentityOidcDiscoveryGet(fetcher, timeoutMs, issuer.data)
-      if (!discovery.success) return discovery
+      if (!discovery.success)
+        return externalIdentityProviderFailureCreate(discovery.errorMessage, "external-identities.read-failed", {
+          reason: "discovery_failed",
+          step: "discovery",
+        })
       const token = await externalIdentityOidcTokenFetch(
         fetcher,
         timeoutMs,
@@ -626,10 +697,10 @@ function externalIdentityOidcPortCreate(fetcher: typeof fetch, timeoutMs: number
       )
       if (!token.success) return token
       if (token.data.idToken === undefined)
-        return resultErrorCreate(
-          "externalIdentityProviderCallback",
+        return externalIdentityProviderFailureCreate(
           "The external provider identity response is invalid.",
           "external-identities.invalid",
+          { reason: "id_token_invalid", step: "id_token" },
         )
       const claims = await providerJwtClaimsVerify(fetcher, timeoutMs, discovery.data.jwksUri, token.data.idToken)
       if (!claims.success) return claims
@@ -642,10 +713,10 @@ function externalIdentityOidcPortCreate(fetcher: typeof fetch, timeoutMs: number
         !externalIdentityOidcAudienceMatches(claims.data, configuration.clientId) ||
         nonce !== input.nonce
       )
-        return resultErrorCreate(
-          "externalIdentityProviderCallback",
+        return externalIdentityProviderFailureCreate(
           "The external provider identity response is invalid.",
           "external-identities.invalid",
+          { reason: "id_token_invalid", step: "id_token" },
         )
       const userinfo = await externalIdentityOidcUserinfoGet(
         fetcher,
@@ -762,25 +833,31 @@ async function externalIdentityOidcTokenFetch(
     })
     const raw = (await response.json().catch(() => undefined)) as unknown
     if (!response.ok || typeof raw !== "object" || raw === null)
-      return resultErrorCreate(
-        "externalIdentityProviderCallback",
+      return externalIdentityProviderFailureCreate(
         "The external provider token response is invalid.",
         "external-identities.invalid",
+        {
+          ...(response.ok
+            ? { reason: "token_response_invalid" as const }
+            : { providerError: providerErrorGet(raw), reason: "token_exchange_rejected" as const }),
+          providerStatus: response.status,
+          step: "token_exchange",
+        },
       )
     const accessToken = providerStringGet(raw, "access_token")
     const idToken = providerStringGet(raw, "id_token")
     if (accessToken === null || idToken === null)
-      return resultErrorCreate(
-        "externalIdentityProviderCallback",
+      return externalIdentityProviderFailureCreate(
         "The external provider token response is invalid.",
         "external-identities.invalid",
+        providerTokenMissingFailureCreate(raw, response.status),
       )
     return resultCreate({ accessToken, idToken })
-  } catch (_error) {
-    return resultErrorCreate(
-      "externalIdentityProviderCallback",
+  } catch (error) {
+    return externalIdentityProviderFailureCreate(
       "The external provider could not be reached.",
       "external-identities.read-failed",
+      providerFetchFailureCreate(error, "token_exchange"),
     )
   }
 }

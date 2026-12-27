@@ -32,6 +32,7 @@ import { passwordEmailVerify } from "../../src/features/passwords/actions/passwo
 import { passwordLogin } from "../../src/features/passwords/actions/passwordLogin.js"
 import { passwordRegister } from "../../src/features/passwords/actions/passwordRegister.js"
 import { passwordCredentialTable } from "../../src/features/passwords/persistence/passwordCredentialTable.js"
+import { passwordLockoutTable } from "../../src/features/passwords/persistence/passwordLockoutTable.js"
 import { realmCreate } from "../../src/features/realms/actions/realmCreate.js"
 import { realmSystemContextCreate } from "../../src/features/realms/domain/realmSystemContextCreate.js"
 import { realmTenantContextCreate } from "../../src/features/realms/domain/realmTenantContextCreate.js"
@@ -39,6 +40,7 @@ import { sessionAuthenticate } from "../../src/features/sessions/actions/session
 import { sessionIssue } from "../../src/features/sessions/actions/sessionIssue.js"
 import { sessionCsrfTokenCreate } from "../../src/features/sessions/domain/sessionCsrfTokenCreate.js"
 import { sessionBrowserModeHeaderName } from "../../src/features/sessions/public/sessionBrowserModeHeaderName.js"
+import { userLifecycleSet } from "../../src/features/users/actions/userLifecycleSet.js"
 import { userProfileTable } from "../../src/features/users/persistence/userProfileTable.js"
 import { userTable } from "../../src/features/users/persistence/userTable.js"
 import { resultCreate } from "../../src/platform/errors/resultCreate.js"
@@ -2292,3 +2294,287 @@ test("apple providers require team and key IDs while other providers forbid them
     ).toMatchObject({ data: { provider: { appleKeyId: "APPLEKEYID2", appleTeamId: "APPLETEAMID" } }, success: true })
   })
 })
+
+const failureSecrets = [
+  "provider-code-secret",
+  "client-secret",
+  "leaked-access-token",
+  "raw provider detail",
+  "failing@example.com",
+  "failing-subject",
+]
+
+/** Starts a direct browser sign-in; `finish` calls the callback and returns what was recorded for it. */
+async function browserSignInStart(
+  database: StorageDatabase,
+  realm: { readonly id: string; readonly domain: string },
+  providerId: string,
+  port: ExternalIdentityProviderPort,
+) {
+  const app = externalIdentityServerAppCreate({
+    allowDevelopmentFallback: true,
+    browserMode: true,
+    database,
+    providerPorts: { google: port },
+  })
+  const base = `https://${realm.domain}/realms/${realm.id}/external-identity/${providerId}`
+  const started = await app.request(`${base}/start`, {
+    body: "{}",
+    headers: { "content-type": "application/json" },
+    method: "POST",
+  })
+  expect(started.status).toBe(200)
+  const authorizationUrl = new URL(((await started.json()) as { authorizationUrl: string }).authorizationUrl)
+  const state = authorizationUrl.searchParams.get("state") ?? ""
+  const transaction = database.db
+    .select()
+    .from(externalIdentityOAuthTransactionTable)
+    .all()
+    .find((row) => row.consumedAt === null && row.providerId === providerId)
+  const secrets = [...failureSecrets, state, transaction?.nonce ?? state, transaction?.pkceVerifier ?? state]
+  return {
+    async finish(query = "code=provider-code-secret") {
+      const logged: unknown[] = []
+      const warn = console.warn
+      console.warn = (...values: unknown[]) => {
+        logged.push(...values)
+      }
+      try {
+        const response = await app.request(`${base}/callback?${query}&state=${encodeURIComponent(state)}`, {
+          headers: { accept: "text/html" },
+        })
+        expect(response.status).toBe(302)
+        expect(response.headers.get("location")).toBe(`/login/idp/${providerId}/failure`)
+        expect(response.headers.get("set-cookie")).toBeNull()
+      } finally {
+        console.warn = warn
+      }
+      const events = database.db
+        .select()
+        .from(storageEventTable)
+        .where(eq(storageEventTable.eventType, "external_identity.authentication_failed"))
+        .all()
+      const recorded = JSON.stringify({ events, logged })
+      for (const secret of secrets) expect(recorded).not.toContain(secret)
+      expect(logged).toHaveLength(1)
+      expect(logged[0]).toMatchObject({ event: "authworks.external_identity.authentication_failed" })
+      expect(events.at(-1)?.realmId).toBe(realm.id)
+      return events.at(-1)?.payload
+    },
+  }
+}
+
+for (const [providerError, recordedError] of [
+  ["invalid_client", "invalid_client"],
+  ["invalid_grant", "invalid_grant"],
+  ["raw provider detail", "unknown"],
+] as const)
+  test(`a token exchange rejected with ${recordedError} is recorded with its status and safe error code`, async () => {
+    await withDatabase(async (database) => {
+      const realm = await createRealm(database, "failure-token.example.com")
+      const provider = await createProvider(database, realm.id)
+      const port = externalIdentityProviderPortCreate({
+        fetch: providerFetchCreate(async () =>
+          providerJsonResponse(
+            { error: providerError, error_description: "raw provider detail", access_token: "leaked-access-token" },
+            401,
+          ),
+        ),
+      }).google
+      if (port === undefined) throw new Error("missing google port")
+      const signIn = await browserSignInStart(database, realm, provider.id, port)
+      expect(await signIn.finish()).toEqual({
+        action: "authentication_failed",
+        providerError: recordedError,
+        providerId: provider.id,
+        providerStatus: 401,
+        providerType: "google",
+        reason: "token_exchange_rejected",
+        step: "token_exchange",
+      })
+    })
+  })
+
+test("an unreachable or timed out token endpoint and a rejected userinfo request are told apart", async () => {
+  await withDatabase(async (database) => {
+    const realm = await createRealm(database, "failure-network.example.com")
+    const provider = await createProvider(database, realm.id)
+    for (const [errorName, reason] of [
+      ["TimeoutError", "token_exchange_timeout"],
+      ["TypeError", "token_exchange_unreachable"],
+    ] as const) {
+      const port = externalIdentityProviderPortCreate({
+        fetch: providerFetchCreate(async () => {
+          throw Object.assign(new Error("raw provider detail"), { name: errorName })
+        }),
+      }).google
+      if (port === undefined) throw new Error("missing google port")
+      const signIn = await browserSignInStart(database, realm, provider.id, port)
+      expect(await signIn.finish()).toMatchObject({ reason, step: "token_exchange" })
+    }
+    const invalidIdToken = externalIdentityProviderPortCreate({
+      fetch: providerFetchCreate(async () =>
+        providerJsonResponse({ access_token: "leaked-access-token", id_token: "not-a-jwt" }),
+      ),
+    }).google
+    if (invalidIdToken === undefined) throw new Error("missing google port")
+    const signIn = await browserSignInStart(database, realm, provider.id, invalidIdToken)
+    expect(await signIn.finish()).toMatchObject({ reason: "id_token_invalid", step: "id_token" })
+  })
+})
+
+test("a provider denial and an expired transaction are recorded", async () => {
+  await withDatabase(async (database, testkit) => {
+    const realm = await createRealm(database, "failure-denied.example.com")
+    const provider = await createProvider(database, realm.id)
+    const port = testPort("failing@example.com", { externalSubject: "failing-subject" })
+    const denied = await browserSignInStart(database, realm, provider.id, port)
+    expect(await denied.finish("error=access_denied&error_description=raw+provider+detail")).toEqual({
+      action: "authentication_failed",
+      providerError: "access_denied",
+      providerId: provider.id,
+      providerType: "google",
+      reason: "provider_denied",
+      step: "authorization",
+    })
+    const expired = await browserSignInStart(database, realm, provider.id, port)
+    testkit.advance(11 * 60 * 1_000)
+    expect(await expired.finish()).toMatchObject({ reason: "transaction_expired", step: "transaction" })
+  })
+})
+
+test("account creation disabled, disabled auto-linking, and an inactive user are recorded despite the rollback", async () => {
+  await withDatabase(async (database, testkit) => {
+    const realm = await createRealm(database, "failure-account.example.com")
+    const provider = await createProvider(database, realm.id, false)
+    const port = testPort("failing@example.com", { externalSubject: "failing-subject" })
+    const creationDisabled = await browserSignInStart(database, realm, provider.id, port)
+    expect(await creationDisabled.finish()).toMatchObject({ reason: "account_creation_disabled", step: "sign_in" })
+
+    const user = await createVerifiedUser(database, testkit, realm.id, "failing@example.com", "failing-user")
+    expect(
+      organizationLoginPolicySet({
+        context: realmSystemContextCreate(),
+        database,
+        input: { allowExternalIdentityAutoLinking: false },
+        realmId: realm.id,
+      }).success,
+    ).toBe(true)
+    const emailTaken = await browserSignInStart(database, realm, provider.id, port)
+    expect(await emailTaken.finish()).toMatchObject({ reason: "email_taken", step: "sign_in" })
+
+    database.db.update(userTable).set({ state: "inactive" }).where(eq(userTable.id, user.id)).run()
+    const inactive = await browserSignInStart(database, realm, provider.id, port)
+    expect(await inactive.finish()).toMatchObject({ reason: "user_inactive", step: "sign_in" })
+    expect(database.db.select().from(externalIdentityTable).all()).toHaveLength(0)
+  })
+})
+
+/** A verified user, either already linked to the external identity or only sharing its verified email. */
+async function lockoutScenarioCreate(
+  database: StorageDatabase,
+  testkit: ReturnType<typeof platformTestkitCreate>,
+  path: "linked" | "auto-link",
+) {
+  const realm = await createRealm(database, "lockout.example.com")
+  const provider = await createProvider(database, realm.id)
+  const user = await createVerifiedUser(database, testkit, realm.id, "locked@example.com", "locked-user")
+  const ports = { google: testPort("locked@example.com") }
+  const signIn = () => externalIdentityLogin(database, testkit, realm.id, provider.id, ports)
+  if (path === "linked") expect((await signIn()).success).toBe(true)
+  return {
+    lockByWrongPasswords() {
+      for (let attempt = 0; attempt < 20 && row().state !== "locked"; attempt += 1)
+        passwordLogin({
+          context: realmTenantContextCreate(realm.id, "anonymous"),
+          database,
+          input: { identifier: "locked@example.com", password: "Wrong Horse 12" },
+          realmId: realm.id,
+          runtime: testkit.runtime,
+        })
+      expect(row().state).toBe("locked")
+    },
+    setState(state: "active" | "inactive" | "locked") {
+      const changed = userLifecycleSet({
+        context: realmSystemContextCreate(),
+        database,
+        input: { state },
+        realmId: realm.id,
+        runtime: testkit.runtime,
+        userId: user.id,
+      })
+      expect(changed.success).toBe(true)
+    },
+    row,
+    signIn,
+  }
+
+  function row() {
+    const found = database.db.select().from(userTable).where(eq(userTable.id, user.id)).get()
+    if (found === undefined) throw new Error("missing user")
+    return found
+  }
+}
+
+function eventsRead(database: StorageDatabase, eventType: string) {
+  return database.db.select().from(storageEventTable).where(eq(storageEventTable.eventType, eventType)).all()
+}
+
+for (const path of ["linked", "auto-link"] as const) {
+  test(`an expired password lockout does not block ${path} external sign-in and is reset`, async () => {
+    await withDatabase(async (database, testkit) => {
+      const scenario = await lockoutScenarioCreate(database, testkit, path)
+      scenario.lockByWrongPasswords()
+      testkit.advance(16 * 60 * 1_000)
+      expect(await scenario.signIn()).toMatchObject({ data: { kind: "authenticated" }, success: true })
+      expect(scenario.row().state).toBe("active")
+      expect(database.db.select().from(passwordLockoutTable).get()).toMatchObject({
+        failedAttempts: 0,
+        lockedUntil: null,
+      })
+      expect(eventsRead(database, "password.unlocked")).toHaveLength(1)
+      expect(eventsRead(database, "user.state_changed").at(-1)?.payload).toEqual({ from: "locked", to: "active" })
+    })
+  })
+
+  for (const [name, block] of [
+    ["a password lockout that has not expired", () => {}],
+    [
+      "an administrator lock",
+      (scenario, testkit) => {
+        testkit.advance(16 * 60 * 1_000)
+        scenario.setState("active")
+        // The expired lockout row is still there when the administrator locks again.
+        scenario.setState("locked")
+      },
+    ],
+    [
+      "a deactivated user with an expired lockout",
+      (scenario, testkit) => {
+        testkit.advance(16 * 60 * 1_000)
+        scenario.setState("active")
+        scenario.setState("inactive")
+      },
+    ],
+  ] satisfies [
+    string,
+    (
+      scenario: Awaited<ReturnType<typeof lockoutScenarioCreate>>,
+      testkit: ReturnType<typeof platformTestkitCreate>,
+    ) => void,
+  ][])
+    test(`${name} still blocks ${path} external sign-in as user_inactive`, async () => {
+      await withDatabase(async (database, testkit) => {
+        const scenario = await lockoutScenarioCreate(database, testkit, path)
+        scenario.lockByWrongPasswords()
+        block(scenario, testkit)
+        const before = scenario.row()
+        expect((await scenario.signIn()).success).toBe(false)
+        expect(scenario.row()).toEqual(before)
+        expect(eventsRead(database, "password.unlocked")).toHaveLength(0)
+        expect(eventsRead(database, "external_identity.authentication_failed").at(-1)?.payload).toMatchObject({
+          reason: "user_inactive",
+        })
+      })
+    })
+}
