@@ -512,3 +512,21 @@ test("distinguishes non-OIDC, missing, and unsupported OIDC application records"
   expect(result.data.snapshot.oidcApplications).toEqual([])
   expect(result.data.snapshot.completeness.oidcApplications).toEqual({ complete: false, count: 0 })
 })
+
+test("records the resource owner as the user's home organization", async () => {
+  const user = (id: string, resourceOwner?: string) => ({
+    id,
+    userName: `user-${id}`,
+    state: "USER_STATE_ACTIVE",
+    details: { creationDate: 1, ...(resourceOwner === undefined ? {} : { resourceOwner }) },
+    human: { email: { email: `${id}@example.com` }, profile: {} },
+  })
+  const result = await zitadelMigrationExport({
+    api: {
+      ...apiBase,
+      usersList: async () => ({ success: true as const, data: [user("1", "300000000000000001"), user("2")] }),
+    } as never,
+  })
+  if (!result.success) throw new Error(result.errorMessage)
+  expect(result.data.snapshot.users.map((item) => item.homeOrganizationId)).toEqual(["300000000000000001", undefined])
+})

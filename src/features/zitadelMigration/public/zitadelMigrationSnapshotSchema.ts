@@ -39,6 +39,8 @@ const userSchema = v.strictObject({
   email: v.pipe(v.string(), v.minLength(3), v.maxLength(320)),
   emailVerified: v.boolean(),
   emailVerifiedAt: nullableTimestampSchema,
+  // ZITADEL's `resourceOwner`. Optional so older snapshots stay readable.
+  homeOrganizationId: v.optional(organizationResourceIdSchema),
   id: userResourceIdSchema,
   profile: userProfileSchema,
   state: v.picklist(["initial", "active", "inactive", "locked", "suspended", "deleted"]),

@@ -1128,6 +1128,7 @@ function userMap(raw: Readonly<Record<string, unknown>>): ZitadelMigrationSnapsh
   const createdAt = timestampGet(objectGet(raw.details)?.creationDate)
   const updatedAt = timestampGet(objectGet(raw.details)?.changeDate) ?? createdAt
   const state = userStateMap(raw.state)
+  const homeOrganizationId = stringGet(objectGet(raw.details)?.resourceOwner)
   if (
     human === undefined ||
     id === undefined ||
@@ -1145,6 +1146,7 @@ function userMap(raw: Readonly<Record<string, unknown>>): ZitadelMigrationSnapsh
     email,
     emailVerified,
     emailVerifiedAt: emailVerified ? updatedAt : null,
+    ...(homeOrganizationId === undefined ? {} : { homeOrganizationId }),
     id,
     profile: {
       displayName: nullableStringGet(profile?.displayName),

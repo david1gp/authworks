@@ -15,6 +15,7 @@ export type ZitadelMigrationRunOptions = {
   readonly authoritative?: boolean
   readonly database: StorageDatabase
   readonly dryRun?: boolean
+  readonly organizationMapping?: Readonly<Record<string, string>>
   readonly realmId: string
   readonly providerCredentialBundle?: ZitadelMigrationProviderCredentialBundle
 }
@@ -53,6 +54,7 @@ export async function zitadelMigrationRun(options: ZitadelMigrationRunOptions): 
     authoritative: options.authoritative === true,
     database: options.database,
     dryRun: options.dryRun,
+    organizationMapping: options.organizationMapping,
     realmId: options.realmId,
     snapshot: exported.data.snapshot,
     providerCredentialBundle: options.providerCredentialBundle,

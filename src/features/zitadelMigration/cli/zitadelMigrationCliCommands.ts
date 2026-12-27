@@ -9,6 +9,7 @@ import { zitadelMigrationExport } from "../actions/zitadelMigrationExport.js"
 import { zitadelMigrationImport } from "../actions/zitadelMigrationImport.js"
 import { zitadelMigrationRun } from "../actions/zitadelMigrationRun.js"
 import { zitadelApiClientCreate } from "../client/zitadelApiClientCreate.js"
+import { zitadelMigrationOrganizationMappingParse } from "../domain/zitadelMigrationOrganizationMappingParse.js"
 import { zitadelMigrationProviderCredentialBundleSchema } from "../public/zitadelMigrationProviderCredentialBundleSchema.js"
 import { zitadelMigrationSnapshotSchema } from "../public/zitadelMigrationSnapshotSchema.js"
 
@@ -26,6 +27,7 @@ type ImportCliFlags = {
   readonly database?: string
   readonly dryRun?: boolean
   readonly input?: string
+  readonly organizationMapping?: readonly string[]
   readonly profile?: string
   readonly realmId?: string
   readonly providerCredentials?: string
@@ -60,6 +62,8 @@ const runCommand = buildCommand({
         this,
         "Credential output is unavailable: this migration only reports required rotations and generates no credentials.",
       )
+    const organizationMapping = zitadelMigrationOrganizationMappingParse(flags.organizationMapping ?? [])
+    if (!organizationMapping.success) return cliErrorWrite(this, organizationMapping.errorMessage)
     const providerCredentials = await providerCredentialBundleRead(
       flags.providerCredentials ?? this.process.env?.AUTHWORKS_MIGRATION_PROVIDER_CREDENTIALS_PATH,
     )
@@ -76,6 +80,7 @@ const runCommand = buildCommand({
         authoritative: flags.authoritative === true,
         database: database.data,
         dryRun: flags.dryRun,
+        organizationMapping: organizationMapping.data,
         realmId,
         providerCredentialBundle: providerCredentials.data,
       })
@@ -120,6 +125,7 @@ const runCommand = buildCommand({
       snapshotOutput: optionalTextFlag("Protected snapshot output path"),
       credentialOutput: optionalTextFlag("Rotated credential output path"),
       providerCredentials: optionalTextFlag("Secure provider credential bundle path"),
+      organizationMapping: organizationMappingFlag(),
     },
   },
   docs: { brief: "Export and import ZITADEL in one operation" },
@@ -178,6 +184,8 @@ const importCommand = buildCommand({
       return cliErrorWrite(this, "--confirm-destructive requires --authoritative.")
     if (flags.authoritative && !flags.dryRun && !flags.confirmDestructive)
       return cliErrorWrite(this, "Authoritative migration requires --confirm-destructive; no deletion was performed.")
+    const organizationMapping = zitadelMigrationOrganizationMappingParse(flags.organizationMapping ?? [])
+    if (!organizationMapping.success) return cliErrorWrite(this, organizationMapping.errorMessage)
     const snapshot = await snapshotRead(input)
     if (!snapshot.success) return cliErrorWrite(this, snapshot.errorMessage)
     const providerCredentials = await providerCredentialBundleRead(
@@ -191,6 +199,7 @@ const importCommand = buildCommand({
         authoritative: flags.authoritative === true,
         database: database.data,
         dryRun: flags.dryRun,
+        organizationMapping: organizationMapping.data,
         realmId,
         snapshot: snapshot.data,
         providerCredentialBundle: providerCredentials.data,
@@ -212,6 +221,7 @@ const importCommand = buildCommand({
       ...connectionProfileCliCentralFlags(),
       realmId: optionalTextFlag("Authworks realm ID"),
       providerCredentials: optionalTextFlag("Secure provider credential bundle path"),
+      organizationMapping: organizationMappingFlag(),
     },
   },
   docs: { brief: "Import a ZITADEL migration snapshot into Authworks" },
@@ -320,6 +330,17 @@ function optionalTextFlag(brief: string) {
     optional: true as const,
     parse: (value: string) => value,
     placeholder: "VALUE",
+  }
+}
+
+function organizationMappingFlag() {
+  return {
+    brief: "Membership organization mapping zitadelOrgId=authworksOrgId (repeatable)",
+    kind: "parsed" as const,
+    optional: true as const,
+    variadic: true as const,
+    parse: (value: string) => value,
+    placeholder: "SOURCE=TARGET",
   }
 }
 

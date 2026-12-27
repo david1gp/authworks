@@ -53,6 +53,7 @@ import {
   zitadelMigrationDeletionPlanCreate,
   zitadelMigrationOidcClientSourceId,
 } from "./zitadelMigrationDeletionPlanCreate.js"
+import { zitadelMigrationHomeMembershipGrant } from "./zitadelMigrationHomeMembershipGrant.js"
 
 type SkippedRecord = { readonly entity: string; readonly reason: string; readonly sourceId: string }
 export type ZitadelMigrationImportCount = {
@@ -65,12 +66,22 @@ export type ZitadelMigrationImportCount = {
   readonly unchanged: number
   readonly updated: number
 }
+/** Base memberships granted to newly created users in their ZITADEL home organization, in users. */
+export type ZitadelMigrationHomeMembershipReport = {
+  readonly granted: number
+  readonly deletedUser: number
+  readonly missingHomeOrganization: number
+  readonly organizationInactive: number
+  readonly registrationClosed: number
+  readonly unmatched: readonly { readonly organizationId: string; readonly users: number }[]
+}
 export type ZitadelMigrationImportReport = {
   readonly counts: Readonly<Record<string, ZitadelMigrationImportCount>>
   readonly skipped: readonly SkippedRecord[]
   readonly unsupported: readonly SkippedRecord[]
   readonly requiresRotation: { readonly count: number; readonly sourceIds: readonly string[] }
   rotated: number
+  readonly homeOrganizationMemberships: ZitadelMigrationHomeMembershipReport
   readonly conflicts: number
   readonly deleted: number
   readonly stale: number
@@ -81,7 +92,22 @@ export type ZitadelMigrationImportReport = {
     readonly collections: readonly string[]
   }
 }
+type CreatedUser = {
+  readonly deleted: boolean
+  readonly homeOrganizationId: string | undefined
+  readonly sourceId: string
+  readonly userId: string
+}
 type ImportState = {
+  readonly createdUsers: CreatedUser[]
+  readonly homeMemberships: {
+    granted: number
+    deletedUser: number
+    missingHomeOrganization: number
+    organizationInactive: number
+    registrationClosed: number
+    readonly unmatched: Map<string, number>
+  }
   readonly counts: Record<string, ZitadelMigrationImportCount>
   readonly organizationIds: Map<string, string>
   readonly userIds: Map<string, string>
@@ -108,6 +134,11 @@ export type ZitadelMigrationImportOptions = {
   readonly snapshot: unknown
   readonly dryRun?: boolean
   readonly providerCredentialBundle?: unknown
+  /**
+   * ZITADEL organization ID to existing Authworks organization ID. Used for memberships only, when the
+   * organization was not imported under an ID the import can resolve itself.
+   */
+  readonly organizationMapping?: Readonly<Record<string, string>>
 }
 
 const entities = [
@@ -197,7 +228,10 @@ export function zitadelMigrationImport(options: ZitadelMigrationImportOptions): 
       parsed.output.sourceInstance,
     )
     if (!mappings.success) return mappings
+    const preview = homeMembershipPreview(options, parsed.output, credentials)
+    if (!preview.success) return preview
     return resultCreate({
+      homeOrganizationMemberships: preview.data,
       counts: state.counts,
       skipped: state.skipped,
       unsupported: state.unsupported,
@@ -215,203 +249,227 @@ export function zitadelMigrationImport(options: ZitadelMigrationImportOptions): 
       incompleteCollections: incompleteCollectionsList(parsed.output),
     })
   }
-  return storageTransactionRun(options.database, (transaction) => {
-    const realm = realmRepositoryCreate(transaction).realmGet(options.realmId)
-    if (!realm.success) return realm
-    if (realm.data === null || realm.data.status !== "active")
-      return resultErrorCodedCreate(
-        "zitadelMigrationImport",
-        "The target Authworks realm was not found or is not active.",
-        "zitadel-migration.realm-invalid",
-      )
+  return storageTransactionRun(options.database, (transaction) =>
+    importApply(transaction, options, parsed.output, credentials, state),
+  )
+}
 
-    const users = userRepositoryCreate(transaction)
-    const sourceRecords = zitadelMigrationSourceRecordRepositoryCreate(transaction)
-    const stateEvents = {
-      correlationId: uuidv7Create(options.database.runtime),
-      database: options.database,
-      runtime: options.database.runtime,
+// A dry run performs the import and rolls it back, so the preview follows exactly the same rules.
+function homeMembershipPreview(
+  options: ZitadelMigrationImportOptions,
+  snapshot: ZitadelMigrationSnapshot,
+  credentials: ZitadelMigrationProviderCredentialBundle | undefined,
+): Result<ZitadelMigrationHomeMembershipReport> {
+  let preview: ZitadelMigrationHomeMembershipReport | undefined
+  const rolledBack = storageTransactionRun(options.database, (transaction) => {
+    const applied = importApply(
       transaction,
-    }
-    for (const input of parsed.output.users) {
-      const result = importUser(
-        users,
-        sourceRecords,
-        options.realmId,
-        parsed.output.sourceInstance,
-        input,
-        state,
-        stateEvents,
-      )
-      if (!result.success) return result
-    }
+      { ...options, authoritative: false },
+      snapshot,
+      credentials,
+      importStateCreate(snapshot),
+    )
+    if (!applied.success) return applied
+    preview = applied.data.homeOrganizationMemberships
+    return resultErrorCodedCreate("zitadelMigrationImport", "Dry run rollback.", "zitadel-migration.invalid")
+  })
+  if (preview !== undefined) return resultCreate(preview)
+  if (!rolledBack.success) return rolledBack
+  return resultErrorCodedCreate(
+    "zitadelMigrationImport",
+    "The migration preview could not be created.",
+    "zitadel-migration.invalid",
+  )
+}
 
-    const organizations = organizationRepositoryCreate(transaction)
-    for (const input of parsed.output.organizations) {
-      const result = importOrganization(
-        organizations,
-        sourceRecords,
-        options.realmId,
-        parsed.output.sourceInstance,
-        input,
-        state,
-      )
-      if (!result.success) return result
-    }
+function importApply(
+  transaction: StorageTransaction,
+  options: ZitadelMigrationImportOptions,
+  snapshot: ZitadelMigrationSnapshot,
+  credentials: ZitadelMigrationProviderCredentialBundle | undefined,
+  state: ImportState,
+): Result<ZitadelMigrationImportReport> {
+  const realm = realmRepositoryCreate(transaction).realmGet(options.realmId)
+  if (!realm.success) return realm
+  if (realm.data === null || realm.data.status !== "active")
+    return resultErrorCodedCreate(
+      "zitadelMigrationImport",
+      "The target Authworks realm was not found or is not active.",
+      "zitadel-migration.realm-invalid",
+    )
 
-    const domains = organizationDomainRepositoryCreate(transaction)
-    const policies = organizationLoginPolicyRepositoryCreate(transaction)
-    for (const input of parsed.output.domains) {
-      const result = importDomain(domains, sourceRecords, options.realmId, parsed.output.sourceInstance, input, state)
-      if (!result.success) return result
-    }
-    for (const input of parsed.output.loginPolicies) {
-      const result = importLoginPolicy(
-        policies,
-        sourceRecords,
-        options.realmId,
-        parsed.output.sourceInstance,
-        input,
-        state,
-      )
-      if (!result.success) return result
-    }
+  const users = userRepositoryCreate(transaction)
+  const sourceRecords = zitadelMigrationSourceRecordRepositoryCreate(transaction)
+  const stateEvents = {
+    correlationId: uuidv7Create(options.database.runtime),
+    database: options.database,
+    runtime: options.database.runtime,
+    transaction,
+  }
+  for (const input of snapshot.users) {
+    const result = importUser(users, sourceRecords, options.realmId, snapshot.sourceInstance, input, state, stateEvents)
+    if (!result.success) return result
+  }
 
-    const machines = machineRepositoryCreate(transaction)
-    for (const input of parsed.output.machineUsers) {
-      const result = importMachineUser(
-        machines,
-        sourceRecords,
-        options.realmId,
-        parsed.output.sourceInstance,
-        input,
-        state,
-      )
-      if (!result.success) return result
-    }
+  const organizations = organizationRepositoryCreate(transaction)
+  for (const input of snapshot.organizations) {
+    const result = importOrganization(
+      organizations,
+      sourceRecords,
+      options.realmId,
+      snapshot.sourceInstance,
+      input,
+      state,
+    )
+    if (!result.success) return result
+  }
 
-    for (const input of parsed.output.organizationMemberships) {
-      const result = importOrganizationMembership(
-        organizations,
-        users,
-        sourceRecords,
-        options.realmId,
-        parsed.output.sourceInstance,
-        input,
-        state,
-      )
-      if (!result.success) return result
-    }
+  const domains = organizationDomainRepositoryCreate(transaction)
+  const policies = organizationLoginPolicyRepositoryCreate(transaction)
+  for (const input of snapshot.domains) {
+    const result = importDomain(domains, sourceRecords, options.realmId, snapshot.sourceInstance, input, state)
+    if (!result.success) return result
+  }
+  for (const input of snapshot.loginPolicies) {
+    const result = importLoginPolicy(policies, sourceRecords, options.realmId, snapshot.sourceInstance, input, state)
+    if (!result.success) return result
+  }
 
-    const projects = projectRepositoryCreate(transaction)
-    const oidc = oidcRepositoryCreate(transaction)
-    for (const input of parsed.output.projects) {
-      const result = importProject(
-        projects,
-        organizations,
-        sourceRecords,
-        options.realmId,
-        parsed.output.sourceInstance,
-        input,
-        state,
-      )
-      if (!result.success) return result
-    }
+  const machines = machineRepositoryCreate(transaction)
+  for (const input of snapshot.machineUsers) {
+    const result = importMachineUser(machines, sourceRecords, options.realmId, snapshot.sourceInstance, input, state)
+    if (!result.success) return result
+  }
 
-    for (const input of parsed.output.projectRoles) {
-      const result = importProjectRole(
-        projects,
-        sourceRecords,
-        options.realmId,
-        parsed.output.sourceInstance,
-        input,
-        state,
-      )
-      if (!result.success) return result
-    }
+  const organizationMapping = options.organizationMapping ?? {}
+  const mappingValid = organizationMappingValidate(
+    organizations,
+    sourceRecords,
+    options.realmId,
+    snapshot,
+    organizationMapping,
+    state,
+  )
+  if (!mappingValid.success) return mappingValid
+  for (const input of snapshot.organizationMemberships) {
+    const result = importOrganizationMembership(
+      organizations,
+      users,
+      sourceRecords,
+      options.realmId,
+      snapshot.sourceInstance,
+      input,
+      state,
+      organizationMapping,
+    )
+    if (!result.success) return result
+  }
+  // After organizations, login policies and snapshot memberships, so the policy is current and a manager role wins.
+  const granted = homeMembershipsGrant(
+    transaction,
+    options,
+    snapshot.sourceInstance,
+    sourceRecords,
+    state,
+    stateEvents.correlationId,
+  )
+  if (!granted.success) return granted
 
-    for (const input of parsed.output.projectGrants) {
-      const result = importProjectGrant(
-        projects,
-        organizations,
-        sourceRecords,
-        options.realmId,
-        parsed.output.sourceInstance,
-        input,
-        state,
-      )
-      if (!result.success) return result
-    }
+  const projects = projectRepositoryCreate(transaction)
+  const oidc = oidcRepositoryCreate(transaction)
+  for (const input of snapshot.projects) {
+    const result = importProject(
+      projects,
+      organizations,
+      sourceRecords,
+      options.realmId,
+      snapshot.sourceInstance,
+      input,
+      state,
+    )
+    if (!result.success) return result
+  }
 
-    for (const input of parsed.output.oidcApplications) {
-      const result = importOidcApplication(
-        projects,
-        sourceRecords,
-        options.realmId,
-        parsed.output.sourceInstance,
-        input,
-        state,
-        oidc,
-      )
-      if (!result.success) return result
-    }
+  for (const input of snapshot.projectRoles) {
+    const result = importProjectRole(projects, sourceRecords, options.realmId, snapshot.sourceInstance, input, state)
+    if (!result.success) return result
+  }
 
-    const externalIdentities = externalIdentityRepositoryCreate(transaction)
-    for (const input of parsed.output.identityProviders) {
-      const result = importIdentityProvider(
-        externalIdentities,
-        sourceRecords,
-        options.realmId,
-        parsed.output.sourceInstance,
-        input,
-        state,
-        credentials,
-      )
-      if (!result.success) return result
-    }
-    for (const input of parsed.output.externalIdentityLinks) {
-      const result = importExternalIdentityLink(
-        externalIdentities,
-        sourceRecords,
-        options.realmId,
-        parsed.output.sourceInstance,
-        input,
-        state,
-      )
-      if (!result.success) return result
-    }
-    const mappings = sourceRecords.sourceRecordList(options.realmId, parsed.output.sourceInstance)
-    if (!mappings.success) return mappings
-    const plan = zitadelMigrationDeletionPlanCreate(parsed.output, {
-      realmId: options.realmId,
-      mappings: mappings.data,
-      skipped: [...state.skipped, ...state.unsupported],
-      includeUsersAndOrganizations: true,
-    })
-    const deleted =
-      options.authoritative !== true
-        ? resultCreate({ deleted: 0, stale: 0 })
-        : zitadelMigrationDeletionExecute(
-            plan,
-            options.database,
-            options.realmId,
-            parsed.output.sourceInstance,
-            transaction,
-          )
-    if (!deleted.success) return deleted
-    for (const [entity, count] of Object.entries(deleted.data)) {
-      if (entity === "deleted" || entity === "stale") continue
-      const collection =
-        entity === "oidcClient" ? "oidcApplications" : entity === "loginPolicy" ? "loginPolicies" : `${entity}s`
-      for (let index = 0; index < count; index += 1) countDeleted(state, collection)
-    }
-    const report = migrationReportCreate(state)
-    return resultCreate({
-      ...report,
-      deleted: deleted.data.deleted ?? 0,
-      stale: deleted.data.stale ?? 0,
-      deletionPlan: plan,
-    })
+  for (const input of snapshot.projectGrants) {
+    const result = importProjectGrant(
+      projects,
+      organizations,
+      sourceRecords,
+      options.realmId,
+      snapshot.sourceInstance,
+      input,
+      state,
+    )
+    if (!result.success) return result
+  }
+
+  for (const input of snapshot.oidcApplications) {
+    const result = importOidcApplication(
+      projects,
+      sourceRecords,
+      options.realmId,
+      snapshot.sourceInstance,
+      input,
+      state,
+      oidc,
+    )
+    if (!result.success) return result
+  }
+
+  const externalIdentities = externalIdentityRepositoryCreate(transaction)
+  for (const input of snapshot.identityProviders) {
+    const result = importIdentityProvider(
+      externalIdentities,
+      sourceRecords,
+      options.realmId,
+      snapshot.sourceInstance,
+      input,
+      state,
+      credentials,
+    )
+    if (!result.success) return result
+  }
+  for (const input of snapshot.externalIdentityLinks) {
+    const result = importExternalIdentityLink(
+      externalIdentities,
+      sourceRecords,
+      options.realmId,
+      snapshot.sourceInstance,
+      input,
+      state,
+    )
+    if (!result.success) return result
+  }
+  const mappings = sourceRecords.sourceRecordList(options.realmId, snapshot.sourceInstance)
+  if (!mappings.success) return mappings
+  const plan = zitadelMigrationDeletionPlanCreate(snapshot, {
+    realmId: options.realmId,
+    mappings: mappings.data,
+    skipped: [...state.skipped, ...state.unsupported],
+    includeUsersAndOrganizations: true,
+  })
+  const deleted =
+    options.authoritative !== true
+      ? resultCreate({ deleted: 0, stale: 0 })
+      : zitadelMigrationDeletionExecute(plan, options.database, options.realmId, snapshot.sourceInstance, transaction)
+  if (!deleted.success) return deleted
+  for (const [entity, count] of Object.entries(deleted.data)) {
+    if (entity === "deleted" || entity === "stale") continue
+    const collection =
+      entity === "oidcClient" ? "oidcApplications" : entity === "loginPolicy" ? "loginPolicies" : `${entity}s`
+    for (let index = 0; index < count; index += 1) countDeleted(state, collection)
+  }
+  const report = migrationReportCreate(state)
+  return resultCreate({
+    ...report,
+    deleted: deleted.data.deleted ?? 0,
+    stale: deleted.data.stale ?? 0,
+    deletionPlan: plan,
   })
 }
 
@@ -1059,6 +1117,14 @@ function importUser(
   if (current.data === null) {
     const created = repository.userCreate(source, profile)
     if (!created.success) return created
+    // Only a first import: a user recreated after removal here must not get a membership back.
+    if (mapping.data === null)
+      state.createdUsers.push({
+        deleted: input.state === "deleted",
+        homeOrganizationId: input.homeOrganizationId,
+        sourceId: input.id,
+        userId: destinationId,
+      })
     countCreated(state, "users")
     state.userIds.set(input.id, destinationId)
     return sourceRecordStore(sourceRecords, realmId, sourceInstance, "user", input.id, destinationId, input.updatedAt)
@@ -1227,8 +1293,10 @@ function importOrganizationMembership(
   sourceInstance: string,
   input: ZitadelMigrationSnapshot["organizationMemberships"][number],
   state: ImportState,
+  organizationMapping: Readonly<Record<string, string>>,
 ): Result<void> {
-  const organizationId = state.organizationIds.get(input.organizationId) ?? input.organizationId
+  const organizationId =
+    organizationMapping[input.organizationId] ?? state.organizationIds.get(input.organizationId) ?? input.organizationId
   const organization = repository.organizationGet(organizationId)
   if (!organization.success) return organization
   if (organization.data === null || organization.data.realmId !== realmId)
@@ -1257,7 +1325,14 @@ function importOrganizationMembership(
   if (!byId.success) return byId
   const byRelationship = repository.organizationMembershipGetByOrganizationUser(organizationId, userId)
   if (!byRelationship.success) return byRelationship
-  if (mapping.data === null && (byId.data !== null || byRelationship.data !== null))
+  // A base membership granted by an earlier import is source-owned, so a manager role may replace it.
+  const home = sourceRecords.sourceRecordGet(realmId, sourceInstance, "organizationHomeMembership", input.userId)
+  if (!home.success) return home
+  const importGranted =
+    byRelationship.data !== null &&
+    home.data?.destinationId === byRelationship.data.id &&
+    byRelationship.data.roles === JSON.stringify(["member"])
+  if (mapping.data === null && (byId.data !== null || (byRelationship.data !== null && !importGranted)))
     return skipResult(state, "organizationMemberships", input.id, "native-conflict")
   const current = byId.data ?? byRelationship.data
   if (
@@ -1319,6 +1394,104 @@ function importOrganizationMembership(
     current.id,
     input.updatedAt,
   )
+}
+
+function organizationMappingValidate(
+  repository: ReturnType<typeof organizationRepositoryCreate>,
+  sourceRecords: ReturnType<typeof zitadelMigrationSourceRecordRepositoryCreate>,
+  realmId: string,
+  snapshot: ZitadelMigrationSnapshot,
+  organizationMapping: Readonly<Record<string, string>>,
+  state: ImportState,
+): Result<void> {
+  const referenced = new Set([
+    ...snapshot.organizations.map((organization) => organization.id),
+    ...snapshot.organizationMemberships.map((membership) => membership.organizationId),
+    ...snapshot.users.map((user) => user.homeOrganizationId),
+  ])
+  for (const [sourceId, destinationId] of Object.entries(organizationMapping)) {
+    const target = repository.organizationGet(destinationId)
+    if (!target.success) return target
+    const imported = organizationImportedIdGet(sourceRecords, realmId, snapshot.sourceInstance, sourceId, state)
+    if (!imported.success) return imported
+    const problem =
+      target.data === null || target.data.realmId !== realmId
+        ? "the target is not an organization of the target realm"
+        : !referenced.has(sourceId)
+          ? "the snapshot does not reference the source organization"
+          : imported.data !== undefined && imported.data !== destinationId
+            ? "the source organization is already imported as another organization"
+            : null
+    if (problem !== null)
+      return resultErrorCodedCreate(
+        "zitadelMigrationImport",
+        `Invalid organization mapping ${sourceId}=${destinationId}: ${problem}.`,
+        "zitadel-migration.organization-mapping-invalid",
+      )
+  }
+  return resultCreate(undefined)
+}
+
+function organizationImportedIdGet(
+  sourceRecords: ReturnType<typeof zitadelMigrationSourceRecordRepositoryCreate>,
+  realmId: string,
+  sourceInstance: string,
+  sourceId: string,
+  state: ImportState,
+): Result<string | undefined> {
+  const imported = state.organizationIds.get(sourceId)
+  if (imported !== undefined) return resultCreate(imported)
+  const record = sourceRecords.sourceRecordGet(realmId, sourceInstance, "organization", sourceId)
+  if (!record.success) return record
+  return resultCreate(record.data?.destinationId)
+}
+
+function homeMembershipsGrant(
+  transaction: StorageTransaction,
+  options: ZitadelMigrationImportOptions,
+  sourceInstance: string,
+  sourceRecords: ReturnType<typeof zitadelMigrationSourceRecordRepositoryCreate>,
+  state: ImportState,
+  correlationId: string,
+): Result<void> {
+  const report = state.homeMemberships
+  for (const [index, user] of state.createdUsers.entries()) {
+    if (user.deleted) {
+      report.deletedUser += 1
+      continue
+    }
+    if (user.homeOrganizationId === undefined) {
+      report.missingHomeOrganization += 1
+      continue
+    }
+    const imported = organizationImportedIdGet(
+      sourceRecords,
+      options.realmId,
+      sourceInstance,
+      user.homeOrganizationId,
+      state,
+    )
+    if (!imported.success) return imported
+    const outcome = zitadelMigrationHomeMembershipGrant({
+      commandIndex: index,
+      correlationId,
+      database: options.database,
+      organizationId:
+        options.organizationMapping?.[user.homeOrganizationId] ?? imported.data ?? user.homeOrganizationId,
+      realmId: options.realmId,
+      sourceInstance,
+      sourceUserId: user.sourceId,
+      transaction,
+      userId: user.userId,
+    })
+    if (!outcome.success) return outcome
+    if (outcome.data === "granted") report.granted += 1
+    if (outcome.data === "organization-inactive") report.organizationInactive += 1
+    if (outcome.data === "registration-closed") report.registrationClosed += 1
+    if (outcome.data === "organization-unmatched")
+      report.unmatched.set(user.homeOrganizationId, (report.unmatched.get(user.homeOrganizationId) ?? 0) + 1)
+  }
+  return resultCreate(undefined)
 }
 
 function importProject(
@@ -1842,6 +2015,15 @@ function importStateCreate(snapshot: ZitadelMigrationSnapshot): ImportState {
   }
   return {
     counts,
+    createdUsers: [],
+    homeMemberships: {
+      granted: 0,
+      deletedUser: 0,
+      missingHomeOrganization: 0,
+      organizationInactive: 0,
+      registrationClosed: 0,
+      unmatched: new Map(),
+    },
     organizationIds: new Map(),
     userIds: new Map(),
     machineIds: new Map(),
@@ -1860,6 +2042,12 @@ function migrationReportCreate(state: ImportState): ZitadelMigrationImportReport
   const sourceIds = [...state.requiresRotation].sort()
   return {
     counts: state.counts,
+    homeOrganizationMemberships: {
+      ...state.homeMemberships,
+      unmatched: [...state.homeMemberships.unmatched]
+        .map(([organizationId, users]) => ({ organizationId, users }))
+        .sort((left, right) => left.organizationId.localeCompare(right.organizationId)),
+    },
     skipped: state.skipped,
     unsupported: state.unsupported,
     requiresRotation: { count: sourceIds.length, sourceIds },
