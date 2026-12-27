@@ -18,6 +18,7 @@ import { organizationLoginContextValidate } from "../../organizations/server/org
 import { passwordPolicyResolve } from "../../passwords/domain/passwordPolicyResolve.js"
 import { passwordRepositoryCreate } from "../../passwords/persistence/passwordRepositoryCreate.js"
 import type { PasswordPolicy } from "../../passwords/public/passwordPolicySchema.js"
+import { passwordLockoutExpired } from "../../passwords/server/passwordLockoutExpired.js"
 import { realmGet } from "../../realms/actions/realmGet.js"
 import type { RealmSystemContext } from "../../realms/domain/realmSystemContext.js"
 import type { RealmTenantContext } from "../../realms/domain/realmTenantContext.js"
@@ -330,15 +331,10 @@ function whatsappOtpVerifyTransaction(options: WhatsappOtpVerifyTransactionOptio
   const user = users.userGet(options.realmId, userId)
   if (!user.success) return user
   let verifiedUser = user.data
-  let passwordLockedOut = false
   if (verifiedUser !== null && verifiedUser.state === "locked") {
-    const passwordLockout = passwordRepositoryCreate(options.database).passwordLockoutGet(options.realmId, userId)
-    if (!passwordLockout.success) return passwordLockout
-    passwordLockedOut =
-      passwordLockout.data?.lockedUntil !== null &&
-      passwordLockout.data?.lockedUntil !== undefined &&
-      passwordLockout.data.lockedUntil > options.now
-    if (!passwordLockedOut) {
+    const expired = passwordLockoutExpired(options.database, { now: options.now, realmId: options.realmId, userId })
+    if (!expired.success) return expired
+    if (expired.data) {
       const fullUser = passwordRepositoryCreate(options.database).passwordUserGet(options.realmId, userId)
       if (!fullUser.success) return fullUser
       if (fullUser.data === null) return resultCreate({ failure: true })
@@ -380,7 +376,6 @@ function whatsappOtpVerifyTransaction(options: WhatsappOtpVerifyTransactionOptio
     }
   }
   const eligible =
-    !passwordLockedOut &&
     verifiedUser !== null &&
     verifiedUser.state === "active" &&
     verifiedUser.deletedAt === null &&
@@ -509,7 +504,8 @@ function whatsappOtpFailureLockoutRecord(
   const users = userLookupCreate(options.database)
   const user = users.userGet(options.realmId, options.userId)
   if (!user.success) return user
-  if (user.data === null || user.data.state === "locked") return resultCreate({ locked: true })
+  // Only an active user is locked: locking a suspended user would let the expiry lift the suspension.
+  if (user.data === null || user.data.state !== "active") return resultCreate({ locked: true })
   const fullUser = passwordRepositoryCreate(options.database).passwordUserGet(options.realmId, options.userId)
   if (!fullUser.success) return fullUser
   if (fullUser.data === null) return resultCreate({ locked: true })

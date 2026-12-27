@@ -3,7 +3,10 @@ import * as v from "valibot"
 import { type Result } from "#result"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
+import { uuidv7Create } from "../../../platform/ids/uuidv7Create.js"
 import type { StorageDatabase } from "../../../platform/storage/storageDatabaseOpen.js"
+import { storageEventAppend } from "../../../platform/storage/storageEventAppend.js"
+import type { StorageTransaction } from "../../../platform/storage/storageSchema.js"
 import { storageTransactionRun } from "../../../platform/storage/storageTransactionRun.js"
 import { externalIdentityProviderScopesValidate } from "../../externalIdentities/domain/externalIdentityProviderScopesValidate.js"
 import { externalIdentityRepositoryCreate } from "../../externalIdentities/persistence/externalIdentityRepositoryCreate.js"
@@ -22,8 +25,13 @@ import { projectRoleKeysEncode } from "../../projects/domain/projectRoleKeysEnco
 import { projectRepositoryCreate } from "../../projects/persistence/projectRepositoryCreate.js"
 import { realmDomainNormalize } from "../../realms/domain/realmDomainNormalize.js"
 import { realmRepositoryCreate } from "../../realms/persistence/realmRepositoryCreate.js"
+import { passwordLockoutAutomatic } from "../../passwords/server/passwordLockoutAutomatic.js"
+import { realmSystemContextCreate } from "../../realms/domain/realmSystemContextCreate.js"
+import { userAccessRevoke } from "../../users/actions/userAccessRevoke.js"
 import { userEmailNormalize } from "../../users/domain/userEmailNormalize.js"
 import { userNameNormalize } from "../../users/domain/userNameNormalize.js"
+import { userEventTypes } from "../../users/events/userEventTypes.js"
+import { userStateChangedEventPayloadSchema } from "../../users/events/userStateChangedEventPayloadSchema.js"
 import type { UserRecord } from "../../users/persistence/userRepositoryCreate.js"
 import { userRepositoryCreate } from "../../users/persistence/userRepositoryCreate.js"
 import { zitadelMigrationUserRegistrationVerificationResolve } from "../domain/zitadelMigrationUserRegistrationVerificationResolve.js"
@@ -86,6 +94,12 @@ type ImportState = {
   readonly requiresRotation: Set<string>
   rotated: number
   readonly incompleteCollections: readonly string[]
+}
+type ImportStateEvents = {
+  readonly correlationId: string
+  readonly database: StorageDatabase
+  readonly runtime: StorageDatabase["runtime"]
+  readonly transaction: StorageTransaction
 }
 export type ZitadelMigrationImportOptions = {
   readonly authoritative?: boolean
@@ -213,8 +227,22 @@ export function zitadelMigrationImport(options: ZitadelMigrationImportOptions): 
 
     const users = userRepositoryCreate(transaction)
     const sourceRecords = zitadelMigrationSourceRecordRepositoryCreate(transaction)
+    const stateEvents = {
+      correlationId: uuidv7Create(options.database.runtime),
+      database: options.database,
+      runtime: options.database.runtime,
+      transaction,
+    }
     for (const input of parsed.output.users) {
-      const result = importUser(users, sourceRecords, options.realmId, parsed.output.sourceInstance, input, state)
+      const result = importUser(
+        users,
+        sourceRecords,
+        options.realmId,
+        parsed.output.sourceInstance,
+        input,
+        state,
+        stateEvents,
+      )
       if (!result.success) return result
     }
 
@@ -985,6 +1013,7 @@ function importUser(
   sourceInstance: string,
   input: ZitadelMigrationSnapshot["users"][number],
   state: ImportState,
+  stateEvents: ImportStateEvents,
 ): Result<void> {
   const email = userEmailNormalize(input.email)
   if (!email.success) return skipResult(state, "users", input.id, "invalid-email")
@@ -1034,13 +1063,58 @@ function importUser(
     state.userIds.set(input.id, destinationId)
     return sourceRecordStore(sourceRecords, realmId, sourceInstance, "user", input.id, destinationId, input.updatedAt)
   }
-  if (userEqual(current.data, source, profile)) {
+  // An imported lock must not expire like the automatic lockout the last state event may still describe.
+  let lockoutReplaced = false
+  if (current.data.state === "locked" && source.state === "locked") {
+    const automatic = passwordLockoutAutomatic(stateEvents.transaction, { realmId, userId: destinationId })
+    if (!automatic.success) return automatic
+    lockoutReplaced = automatic.data
+  }
+  if (!lockoutReplaced && userEqual(current.data, source, profile)) {
     countUnchanged(state, "users")
     state.userIds.set(input.id, destinationId)
     return sourceRecordStore(sourceRecords, realmId, sourceInstance, "user", input.id, destinationId, input.updatedAt)
   }
   const updated = repository.userUpdate(realmId, destinationId, { ...source, version: current.data.version + 1 })
   if (!updated.success) return updated
+  if (lockoutReplaced || current.data.state !== source.state) {
+    const payload = v.safeParse(userStateChangedEventPayloadSchema, { from: current.data.state, to: source.state })
+    if (!payload.success)
+      return resultErrorCodedCreate(
+        "zitadelMigrationImport",
+        "The imported user state is invalid.",
+        "zitadel-migration.snapshot-invalid",
+      )
+    const event = storageEventAppend(
+      stateEvents.transaction,
+      {
+        actorId: null,
+        aggregateId: destinationId,
+        aggregateType: "user",
+        aggregateVersion: current.data.version + 1,
+        commandIndex: 0,
+        correlationId: stateEvents.correlationId,
+        eventType: userEventTypes.stateChanged,
+        realmId,
+        metadata: { auditSafe: true, source: "zitadel_migration" },
+        occurredAt: stateEvents.runtime.now(),
+        payload: payload.output,
+      },
+      stateEvents.runtime,
+    )
+    if (!event.success) return event
+    // Like a block set by an administrator here, an imported block ends the existing access for good.
+    if (source.state !== "active" && source.state !== "initial") {
+      const revoked = userAccessRevoke({
+        ...stateEvents,
+        actorId: realmSystemContextCreate().actorId,
+        now: stateEvents.runtime.now(),
+        realmId,
+        userId: destinationId,
+      })
+      if (!revoked.success) return revoked
+    }
+  }
   const profileUpdated = repository.userProfileUpdate(realmId, destinationId, profile)
   if (!profileUpdated.success) return profileUpdated
   countUpdated(state, "users")

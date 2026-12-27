@@ -169,9 +169,39 @@ repository. After a release, rebuild and restart with
 `bun run deploy:preflight` when needed (`bun run check`, plus the public
 smoke when `AUTHWORKS_SMOKE_URL` is set).
 
-The production AOT binary is compiled with `--dns-result-order=ipv4first` (`ops/prod/prodctl.env`), because
-`https://www.googleapis.com/oauth2/v3/certs` answers 403 over the server's IPv6 egress and 200 over IPv4. The setting
-affects only this service and needs a deploy (which recompiles the binary) to take effect.
+The production unit sets `BUN_OPTIONS=--dns-result-order=ipv4first`, because
+`https://www.googleapis.com/oauth2/v3/certs` answers 403 over the server's IPv6 egress and 200 over IPv4. The setting affects
+only this service and takes effect with the unit installed by a deploy.
+
+### Rollback and registration verification
+
+Releases up to `afaa8b3e`, including the `dfd041fd` hotfix built on it, verify emails without recording registration verification, and they import users
+without the state events that keep an imported lock from expiring. While such a release runs, **pause the ZITADEL
+import**: do not run `authworks zitadel-migration import` or `zitadel-migration run` (including scheduled runs)
+until the newer release runs again.
+
+The newer release fills registration verification from the email verification only once. After upgrading again,
+run that backfill once more on the server, as the service user: remove its marker, then restart the service.
+
+```bash
+bun -e 'import { Database } from "bun:sqlite"
+const database = new Database(`${process.env.HOME}/.local/share/authworks/authworks.sqlite`, { readwrite: true })
+database.run("PRAGMA busy_timeout = 5000")
+database.run("DELETE FROM storage_data_migrations WHERE name = ?", ["users_registration_verification_backfill_v1"])'
+systemctl --user restart authworks.service
+```
+
+The step is safe to repeat. The backfill changes only users with a verified email and neither registration field;
+user states and locks stay as they are.
+
+Users with exactly one of the two registration fields cannot sign in with a password and are deliberately not
+repaired. Count them without changing anything:
+
+```bash
+bun -e 'import { Database } from "bun:sqlite"
+const database = new Database(`${process.env.HOME}/.local/share/authworks/authworks.sqlite`, { readonly: true })
+console.log(database.query("SELECT realm_id, COUNT(*) AS users FROM users WHERE (registration_verified_at IS NULL) <> (registration_verification_method IS NULL) GROUP BY realm_id").all())'
+```
 
 Run the public smoke without storing its URL in the repository:
 
@@ -792,6 +822,17 @@ immediately. Either flag defaults to `false`.
 Consent is skipped when the client is trusted or when it does not require
 consent, so a consent screen appears only for untrusted clients with
 `requireConsent` enabled. `prompt=consent` always forces the screen.
+
+`prompt=login`, `prompt=select_account`, `max_age=0`, and an outlived `max_age`
+send a browser to the login page, even with a session. The request completes
+only with an authentication time after the request was made. `prompt=none`
+never shows a page: the application receives `login_required` or
+`interaction_required` on its registered redirect URI with `state`.
+`acr_values=multi_factor` leads through the second factor; a user who cannot
+provide one returns to the application with
+`unmet_authentication_requirements`. It is not enforced when the list also
+accepts `authenticated`, and other values are ignored. API (non-HTML) requests
+receive the same errors as JSON.
 
 ## Layout
 

@@ -27,6 +27,7 @@ import { passwordEventTypes } from "../events/passwordEventTypes.js"
 import { passwordRecoveryEventPayloadSchema } from "../events/passwordRecoveryEventPayloadSchema.js"
 import { passwordUnlockedEventPayloadSchema } from "../events/passwordUnlockedEventPayloadSchema.js"
 import { passwordRepositoryCreate } from "../persistence/passwordRepositoryCreate.js"
+import { passwordLockoutAutomatic } from "../server/passwordLockoutAutomatic.js"
 import {
   type PasswordRecoveryCompleteRequest,
   passwordRecoveryCompleteRequestSchema,
@@ -154,7 +155,15 @@ export function passwordRecoveryComplete(
     }
     let userVersion = user.data.version
     let userUnlocked = false
+    // Recovery proves ownership, so it lifts automatic lockouts, even running ones. Other locks stay, and the
+    // response stays the same so that it does not reveal the account state.
+    let lockoutAutomatic = false
     if (user.data.state === "locked") {
+      const automatic = passwordLockoutAutomatic(transaction, { realmId: options.realmId, userId: user.data.id })
+      if (!automatic.success) return automatic
+      lockoutAutomatic = automatic.data
+    }
+    if (lockoutAutomatic) {
       const unlocked = transaction
         .update(userTable)
         .set({ state: "active", updatedAt: now, version: user.data.version + 1 })

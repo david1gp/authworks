@@ -117,7 +117,6 @@ test("realm administrator creates a project, roles, application and OIDC client,
     await page.goto("/login/password?return_to=%2Frealm")
     await login.signIn(operator.userName, operator.password)
     await expect(page).toHaveURL(/\/login\/mfa/)
-    await page.getByRole("button", { name: /^Authenticator app\b/ }).click()
     await page
       .getByLabel("Verification code", { exact: true })
       .fill(liveTotpCodeCreate(operatorTotp.secret, operatorTotp.step).code)

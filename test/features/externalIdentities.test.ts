@@ -5,6 +5,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { eq } from "drizzle-orm"
 import { externalIdentityCallback } from "../../src/features/externalIdentities/actions/externalIdentityCallback.js"
+import { externalIdentityCallbackFailureRecord } from "../../src/features/externalIdentities/actions/externalIdentityCallbackFailureRecord.js"
 import { externalIdentityLinkComplete } from "../../src/features/externalIdentities/actions/externalIdentityLinkComplete.js"
 import { externalIdentityLinkStart } from "../../src/features/externalIdentities/actions/externalIdentityLinkStart.js"
 import { externalIdentityList } from "../../src/features/externalIdentities/actions/externalIdentityList.js"
@@ -15,6 +16,7 @@ import { externalIdentityUnlink } from "../../src/features/externalIdentities/ac
 import { externalIdentityApiClientCreate } from "../../src/features/externalIdentities/client/externalIdentityApiClientCreate.js"
 import type { ExternalIdentityProviderPort } from "../../src/features/externalIdentities/domain/externalIdentityProviderPort.js"
 import { externalIdentityProviderPortCreate } from "../../src/features/externalIdentities/domain/externalIdentityProviderPortCreate.js"
+import { externalIdentitySecretHashCreate } from "../../src/features/externalIdentities/domain/externalIdentitySecretHashCreate.js"
 import { externalIdentityOAuthTransactionTable } from "../../src/features/externalIdentities/persistence/externalIdentityOAuthTransactionTable.js"
 import { externalIdentityRepositoryCreate } from "../../src/features/externalIdentities/persistence/externalIdentityRepositoryCreate.js"
 import { externalIdentityTable } from "../../src/features/externalIdentities/persistence/externalIdentityTable.js"
@@ -48,6 +50,7 @@ import { resultErrorCodedCreate as resultErrorCreate } from "../../src/platform/
 import type { StorageDatabase } from "../../src/platform/storage/storageDatabaseOpen.js"
 import { storageDatabaseOpen } from "../../src/platform/storage/storageDatabaseOpen.js"
 import { storageEventTable } from "../../src/platform/storage/storageEventTable.js"
+import { storageUserRegistrationVerificationBackfill } from "../../src/platform/storage/storageUserRegistrationVerificationBackfill.js"
 import { platformTestkitCreate } from "../../src/platform/testkit/platformTestkitCreate.js"
 
 async function withDatabase<T>(
@@ -1771,6 +1774,15 @@ test("linking works with a stale session and requests the provider account choos
     const authorizationUrl = new URL(linkStart.data.authorizationUrl)
     expect(authorizationUrl.searchParams.get("prompt")).toBe("select_account")
     const linkState = authorizationUrl.searchParams.get("state") ?? ""
+    // A cancelled first attempt must neither block the retry nor reuse its event version.
+    externalIdentityCallbackFailureRecord({
+      database,
+      failure: { reason: "provider_denied", step: "authorization" },
+      providerId: provider.id,
+      realmId: realm.id,
+      runtime: testkit.runtime,
+      state: linkState,
+    })
     const pending = await externalIdentityCallback({
       allowDevelopmentFallback: true,
       code: "link-code",
@@ -1793,6 +1805,14 @@ test("linking works with a stale session and requests the provider account choos
       runtime: testkit.runtime,
     })
     expect(linked.success).toBe(true)
+    const transaction = database.db.select().from(externalIdentityOAuthTransactionTable).all()[0]
+    const versions = database.db
+      .select()
+      .from(storageEventTable)
+      .where(eq(storageEventTable.aggregateId, transaction?.id ?? ""))
+      .all()
+      .map((event) => event.aggregateVersion)
+    expect(versions).toEqual([1, 2, 3])
   })
 })
 
@@ -2315,7 +2335,7 @@ async function browserSignInStart(
     allowDevelopmentFallback: true,
     browserMode: true,
     database,
-    providerPorts: { google: port },
+    providerPorts: { github: port, google: port },
   })
   const base = `https://${realm.domain}/realms/${realm.id}/external-identity/${providerId}`
   const started = await app.request(`${base}/start`, {
@@ -2330,30 +2350,37 @@ async function browserSignInStart(
     .select()
     .from(externalIdentityOAuthTransactionTable)
     .all()
-    .find((row) => row.consumedAt === null && row.providerId === providerId)
-  const secrets = [...failureSecrets, state, transaction?.nonce ?? state, transaction?.pkceVerifier ?? state]
+    .find((row) => row.stateHash === externalIdentitySecretHashCreate(state))
+  if (transaction === undefined) throw new Error("missing transaction")
+  const secrets = [...failureSecrets, state, transaction.nonce ?? state, transaction.pkceVerifier]
+  async function callback(query = "code=provider-code-secret") {
+    const logged: unknown[] = []
+    const warn = console.warn
+    const error = console.error
+    console.warn = (...values: unknown[]) => {
+      logged.push(...values)
+    }
+    console.error = () => {}
+    try {
+      const response = await app.request(`${base}/callback?${query}&state=${encodeURIComponent(state)}`, {
+        headers: { accept: "text/html" },
+      })
+      return { logged, response }
+    } finally {
+      console.warn = warn
+      console.error = error
+    }
+  }
   return {
-    async finish(query = "code=provider-code-secret") {
-      const logged: unknown[] = []
-      const warn = console.warn
-      console.warn = (...values: unknown[]) => {
-        logged.push(...values)
-      }
-      try {
-        const response = await app.request(`${base}/callback?${query}&state=${encodeURIComponent(state)}`, {
-          headers: { accept: "text/html" },
-        })
-        expect(response.status).toBe(302)
-        expect(response.headers.get("location")).toBe(`/login/idp/${providerId}/failure`)
-        expect(response.headers.get("set-cookie")).toBeNull()
-      } finally {
-        console.warn = warn
-      }
-      const events = database.db
-        .select()
-        .from(storageEventTable)
-        .where(eq(storageEventTable.eventType, "external_identity.authentication_failed"))
-        .all()
+    callback,
+    nonce: transaction.nonce,
+    transactionId: transaction.id,
+    async finish(query?: string) {
+      const { logged, response } = await callback(query)
+      expect(response.status).toBe(302)
+      expect(response.headers.get("location")).toBe(`/login/idp/${providerId}/failure`)
+      expect(response.headers.get("set-cookie")).toBeNull()
+      const events = eventsRead(database, "external_identity.authentication_failed")
       const recorded = JSON.stringify({ events, logged })
       for (const secret of secrets) expect(recorded).not.toContain(secret)
       expect(logged).toHaveLength(1)
@@ -2362,6 +2389,69 @@ async function browserSignInStart(
       return events.at(-1)?.payload
     },
   }
+}
+
+/** A Google adapter whose token exchange yields a correctly signed ID token for the started transaction. */
+function googleSignedPortCreate(options: {
+  readonly certsStatus?: number
+  readonly nonceGet: () => string | null
+  readonly userinfoStatus?: number
+}): ExternalIdentityProviderPort {
+  const keys = generateKeyPairSync("rsa", { modulusLength: 2048 })
+  const port = externalIdentityProviderPortCreate({
+    fetch: providerFetchCreate(async (input) => {
+      const url = String(input)
+      if (url.endsWith("/certs"))
+        return providerJsonResponse(
+          { keys: [{ ...(keys.publicKey.export({ format: "jwk" }) as object), kid: "google-key" }] },
+          options.certsStatus,
+        )
+      if (url.endsWith("/userinfo"))
+        return providerJsonResponse(
+          { error: "raw provider detail", sub: "failing-subject" },
+          options.userinfoStatus ?? 200,
+        )
+      const header = Buffer.from(JSON.stringify({ alg: "RS256", kid: "google-key" })).toString("base64url")
+      const payload = Buffer.from(
+        JSON.stringify({
+          aud: "client-id",
+          email: "failing@example.com",
+          email_verified: true,
+          exp: Math.floor(Date.now() / 1_000) + 600,
+          iss: "https://accounts.google.com",
+          nonce: options.nonceGet(),
+          sub: "failing-subject",
+        }),
+      ).toString("base64url")
+      const signature = sign("RSA-SHA256", Buffer.from(`${header}.${payload}`), keys.privateKey).toString("base64url")
+      return providerJsonResponse({
+        access_token: "leaked-access-token",
+        id_token: `${header}.${payload}.${signature}`,
+      })
+    }),
+  }).google
+  if (port === undefined) throw new Error("missing google port")
+  return port
+}
+
+function githubPortCreate(emailsStatus: number, publicEmail?: string): ExternalIdentityProviderPort {
+  const port = externalIdentityProviderPortCreate({
+    fetch: providerFetchCreate(async (input) => {
+      const url = String(input)
+      if (url === "https://api.github.com/user")
+        return providerJsonResponse({ id: "failing-subject", login: "failing", email: publicEmail ?? null })
+      if (url === "https://api.github.com/user/emails")
+        return providerJsonResponse(
+          emailsStatus === 200
+            ? [{ email: "failing@example.com", primary: true, verified: true }]
+            : { message: "raw provider detail" },
+          emailsStatus,
+        )
+      return providerJsonResponse({ access_token: "leaked-access-token" })
+    }),
+  }).github
+  if (port === undefined) throw new Error("missing github port")
+  return port
 }
 
 for (const [providerError, recordedError] of [
@@ -2395,7 +2485,7 @@ for (const [providerError, recordedError] of [
     })
   })
 
-test("an unreachable or timed out token endpoint and a rejected userinfo request are told apart", async () => {
+test("an unreachable or timed out token endpoint and a malformed ID token are told apart", async () => {
   await withDatabase(async (database) => {
     const realm = await createRealm(database, "failure-network.example.com")
     const provider = await createProvider(database, realm.id)
@@ -2423,13 +2513,84 @@ test("an unreachable or timed out token endpoint and a rejected userinfo request
   })
 })
 
-test("a provider denial and an expired transaction are recorded", async () => {
-  await withDatabase(async (database, testkit) => {
+test("a rejected userinfo request is recorded with its status", async () => {
+  await withDatabase(async (database) => {
+    const realm = await createRealm(database, "failure-userinfo.example.com")
+    const provider = await createProvider(database, realm.id)
+    let nonce: string | null = null
+    const port = googleSignedPortCreate({ nonceGet: () => nonce, userinfoStatus: 401 })
+    const signIn = await browserSignInStart(database, realm, provider.id, port)
+    nonce = signIn.nonce
+    expect(await signIn.finish()).toMatchObject({ providerStatus: 401, reason: "userinfo_rejected", step: "userinfo" })
+  })
+})
+
+test("a certificate request answered with 403 is recorded as unavailable signing keys", async () => {
+  await withDatabase(async (database) => {
+    const realm = await createRealm(database, "failure-certs.example.com")
+    const provider = await createProvider(database, realm.id)
+    let nonce: string | null = null
+    const port = googleSignedPortCreate({ certsStatus: 403, nonceGet: () => nonce })
+    const signIn = await browserSignInStart(database, realm, provider.id, port)
+    nonce = signIn.nonce
+    expect(await signIn.finish()).toMatchObject({ providerStatus: 403, reason: "jwks_unavailable", step: "id_token" })
+  })
+})
+
+for (const publicEmail of [undefined, "failing@example.com"])
+  test(`a rejected GitHub email list request is the recorded cause ${publicEmail === undefined ? "without" : "with"} a public email`, async () => {
+    await withDatabase(async (database) => {
+      const realm = await createRealm(database, "failure-github.example.com")
+      const provider = await createProvider(database, realm.id, true, "github")
+      const signIn = await browserSignInStart(database, realm, provider.id, githubPortCreate(403, publicEmail))
+      expect(await signIn.finish()).toMatchObject({
+        providerStatus: 403,
+        reason: "userinfo_rejected",
+        step: "userinfo",
+      })
+    })
+  })
+
+test("a rejected GitHub email list request does not block an already linked account", async () => {
+  await withDatabase(async (database) => {
+    const realm = await createRealm(database, "failure-github-linked.example.com")
+    const provider = await createProvider(database, realm.id, true, "github")
+    const first = await browserSignInStart(database, realm, provider.id, githubPortCreate(200))
+    expect((await first.callback()).response.headers.get("location")).toBe("/account")
+    const again = await browserSignInStart(database, realm, provider.id, githubPortCreate(403))
+    const { logged, response } = await again.callback()
+    expect(response.headers.get("location")).toBe("/account")
+    expect(logged).toHaveLength(0)
+  })
+})
+
+test("an unexpected exception from a provider adapter is recorded with a stable reason and the response is unchanged", async () => {
+  await withDatabase(async (database) => {
+    const realm = await createRealm(database, "failure-unexpected.example.com")
+    const provider = await createProvider(database, realm.id)
+    const signIn = await browserSignInStart(database, realm, provider.id, {
+      ...testPort(),
+      callbackExchange() {
+        throw new Error("raw provider detail")
+      },
+    })
+    const { logged, response } = await signIn.callback()
+    expect(response.status).toBe(500)
+    expect(logged).toHaveLength(1)
+    const events = eventsRead(database, "external_identity.authentication_failed")
+    expect(events.map((event) => event.payload)).toMatchObject([{ reason: "unexpected_error", step: "token_exchange" }])
+    expect(JSON.stringify({ events, logged })).not.toContain("raw provider detail")
+  })
+})
+
+const denial = "error=access_denied&error_description=raw+provider+detail"
+
+test("a provider denial is recorded", async () => {
+  await withDatabase(async (database) => {
     const realm = await createRealm(database, "failure-denied.example.com")
     const provider = await createProvider(database, realm.id)
-    const port = testPort("failing@example.com", { externalSubject: "failing-subject" })
-    const denied = await browserSignInStart(database, realm, provider.id, port)
-    expect(await denied.finish("error=access_denied&error_description=raw+provider+detail")).toEqual({
+    const denied = await browserSignInStart(database, realm, provider.id, testPort())
+    expect(await denied.finish(denial)).toEqual({
       action: "authentication_failed",
       providerError: "access_denied",
       providerId: provider.id,
@@ -2437,9 +2598,97 @@ test("a provider denial and an expired transaction are recorded", async () => {
       reason: "provider_denied",
       step: "authorization",
     })
-    const expired = await browserSignInStart(database, realm, provider.id, port)
+  })
+})
+
+test("repeated and concurrent denied callbacks record one failure event per transaction", async () => {
+  await withDatabase(async (database) => {
+    const realm = await createRealm(database, "failure-repeated.example.com")
+    const provider = await createProvider(database, realm.id)
+    const signIn = await browserSignInStart(database, realm, provider.id, testPort())
+    await Promise.all([1, 2, 3, 4, 5].map(() => signIn.callback(denial)))
+    await signIn.callback(denial)
+    await signIn.callback()
+    const events = eventsRead(database, "external_identity.authentication_failed")
+    expect(events.filter((event) => event.aggregateId === signIn.transactionId)).toHaveLength(1)
+  })
+})
+
+for (const timing of ["before", "during"] as const)
+  test(`a denial ${timing} a successful callback does not block the sign-in and keeps event versions unique`, async () => {
+    await withDatabase(async (database) => {
+      const realm = await createRealm(database, `failure-retry-${timing}.example.com`)
+      const provider = await createProvider(database, realm.id)
+      let deny: (() => Promise<unknown>) | undefined
+      const port = testPort()
+      const signIn = await browserSignInStart(database, realm, provider.id, {
+        ...port,
+        async callbackExchange(configuration, input) {
+          await deny?.()
+          return port.callbackExchange(configuration, input)
+        },
+      })
+      if (timing === "before") await signIn.callback(denial)
+      else
+        deny = () => {
+          deny = undefined
+          return signIn.callback(denial)
+        }
+      const { response } = await signIn.callback()
+      expect(response.headers.get("location")).toBe("/account")
+      expect(response.headers.get("set-cookie")).toContain("session=")
+      const versions = database.db
+        .select()
+        .from(storageEventTable)
+        .where(eq(storageEventTable.aggregateId, signIn.transactionId))
+        .all()
+        .map((event) => event.aggregateVersion)
+      expect(versions).toEqual([1, 2, 3])
+    })
+  })
+
+test("expired and consumed replays are logged without adding events", async () => {
+  await withDatabase(async (database, testkit) => {
+    const realm = await createRealm(database, "failure-replay.example.com")
+    const provider = await createProvider(database, realm.id)
+    const consumed = await browserSignInStart(database, realm, provider.id, testPort())
+    expect((await consumed.callback()).response.headers.get("location")).toBe("/account")
+    const expired = await browserSignInStart(database, realm, provider.id, testPort())
     testkit.advance(11 * 60 * 1_000)
-    expect(await expired.finish()).toMatchObject({ reason: "transaction_expired", step: "transaction" })
+    for (const [signIn, reason] of [
+      [consumed, "transaction_consumed"],
+      [expired, "transaction_expired"],
+    ] as const) {
+      expect((await signIn.callback()).logged).toMatchObject([{ reason }])
+      expect((await signIn.callback(denial)).logged).toMatchObject([{ reason: "provider_denied" }])
+    }
+    expect(eventsRead(database, "external_identity.authentication_failed")).toHaveLength(0)
+  })
+})
+
+test("callbacks with made-up state values write a bounded number of log lines per minute", async () => {
+  await withDatabase(async (database, testkit) => {
+    const realm = await createRealm(database, "failure-flood.example.com")
+    const provider = await createProvider(database, realm.id)
+    const app = externalIdentityServerAppCreate({ database })
+    const logged: unknown[] = []
+    const warn = console.warn
+    console.warn = (value: unknown) => {
+      logged.push(value)
+    }
+    try {
+      const callback = () =>
+        app.request(
+          `https://${realm.domain}/realms/${realm.id}/external-identity/${provider.id}/callback?code=c&state=made-up-state-made-up-state`,
+        )
+      for (let attempt = 0; attempt < 70; attempt += 1) expect((await callback()).status).toBe(400)
+      expect(logged).toHaveLength(60)
+      testkit.advance(60 * 1_000)
+      await callback()
+      expect(logged.at(-1)).toMatchObject({ reason: "transaction_missing", suppressedCount: 10 })
+    } finally {
+      console.warn = warn
+    }
   })
 })
 
@@ -2568,6 +2817,14 @@ for (const path of ["linked", "auto-link"] as const) {
         const scenario = await lockoutScenarioCreate(database, testkit, path)
         scenario.lockByWrongPasswords()
         block(scenario, testkit)
+        // The upgrade backfill must not change who may sign in.
+        database.db
+          .update(userTable)
+          .set({ registrationVerificationMethod: null, registrationVerifiedAt: null, emailVerifiedAt: 1 })
+          .where(eq(userTable.id, scenario.row().id))
+          .run()
+        database.sqlite.query("DELETE FROM storage_data_migrations").run()
+        storageUserRegistrationVerificationBackfill(database.db)
         const before = scenario.row()
         expect((await scenario.signIn()).success).toBe(false)
         expect(scenario.row()).toEqual(before)

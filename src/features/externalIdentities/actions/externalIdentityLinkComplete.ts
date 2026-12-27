@@ -122,7 +122,7 @@ export function externalIdentityLinkComplete(
         "The external identity is already linked to another account.",
         "external-identities.already-exists",
       )
-    const consumed = currentRepository.externalIdentityOAuthTransactionConsume(pendingRow.id, pendingRow.version, now)
+    const consumed = currentRepository.externalIdentityOAuthTransactionConsume(pendingRow.id, now)
     if (!consumed.success) return consumed
     if (consumed.data === null)
       return resultErrorCreate(op, "The external identity link confirmation is invalid.", "external-identities.invalid")

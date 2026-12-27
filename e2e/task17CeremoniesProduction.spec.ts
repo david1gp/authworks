@@ -52,7 +52,7 @@ test("task 17 composed production ceremonies complete passkeys and TOTP without 
   try {
     await composedApiProxyInstall(page, fixture)
     await page.goto(`${browserOrigin}/login/password`)
-    await page.getByLabel("Username or email", { exact: true }).fill(fixture.member.email)
+    await page.getByLabel("Full email address or username", { exact: true }).fill(fixture.member.email)
     await page.getByLabel("Password", { exact: true }).fill(fixture.member.password)
     await page.getByRole("button", { name: "Sign in", exact: true }).click()
     await expect(page).toHaveURL(/\/login\/mfa/)
@@ -124,7 +124,7 @@ test("task 17 composed production ceremonies complete passkeys and TOTP without 
     await expect(page.getByRole("heading", { name: "Signed out", exact: true })).toBeVisible()
 
     await page.goto(`${browserOrigin}/login/password`)
-    await page.getByLabel("Username or email", { exact: true }).fill(fixture.member.email)
+    await page.getByLabel("Full email address or username", { exact: true }).fill(fixture.member.email)
     await page.getByLabel("Password", { exact: true }).fill(fixture.member.password)
     const passwordLoginPromise = page.waitForResponse((response) =>
       new URL(response.url()).pathname.endsWith("/password/login"),

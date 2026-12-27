@@ -37,6 +37,7 @@ export function PasswordPanel(props: PasswordPanelProps) {
         <div class="grid gap-1.5">
           <Label for="login-identifier">{messageTranslate("login.password.identifier")}</Label>
           <Input
+            aria-describedby="login-identifier-hint"
             autocomplete="username"
             id="login-identifier"
             inputmode="email"
@@ -48,6 +49,9 @@ export function PasswordPanel(props: PasswordPanelProps) {
             value={props.identifier}
             disabled={props.pending}
           />
+          <p class="text-xs text-muted-foreground" id="login-identifier-hint">
+            {messageTranslate("login.password.identifierHint")}
+          </p>
         </div>
         <div class="grid gap-1.5">
           <Label for="login-password">{messageTranslate("login.password.label")}</Label>

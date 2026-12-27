@@ -15,15 +15,13 @@ import {
   type OrganizationInvitationAcceptRequest,
   organizationInvitationAcceptRequestSchema,
 } from "../public/organizationInvitationAcceptRequestSchema.js"
+import { organizationInvitationSubjectValidate } from "../server/organizationInvitationSubjectValidate.js"
 
 type OrganizationInvitationDeclineOptions = {
   readonly database: StorageDatabase
   readonly input: OrganizationInvitationAcceptRequest
-  readonly subject?: {
-    readonly email: string
-    readonly realmId: string
-    readonly userId: string
-  }
+  /** Realm of the signed-in caller; the invitation and the user must both belong to it. */
+  readonly realmId: string
   readonly runtime?: Pick<ReturnType<typeof runtimeCreate>, "now" | "randomBytes">
   readonly correlationId?: string
 }
@@ -46,14 +44,15 @@ export function organizationInvitationDecline(
       organizationInvitationTokenHashCreate(parsed.output.token),
     )
     if (!invitation.success) return invitation
-    if (
-      invitation.data === null ||
-      (options.subject !== undefined &&
-        (parsed.output.userId !== options.subject.userId ||
-          invitation.data.realmId !== options.subject.realmId ||
-          invitation.data.email !== options.subject.email))
-    )
+    if (invitation.data === null || invitation.data.realmId !== options.realmId)
       return resultErrorCodedCreate(op, "The organization invitation is invalid.", "organizations.not-found")
+    const subject = organizationInvitationSubjectValidate({
+      database: transaction,
+      invitationEmail: invitation.data.email,
+      realmId: invitation.data.realmId,
+      userId: parsed.output.userId,
+    })
+    if (!subject.success) return subject
     if (invitation.data.status !== "pending")
       return resultErrorCodedCreate(op, "The organization invitation is no longer pending.", "organizations.pending")
     if (declinedAt >= invitation.data.expiresAt)

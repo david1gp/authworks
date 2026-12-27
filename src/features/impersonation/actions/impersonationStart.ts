@@ -21,6 +21,7 @@ import { realmAdministratorIs } from "../../realms/server/realmAdministratorIs.j
 import { sessionIssue } from "../../sessions/actions/sessionIssue.js"
 import type { SessionCredentialResponse } from "../../sessions/public/sessionCredentialResponseSchema.js"
 import { userTable } from "../../users/persistence/userTable.js"
+import { userSessionContextValidate } from "../../users/server/userSessionContextValidate.js"
 import { impersonationEventTypes } from "../events/impersonationEventTypes.js"
 import { impersonationStartedEventPayloadSchema } from "../events/impersonationStartedEventPayloadSchema.js"
 import type { ImpersonationSecurityNotification } from "../public/impersonationSecurityNotificationSchema.js"
@@ -173,6 +174,16 @@ export function impersonationStart(options: ImpersonationStartOptions): Result<S
         .get()
       if (targetMembership === undefined)
         return resultErrorCreate(op, "The target is not a member of this organization.", "impersonation.not-found")
+    }
+    // A locked out administrator keeps existing sessions but may not start new ones for other users.
+    if (options.actor.kind === "user") {
+      const actorUser = userSessionContextValidate({
+        executor: transaction,
+        realmId: options.realmId,
+        userId: options.actor.actorId,
+      })
+      if (!actorUser.success)
+        return resultErrorCreate(op, "The actor is not authorized to impersonate users.", "impersonation.unauthorized")
     }
     const issued = sessionIssue({
       actorId: options.actor.actorId,

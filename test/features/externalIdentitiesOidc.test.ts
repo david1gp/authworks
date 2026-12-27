@@ -836,3 +836,59 @@ async function plaintextProviderLoginCheck(
   })
   return callback.success
 }
+
+for (const emailVerified of [false, true])
+  test(`rejected generic OIDC userinfo ${emailVerified ? "does not block a verified ID token" : "is the recorded cause when the email stays unverified"}`, async () => {
+    await withDatabase(async (database) => {
+      const realm = await createRealm(database, "oidc-userinfo.example.com")
+      const issuer = `https://userinfo-${emailVerified}.issuer.test`
+      const provider = await createOidcProvider(database, realm.id, issuer)
+      const keys = oidcTestKeysCreate()
+      let nonce: string | undefined
+      const world = oidcStubWorldCreate({
+        idTokenForCode: () =>
+          oidcTestIdTokenCreate(
+            keys.privateKey,
+            keys.kid,
+            oidcClaimsCreate(issuer, "oidc-client", "userinfo-subject", nonce, { email_verified: emailVerified }),
+          ),
+        issuer,
+        keys,
+        discovery: {},
+        userinfo: null,
+      })
+      const providerPorts = externalIdentityProviderPortCreate({ fetch: world.fetch })
+      const started = await externalIdentityStart({
+        allowDevelopmentFallback: true,
+        database,
+        input: {},
+        providerId: provider.id,
+        providerPorts,
+        realmId: realm.id,
+      })
+      if (!started.success) throw new Error(started.errorMessage)
+      const authorizationUrl = new URL(started.data.authorizationUrl)
+      nonce = authorizationUrl.searchParams.get("nonce") ?? undefined
+      const logged: unknown[] = []
+      const warn = console.warn
+      console.warn = (value: unknown) => {
+        logged.push(value)
+      }
+      try {
+        const result = await externalIdentityCallback({
+          allowDevelopmentFallback: true,
+          code: "provider-code",
+          database,
+          providerId: provider.id,
+          providerPorts,
+          realmId: realm.id,
+          state: authorizationUrl.searchParams.get("state") ?? "",
+        })
+        expect(result.success).toBe(emailVerified)
+      } finally {
+        console.warn = warn
+      }
+      if (emailVerified) expect(logged).toHaveLength(0)
+      else expect(logged).toMatchObject([{ providerStatus: 500, reason: "userinfo_rejected", step: "userinfo" }])
+    })
+  })

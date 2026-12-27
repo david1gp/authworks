@@ -135,7 +135,9 @@ test.describe("login web UI parity", () => {
     await expect(page.getByRole("button", { name: "Signing in...", exact: true })).toHaveAttribute("aria-busy", "true")
 
     await page.goto("/demo/login/password?state=error")
-    await expect(page.getByRole("alert")).toContainText("Incorrect username or password.")
+    await expect(page.getByRole("alert")).toContainText(
+      "Those sign-in details didn't work. Check your full email address or username and password, or reset your password.",
+    )
   })
 
   test("email OTP masks the destination and exposes resend and error states", async ({ page }) => {

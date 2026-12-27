@@ -26,9 +26,11 @@ import { sessionCsrfTokenValidate } from "../../sessions/domain/sessionCsrfToken
 import { sessionRequestOriginValidate } from "../../sessions/domain/sessionRequestOriginValidate.js"
 import { sessionReturnPathValidate } from "../../sessions/domain/sessionReturnPathValidate.js"
 import { sessionProtectedMiddlewareCreate } from "../../sessions/server/sessionProtectedMiddlewareCreate.js"
+import { oidcAuthorizationAuthenticationCheck } from "../actions/oidcAuthorizationAuthenticationCheck.js"
 import { oidcAuthorizationCodeRedeem } from "../actions/oidcAuthorizationCodeRedeem.js"
 import { oidcAuthorizationInteractionCreate } from "../actions/oidcAuthorizationInteractionCreate.js"
 import { oidcAuthorizationInteractionResolve } from "../actions/oidcAuthorizationInteractionResolve.js"
+import { oidcAuthorizationRedirectUriResolve } from "../actions/oidcAuthorizationRedirectUriResolve.js"
 import { oidcAuthorizationRequestAuthorize } from "../actions/oidcAuthorizationRequestAuthorize.js"
 import { oidcAuthorizationRequestConsent } from "../actions/oidcAuthorizationRequestConsent.js"
 import { oidcClientCreate } from "../actions/oidcClientCreate.js"
@@ -69,6 +71,7 @@ import { oidcAuthorizationCodeRedeemRequestSchema } from "../public/oidcAuthoriz
 import { oidcAuthorizationConsentRequestSchema } from "../public/oidcAuthorizationConsentRequestSchema.js"
 import { oidcAuthorizationConsentRequiredSchema } from "../public/oidcAuthorizationConsentRequiredSchema.js"
 import type { OidcAuthorizationConsentResponse } from "../public/oidcAuthorizationConsentResponseSchema.js"
+import type { OidcAuthorizationRequest } from "../public/oidcAuthorizationRequestSchema.js"
 import { oidcAuthorizationRequestSchema } from "../public/oidcAuthorizationRequestSchema.js"
 import { oidcClientCreateRequestSchema } from "../public/oidcClientCreateRequestSchema.js"
 import { oidcClientLifecycleRequestSchema } from "../public/oidcClientLifecycleRequestSchema.js"
@@ -237,6 +240,8 @@ export function oidcServerAppCreate(options: OidcServerAppCreateOptions) {
         op: "oidcAuthorizationRequestAuthorize",
       })
     const browser = oidcBrowserSessionResolve(context, options.database, realm.data.realmId)
+    if (!browser.success && oidcPromptNoneRequested(input.output))
+      return oidcAuthorizationErrorReturn(context, options.database, realm.data.realmId, input.output, "login_required")
     if (!browser.success && oidcHtmlRequestIsBrowser(context) && context.req.header("authorization") === undefined) {
       const interaction = oidcAuthorizationInteractionCreate({
         database: options.database,
@@ -297,9 +302,42 @@ export function oidcServerAppCreate(options: OidcServerAppCreateOptions) {
       }
       if (authorization.op === "oidcAuthorizationConsentRequired")
         return oidcAuthorizationConsentRequiredResponseCreate(context, authorization)
-      if (authorization.op === "oidcAuthorizationInteractionRequired")
-        return context.json({ error: "interaction_required", error_description: authorization.errorMessage }, 400)
-      return oidcErrorResponseCreate(context, authorization)
+      if (
+        authorization.op !== "oidcAuthorizationInteractionRequired" &&
+        authorization.op !== "oidcAuthorizationInsufficientAssurance"
+      )
+        return oidcErrorResponseCreate(context, authorization)
+      if (authorization.errorData === "multi_factor_unavailable")
+        return oidcAuthorizationErrorReturn(
+          context,
+          options.database,
+          realm.data.realmId,
+          input.output,
+          "unmet_authentication_requirements",
+        )
+      const signInHelps =
+        authorization.errorData === "login_required" || authorization.errorData === "multi_factor_possible"
+      if (oidcPromptNoneRequested(input.output))
+        return oidcAuthorizationErrorReturn(
+          context,
+          options.database,
+          realm.data.realmId,
+          input.output,
+          authorization.errorData === "login_required" ? "login_required" : "interaction_required",
+        )
+      if (signInHelps && oidcHtmlRequestIsBrowser(context) && context.req.header("authorization") === undefined) {
+        const publicOrigin = options.publicOrigin ?? oidcRequestOriginGet(context)
+        const interaction = oidcAuthorizationInteractionCreate({
+          database: options.database,
+          encryptionSecret: options.systemSecret,
+          input: input.output,
+          publicOrigin,
+          realmId: realm.data.realmId,
+        })
+        if (!interaction.success) return oidcErrorResponseCreate(context, interaction)
+        return oidcLoginRedirectCreate(context, interaction.data, publicOrigin)
+      }
+      return context.json({ error: "interaction_required", error_description: authorization.errorMessage }, 400)
     }
     if (context.req.header("accept")?.includes("application/json")) return context.json(authorization.data)
     const redirect = new URL(authorization.data.redirect_uri)
@@ -969,6 +1007,50 @@ function oidcAuthorizationInteractionResume(
       errorMessage: "The OIDC interaction is invalid.",
       op: "oidcAuthorizationInteractionResume",
     })
+  if (interaction.data.interaction.authorizationRequestId === null) {
+    // Checked before binding: an interaction bound to the old session could not be resumed by the new one.
+    const authentication = oidcAuthorizationAuthenticationCheck({
+      database: options.database,
+      executor: options.database.db,
+      input: interaction.data.input,
+      now: options.database.runtime.now(),
+      organizationId:
+        browser.data.actor.organizationId ??
+        browser.data.session.impersonationOrganizationId ??
+        browser.data.session.organizationId,
+      realmId,
+      requestedAt: interaction.data.interaction.createdAt,
+      session: browser.data.session,
+      userId: browser.data.actor.actorId,
+    })
+    if (!authentication.success) return oidcErrorResponseCreate(context, authentication)
+    if (authentication.data === "multi_factor_unavailable") {
+      const completed = oidcInteractionComplete(options.database, realmId, handle)
+      if (!completed.success) return oidcErrorResponseCreate(context, completed)
+      oidcInteractionCookieClear(context)
+      return oidcAuthorizationErrorReturn(
+        context,
+        options.database,
+        realmId,
+        interaction.data.input,
+        "unmet_authentication_requirements",
+      )
+    }
+    if (authentication.data !== "satisfied") {
+      if (!oidcHtmlRequestIsBrowser(context) || context.req.header("authorization") !== undefined)
+        return context.json({ error: "interaction_required", error_description: "User interaction is required." }, 400)
+      return oidcLoginRedirectCreate(
+        context,
+        {
+          binding: oidcInteractionBindingGet(context) ?? "",
+          expiresAt: interaction.data.interaction.expiresAt,
+          handle,
+          resumePath: interaction.data.interaction.resumePath,
+        },
+        publicOrigin,
+      )
+    }
+  }
   const bound = oidcInteractionBind(options.database, realmId, handle, interaction.data.input.client_id, browser.data)
   if (!bound.success) return oidcErrorResponseCreate(context, bound)
   if (interaction.data.interaction.authorizationRequestId !== null)
@@ -988,6 +1070,7 @@ function oidcAuthorizationInteractionResume(
     encryptionSecret: options.systemSecret,
     input: interaction.data.input,
     realmId,
+    requestedAt: interaction.data.interaction.createdAt,
     sessionToken: browser.data.token,
   })
   if (!authorization.success) {
@@ -1012,6 +1095,28 @@ function oidcAuthorizationInteractionResume(
   oidcInteractionCookieClear(context)
   if (context.req.header("accept")?.includes("application/json")) return context.json(authorization.data)
   return oidcAuthorizationRedirectCreate(context, authorization.data)
+}
+
+function oidcPromptNoneRequested(input: OidcAuthorizationRequest): boolean {
+  return input.prompt === "none"
+}
+
+/** Returns an authorization error to the application, but only to a registered redirect URI. */
+function oidcAuthorizationErrorReturn(
+  context: OidcInteractionContext,
+  database: StorageDatabase,
+  realmId: string,
+  input: OidcAuthorizationRequest,
+  error: "interaction_required" | "login_required" | "unmet_authentication_requirements",
+) {
+  const redirectUri = oidcAuthorizationRedirectUriResolve({ database, input, realmId })
+  if (!redirectUri.success) return oidcErrorResponseCreate(context, redirectUri)
+  if (!oidcHtmlRequestIsBrowser(context) || context.req.header("authorization") !== undefined)
+    return context.json({ error, error_description: "The authorization request needs user interaction." }, 400)
+  const redirect = new URL(redirectUri.data)
+  redirect.searchParams.set("error", error)
+  redirect.searchParams.set("state", input.state)
+  return context.redirect(redirect.toString(), 302)
 }
 
 function oidcBrowserSessionResolve(
@@ -1731,10 +1836,15 @@ function oidcBearerTokenGet(authorization: string | undefined): string | null {
 function oidcAuthorizationRequestInputCreate(context: {
   req: { query: (name: string) => string | undefined }
 }): Record<string, string> {
+  const acrValues = context.req.query("acr_values")
   const maxAge = context.req.query("max_age")
   const nonce = context.req.query("nonce")
   const prompt = context.req.query("prompt")
   return {
+    // Voluntary values: an oversized list must not fail the request, only the value this server enforces counts.
+    ...(acrValues === undefined || (acrValues.length > 256 && !acrValues.split(" ").includes("multi_factor"))
+      ? {}
+      : { acr_values: acrValues.length > 256 ? "multi_factor" : acrValues }),
     client_id: context.req.query("client_id") ?? "",
     code_challenge: context.req.query("code_challenge") ?? "",
     code_challenge_method: context.req.query("code_challenge_method") ?? "",

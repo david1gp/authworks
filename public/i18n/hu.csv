@@ -1770,13 +1770,13 @@ login.emailOtp.verifying,Ellenőrzés...
 login.error.codeInvalid,A kód helytelen vagy lejárt.
 login.error.organizationAccessDenied,Nincs hozzáférése ehhez a szervezethez.
 login.error.codeRequired,Írja be a hatjegyű ellenőrző kódot.
-login.error.credentialsInvalid,Helytelen felhasználónév vagy jelszó.
+login.error.credentialsInvalid,"A bejelentkezés ezekkel az adatokkal nem sikerült. Ellenőrizze a teljes e-mail-címét vagy felhasználónevét és a jelszavát, vagy állítson be új jelszót."
 login.error.credentialsRequired,Adja meg felhasználónevét és jelszavát.
 login.error.emailRecoveryRequired,Adja meg a fiókjához tartozó e-mail-címet.
 login.error.emailRequired,Adjon meg egy érvényes e-mail címet.
 login.error.enrollmentMissing,A kód megerősítése előtt indítsa el a hitelesítő beállítását.
 login.error.mfaEnrollmentRequired,"A szervezete kétlépéses ellenőrzést ír elő, de nem érhető el az Ön számára használható módszer. Forduljon a rendszergazdához."
-login.error.identifierRequired,Adja meg felhasználónevét vagy e-mail-címét.
+login.error.identifierRequired,Adja meg a teljes e-mail-címét vagy a felhasználónevét.
 login.error.nameRequired,Adja meg a fiókjában megjelenítendő nevet.
 login.error.newPasswordRequired,Adjon meg új jelszót.
 login.error.passwordMismatch,A jelszavak nem egyeznek.
@@ -1818,9 +1818,13 @@ login.mfa.enrollDescription,Válasszon módot a kétlépcsős ellenőrzés beál
 login.mfa.enrollTitle,Kétlépcsős ellenőrzés beállítása
 login.mfa.enterRecoveryCode,Adjon meg egy mentett helyreállítási kódot.
 login.mfa.enterSixDigits,Adjon meg 6 számjegyet.
+login.mfa.expiredDescription,"Ez az ellenőrzési lépés lejárt, vagy az oldal újratöltődött. A folytatáshoz kezdje újra a bejelentkezést."
+login.mfa.expiredTitle,Jelentkezzen be újra
 login.mfa.factorUnavailable,Ez a tényező a jelenlegi bejelentkezési szerződésben nem érhető el.
 login.mfa.loadingOptions,A kétlépcsős ellenőrzés lehetőségeinek betöltése...
 login.mfa.loadingOptionsDescription,Az elérhető második tényezők lekérése.
+login.mfa.noFactorsDescription,Fiókjához nincs itt használható második lépés. Forduljon a rendszergazdához.
+login.mfa.noFactorsTitle,Nincs elérhető ellenőrzési mód
 login.mfa.optionalDescription,"A nagyobb biztonságért állítson be kétlépcsős ellenőrzést, vagy ugorja át most."
 login.mfa.optionalTitle,Opcionális kétlépcsős ellenőrzés
 login.mfa.optionsUnavailableDescription,Az elérhető második tényezők nem tölthetők be.
@@ -1841,6 +1845,7 @@ login.mfa.recoveryCodeDetail,"Használja egyik elmentett, egyszer használatos h
 login.mfa.recoveryCodeLabel,Helyreállítási kód
 login.mfa.resend,Kód újraküldése
 login.mfa.resendIn,Újraküldés {seconds} másodperc múlva
+login.mfa.restart,Bejelentkezés újrakezdése
 login.mfa.retryOptions,A lehetőségek betöltésének újrapróbálása
 login.mfa.satisfiedDescription,A bejelentkezése már megfelel a kétlépcsős ellenőrzési szabályzatnak.
 login.mfa.satisfiedTitle,A kétlépcsős ellenőrzés teljesítve
@@ -1876,7 +1881,8 @@ login.password.description,Adja meg {organization}-fiókjának hitelesítő adat
 login.password.expiredDescription,A jelszava lejárt. A folytatáshoz állítson be újat.
 login.password.forgot,Elfelejtetted a jelszavad?
 login.password.hide,Jelszó elrejtése
-login.password.identifier,Felhasználónév vagy email
+login.password.identifier,Teljes e-mail-cím vagy felhasználónév
+login.password.identifierHint,"Adja meg a teljes címet a @ utáni résszel együtt, vagy a választott felhasználónevét."
 login.password.label,Jelszó
 login.password.new,Új jelszó
 login.password.passwordRequired,Adja meg jelszavát.

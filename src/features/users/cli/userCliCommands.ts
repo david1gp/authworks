@@ -165,7 +165,7 @@ const userLifecycleCommand = buildCommand({
       state: userStateFlag(),
     },
   },
-  docs: { brief: "Change a user lifecycle state" },
+  docs: { brief: "Change a user lifecycle state; locked, suspended and inactive end all sessions and tokens" },
 })
 
 const userVerifyCommand = buildCommand({
@@ -623,7 +623,7 @@ const userTenantLifecycleCommand = buildCommand({
       state: userStateFlag(),
     },
   },
-  docs: { brief: "Change a tenant user lifecycle state" },
+  docs: { brief: "Change a tenant user lifecycle state; locked, suspended and inactive end all sessions and tokens" },
 })
 
 const userTenantVerifyCommand = buildCommand({

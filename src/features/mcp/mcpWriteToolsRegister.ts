@@ -131,7 +131,8 @@ export function mcpWriteToolsRegister(options: McpWriteToolsRegisterOptions): Mc
     },
     {
       name: "user-lifecycle-set",
-      description: "Set a user lifecycle state by ID. Inherits the credential permissions.",
+      description:
+        "Set a user lifecycle state by ID. locked, suspended and inactive end the user's sessions and tokens for good. Inherits the credential permissions.",
       inputSchema: v.object({
         userId: userResourceIdSchema,
         ...userLifecycleRequestSchema.entries,

@@ -20,6 +20,8 @@ import { organizationLoginPolicyEnforce } from "../../organizations/actions/orga
 import { organizationLoginPolicyResolve } from "../../organizations/actions/organizationLoginPolicyResolve.js"
 import { organizationLoginContextValidate } from "../../organizations/server/organizationLoginContextValidate.js"
 import { organizationMembershipContextValidate } from "../../organizations/server/organizationMembershipContextValidate.js"
+import { passwordLockoutExpired } from "../../passwords/server/passwordLockoutExpired.js"
+import { passwordLockoutExpiredUnlock } from "../../passwords/server/passwordLockoutExpiredUnlock.js"
 import { sessionIssue } from "../../sessions/actions/sessionIssue.js"
 import { sessionCredentialCreate } from "../../sessions/domain/sessionCredentialCreate.js"
 import { sessionCredentialHashCreate } from "../../sessions/domain/sessionCredentialHashCreate.js"
@@ -137,7 +139,7 @@ export async function passkeyAuthenticationComplete(
     .from(userTable)
     .where(and(eq(userTable.realmId, options.realmId), eq(userTable.id, credential.data.userId)))
     .get()
-  if (user?.state !== "active")
+  if (user?.state !== "active" && !(user?.state === "locked" && ceremony.data.purpose === "passwordless"))
     return resultErrorCreate(op, "The passkey authentication response is invalid.", "passkeys.invalid")
   const webAuthnCredential: WebAuthnCredential = {
     counter: credential.data.counter,
@@ -261,6 +263,8 @@ function passkeyAuthenticationCompleteTransaction(
   if (!updated.success) return updated
   if (updated.data === null)
     return resultErrorCreate(op, "The passkey authentication response is invalid.", "passkeys.invalid")
+  const signedIn = passkeyAuthenticationUserAdmit(options, credential.data.userId, ceremony.data.purpose)
+  if (!signedIn.success) return signedIn
   const credentialVersion = repository.passkeyEventVersionGet(options.realmId, "passkey_credential", credential.data.id)
   if (!credentialVersion.success) return credentialVersion
   const credentialPayload = v.safeParse(passkeyEventPayloadSchema, {
@@ -527,4 +531,31 @@ function passkeyTransportsParse(
   } catch (_error) {
     return []
   }
+}
+
+/** Admits an active user, or lifts an expired automatic lockout for a passwordless sign-in. */
+function passkeyAuthenticationUserAdmit(
+  options: PasskeyAuthenticationCompleteTransactionOptions,
+  userId: string,
+  purpose: string,
+): Result<void> {
+  const op = "passkeyAuthenticationComplete"
+  const user = options.database
+    .select({ state: userTable.state })
+    .from(userTable)
+    .where(and(eq(userTable.realmId, options.realmId), eq(userTable.id, userId)))
+    .get()
+  if (user?.state === "active") return resultCreate(undefined)
+  const invalid = () => resultErrorCreate(op, "The passkey authentication response is invalid.", "passkeys.invalid")
+  if (user?.state !== "locked" || purpose !== "passwordless") return invalid()
+  const lockout = { now: options.now, realmId: options.realmId, userId }
+  const expired = passwordLockoutExpired(options.database, lockout)
+  if (!expired.success) return expired
+  if (!expired.data) return invalid()
+  return passwordLockoutExpiredUnlock(options.database, {
+    ...lockout,
+    correlationId: options.correlationId,
+    runtime: options.runtime,
+    source: "passkeys",
+  })
 }

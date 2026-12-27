@@ -5,6 +5,7 @@ import type { StorageExecutor } from "../../../platform/storage/storageSchema.js
 import { authorizationRoleKeysResolve } from "../../authorization/actions/authorizationRoleKeysResolve.js"
 import { organizationLoginContextValidate } from "../../organizations/server/organizationLoginContextValidate.js"
 import { organizationSubjectMembershipList } from "../../organizations/server/organizationSubjectMembershipList.js"
+import { sessionUserAccessRetained } from "../../sessions/server/sessionUserAccessRetained.js"
 import { userRepositoryCreate } from "../../users/persistence/userRepositoryCreate.js"
 import { projectRepositoryCreate } from "../persistence/projectRepositoryCreate.js"
 import type { ProjectRow } from "../persistence/projectTable.js"
@@ -98,8 +99,9 @@ function projectOidcAuthorizationEnforce(options: {
   if (userId.length === 0) return projectOidcContextInvalid(op)
   const user = userRepositoryCreate(options.executor).userGet(options.realmId, userId)
   if (!user.success) return user
-  if (user.data === null || user.data.state !== "active" || user.data.deletedAt !== null)
-    return projectOidcContextInvalid(op)
+  const retained = sessionUserAccessRetained(options.executor, { realmId: options.realmId, user: user.data })
+  if (!retained.success) return retained
+  if (!retained.data) return projectOidcContextInvalid(op)
   if (options.project.authorizationRequired === 1) {
     const authorized = projectOidcAuthorizationCheck({
       executor: options.executor,

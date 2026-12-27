@@ -3,6 +3,7 @@ import { createHash, createPrivateKey, createPublicKey, createSign, generateKeyP
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { eq } from "drizzle-orm"
 import { isoCBOR } from "@simplewebauthn/server/helpers"
 import { passkeyAuthenticationComplete } from "../../src/features/passkeys/actions/passkeyAuthenticationComplete.js"
 import { passkeyAuthenticationStart } from "../../src/features/passkeys/actions/passkeyAuthenticationStart.js"
@@ -21,12 +22,15 @@ import { passwordRegister } from "../../src/features/passwords/actions/passwordR
 import { realmCreate } from "../../src/features/realms/actions/realmCreate.js"
 import { realmSystemContextCreate } from "../../src/features/realms/domain/realmSystemContextCreate.js"
 import { realmTenantContextCreate } from "../../src/features/realms/domain/realmTenantContextCreate.js"
+import { userLifecycleSet } from "../../src/features/users/actions/userLifecycleSet.js"
+import { userTable } from "../../src/features/users/persistence/userTable.js"
 import { sessionAuthenticate } from "../../src/features/sessions/actions/sessionAuthenticate.js"
 import { sessionPasswordCreate } from "../../src/features/sessions/actions/sessionPasswordCreate.js"
 import { sessionCsrfTokenCreate } from "../../src/features/sessions/domain/sessionCsrfTokenCreate.js"
 import { sessionBrowserModeHeaderName } from "../../src/features/sessions/public/sessionBrowserModeHeaderName.js"
 import type { StorageDatabase } from "../../src/platform/storage/storageDatabaseOpen.js"
 import { storageDatabaseOpen } from "../../src/platform/storage/storageDatabaseOpen.js"
+import { storageUserRegistrationVerificationBackfill } from "../../src/platform/storage/storageUserRegistrationVerificationBackfill.js"
 import { platformTestkitCreate } from "../../src/platform/testkit/platformTestkitCreate.js"
 
 const rpId = "example.com"
@@ -977,6 +981,124 @@ test("passkey ceremony and event writes are atomic when audit persistence fails"
     database.sqlite.run("DROP TRIGGER reject_passkey_events")
   })
 })
+
+for (const [name, block, allowed] of [
+  [
+    "works after an automatic lockout has expired",
+    ({ lockByWrongPasswords, lockoutExpire }) => {
+      lockByWrongPasswords()
+      lockoutExpire()
+    },
+    true,
+  ],
+  ["is blocked while an automatic lockout is running", ({ lockByWrongPasswords }) => lockByWrongPasswords(), false],
+  ["cannot lift an administrator lock", ({ stateSet }) => stateSet("locked"), false],
+  [
+    "cannot lift an administrator lock over an expired lockout",
+    ({ lockByWrongPasswords, lockoutExpire, stateSet }) => {
+      lockByWrongPasswords()
+      lockoutExpire()
+      stateSet("active")
+      stateSet("locked")
+    },
+    false,
+  ],
+] satisfies [
+  string,
+  (scenario: {
+    lockByWrongPasswords: () => void
+    lockoutExpire: () => void
+    stateSet: (state: "active" | "locked") => void
+  }) => void,
+  boolean,
+][])
+  test(`passkey sign-in ${name}`, async () => {
+    await withDatabase(async (database, testkit) => {
+      const fixture = await createUser(database, "passkey-lockout.example.com")
+      const keys = generateKeyPairSync("ec", { namedCurve: "prime256v1" })
+      const credentialId = Buffer.from(testkit.runtime.randomBytes(32))
+      const ceremony = {
+        database,
+        origins: [origin],
+        realmId: fixture.realm.id,
+        rpId,
+        rpName: "Test RP",
+        runtime: testkit.runtime,
+      }
+      const registration = await passkeyRegistrationStart({
+        ...ceremony,
+        actorId: fixture.userId,
+        userId: fixture.userId,
+      })
+      if (!registration.success) throw new Error(registration.errorMessage)
+      const registered = await passkeyRegistrationComplete({
+        ...ceremony,
+        actorId: fixture.userId,
+        input: {
+          response: registrationResponse(
+            { challenge: registration.data.options.challenge, userId: fixture.userId },
+            credentialId,
+            keys.privateKey,
+          ),
+          token: registration.data.token,
+        },
+        userId: fixture.userId,
+      })
+      if (!registered.success) throw new Error(registered.errorMessage)
+      const state = () => database.db.select().from(userTable).where(eq(userTable.id, fixture.userId)).get()?.state
+
+      block({
+        lockByWrongPasswords: () => {
+          for (let attempt = 0; attempt < 5; attempt += 1)
+            passwordLogin({
+              context: fixture.context,
+              database,
+              input: { identifier: "passkey-lockout-example-com", password: "Wrong Horse 12" },
+              realmId: fixture.realm.id,
+              runtime: testkit.runtime,
+            })
+          expect(state()).toBe("locked")
+        },
+        lockoutExpire: () => testkit.advance(16 * 60 * 1_000),
+        stateSet: (value) => {
+          const changed = userLifecycleSet({
+            context: realmSystemContextCreate(),
+            database,
+            input: { state: value },
+            realmId: fixture.realm.id,
+            runtime: testkit.runtime,
+            userId: fixture.userId,
+          })
+          expect(changed.success).toBe(true)
+        },
+      })
+      // The upgrade backfill must not change who may sign in.
+      database.db
+        .update(userTable)
+        .set({ registrationVerificationMethod: null, registrationVerifiedAt: null, emailVerifiedAt: 1 })
+        .where(eq(userTable.id, fixture.userId))
+        .run()
+      database.sqlite.query("DELETE FROM storage_data_migrations").run()
+      storageUserRegistrationVerificationBackfill(database.db)
+      const started = await passkeyAuthenticationStart({ ...ceremony, purpose: "passwordless" })
+      if (!started.success) throw new Error(started.errorMessage)
+      const authenticated = await passkeyAuthenticationComplete({
+        ...ceremony,
+        input: {
+          response: authenticationResponseCreate(
+            started.data.options.challenge,
+            fixture.userId,
+            credentialId,
+            keys.privateKey,
+            1,
+          ),
+          token: started.data.token,
+        },
+      })
+      expect(authenticated.success).toBe(allowed)
+      expect(state()).toBe(allowed ? "active" : "locked")
+    })
+  })
 
 function authenticationResponseCreate(
   challenge: string,

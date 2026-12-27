@@ -9,6 +9,9 @@ import type { StorageDatabase } from "../../../platform/storage/storageDatabaseO
 import { storageEventAppend } from "../../../platform/storage/storageEventAppend.js"
 import { storageTransactionRun } from "../../../platform/storage/storageTransactionRun.js"
 import { sessionTable } from "../../sessions/persistence/sessionTable.js"
+import { sessionImpersonatorAccessRetained } from "../../sessions/server/sessionImpersonatorAccessRetained.js"
+import { sessionUserAccessRetained } from "../../sessions/server/sessionUserAccessRetained.js"
+import { userTable } from "../../users/persistence/userTable.js"
 import { oidcClientSecretMatches } from "../domain/oidcClientSecretMatches.js"
 import { oidcHashCreate } from "../domain/oidcHashCreate.js"
 import { oidcPkceVerify } from "../domain/oidcPkceVerify.js"
@@ -84,6 +87,7 @@ export function oidcAuthorizationCodeRedeem(
       .select({
         expiresAt: sessionTable.expiresAt,
         impersonationOrganizationId: sessionTable.impersonationOrganizationId,
+        impersonatorId: sessionTable.impersonatorId,
         organizationId: sessionTable.organizationId,
         revokedAt: sessionTable.revokedAt,
       })
@@ -97,6 +101,18 @@ export function oidcAuthorizationCodeRedeem(
       )
       .get()
     if (session === undefined || session.revokedAt !== null || session.expiresAt <= now)
+      return resultErrorCreate(op, "The authorization code is invalid.")
+    const user = transaction
+      .select({ deletedAt: userTable.deletedAt, id: userTable.id, state: userTable.state })
+      .from(userTable)
+      .where(and(eq(userTable.realmId, options.realmId), eq(userTable.id, code.data.userId)))
+      .get()
+    const retained = sessionUserAccessRetained(transaction, { realmId: options.realmId, user })
+    const impersonator = sessionImpersonatorAccessRetained(transaction, {
+      impersonatorId: session.impersonatorId,
+      realmId: options.realmId,
+    })
+    if (!retained.success || !retained.data || !impersonator.success || !impersonator.data)
       return resultErrorCreate(op, "The authorization code is invalid.")
     const clientContext = oidcClientContextValidate({
       applicationId: client.data.applicationId,

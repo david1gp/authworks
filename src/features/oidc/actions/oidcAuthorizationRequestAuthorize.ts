@@ -29,6 +29,7 @@ import { oidcAuthorizationRequestSchema } from "../public/oidcAuthorizationReque
 import type { OidcAuthorizationResponse } from "../public/oidcAuthorizationResponseSchema.js"
 import { oidcScopeSchema } from "../public/oidcScopeSchema.js"
 import { oidcClientContextValidate } from "../server/oidcClientContextValidate.js"
+import { oidcAuthorizationAuthenticationCheck } from "./oidcAuthorizationAuthenticationCheck.js"
 
 const oidcAuthorizationRequestLifetimeMs = 5 * 60 * 1_000
 const oidcAuthorizationCodeLifetimeMs = 60 * 1_000
@@ -38,6 +39,8 @@ type OidcAuthorizationRequestAuthorizeOptions = {
   readonly encryptionSecret?: Secret | string
   readonly input: OidcAuthorizationRequest
   readonly realmId: string
+  /** Creation time of the interaction being resumed; see oidcAuthorizationAuthenticationCheck. */
+  readonly requestedAt?: number
   readonly runtime?: Pick<ReturnType<typeof runtimeCreate>, "now" | "randomBytes">
   readonly sessionToken: string
   readonly correlationId?: string
@@ -70,23 +73,10 @@ export function oidcAuthorizationRequestAuthorize(
   if (!authenticated.success) return resultErrorCreate(op, "Session authorization is required.")
   if (authenticated.data.session.assurance === "none")
     return resultErrorCreate(op, "Session authorization is required.")
-  if (
-    oidcAuthorizationRequiresMultiFactor(parsed.output.acr_values) &&
-    authenticated.data.session.assurance !== "multi_factor"
-  )
-    return resultErrorCreate("oidcAuthorizationInsufficientAssurance", "Multi-factor session assurance is required.")
 
   const now = runtime.now()
   if (!Number.isSafeInteger(now) || now < 0)
     return resultErrorCreate(op, "The OIDC authorization timestamp is invalid.", undefined, "oidc.invalid-timestamp")
-  // prompt=login and prompt=select_account always demand a fresh primary
-  // authentication through the interaction flow (select_account is treated as
-  // login: no account chooser exists). max_age compares the session auth_time
-  // (session creation) against the requested maximum age.
-  const promptReauthForced =
-    prompt.data.prompts.includes("login") ||
-    prompt.data.prompts.includes("select_account") ||
-    (prompt.data.maxAge !== undefined && authenticated.data.session.createdAt < now - prompt.data.maxAge * 1_000)
   const realm = realmGet({
     context: realmSystemContextCreate(),
     database: options.database,
@@ -144,16 +134,40 @@ export function oidcAuthorizationRequestAuthorize(
     if (!grantedScope.success) return resultErrorCreate(op, "The stored OIDC consent is invalid.")
     const consentSatisfied = oidcScopeIncludes(grantedScope.data, scope.data)
     // prompt=consent forces the consent screen even for trusted clients and
-    // prior grants. prompt=login, prompt=select_account, and a stale max_age
-    // force a fresh primary authentication through the interaction flow.
+    // prior grants.
     // Consent precedence: the screen is skipped when trusted == true OR
     // requireConsent == false (either suffices); it appears only for
     // untrusted clients with requireConsent enabled (plus prompt=consent).
     const consentRequired =
       prompt.data.prompts.includes("consent") ||
       (client.data.requireConsent === 1 && client.data.trusted !== 1 && !consentSatisfied)
-    if (promptReauthForced)
-      return resultErrorCreate("oidcAuthorizationInteractionRequired", "User interaction is required.")
+    const authentication = oidcAuthorizationAuthenticationCheck({
+      database: options.database,
+      executor: transaction,
+      input: parsed.output,
+      now,
+      organizationId:
+        authenticated.data.actor.organizationId ??
+        authenticated.data.session.impersonationOrganizationId ??
+        authenticated.data.session.organizationId,
+      realmId: options.realmId,
+      requestedAt: options.requestedAt,
+      session: authenticated.data.session,
+      userId: authenticated.data.actor.actorId,
+    })
+    if (!authentication.success) return authentication
+    if (authentication.data === "login_required")
+      return resultErrorCreate(
+        "oidcAuthorizationInteractionRequired",
+        "User interaction is required.",
+        authentication.data,
+      )
+    if (authentication.data !== "satisfied")
+      return resultErrorCreate(
+        "oidcAuthorizationInsufficientAssurance",
+        "Multi-factor session assurance is required.",
+        authentication.data,
+      )
     if (consentRequired && prompt.data.prompts.includes("none"))
       return resultErrorCreate("oidcAuthorizationInteractionRequired", "User interaction is required.")
 
@@ -295,10 +309,6 @@ export function oidcAuthorizationRequestAuthorize(
       JSON.stringify(completed.data.response),
     )
   return resultCreate(completed.data.response)
-}
-
-function oidcAuthorizationRequiresMultiFactor(value: string | undefined): boolean {
-  return value?.split(" ").includes("multi_factor") ?? false
 }
 
 type OidcAuthorizationCodeIssueOptions = {

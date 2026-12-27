@@ -8,6 +8,7 @@ import type { StorageDatabase } from "../../../platform/storage/storageDatabaseO
 import { storageTransactionRun } from "../../../platform/storage/storageTransactionRun.js"
 import { eventSecurityEventAppend } from "../../events/server/eventSecurityEventAppend.js"
 import { sessionIssue } from "../../sessions/actions/sessionIssue.js"
+import { userSessionContextValidate } from "../../users/server/userSessionContextValidate.js"
 import { mfaChallengeTokenHashCreate } from "../domain/mfaChallengeTokenHashCreate.js"
 import { mfaEventPayloadSchema } from "../events/mfaEventPayloadSchema.js"
 import { mfaEventTypes } from "../events/mfaEventTypes.js"
@@ -47,6 +48,12 @@ export function mfaEnrollmentChallengeComplete(
     if (!challenge.success) return challenge
     if (challenge.data === null || challenge.data.consumedAt !== null)
       return resultErrorCreate(op, "The MFA challenge is invalid.", "mfa.invalid")
+    const activeUser = userSessionContextValidate({
+      executor: transaction,
+      realmId: options.realmId,
+      userId: challenge.data.userId,
+    })
+    if (!activeUser.success) return resultErrorCreate(op, "The MFA code is invalid.", "mfa.unauthorized")
     // The session may only be issued once the challenge's user really holds an active TOTP factor.
     const active = repository.mfaEnrollmentActiveGet(options.realmId, challenge.data.userId)
     if (!active.success) return active

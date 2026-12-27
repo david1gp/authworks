@@ -32,6 +32,22 @@ async function loginBackendMock(page: Page, handler: LoginRouteHandler, discover
     if (pathname.endsWith("/sessions/recent")) return route.fulfill({ json: loginRecentSessionsFixture.body })
     const anonymous = anonymousLoginContextRouteFulfill(route, pathname)
     if (anonymous !== undefined) return anonymous
+    // The second-factor list comes from the server. No current factor is reported, so picking one selects it.
+    if (pathname.endsWith("/mfa/challenge/read")) {
+      const body = JSON.parse(route.request().postData() ?? "{}") as { token?: string }
+      return route.fulfill({
+        json: {
+          challenge: {
+            availableFactors: [...new Set([...discovered.policy.preferredFactorOrder, "recovery_code"])],
+            expiresAt: 600_000,
+            id: "mfa-challenge",
+            purpose: "login",
+            requiredAssurance: "multi_factor",
+          },
+          token: body.token,
+        },
+      })
+    }
     // The server fixes a challenge's factor at creation; the login UI selects the user-picked one first.
     if (pathname.endsWith("/mfa/challenge/factor")) {
       const body = JSON.parse(route.request().postData() ?? "{}") as { factor?: string; token?: string }
@@ -402,7 +418,7 @@ test("a successful production password sign-in returns to a validated return pat
   const requests = await loginBackendMock(page, (route) => route.fulfill({ json: { authentication } }))
 
   await page.goto("/login/password?return_to=%2Faccount%23profile")
-  await page.getByLabel("Username or email").fill("alex@acme.example")
+  await page.getByLabel("Full email address or username").fill("alex@acme.example")
   await page.getByLabel("Password", { exact: true }).fill("correct-horse")
   await page.getByRole("button", { name: "Sign in", exact: true }).click()
 
@@ -416,7 +432,7 @@ test("an attacker-supplied return path is discarded in favour of the safe defaul
   await loginBackendMock(page, (route) => route.fulfill({ json: { authentication } }))
 
   await page.goto("/login/password?return_to=https%3A%2F%2Fevil.example%2Fsteal")
-  await page.getByLabel("Username or email").fill("alex@acme.example")
+  await page.getByLabel("Full email address or username").fill("alex@acme.example")
   await page.getByLabel("Password", { exact: true }).fill("correct-horse")
   await page.getByRole("button", { name: "Sign in", exact: true }).click()
 
@@ -441,11 +457,13 @@ test("a production sign-in failure is shown in place without disclosing the acco
   )
 
   await page.goto("/login/password")
-  await page.getByLabel("Username or email").fill("alex@acme.example")
+  await page.getByLabel("Full email address or username").fill("alex@acme.example")
   await page.getByLabel("Password", { exact: true }).fill("wrong")
   await page.getByRole("button", { name: "Sign in", exact: true }).click()
 
-  await expect(page.getByRole("alert")).toContainText("Incorrect username or password.")
+  await expect(page.getByRole("alert")).toContainText(
+    "Those sign-in details didn't work. Check your full email address or username and password, or reset your password.",
+  )
   await expect(page).toHaveURL(/\/login\/password$/)
 })
 
@@ -465,7 +483,7 @@ test("a second-factor challenge advances the production sign-in to verification"
   })
 
   await page.goto("/login/password")
-  await page.getByLabel("Username or email").fill("alex@acme.example")
+  await page.getByLabel("Full email address or username").fill("alex@acme.example")
   await page.getByLabel("Password", { exact: true }).fill("correct-horse")
   await page.getByRole("button", { name: "Sign in", exact: true }).click()
 
@@ -543,7 +561,7 @@ test("required MFA without a factor sets up an authenticator app and signs in wi
   })
 
   await page.goto("/login/password")
-  await page.getByLabel("Username or email").fill("alex@acme.example")
+  await page.getByLabel("Full email address or username").fill("alex@acme.example")
   await page.getByLabel("Password", { exact: true }).fill("correct-horse")
   await page.getByRole("button", { name: "Sign in", exact: true }).click()
 
@@ -636,7 +654,7 @@ test("an OIDC interaction resumes at the authorization endpoint with its opaque 
   })
 
   await page.goto(`/login/password?interaction=${handle}&return_to=%2Foauth2%2Fauthorize%3Finteraction%3D${handle}`)
-  await page.getByLabel("Username or email").fill("alex@acme.example")
+  await page.getByLabel("Full email address or username").fill("alex@acme.example")
   await page.getByLabel("Password", { exact: true }).fill("correct-horse")
   await page.getByRole("button", { name: "Sign in", exact: true }).click()
 
@@ -655,7 +673,7 @@ test("a forged interaction handle is not forwarded to the authorization endpoint
   })
 
   await page.goto("/login/password?interaction=../../evil")
-  await page.getByLabel("Username or email").fill("alex@acme.example")
+  await page.getByLabel("Full email address or username").fill("alex@acme.example")
   await page.getByLabel("Password", { exact: true }).fill("correct-horse")
   await page.getByRole("button", { name: "Sign in", exact: true }).click()
 
@@ -783,7 +801,7 @@ test("a forced password change routes to the change-required screen and resumes 
   })
 
   await page.goto("/login/password")
-  await page.getByLabel("Username or email").fill("alex@acme.example")
+  await page.getByLabel("Full email address or username").fill("alex@acme.example")
   await page.getByLabel("Password", { exact: true }).fill("old-password")
   await page.getByRole("button", { name: "Sign in", exact: true }).click()
 
@@ -828,7 +846,7 @@ test("a forced password change with a pending challenge continues to MFA", async
   })
 
   await page.goto("/login/password")
-  await page.getByLabel("Username or email").fill("alex@acme.example")
+  await page.getByLabel("Full email address or username").fill("alex@acme.example")
   await page.getByLabel("Password", { exact: true }).fill("old-password")
   await page.getByRole("button", { name: "Sign in", exact: true }).click()
 
@@ -845,7 +863,7 @@ test("a forced password change with a pending challenge continues to MFA", async
   await expect(page).toHaveURL(/\/account$/)
 })
 
-test("the MFA roster follows the policy factor order", async ({ page }) => {
+test("the MFA roster follows the server's factor order", async ({ page }) => {
   await loginBackendMock(
     page,
     (route, pathname) => {
@@ -872,7 +890,7 @@ test("the MFA roster follows the policy factor order", async ({ page }) => {
   )
 
   await page.goto("/login/password")
-  await page.getByLabel("Username or email").fill("alex@acme.example")
+  await page.getByLabel("Full email address or username").fill("alex@acme.example")
   await page.getByLabel("Password", { exact: true }).fill("correct-horse")
   await page.getByRole("button", { name: "Sign in", exact: true }).click()
 
@@ -882,4 +900,18 @@ test("the MFA roster follows the policy factor order", async ({ page }) => {
   await expect(factors.nth(0)).toContainText("Email code")
   await expect(factors.nth(1)).toContainText("Passkey")
   await expect(factors.nth(2)).toContainText("Recovery code")
+})
+
+test("reloading the second-factor page offers to start sign-in again for the same OIDC request", async ({ page }) => {
+  const handle = "a".repeat(43)
+  const resumeQuery = `interaction=${handle}&return_to=%2Foauth2%2Fauthorize%3Finteraction%3D${handle}`
+  await loginBackendMock(page, (route) => route.fulfill({ json: { authentication } }))
+
+  await page.goto(`/login/mfa?${resumeQuery}&mfa_challenge=${"r".repeat(43)}`)
+  await expect(page.getByRole("button", { name: /^Authenticator app/ })).toBeVisible()
+  await page.reload()
+  await page.getByRole("button", { name: "Start sign-in again" }).click()
+
+  await expect(page.getByRole("heading", { name: "Choose a method" })).toBeVisible()
+  expect(new URL(page.url()).search).toBe(`?${resumeQuery}`)
 })
