@@ -22,6 +22,19 @@ function jwk(kid: string, material: keyof typeof publicJwks = "first") {
   return { ...publicJwks[material], alg: "RS256", kid, use: "sig" }
 }
 
+/** RSA parameters that must never be accepted, although the crypto library imports most of them. */
+const unusableRsaParameters = [
+  ["an empty exponent", { e: "" }],
+  ["a missing exponent", { e: undefined }],
+  ["the exponent 1", { e: "AQ" }],
+  ["the even exponent 2", { e: "Ag" }],
+  ["an even exponent", { e: "AQAA" }],
+  ["an oversized exponent", { e: "AQAAAAAAAAAB" }],
+  ["an exponent that is not base64url", { e: "AQAB=" }],
+  ["a modulus that is not base64url", { n: `${publicJwks.replacement.n}==` }],
+  ["an empty modulus", { n: "" }],
+] as const
+
 function documentResponse(keys: readonly unknown[]): Response {
   return new Response(JSON.stringify({ keys }))
 }
@@ -51,14 +64,15 @@ function scenarioCreate(cacheControl?: string) {
   const materialGet = async (keyId: string, rejected?: KeyObject) => {
     const result = await cache.keyGet({
       keyId,
-      ...(rejected === undefined ? {} : { rejectedKey: rejected }),
+      ...(rejected === undefined ? {} : { rejectedKeys: [rejected] }),
       timeoutMs: 1_000,
       url,
     })
     if (!result.success) return { key: undefined, material: externalIdentityProviderFailureRead(result) }
-    const { n } = result.data.export({ format: "jwk" })
+    const [key] = result.data
+    const { n } = key?.export({ format: "jwk" }) ?? {}
     const material = Object.entries(publicJwks).find(([, candidate]) => candidate.n === n)?.[0]
-    return { key: result.data, material }
+    return { key, material }
   }
   return { keyGet, materialGet, state }
 }
@@ -170,6 +184,9 @@ for (const [name, reply] of [
   ["only a key for another algorithm", () => documentResponse([{ ...jwk("first"), alg: "RSA-OAEP" }])],
   ["only a key that may not verify", () => documentResponse([{ ...jwk("first"), key_ops: ["encrypt"] }])],
   ["only an elliptic-curve key", () => documentResponse([{ ...ecJwk, kid: "first", use: "sig" }])],
+  ...unusableRsaParameters.map(
+    ([name, damage]) => [name, () => documentResponse([{ ...jwk("first", "replacement"), ...damage }])] as const,
+  ),
 ] as const)
   test(`a refresh answered with ${name} does not replace good keys`, async () => {
     const { keyGet, state } = scenarioCreate()
@@ -264,6 +281,16 @@ test("a key that stays damaged is used for no longer than six hours past its own
   state.now += 5 * second
   expect(await keyGet("first")).toMatchObject({ reason: "jwks_unavailable" })
 })
+
+for (const [name, damage] of unusableRsaParameters)
+  test(`a key with ${name} keeps its earlier copy while a healthy key beside it is taken over`, async () => {
+    const { materialGet, state } = scenarioCreate()
+    await materialGet("first")
+    state.reply = () => documentResponse([{ ...jwk("first", "replacement"), ...damage }, jwk("second", "second")])
+    state.now += hour
+    expect((await materialGet("first")).material).toBe("first")
+    expect((await materialGet("second")).material).toBe("second")
+  })
 
 test("a damaged new key is fetched again after five seconds while a forged key ID stays rejected", async () => {
   const { keyGet, state } = scenarioCreate()

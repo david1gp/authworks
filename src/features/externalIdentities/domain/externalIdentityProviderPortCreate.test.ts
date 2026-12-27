@@ -73,7 +73,8 @@ function signingScenarioCreate(type: keyof typeof signingProviders) {
   const { issuer, jwk } = signingProviders[type]
   const pairCreate = () => generateKeyPairSync("rsa", { modulusLength: 2048 })
   const published = pairCreate()
-  const provider = { keyFetches: 0, published, signer: published, broken: false }
+  const twin: { published?: typeof published } = {}
+  const provider = { keyFetches: 0, published, signer: published, broken: false, twin }
   const fetcher = fetchCreate((url) => {
     if (url.endsWith("/.well-known/openid-configuration"))
       return Response.json({
@@ -85,7 +86,10 @@ function signingScenarioCreate(type: keyof typeof signingProviders) {
     if (url.endsWith("/certs") || url.endsWith("/keys") || url.endsWith("/jwks")) {
       provider.keyFetches += 1
       const material = provider.broken ? {} : provider.published.publicKey.export({ format: "jwk" })
-      return Response.json({ keys: [{ ...jwk, kty: "RSA", ...material, kid: "key" }] })
+      const keys = [{ ...jwk, kty: "RSA", ...material, kid: "key" }]
+      const second = provider.twin.published?.publicKey.export({ format: "jwk" })
+      if (second !== undefined) keys.push({ ...jwk, ...second, kty: "RSA", kid: "key" })
+      return Response.json({ keys })
     }
     if (url.endsWith("/userinfo")) return Response.json({ sub: "subject" })
     const header = Buffer.from(JSON.stringify({ alg: "RS256", kid: "key" })).toString("base64url")
@@ -168,6 +172,19 @@ for (const type of ["apple", "google", "microsoft", "oidc"] as const) {
     }
   })
 }
+
+test("two keys under one key ID: a token signed by either is accepted and a third key stays rejected", async () => {
+  const { pairCreate, provider, signIn } = signingScenarioCreate("google")
+  const second = pairCreate()
+  provider.twin.published = second
+  for (const signer of [provider.published, second]) {
+    provider.signer = signer
+    expect(await signIn()).toBe("signed-in")
+  }
+  provider.signer = pairCreate()
+  expect(await signIn()).toEqual({ reason: "id_token_invalid", step: "id_token" })
+  expect(provider.keyFetches).toBe(1)
+})
 
 async function githubEmailGet(emails: readonly Record<string, unknown>[]) {
   const port = externalIdentityProviderPortCreate({

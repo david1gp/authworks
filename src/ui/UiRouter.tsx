@@ -32,8 +32,8 @@ const Router = createRouter({
           (module) => module.demoRouteDefinitions,
         ),
     },
-    // One entry for both paths: the sign-in page keeps its state (typed name, running step) when it leaves "/login".
-    { path: ["/login", "/login/*loginPath"], component: productionRouteComponentCreate("login") },
+    { path: "/login", component: productionRouteComponentCreate("login") },
+    { path: "/login/*loginPath", component: productionRouteComponentCreate("login") },
     { path: "/consent", component: productionRouteComponentCreate("consent") },
     { path: "/account", component: productionRouteComponentCreate("account") },
     { path: "/account/*accountPath", component: productionRouteComponentCreate("account") },

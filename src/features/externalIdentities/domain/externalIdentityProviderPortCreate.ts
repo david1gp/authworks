@@ -556,12 +556,13 @@ export async function providerJwtClaimsVerify(
     const cache = externalIdentityJwksCacheForFetchGet(fetcher)
     const signature = base64UrlDecode(parts[2])
     const signed = Buffer.from(`${parts[0]}.${parts[1]}`)
-    const signatureMatches = (key: KeyObject) => verify("RSA-SHA256", signed, key, signature)
+    const signatureMatches = (keys: readonly KeyObject[]) =>
+      keys.some((key) => verify("RSA-SHA256", signed, key, signature))
     const key = await cache.keyGet({ keyId, timeoutMs, url: jwksEndpoint })
     if (!key.success) return key
     if (!signatureMatches(key.data)) {
       // The provider may have published new material under the same key ID; the cache limits these refreshes.
-      const renewed = await cache.keyGet({ keyId, rejectedKey: key.data, timeoutMs, url: jwksEndpoint })
+      const renewed = await cache.keyGet({ keyId, rejectedKeys: key.data, timeoutMs, url: jwksEndpoint })
       if (!renewed.success) return renewed
       if (!signatureMatches(renewed.data)) throw new Error("invalid signature")
     }
