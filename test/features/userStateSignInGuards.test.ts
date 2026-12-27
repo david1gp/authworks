@@ -156,14 +156,18 @@ const blockedStates: Record<string, (scenario: Scenario) => void> = {
   },
 }
 
+// A block set by an administrator also consumes the open challenges, so they are gone before the state is read.
+const administratorBlocks = new Set(["locked by an administrator", "suspended", "inactive"])
+
 for (const [name, block] of Object.entries(blockedStates)) {
+  const refusal = { success: false, code: administratorBlocks.has(name) ? "mfa.invalid" : "mfa.unauthorized" }
   test(`a user who becomes ${name} during sign-in gets no session and keeps the recovery code`, async () => {
     await withScenario((scenario) => {
       const enrolled = scenario.totpEnroll()
       const challenge = scenario.challengeGet()
       block(scenario)
       for (const code of [enrolled.codes[0] ?? "", scenario.totpCodeCreate(enrolled.secret)]) {
-        expect(scenario.challengeComplete(challenge, code)).toMatchObject({ success: false, code: "mfa.unauthorized" })
+        expect(scenario.challengeComplete(challenge, code)).toMatchObject(refusal)
       }
       expect(scenario.recoveryCodesUsed()).toBe(0)
       expect(scenario.sessionCount()).toBe(0)
@@ -205,7 +209,7 @@ for (const [name, block] of Object.entries(blockedStates)) {
         ...options,
         input: { code: scenario.totpCodeCreate(started.secret), enrollmentId: started.enrollment.id, token },
       })
-      expect(confirmed).toMatchObject({ success: false, code: "mfa.unauthorized" })
+      expect(confirmed).toMatchObject(refusal)
       expect(scenario.sessionCount()).toBe(0)
     })
   })

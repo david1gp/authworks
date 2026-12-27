@@ -8,6 +8,7 @@ import { externalIdentityProviderCreate } from "../../src/features/externalIdent
 import type { ExternalIdentityProviderPort } from "../../src/features/externalIdentities/domain/externalIdentityProviderPort.js"
 import { externalIdentityServerAppCreate } from "../../src/features/externalIdentities/server/externalIdentityServerAppCreate.js"
 import { mfaChallengeComplete } from "../../src/features/mfa/actions/mfaChallengeComplete.js"
+import { mfaChallengeRead } from "../../src/features/mfa/actions/mfaChallengeRead.js"
 import { mfaTotpEnrollmentConfirm } from "../../src/features/mfa/actions/mfaTotpEnrollmentConfirm.js"
 import { mfaTotpEnrollmentStart } from "../../src/features/mfa/actions/mfaTotpEnrollmentStart.js"
 import { mfaTotpCodeCreate } from "../../src/features/mfa/domain/mfaTotpCodeCreate.js"
@@ -109,6 +110,9 @@ async function setupCreate(
     userId = login.data.authentication.userId
     if (login.data.session !== undefined) return login.data.session.token
     if (login.data.challenge === undefined || totpSecret === undefined) throw new Error("No session and no challenge.")
+    // The second-factor page reads its choices with the challenge token before it asks for a code.
+    const read = mfaChallengeRead({ database, realmId, token: login.data.challenge.token })
+    expect(read.success && read.data.challenge.availableFactors).toEqual(["totp", "email_otp"])
     const code = mfaTotpCodeCreate(totpSecret, Math.floor(testkit.runtime.now() / 30_000))
     if (!code.success) throw new Error(code.errorMessage)
     const completed = mfaChallengeComplete({
