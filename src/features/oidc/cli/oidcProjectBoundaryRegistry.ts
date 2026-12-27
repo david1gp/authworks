@@ -44,7 +44,10 @@ const oidcProjectBoundaryConfigs: readonly OidcProjectBoundaryConfig[] = [
     displayName: "Gruppenplan-v2",
     productionName: "Gruppenplan-v2 production",
     developmentName: "Gruppenplan-v2 development",
-    productionRedirectUris: ["https://gruppenplan-v2-api.contentoren.de/api/auth/authworks/callback"],
+    productionRedirectUris: [
+      "https://gruppenplan-v2-api.contentoren.de/api/auth/authworks/callback",
+      "https://api.gruppenplan.de/api/auth/authworks/callback",
+    ],
     developmentRedirectUris: ["https://gruppenplan-v2-api.wonder1.de/api/auth/authworks/callback"],
   },
   {
