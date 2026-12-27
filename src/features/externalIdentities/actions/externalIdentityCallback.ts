@@ -16,6 +16,7 @@ import { oidcInteractionOrganizationContextValidate } from "../../oidc/server/oi
 import { organizationLoginPolicyEnforce } from "../../organizations/actions/organizationLoginPolicyEnforce.js"
 import { organizationLoginPolicyResolve } from "../../organizations/actions/organizationLoginPolicyResolve.js"
 import { organizationLoginContextValidate } from "../../organizations/server/organizationLoginContextValidate.js"
+import { organizationMembershipBaseGrant } from "../../organizations/server/organizationMembershipBaseGrant.js"
 import { passwordLockoutExpired } from "../../passwords/server/passwordLockoutExpired.js"
 import { passwordLockoutExpiredUnlock } from "../../passwords/server/passwordLockoutExpiredUnlock.js"
 import { sessionIssue } from "../../sessions/actions/sessionIssue.js"
@@ -578,6 +579,40 @@ function externalIdentitySignInCommit(
         options.runtime,
       )
       if (!userEvent.success) return userEvent
+      // A new account joins the organization of this flow (stored at start) only while that
+      // organization allows registration. Existing and linked accounts never gain a membership here.
+      if (organizationId !== undefined) {
+        const policy = organizationLoginPolicyResolve({
+          database: options.policyDatabase,
+          executor: options.database,
+          organizationId,
+          realmId: options.realmId,
+        })
+        if (!policy.success) {
+          options.trace.failure = { reason: "policy_rejected", step: "policy" }
+          return resultErrorCreate(op, "The external identity policy is unavailable.", "external-identities.invalid")
+        }
+        if (policy.data.allowRegistration) {
+          const granted = organizationMembershipBaseGrant({
+            commandIndex: 3,
+            correlationId: options.correlationId,
+            database: options.database,
+            occurredAt: options.now,
+            organizationId,
+            realmId: options.realmId,
+            runtime: options.runtime,
+            userId,
+          })
+          if (!granted.success) {
+            options.trace.failure = { reason: "account_write_failed", step: "sign_in" }
+            return resultErrorCreate(
+              op,
+              "The external account could not be created.",
+              "external-identities.write-failed",
+            )
+          }
+        }
+      }
     }
   }
   if (userId === undefined)
