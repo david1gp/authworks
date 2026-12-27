@@ -2,6 +2,7 @@ import type { Page, Route } from "@playwright/test"
 import { expect } from "@playwright/test"
 import { sessionBrowserModeHeaderName } from "../src/features/sessions/public/sessionBrowserModeHeaderName.js"
 import { anonymousLoginContextRouteFulfill } from "./fixtures/anonymousLoginContextRouteFulfill.js"
+import { consentInteractionFixture } from "./fixtures/consentInteractionFixture.js"
 import { loginCsrfFixture } from "./fixtures/loginCsrfFixture.js"
 import { loginDiscoveryFixture } from "./fixtures/loginDiscoveryFixture.js"
 import { loginRecentSessionsFixture } from "./fixtures/loginRecentSessionsFixture.js"
@@ -15,6 +16,22 @@ const logoUrl = "https://assets.example.com/northwind-logo.svg"
 const discovery = loginDiscoveryFixture.body
 
 const authentication = { authenticatedAt: 1, realmId, userId: "user-1" }
+const rememberedSession = {
+  assurance: "authenticated",
+  authenticationMethod: "password",
+  createdAt: 1,
+  current: true,
+  device: {},
+  expiresAt: 2,
+  id: "session-1",
+  lastUsedAt: 1,
+  loginIdentifier: "alex@northwind.example",
+  realmId,
+  revokedAt: null,
+  subjectId: "user-1",
+  subjectType: "user",
+  userId: "user-1",
+}
 const whatsappDiscovery = {
   ...discovery,
   policy: { ...discovery.policy, allowWhatsappOtp: true },
@@ -74,6 +91,25 @@ function factorSelections(requests: readonly { body: string; pathname: string }[
     .filter((request) => request.pathname.endsWith("/mfa/challenge/factor"))
     .map((request) => JSON.parse(request.body) as { factor: string; token: string })
 }
+
+test("a remembered account fills in the password form when the application asks for a new sign-in", async ({
+  page,
+}) => {
+  const requests = await loginBackendMock(page, (route, pathname) =>
+    pathname === "/oauth2/interaction"
+      ? route.fulfill({ json: { ...consentInteractionFixture.body, sign_in_required: true } })
+      : route.fulfill({ json: { authentication } }),
+  )
+  // Registered after the general mock, so it takes precedence for the remembered accounts.
+  await page.route(/\/sessions\/recent$/, (route) => route.fulfill({ json: { items: [rememberedSession] } }))
+  await page.goto(`/login?interaction=${"a".repeat(43)}`)
+
+  await page.getByRole("button", { name: "alex@northwind.example" }).click()
+
+  await expect(page).toHaveURL(/\/login\/password\?interaction=/)
+  await expect(page.locator('input[autocomplete="username"]')).toHaveValue("alex@northwind.example")
+  expect(requests.map((request) => request.pathname).filter((path) => path.endsWith("/recent/resume"))).toEqual([])
+})
 
 test("production sign-in discovers the realm at runtime and never hardcodes an identifier", async ({ page }) => {
   const requests = await loginBackendMock(page, (route) => route.fulfill({ json: { authentication } }))

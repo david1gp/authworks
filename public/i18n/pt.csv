@@ -1838,6 +1838,7 @@ login.mfa.passkeyEnrollmentUnavailableTitle,Configuração de passkey indisponí
 login.mfa.passkeyUnavailableDescription,A verificação por passkey como segundo fator não está disponível neste fluxo de login.
 login.mfa.passkeyUnavailableNotice,O transporte de MFA por passkey não está configurado para esta solicitação do Authworks.
 login.mfa.passkeyUnavailableTitle,Passkey indisponível
+login.mfa.passkeyUnsupportedDescription,Este navegador ou dispositivo não consegue usar passkeys e uma passkey é o seu único segundo passo. Utilize outro navegador ou dispositivo.
 login.mfa.passkeyVerify,Verificar com passkey
 login.mfa.recoveryCode,Código de recuperação
 login.mfa.recoveryCodeDescription,Use um dos códigos descartáveis ​​que você salvou ao configurar a verificação.
@@ -1866,7 +1867,7 @@ login.passkey.description,"Confirme com o bloqueio de tela, impressão digital o
 login.passkey.permissionDenied,O acesso à chave de acesso foi recusado. Permita o acesso às chaves de acesso para este site e tente novamente.
 login.passkey.submit,Continuar com senha
 login.passkey.title,Faça login com uma senha
-login.passkey.unsupported,Este navegador ou dispositivo não pode usar senhas. Escolha outro método de login.
+login.passkey.unsupported,Este navegador ou dispositivo não consegue usar passkeys. Escolha outro método de início de sessão.
 login.passkey.unsupportedTitle,Passkey não compatível
 login.password.back,Voltar aos métodos
 login.password.changeDescription,Escolha uma nova senha antes de continuar.

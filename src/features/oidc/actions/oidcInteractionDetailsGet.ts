@@ -9,6 +9,7 @@ import { oidcErrorCreate as resultErrorCreate } from "../errors/oidcErrorCreate.
 import { oidcRepositoryCreate } from "../persistence/oidcRepositoryCreate.js"
 import type { OidcInteractionDetails } from "../public/oidcInteractionDetailsSchema.js"
 import { oidcScopeSchema } from "../public/oidcScopeSchema.js"
+import { oidcAuthorizationAuthenticationCheck } from "./oidcAuthorizationAuthenticationCheck.js"
 import { oidcAuthorizationInteractionResolve } from "./oidcAuthorizationInteractionResolve.js"
 
 type OidcInteractionDetailsGetOptions = {
@@ -62,11 +63,31 @@ export function oidcInteractionDetailsGet(options: OidcInteractionDetailsGetOpti
     interaction.data.input.scope.split(/\s+/).filter((scope) => scope.length > 0),
   )
   if (!scopes.success) return resultErrorCreate(op, "The OIDC interaction is invalid.")
+  // The same check the resumed request runs. A request already waiting for consent has passed it.
+  const authentication =
+    interaction.data.interaction.authorizationRequestId !== null
+      ? resultCreate("satisfied" as const)
+      : oidcAuthorizationAuthenticationCheck({
+          database: options.database,
+          executor: options.database.db,
+          input: interaction.data.input,
+          now: options.database.runtime.now(),
+          organizationId:
+            authenticated.data.actor.organizationId ??
+            authenticated.data.session.impersonationOrganizationId ??
+            authenticated.data.session.organizationId,
+          realmId: options.realmId,
+          requestedAt: interaction.data.interaction.createdAt,
+          session: authenticated.data.session,
+          userId: authenticated.data.actor.actorId,
+        })
+  if (!authentication.success) return authentication
   return resultCreate({
     client_id: client.data.id,
     client_name: client.data.name,
     realm_id: options.realmId,
     redirect_uri: interaction.data.input.redirect_uri,
     scopes: scopes.output,
+    sign_in_required: authentication.data === "login_required" || authentication.data === "multi_factor_possible",
   })
 }

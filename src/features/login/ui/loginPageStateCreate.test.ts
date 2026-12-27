@@ -7,6 +7,7 @@ import { englishCatalog } from "../../../ui/i18n/model/englishCatalog.js"
 import type { DemoFixtureState } from "../../demo/demoFixtureStateSchema.js"
 import { demoLoginBootstrap } from "../../demo/demoLoginBootstrap.js"
 import { passwordPolicyDefaults } from "../../passwords/public/passwordPolicyDefaults.js"
+import type { LoginRecentAccount } from "../model/loginRecentAccountSchema.js"
 import type { LoginScreen } from "../model/loginScreenSchema.js"
 import type { LoginAdapter, LoginDiscovery } from "./loginAdapter.js"
 import { loginDemoAdapterCreate } from "./loginDemoAdapterCreate.js"
@@ -1267,6 +1268,69 @@ describe("loginPageStateCreate item-26 polish", () => {
 })
 
 describe("loginPageStateCreate second-factor choices", () => {
+  const rememberedAccount = (authenticationMethod: LoginRecentAccount["authenticationMethod"]): LoginRecentAccount => ({
+    authenticationMethod,
+    identifier: "alex@acme.example",
+    lastUsedAt: 10,
+    sessionId: `session-${authenticationMethod}`,
+  })
+
+  for (const [method, screen] of [
+    ["password", "password"],
+    ["email_otp", "email-otp"],
+    ["passkey", "passkey"],
+  ] as const) {
+    test(`a remembered ${method} account starts a new sign-in with its name filled in when one is required`, async () => {
+      const [route] = createSignal<LoginScreen>("chooser")
+      let resumed = 0
+      const state = stateCreate(route, "ready", undefined, "success", {
+        interactionSignInRequired: async () => resultCreate(true),
+        recentAccountResume: async () => {
+          resumed += 1
+          return resultCreate({ resumed: true as const })
+        },
+        recentAccounts: async () => resultCreate([rememberedAccount(method)]),
+      })
+      await flushEffects()
+      await flushEffects()
+
+      await state.recentAccountSelect(state.recentAccounts()[0])
+      flush()
+      expect(resumed).toBe(0)
+      expect(state.screen()).toBe(screen)
+      expect(state.identifier.get()).toBe("alex@acme.example")
+      if (method === "email_otp") expect(state.email.get()).toBe("alex@acme.example")
+    })
+  }
+
+  test("does not offer accounts whose sign-in cannot be restarted when a new sign-in is required", async () => {
+    const [route] = createSignal<LoginScreen>("chooser")
+    const state = stateCreate(route, "ready", undefined, "success", {
+      interactionSignInRequired: async () => resultCreate(true),
+      passkeySupported: () => false,
+      recentAccounts: async () => resultCreate([rememberedAccount("external_identity"), rememberedAccount("passkey")]),
+    })
+    await flushEffects()
+    await flushEffects()
+
+    expect(state.recentAccounts()).toEqual([])
+  })
+
+  test("requires a new sign-in when the server cannot say whether the session is enough", async () => {
+    const [route] = createSignal<LoginScreen>("chooser")
+    const state = stateCreate(route, "ready", undefined, "success", {
+      interactionSignInRequired: async () =>
+        resultErrorCodedCreate("loginInteractionSignInRequired", "The request failed.", "platform.unreachable"),
+      recentAccounts: async () => resultCreate([rememberedAccount("password")]),
+    })
+    await flushEffects()
+    await flushEffects()
+
+    await state.recentAccountSelect(state.recentAccounts()[0])
+    flush()
+    expect(state.screen()).toBe("password")
+  })
+
   const seeded = (
     route: LoginScreen,
     adapter: Partial<LoginAdapter>,
@@ -1321,6 +1385,41 @@ describe("loginPageStateCreate second-factor choices", () => {
     await settle()
 
     expect(state.mfaMode()).toBe("none")
+    state.mfaRestart()
+    flush()
+    expect(state.screen()).toBe("chooser")
+  })
+
+  test("does not offer a passkey the browser cannot use", async () => {
+    const state = seeded("mfa", {
+      mfaChallengeFactors: async () => resultCreate(["passkey", "totp", "recovery_code"] as const),
+      passkeySupported: () => false,
+    })
+    await settle()
+
+    expect(state.mfaFactors()).toEqual(["totp", "recovery_code"])
+    expect(state.screen()).toBe("mfa")
+  })
+
+  test("goes to the other factor when the passkey beside it cannot be used", async () => {
+    const state = seeded("mfa", {
+      mfaChallengeFactors: async () => resultCreate(["passkey", "totp"] as const),
+      passkeySupported: () => false,
+    })
+    await settle()
+
+    expect(state.screen()).toBe("mfa-totp")
+  })
+
+  test("explains that the only factor is a passkey this browser cannot use", async () => {
+    const state = seeded("mfa", {
+      mfaChallengeFactors: async () => resultCreate(["passkey"] as const),
+      passkeySupported: () => false,
+    })
+    await settle()
+
+    expect(state.screen()).toBe("mfa")
+    expect(state.mfaMode()).toBe("passkey-unsupported")
     state.mfaRestart()
     flush()
     expect(state.screen()).toBe("chooser")

@@ -23,6 +23,7 @@ import type { LoginPreference } from "../model/loginPreferenceSchema.js"
 import { loginPrimaryMethodsGet } from "../model/loginPrimaryMethodsGet.js"
 import { loginProviderPathGet } from "../model/loginProviderPathGet.js"
 import type { LoginRecentAccount } from "../model/loginRecentAccountSchema.js"
+import { loginRecentAccountSignInScreenGet } from "../model/loginRecentAccountSignInScreenGet.js"
 import { loginRetryAfterSecondsGet } from "../model/loginRetryAfterSecondsGet.js"
 import { loginScreenPathGet } from "../model/loginScreenPathGet.js"
 import type { LoginScreen } from "../model/loginScreenSchema.js"
@@ -115,6 +116,8 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
   const resendCountdown = createSignalObject(0)
   const emailOtpNotice = createSignalObject<string | undefined>(undefined)
   const recentAccounts = createSignalObject<readonly LoginRecentAccount[]>([])
+  // The running request only accepts a new sign-in, so a remembered account must not resume its session.
+  const signInRequired = createSignalObject(false)
   const totpSecret = createSignalObject<{ readonly enrollmentId: string; readonly secret: string } | undefined>(
     undefined,
   )
@@ -428,8 +431,7 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
       void passwordPolicyLoad()
       errorMessage.set(options.initialErrorMessage?.())
       emailOtpNotice.set(options.initialEmailOtpNotice?.())
-      const recent = await options.adapter.recentAccounts()
-      if (recent.success) recentAccounts.set(recent.data)
+      await recentAccountsLoad()
       return
     }
     if (alreadyDiscovered === undefined) status.set("loading")
@@ -450,8 +452,18 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     errorMessage.set(options.initialErrorMessage?.())
     emailOtpNotice.set(options.initialEmailOtpNotice?.())
     status.set("ready")
+    await recentAccountsLoad()
+  }
+  const recentAccountsLoad = async () => {
     const recent = await options.adapter.recentAccounts()
-    if (recent.success) recentAccounts.set(recent.data)
+    if (!recent.success) return
+    // Asked before the accounts are shown, so none can be selected while the answer is open. Without an answer a
+    // new sign-in is the safe choice: resuming could only send the user back to this page.
+    if (recent.data.length > 0 && options.adapter.interactionSignInRequired !== undefined) {
+      const required = await options.adapter.interactionSignInRequired()
+      signInRequired.set(!required.success || required.data)
+    }
+    recentAccounts.set(recent.data)
   }
 
   let forcedLoadPromise: Promise<void> | undefined
@@ -846,7 +858,10 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
       return "select" as const
     const read = challengeFactors.get().state
     if (read !== "ready") return read
-    return mfaFactors().length === 0 ? ("none" as const) : ("select" as const)
+    if (mfaFactors().length > 0) return "select" as const
+    if (challengeFactors.get().factors.includes("passkey") && !options.adapter.passkeySupported())
+      return "passkey-unsupported" as const
+    return "none" as const
   }
   // The token lives in memory only (never in storage or the URL), so a reload loses it.
   const mfaChallengeLost = () =>
@@ -899,7 +914,7 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
   }
   const mfaFactorAvailability = (): Partial<Record<MfaFactor, boolean>> => ({
     email_otp: options.adapter.mfaEmailOtpStart !== undefined,
-    passkey: options.adapter.mfaPasskeyAuthenticate !== undefined,
+    passkey: options.adapter.mfaPasskeyAuthenticate !== undefined && options.adapter.passkeySupported(),
     recovery_code: true,
     totp: true,
   })
@@ -1001,6 +1016,23 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     const revoked = await run(() => options.adapter.logout())
     if (revoked !== undefined) go("logout-done")
   }
+  const primaryMethods = () => {
+    const found = discovery.get()
+    return found === undefined
+      ? []
+      : loginPrimaryMethodsGet(found.policy, found.providers.length, options.adapter.whatsappOtpAvailable?.() ?? false)
+  }
+  const recentAccountSignInScreen = (account: LoginRecentAccount) =>
+    loginRecentAccountSignInScreenGet(
+      account.authenticationMethod,
+      primaryMethods().filter((method) => method !== "passkey" || options.adapter.passkeySupported()),
+    )
+  const signInAgainStart = (account: LoginRecentAccount) => {
+    const screen = recentAccountSignInScreen(account) ?? "chooser"
+    if (screen === "email-otp") email.set(account.identifier)
+    if (screen === "whatsapp-otp") phoneNumber.set(account.identifier)
+    go(screen)
+  }
   const recentAccountSelect = async (account: LoginRecentAccount | undefined) => {
     identifier.set(account?.identifier ?? "")
     if (account !== undefined) {
@@ -1009,6 +1041,10 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     }
     if (account === undefined) {
       go("password")
+      return
+    }
+    if (signInRequired.get()) {
+      signInAgainStart(account)
       return
     }
     const resumed = await run(() => options.adapter.recentAccountResume(account.sessionId))
@@ -1143,16 +1179,7 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     },
     load: () => void load(true),
     logout,
-    methods: () => {
-      const found = discovery.get()
-      return found === undefined
-        ? []
-        : loginPrimaryMethodsGet(
-            found.policy,
-            found.providers.length,
-            options.adapter.whatsappOtpAvailable?.() ?? false,
-          )
-    },
+    methods: primaryMethods,
     mfaSubmit,
     mfaCodeInputMode: () => (options.screen() === "mfa-recovery-code" ? "text" : "numeric"),
     mfaCodeSet: (value: string) => {
@@ -1210,7 +1237,10 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     },
     providerStatus: providerStatus.get,
     providerSelect,
-    recentAccounts: recentAccounts.get,
+    recentAccounts: () =>
+      signInRequired.get()
+        ? recentAccounts.get().filter((account) => recentAccountSignInScreen(account) !== undefined)
+        : recentAccounts.get(),
     recentAccountSelect,
     recoveryRequestStep: () =>
       options.recoveryRequestStep?.() ?? (discovery.get()?.policy.allowPasswordRecovery === false ? "fatal" : "email"),

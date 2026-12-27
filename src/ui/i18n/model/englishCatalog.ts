@@ -2036,6 +2036,8 @@ export const englishCatalog = {
   "login.mfa.passkeyUnavailableDescription": "Passkey second-factor verification is not available in this login flow.",
   "login.mfa.passkeyUnavailableNotice": "Passkey MFA transport is not configured for this Authworks login request.",
   "login.mfa.passkeyUnavailableTitle": "Passkey unavailable",
+  "login.mfa.passkeyUnsupportedDescription":
+    "This browser or device cannot use passkeys, and a passkey is your only second step. Use another browser or device.",
   "login.mfa.passkeyVerify": "Verify with Passkey",
   "login.mfa.resend": "Resend code",
   "login.mfa.resendIn": "Resend in {seconds} seconds",

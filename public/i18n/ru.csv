@@ -1838,6 +1838,7 @@ login.mfa.passkeyEnrollmentUnavailableTitle,Настройка ключа дос
 login.mfa.passkeyUnavailableDescription,Проверка ключом доступа как вторым фактором недоступна в этом процессе входа.
 login.mfa.passkeyUnavailableNotice,Транспорт MFA ключа доступа не настроен для этого запроса Authworks.
 login.mfa.passkeyUnavailableTitle,Ключ доступа недоступен
+login.mfa.passkeyUnsupportedDescription,"Этот браузер или устройство не поддерживает ключи доступа, а ключ доступа — ваш единственный второй этап. Воспользуйтесь другим браузером или устройством."
 login.mfa.passkeyVerify,Подтвердить ключом доступа
 login.mfa.recoveryCode,Код восстановления
 login.mfa.recoveryCodeDescription,"Используйте один из одноразовых кодов, которые вы сохранили при настройке проверки."

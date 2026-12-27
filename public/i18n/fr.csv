@@ -1838,6 +1838,7 @@ login.mfa.passkeyEnrollmentUnavailableTitle,Configuration de clé d’accès ind
 login.mfa.passkeyUnavailableDescription,La validation par clé d’accès comme deuxième facteur n’est pas disponible dans ce parcours.
 login.mfa.passkeyUnavailableNotice,Le transport MFA par clé d’accès n’est pas configuré pour cette demande Authworks.
 login.mfa.passkeyUnavailableTitle,Clé d’accès indisponible
+login.mfa.passkeyUnsupportedDescription,"Ce navigateur ou cet appareil ne peut pas utiliser de clés d’accès, et une clé d’accès est votre seule seconde étape. Utilisez un autre navigateur ou appareil."
 login.mfa.passkeyVerify,Vérifier avec la clé d’accès
 login.mfa.recoveryCode,Code de récupération
 login.mfa.recoveryCodeDescription,Utilisez l’un des codes à usage unique enregistrés lors de la configuration de la vérification.

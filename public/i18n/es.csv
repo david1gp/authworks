@@ -1838,6 +1838,7 @@ login.mfa.passkeyEnrollmentUnavailableTitle,Configuración de clave de acceso no
 login.mfa.passkeyUnavailableDescription,La verificación con clave de acceso como segundo factor no está disponible en este inicio de sesión.
 login.mfa.passkeyUnavailableNotice,El transporte MFA de claves de acceso no está configurado para esta solicitud de Authworks.
 login.mfa.passkeyUnavailableTitle,Clave de acceso no disponible
+login.mfa.passkeyUnsupportedDescription,Este navegador o dispositivo no puede usar claves de acceso y una clave de acceso es su único segundo paso. Use otro navegador o dispositivo.
 login.mfa.passkeyVerify,Verificar con clave de acceso
 login.mfa.recoveryCode,Código de recuperación
 login.mfa.recoveryCodeDescription,Use uno de los códigos de un solo uso que guardó al configurar la verificación.

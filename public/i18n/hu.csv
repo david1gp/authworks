@@ -1838,6 +1838,7 @@ login.mfa.passkeyEnrollmentUnavailableTitle,A passkey beállítása nem érhető
 login.mfa.passkeyUnavailableDescription,A passkey mint második tényező ebben a bejelentkezési folyamatban nem érhető el.
 login.mfa.passkeyUnavailableNotice,A passkey-MFA-átvitel nincs beállítva ehhez az Authworks-kéréshez.
 login.mfa.passkeyUnavailableTitle,A passkey nem érhető el
+login.mfa.passkeyUnsupportedDescription,"Ez a böngésző vagy eszköz nem tud passkeyt használni, pedig az egyetlen második lépése egy passkey. Használjon másik böngészőt vagy eszközt."
 login.mfa.passkeyVerify,Ellenőrzés passkey-jel
 login.mfa.recoveryCode,Helyreállítási kód
 login.mfa.recoveryCodeDescription,Használja az ellenőrzés beállításakor mentett egyszer használatos kódok egyikét.
@@ -1866,7 +1867,7 @@ login.passkey.description,"Erősítse meg eszköze képernyőzárával, ujjlenyo
 login.passkey.permissionDenied,A passkey hozzáférését megtagadták. Engedélyezze a passkey hozzáférését ezen a webhelyen majd próbálja újra.
 login.passkey.submit,Folytassa a jelszóval
 login.passkey.title,Jelentkezzen be jelszóval
-login.passkey.unsupported,Ez a böngésző vagy eszköz nem használhat jelszót. Válasszon másik bejelentkezési módot.
+login.passkey.unsupported,Ez a böngésző vagy eszköz nem tud passkeyt használni. Válasszon másik bejelentkezési módot.
 login.passkey.unsupportedTitle,A passkey nem támogatott
 login.password.back,Vissza a módokhoz
 login.password.changeDescription,A folytatás előtt válasszon új jelszót.

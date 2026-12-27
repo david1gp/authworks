@@ -1838,6 +1838,7 @@ login.mfa.passkeyEnrollmentUnavailableTitle,Geçiş anahtarı kurulumu kullanıl
 login.mfa.passkeyUnavailableDescription,İkinci faktör olarak geçiş anahtarı doğrulaması bu giriş akışında kullanılamıyor.
 login.mfa.passkeyUnavailableNotice,Geçiş anahtarı MFA aktarımı bu Authworks isteği için yapılandırılmamış.
 login.mfa.passkeyUnavailableTitle,Geçiş anahtarı kullanılamıyor
+login.mfa.passkeyUnsupportedDescription,Bu tarayıcı veya cihaz geçiş anahtarlarını kullanamıyor ve tek ikinci adımınız bir geçiş anahtarı. Başka bir tarayıcı veya cihaz kullanın.
 login.mfa.passkeyVerify,Geçiş anahtarıyla doğrula
 login.mfa.recoveryCode,Kurtarma kodu
 login.mfa.recoveryCodeDescription,Doğrulamayı ayarlarken kaydettiğiniz tek kullanımlık kodlardan birini kullanın.
