@@ -4,6 +4,8 @@ import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { eq } from "drizzle-orm"
+import { emailOtpStart } from "../../src/features/emailOtp/actions/emailOtpStart.js"
+import { emailOtpVerify } from "../../src/features/emailOtp/actions/emailOtpVerify.js"
 import { impersonationStart } from "../../src/features/impersonation/actions/impersonationStart.js"
 import { mfaChallengeTable } from "../../src/features/mfa/persistence/mfaChallengeTable.js"
 import { oidcAuthorizationRequestAuthorize } from "../../src/features/oidc/actions/oidcAuthorizationRequestAuthorize.js"
@@ -201,7 +203,46 @@ function scenarioCreate(database: StorageDatabase, testkit: ReturnType<typeof pl
     return { id: started.data.session.id, token: started.data.token }
   }
 
+  /** The runtime of one request, during which `interrupt` happens when the request first reads the time. */
+  function runtimeInterrupted(interrupt: () => void) {
+    let interrupted = false
+    return {
+      interrupted: () => interrupted,
+      runtime: {
+        ...runtime,
+        now() {
+          if (!interrupted) {
+            interrupted = true
+            interrupt()
+          }
+          return runtime.now()
+        },
+      },
+    }
+  }
+
+  /** Requests an email code and returns the step that submits it. */
+  function emailCodeStart() {
+    let delivery: { challengeId: string; code: string } | undefined
+    const started = emailOtpStart({
+      context: anonymous,
+      database,
+      input: { email: "target-user@example.com" },
+      onDelivery: (value) => {
+        delivery = value
+      },
+      realmId,
+      runtime,
+    })
+    if (!started.success || delivery === undefined) throw new Error("No email code was delivered")
+    const input = { challengeId: delivery.challengeId, code: delivery.code }
+    return () => emailOtpVerify({ context: anonymous, database, input, realmId, runtime })
+  }
+
   return {
+    emailCodeStart,
+    runtimeInterrupted,
+    anonymous,
     challengeInsert,
     codeCreate,
     codeRedeem,
@@ -220,7 +261,7 @@ function scenarioCreate(database: StorageDatabase, testkit: ReturnType<typeof pl
     stateRead: () => database.db.select().from(userTable).where(eq(userTable.id, userId)).get()?.state,
     remove: () => userDelete({ context: system, database, realmId, userId }),
     authenticate: (token: string) => sessionAuthenticate({ database, realmId, runtime, token }),
-    refresh: (refreshToken: string) =>
+    refresh: (refreshToken: string, requestRuntime: typeof runtime = runtime) =>
       oidcTokenIssue({
         database,
         encryptionSecret,
@@ -231,7 +272,7 @@ function scenarioCreate(database: StorageDatabase, testkit: ReturnType<typeof pl
           refresh_token: refreshToken,
         },
         realmId,
-        runtime,
+        runtime: requestRuntime,
       }),
     lockByFailures() {
       for (let attempt = 0; attempt < 5; attempt += 1) signIn("target-user", "Wrong Horse 12")
@@ -351,3 +392,47 @@ test("an administrator lock cannot be set a second time", async () => {
     expect(scenario.stateSet("locked").success).toBe(false)
   })
 })
+
+for (const state of ["locked", "suspended", "inactive"] as const) {
+  test(`a user moved to ${state} while a password sign-in runs gets no session, also not later`, async () => {
+    await withScenario((scenario) => {
+      const request = scenario.runtimeInterrupted(() => expect(scenario.stateSet(state).success).toBe(true))
+      const login = passwordLogin({
+        context: scenario.anonymous,
+        database: scenario.database,
+        input: { identifier: "target-user", password },
+        realmId: scenario.realmId,
+        runtime: request.runtime,
+        sessionCreate: sessionPasswordCreate(),
+      })
+      expect(request.interrupted()).toBe(true)
+      expect(login).toMatchObject({ success: false, code: "passwords.unauthorized" })
+      expect(scenario.stateSet("active").success).toBe(true)
+      expect(scenario.liveAccess()).toEqual(nothing)
+    })
+  })
+
+  test(`a user moved to ${state} between an email code request and its use gets no session, also not later`, async () => {
+    await withScenario((scenario) => {
+      const submit = scenario.emailCodeStart()
+      expect(scenario.stateSet(state).success).toBe(true)
+      expect(submit().success).toBe(false)
+      expect(scenario.stateSet("active").success).toBe(true)
+      expect(submit().success).toBe(false)
+      expect(scenario.liveAccess()).toEqual(nothing)
+    })
+  })
+
+  test(`a user moved to ${state} while a token refresh runs gets no token, also not later`, async () => {
+    await withScenario((scenario) => {
+      const refreshToken = scenario.refreshTokenCreate(scenario.sessionOpen("target-user").token)
+      const request = scenario.runtimeInterrupted(() => expect(scenario.stateSet(state).success).toBe(true))
+      const refreshed = scenario.refresh(refreshToken, request.runtime)
+      expect(request.interrupted()).toBe(true)
+      expect(refreshed).toMatchObject({ success: false, code: "oidc.invalid-grant" })
+      expect(scenario.stateSet("active").success).toBe(true)
+      expect(scenario.refresh(refreshToken).success).toBe(false)
+      expect(scenario.liveAccess()).toEqual(nothing)
+    })
+  })
+}

@@ -166,6 +166,13 @@ function scenarioCreate(database: StorageDatabase, testkit: ReturnType<typeof pl
       const input = { newPassword: "Battery Staple 34", token }
       return () => passwordRecoveryComplete({ context, database, input, realmId, runtime })
     },
+    /** Writes the state directly, so that the state alone has to refuse: nothing is revoked or consumed. */
+    stateWrite: (value: "deleted" | "inactive" | "initial" | "suspended") =>
+      database.db
+        .update(userTable)
+        .set({ state: value, deletedAt: value === "deleted" ? runtime.now() : null })
+        .where(eq(userTable.id, userId))
+        .run(),
     stateWriteWithoutHistory: () =>
       database.db.update(userTable).set({ state: "locked" }).where(eq(userTable.id, userId)).run(),
   }
@@ -289,4 +296,17 @@ for (const method of ["email code", "WhatsApp code"] as const) {
       expect(scenario.state()).toBe("suspended")
     })
   })
+}
+
+for (const method of ["email code", "WhatsApp code"] as const) {
+  for (const state of ["suspended", "inactive", "initial", "deleted"] as const) {
+    test(`a ${state} user cannot sign in with a requested ${method}`, async () => {
+      await withScenario((scenario) => {
+        const submit = scenario.codeStart(method)
+        scenario.stateWrite(state)
+        expect(submit(true).success).toBe(false)
+        expect(scenario.state()).toBe(state)
+      })
+    })
+  }
 }
