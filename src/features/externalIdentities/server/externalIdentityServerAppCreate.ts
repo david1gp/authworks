@@ -22,6 +22,7 @@ import { sessionBrowserModeRequested } from "../../sessions/server/sessionBrowse
 import { sessionProtectedMiddlewareCreate } from "../../sessions/server/sessionProtectedMiddlewareCreate.js"
 import { externalIdentityAppleNotificationHandle } from "../actions/externalIdentityAppleNotificationHandle.js"
 import { externalIdentityCallback } from "../actions/externalIdentityCallback.js"
+import { externalIdentityCallbackFailureRecord } from "../actions/externalIdentityCallbackFailureRecord.js"
 import { externalIdentityLinkComplete } from "../actions/externalIdentityLinkComplete.js"
 import { externalIdentityLinkStart } from "../actions/externalIdentityLinkStart.js"
 import { externalIdentityList } from "../actions/externalIdentityList.js"
@@ -33,6 +34,7 @@ import { externalIdentityProviderUpdate } from "../actions/externalIdentityProvi
 import { externalIdentityStart } from "../actions/externalIdentityStart.js"
 import { externalIdentityUnlink } from "../actions/externalIdentityUnlink.js"
 import type { ExternalIdentityProviderPorts } from "../domain/externalIdentityProviderPort.js"
+import { externalIdentityOAuthErrorGet } from "../domain/externalIdentityOAuthErrorGet.js"
 import { externalIdentityProviderPortCreate } from "../domain/externalIdentityProviderPortCreate.js"
 import { externalIdentitySecretHashCreate } from "../domain/externalIdentitySecretHashCreate.js"
 import { externalIdentityRepositoryCreate } from "../persistence/externalIdentityRepositoryCreate.js"
@@ -91,6 +93,18 @@ export function externalIdentityServerAppCreate(options: ExternalIdentityServerA
     // A provider-side denial (user cancelled, invalid request) carries no code. Model it as
     // a failed callback so login flows keep their existing redirects below.
     const providerError = input.error !== undefined && input.error.length > 0 ? input.error : undefined
+    if (providerError !== undefined)
+      externalIdentityCallbackFailureRecord({
+        database: options.database,
+        failure: {
+          providerError: externalIdentityOAuthErrorGet(providerError),
+          reason: "provider_denied",
+          step: "authorization",
+        },
+        providerId: input.providerId,
+        realmId: input.realmId,
+        state: input.state,
+      })
     const callback: Result<ExternalIdentityCallbackResponse> =
       providerError !== undefined
         ? {
@@ -563,7 +577,16 @@ export function externalIdentityServerAppCreate(options: ExternalIdentityServerA
       context.req.url,
       realmId,
     )
-    if (!tenant.success) return externalIdentityErrorResponseCreate(context, tenant)
+    if (!tenant.success) {
+      externalIdentityCallbackFailureRecord({
+        database: options.database,
+        failure: { reason: "tenant_mismatch", step: "request" },
+        providerId,
+        realmId,
+        state: params.state,
+      })
+      return externalIdentityErrorResponseCreate(context, tenant)
+    }
     const transaction = externalIdentityRepositoryCreate(
       options.database.db,
     ).externalIdentityOAuthTransactionGetByState(realmId, externalIdentitySecretHashCreate(params.state))
@@ -588,8 +611,22 @@ export function externalIdentityServerAppCreate(options: ExternalIdentityServerA
     const transaction = externalIdentityRepositoryCreate(
       options.database.db,
     ).externalIdentityOAuthTransactionGetByStateHash(externalIdentitySecretHashCreate(params.state))
-    if (!transaction.success) return externalIdentityErrorResponseCreate(context, transaction)
+    if (!transaction.success) {
+      externalIdentityCallbackFailureRecord({
+        database: options.database,
+        failure: { reason: "transaction_read_failed", step: "transaction" },
+      })
+      return externalIdentityErrorResponseCreate(context, transaction)
+    }
     if (transaction.data === null) {
+      externalIdentityCallbackFailureRecord({
+        database: options.database,
+        failure: {
+          ...(params.error === undefined ? {} : { providerError: externalIdentityOAuthErrorGet(params.error) }),
+          reason: "transaction_missing",
+          step: "transaction",
+        },
+      })
       if (
         options.browserMode === true &&
         (context.req.header("accept")?.includes("text/html") === true ||
@@ -628,11 +665,16 @@ export function externalIdentityServerAppCreate(options: ExternalIdentityServerA
 
   app.post("/realms/:realmId/external-identity/:providerId/callback", async (context) => {
     const params = await externalIdentityFormCallbackParamsRead(context)
-    if (params === null)
+    if (params === null) {
+      externalIdentityCallbackFailureRecord({
+        database: options.database,
+        failure: { reason: "callback_invalid", step: "request" },
+      })
       return externalIdentityErrorResponseCreate(context, {
         errorMessage: "The external identity callback is invalid.",
         op: "externalIdentityCallback",
       })
+    }
     return realmCallbackHandle(context, context.req.param("realmId"), context.req.param("providerId"), params)
   })
 
@@ -646,11 +688,16 @@ export function externalIdentityServerAppCreate(options: ExternalIdentityServerA
 
   app.post("/idps/callback", async (context) => {
     const params = await externalIdentityFormCallbackParamsRead(context)
-    if (params === null)
+    if (params === null) {
+      externalIdentityCallbackFailureRecord({
+        database: options.database,
+        failure: { reason: "callback_invalid", step: "request" },
+      })
       return externalIdentityErrorResponseCreate(context, {
         errorMessage: "The external identity callback is invalid.",
         op: "externalIdentityCallback",
       })
+    }
     return globalCallbackHandle(context, params)
   })
 
