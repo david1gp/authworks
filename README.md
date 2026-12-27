@@ -169,9 +169,9 @@ repository. After a release, rebuild and restart with
 `bun run deploy:preflight` when needed (`bun run check`, plus the public
 smoke when `AUTHWORKS_SMOKE_URL` is set).
 
-The production AOT binary is compiled with `--dns-result-order=ipv4first` (`ops/prod/prodctl.env`), because
-`https://www.googleapis.com/oauth2/v3/certs` answers 403 over the server's IPv6 egress and 200 over IPv4. The setting
-affects only this service and needs a deploy (which recompiles the binary) to take effect.
+The production unit sets `BUN_OPTIONS=--dns-result-order=ipv4first`, because
+`https://www.googleapis.com/oauth2/v3/certs` answers 403 over the server's IPv6 egress and 200 over IPv4. The setting affects
+only this service and takes effect with the unit installed by a deploy.
 
 ### Rollback and registration verification
 
