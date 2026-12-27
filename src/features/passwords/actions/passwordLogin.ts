@@ -34,6 +34,7 @@ import { passwordUnlockedEventPayloadSchema } from "../events/passwordUnlockedEv
 import { passwordRepositoryCreate } from "../persistence/passwordRepositoryCreate.js"
 import { type PasswordLoginRequest, passwordLoginRequestSchema } from "../public/passwordLoginRequestSchema.js"
 import type { PasswordLoginResponse } from "../public/passwordLoginResponseSchema.js"
+import { passwordLockoutExpired } from "../server/passwordLockoutExpired.js"
 import { passwordLoginFailureRecord } from "./passwordLoginFailureRecord.js"
 import { passwordLoginRateLimitConsume } from "./passwordLoginRateLimitConsume.js"
 import { passwordLoginRegistrationRejectionRecord } from "./passwordLoginRegistrationRejectionRecord.js"
@@ -166,9 +167,11 @@ export function passwordLogin(options: PasswordLoginOptions): Result<PasswordLog
       return resultErrorCreate(op, "The credentials are invalid.", "passwords.unauthorized")
     const currentLockout = currentRepository.passwordLockoutGet(options.realmId, current.data.id)
     if (!currentLockout.success) return resultErrorCreate(op, "The credentials are invalid.", "passwords.unauthorized")
-    const lockedUntil = currentLockout.data?.lockedUntil
-    if (current.data.state === "locked" && (lockedUntil === null || lockedUntil === undefined || lockedUntil > now))
-      return resultErrorCreate(op, "The credentials are invalid.", "passwords.unauthorized")
+    if (current.data.state === "locked") {
+      const expired = passwordLockoutExpired(transaction, { now, realmId: options.realmId, userId: current.data.id })
+      if (!expired.success || !expired.data)
+        return resultErrorCreate(op, "The credentials are invalid.", "passwords.unauthorized")
+    }
     const currentOtpLockout = otpLockoutRepositoryCreate(transaction).otpLockoutGet(options.realmId, current.data.id)
     if (!currentOtpLockout.success)
       return resultErrorCreate(op, "The credentials are invalid.", "passwords.unauthorized")

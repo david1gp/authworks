@@ -154,8 +154,11 @@ function passwordWhatsappVerifyTransaction(
   if (current.userId === null) return resultCreate({ failure: true })
   const user = userRepositoryCreate(options.database).userGet(options.realmId, current.userId)
   if (!user.success) return user
-  if (user.data === null || user.data.state === "deleted" || user.data.phoneNumber === null)
+  // A pending registration is `initial`; `active` means an administrator activated it meanwhile. Locked,
+  // suspended, deactivated and deleted users must not be changed by a registration code.
+  if (user.data === null || (user.data.state !== "initial" && user.data.state !== "active"))
     return resultCreate({ failure: true })
+  if (user.data.phoneNumber === null) return resultCreate({ failure: true })
   const consumed = repository.passwordRegistrationChallengeConsume(
     options.realmId,
     current.id,
