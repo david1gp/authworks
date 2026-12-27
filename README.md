@@ -779,6 +779,8 @@ appears on the login chooser and provider screens, on registration when the poli
 account security page, where a signed-in user can connect or unlink it the same way for every provider type.
 Unverified-email sign-ins never auto-link: a provider identity links to an existing account only when its email
 is verified and the login policy allows auto-linking, otherwise the user signs in and links explicitly.
+A first sign-in that creates an account for an organization also grants its `member` role, if that organization
+allows registration. Signing in or linking an existing account never changes memberships.
 
 There is no provider environment configuration: like Google, Apple is a provider row whose secret is stored
 encrypted, never shown again, and rotated with the provider update commands. The login button appears only when
