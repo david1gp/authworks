@@ -23,7 +23,8 @@ type OrganizationMembershipBaseGrantOptions = {
 }
 
 /**
- * Grants the base `member` role to a user who joined an organization by self-registration.
+ * Grants the base `member` role to a user who joined an organization by self-registration,
+ * including a first sign-in with an external provider.
  * Runs inside the caller's transaction so the membership commits or rolls back with the user.
  */
 export function organizationMembershipBaseGrant(options: OrganizationMembershipBaseGrantOptions): Result<void> {
