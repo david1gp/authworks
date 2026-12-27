@@ -1770,13 +1770,13 @@ login.emailOtp.verifying,Doğrulanıyor...
 login.error.codeInvalid,Kod hatalı veya süresi dolmuş.
 login.error.organizationAccessDenied,Bu kuruluşa erişiminiz yok.
 login.error.codeRequired,Altı haneli doğrulama kodunu girin.
-login.error.credentialsInvalid,Kullanıcı adı veya şifre yanlış.
+login.error.credentialsInvalid,Bu bilgilerle oturum açılamadı. Tam e-posta adresinizi veya kullanıcı adınızı ve parolanızı kontrol edin ya da parolanızı sıfırlayın.
 login.error.credentialsRequired,Kullanıcı adınızı ve şifrenizi girin.
 login.error.emailRecoveryRequired,Hesabınızın e-posta adresini girin.
 login.error.emailRequired,Geçerli bir e-posta adresi girin.
 login.error.enrollmentMissing,Bir kodu onaylamadan önce kimlik doğrulama kurulumunu başlatın.
 login.error.mfaEnrollmentRequired,Kuruluşunuz iki adımlı doğrulama gerektiriyor ancak kullanabileceğiniz bir yöntem yok. Yöneticinizle iletişime geçin.
-login.error.identifierRequired,Kullanıcı adınızı veya e-posta adresinizi girin.
+login.error.identifierRequired,Tam e-posta adresinizi veya kullanıcı adınızı girin.
 login.error.nameRequired,Hesabınızda gösterilecek adı girin.
 login.error.newPasswordRequired,Yeni bir şifre girin.
 login.error.passwordMismatch,Şifreler eşleşmiyor.
@@ -1818,9 +1818,13 @@ login.mfa.enrollDescription,Hesabınız için iki adımlı doğrulamayı ayarlam
 login.mfa.enrollTitle,İki adımlı doğrulamayı ayarla
 login.mfa.enterRecoveryCode,Kaydedilmiş bir kurtarma kodu girin.
 login.mfa.enterSixDigits,6 hane girin.
+login.mfa.expiredDescription,Bu doğrulama adımının süresi doldu veya sayfa yeniden yüklendi. Devam etmek için oturum açmayı yeniden başlatın.
+login.mfa.expiredTitle,Yeniden oturum açın
 login.mfa.factorUnavailable,Bu faktör mevcut giriş sözleşmesinde kullanılamıyor.
 login.mfa.loadingOptions,İki adımlı doğrulama seçenekleri yükleniyor...
 login.mfa.loadingOptionsDescription,Kullanılabilir ikinci faktör seçenekleri alınıyor.
+login.mfa.noFactorsDescription,Hesabınızda burada kullanılabilecek bir ikinci adım yok. Yöneticinize başvurun.
+login.mfa.noFactorsTitle,Kullanılabilir doğrulama yöntemi yok
 login.mfa.optionalDescription,Ek güvenlik için iki adımlı doğrulamayı ayarlayın veya şimdilik atlayın.
 login.mfa.optionalTitle,İsteğe bağlı iki adımlı doğrulama
 login.mfa.optionsUnavailableDescription,Kullanılabilir ikinci faktör seçenekleri yüklenemedi.
@@ -1841,6 +1845,7 @@ login.mfa.recoveryCodeDetail,Kaydettiğiniz tek kullanımlık kurtarma kodların
 login.mfa.recoveryCodeLabel,Kurtarma kodu
 login.mfa.resend,Kodu yeniden gönder
 login.mfa.resendIn,{seconds} saniye içinde yeniden gönder
+login.mfa.restart,Oturum açmayı yeniden başlat
 login.mfa.retryOptions,Seçenekleri yüklemeyi yeniden dene
 login.mfa.satisfiedDescription,Girişiniz zaten iki adımlı doğrulama politikasını karşılıyor.
 login.mfa.satisfiedTitle,İki adımlı doğrulama karşılandı
@@ -1876,7 +1881,8 @@ login.password.description,{organization} hesabınızın kimlik bilgilerini giri
 login.password.expiredDescription,Şifrenizin süresi doldu. Devam etmek için yeni bir şifre belirleyin.
 login.password.forgot,Parolanızı mı unuttunuz?
 login.password.hide,Şifreyi gizle
-login.password.identifier,Kullanıcı adı veya e-posta
+login.password.identifier,Tam e-posta adresi veya kullanıcı adı
+login.password.identifierHint,@ işaretinden sonraki kısım dahil adresinizin tamamını veya seçtiğiniz kullanıcı adını yazın.
 login.password.label,Şifre
 login.password.new,Yeni Şifre
 login.password.passwordRequired,Şifrenizi girin.

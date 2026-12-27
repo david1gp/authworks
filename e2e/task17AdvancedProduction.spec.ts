@@ -83,7 +83,7 @@ test("task 17 composed production authentication preserves recovery, MFA, deep l
       new URL(response.url()).pathname.endsWith("/password/login"),
     )
     await page.goto("/login/password?return_to=%2Faccount%23profile")
-    await page.getByLabel("Username or email", { exact: true }).fill(fixture.member.email)
+    await page.getByLabel("Full email address or username", { exact: true }).fill(fixture.member.email)
     await page.getByLabel("Password", { exact: true }).fill(recoveryPassword)
     await page.getByRole("button", { name: "Sign in", exact: true }).click()
     const passwordLogin = await passwordLoginPromise
@@ -218,7 +218,7 @@ test("task 17 composed production account increment consumes captured links and 
     await secretAbsent(recoveryToken)
 
     await page.goto("/login/password?return_to=%2Faccount%23profile")
-    await page.getByLabel("Username or email", { exact: true }).fill(fixture.member.email)
+    await page.getByLabel("Full email address or username", { exact: true }).fill(fixture.member.email)
     await page.getByLabel("Password", { exact: true }).fill(recoveryPassword)
     await page.getByRole("button", { name: "Sign in", exact: true }).click()
     await expect(page).toHaveURL(/\/login\/mfa\?return_to=%2Faccount%23profile$/)

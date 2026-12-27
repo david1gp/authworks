@@ -1770,13 +1770,13 @@ login.emailOtp.verifying,جارٍ التحقق...
 login.error.codeInvalid,الرمز غير صحيح أو انتهت صلاحيته.
 login.error.organizationAccessDenied,ليس لديك صلاحية الوصول إلى هذه المنظمة.
 login.error.codeRequired,أدخل رمز التحقق المكوّن من ستة أرقام.
-login.error.credentialsInvalid,اسم المستخدم أو كلمة المرور غير صحيحة.
+login.error.credentialsInvalid,لم تنجح بيانات تسجيل الدخول هذه. تحقّق من عنوان بريدك الإلكتروني الكامل أو اسم المستخدم وكلمة المرور، أو أعد تعيين كلمة المرور.
 login.error.credentialsRequired,أدخل اسم المستخدم وكلمة المرور.
 login.error.emailRecoveryRequired,أدخل عنوان البريد الإلكتروني لحسابك.
 login.error.emailRequired,أدخل عنوان بريد إلكتروني صالحًا.
 login.error.enrollmentMissing,ابدأ إعداد تطبيق المصادقة قبل تأكيد الرمز.
 login.error.mfaEnrollmentRequired,تتطلب مؤسستك التحقق بخطوتين، ولكن لا تتوفر طريقة يمكنك استخدامها. تواصل مع المسؤول.
-login.error.identifierRequired,أدخل اسم المستخدم أو عنوان بريدك الإلكتروني.
+login.error.identifierRequired,أدخل عنوان بريدك الإلكتروني الكامل أو اسم المستخدم.
 login.error.nameRequired,أدخل الاسم الذي سيظهر في حسابك.
 login.error.newPasswordRequired,أدخل كلمة مرور جديدة.
 login.error.passwordMismatch,كلمتا المرور غير متطابقتين.
@@ -1818,9 +1818,13 @@ login.mfa.enrollDescription,اختر طريقة لإعداد التحقق بخط
 login.mfa.enrollTitle,إعداد التحقق بخطوتين
 login.mfa.enterRecoveryCode,أدخل رمز استرداد محفوظًا.
 login.mfa.enterSixDigits,أدخل 6 أرقام.
+login.mfa.expiredDescription,انتهت صلاحية خطوة التحقق هذه أو أعيد تحميل الصفحة. ابدأ تسجيل الدخول من جديد للمتابعة.
+login.mfa.expiredTitle,سجّل الدخول مرة أخرى
 login.mfa.factorUnavailable,هذا العامل غير متاح في عقد تسجيل الدخول الحالي.
 login.mfa.loadingOptions,جارٍ تحميل خيارات التحقق بخطوتين...
 login.mfa.loadingOptionsDescription,جارٍ جلب خيارات العامل الثاني المتاحة.
+login.mfa.noFactorsDescription,لا يحتوي حسابك على خطوة ثانية يمكن استخدامها هنا. تواصل مع المسؤول.
+login.mfa.noFactorsTitle,لا تتوفر طريقة تحقق
 login.mfa.optionalDescription,يمكنك إعداد التحقق بخطوتين لمزيد من الأمان أو تخطيه الآن.
 login.mfa.optionalTitle,التحقق بخطوتين اختياري
 login.mfa.optionsUnavailableDescription,تعذر تحميل خيارات العامل الثاني المتاحة.
@@ -1841,6 +1845,7 @@ login.mfa.recoveryCodeDetail,استخدم أحد رموز الاسترداد ا�
 login.mfa.recoveryCodeLabel,رمز الاسترداد
 login.mfa.resend,إعادة إرسال الرمز
 login.mfa.resendIn,إعادة الإرسال خلال {seconds} ثانية
+login.mfa.restart,ابدأ تسجيل الدخول من جديد
 login.mfa.retryOptions,إعادة محاولة تحميل الخيارات
 login.mfa.satisfiedDescription,يلبي تسجيل دخولك بالفعل سياسة التحقق بخطوتين.
 login.mfa.satisfiedTitle,تم استيفاء التحقق بخطوتين
@@ -1876,7 +1881,8 @@ login.password.description,أدخل بيانات اعتماد حساب {organiza
 login.password.expiredDescription,انتهت صلاحية كلمة المرور. عيّن كلمة مرور جديدة للمتابعة.
 login.password.forgot,هل نسيت كلمة المرور؟
 login.password.hide,إخفاء كلمة المرور
-login.password.identifier,اسم المستخدم أو البريد الإلكتروني
+login.password.identifier,عنوان البريد الإلكتروني الكامل أو اسم المستخدم
+login.password.identifierHint,استخدم عنوانك الكامل، بما في ذلك الجزء الذي يلي @، أو اسم المستخدم الذي اخترته.
 login.password.label,كلمة المرور
 login.password.new,كلمة المرور الجديدة
 login.password.passwordRequired,أدخل كلمة المرور.

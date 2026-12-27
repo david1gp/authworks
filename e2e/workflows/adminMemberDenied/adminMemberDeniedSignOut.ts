@@ -9,7 +9,9 @@ export async function adminMemberDeniedSignOut(setup: AdminMemberDeniedSetup): P
   await page.waitForURL(/\/account|\/login/, { timeout: 30_000 })
   // The guard bounces to /login asynchronously after the session check resolves, so wait
   // for a settled marker: the signed-in account toolbar or the login screen.
-  const loginMarker = page.getByRole("heading", { name: "Choose a method" }).or(page.getByLabel("Username or email"))
+  const loginMarker = page
+    .getByRole("heading", { name: "Choose a method" })
+    .or(page.getByLabel("Full email address or username"))
   await expect(page.getByRole("link", { name: "Sign out" }).first().or(loginMarker)).toBeVisible({ timeout: 30_000 })
   // Orchestrator resume reruns the spec with a fresh browser profile while skipping
   // completed steps, so re-authenticate when the earlier session is gone.

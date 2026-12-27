@@ -1770,13 +1770,13 @@ login.emailOtp.verifying,正在验证...
 login.error.codeInvalid,验证码不正确或已过期。
 login.error.organizationAccessDenied,您无权访问此组织。
 login.error.codeRequired,请输入六位数验证码。
-login.error.credentialsInvalid,用户名或密码不正确。
+login.error.credentialsInvalid,无法使用这些信息登录。请检查完整的电子邮件地址或用户名以及密码，或重置密码。
 login.error.credentialsRequired,请输入用户名和密码。
 login.error.emailRecoveryRequired,请输入账户的电子邮件地址。
 login.error.emailRequired,请输入有效的电子邮件地址。
 login.error.enrollmentMissing,请先开始设置验证器，再确认代码。
 login.error.mfaEnrollmentRequired,您的组织要求两步验证，但没有可供您使用的方式。请联系管理员。
-login.error.identifierRequired,请输入用户名或电子邮件地址。
+login.error.identifierRequired,请输入完整的电子邮件地址或用户名。
 login.error.nameRequired,请输入要在帐户中显示的姓名。
 login.error.newPasswordRequired,请输入新密码。
 login.error.passwordMismatch,两次密码不一致。
@@ -1818,9 +1818,13 @@ login.mfa.enrollDescription,选择一种方式为您的账户设置两步验证�
 login.mfa.enrollTitle,设置两步验证
 login.mfa.enterRecoveryCode,请输入保存的恢复代码。
 login.mfa.enterSixDigits,请输入6位数字。
+login.mfa.expiredDescription,此验证步骤已过期或页面已重新加载。请重新开始登录以继续。
+login.mfa.expiredTitle,请重新登录
 login.mfa.factorUnavailable,当前登录契约中不提供此因素。
 login.mfa.loadingOptions,正在加载两步验证选项...
 login.mfa.loadingOptionsDescription,正在获取可用的第二因素选项。
+login.mfa.noFactorsDescription,您的账户没有可在此使用的第二步验证方式。请联系管理员。
+login.mfa.noFactorsTitle,没有可用的验证方式
 login.mfa.optionalDescription,设置两步验证以提高安全性，或暂时跳过。
 login.mfa.optionalTitle,可选两步验证
 login.mfa.optionsUnavailableDescription,无法加载可用的第二因素选项。
@@ -1841,6 +1845,7 @@ login.mfa.recoveryCodeDetail,使用您保存的一次性恢复代码之一。
 login.mfa.recoveryCodeLabel,恢复代码
 login.mfa.resend,重新发送代码
 login.mfa.resendIn,{seconds}秒后重新发送
+login.mfa.restart,重新开始登录
 login.mfa.retryOptions,重试加载选项
 login.mfa.satisfiedDescription,您的登录已满足两步验证策略。
 login.mfa.satisfiedTitle,两步验证已满足
@@ -1876,7 +1881,8 @@ login.password.description,请输入 {organization} 帐户的凭据。
 login.password.expiredDescription,密码已过期。请设置新密码以继续。
 login.password.forgot,忘记密码？
 login.password.hide,隐藏密码
-login.password.identifier,用户名或电子邮件
+login.password.identifier,完整的电子邮件地址或用户名
+login.password.identifierHint,请输入包括 @ 之后部分的完整地址，或您设置的用户名。
 login.password.label,密码
 login.password.new,新密码
 login.password.passwordRequired,请输入密码。

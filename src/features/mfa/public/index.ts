@@ -1,5 +1,6 @@
 export * from "./mfaChallengeCompleteRequestSchema.js"
 export * from "./mfaChallengeFactorSelectRequestSchema.js"
+export * from "./mfaChallengeReadRequestSchema.js"
 export * from "./mfaChallengeResponseSchema.js"
 export * from "./mfaChallengeSchema.js"
 export * from "./mfaEmailOtpDeliverySchema.js"

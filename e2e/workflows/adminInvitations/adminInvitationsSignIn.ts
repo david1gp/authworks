@@ -17,8 +17,8 @@ export async function adminInvitationsSignIn(page: Page, setup: AdminInvitations
   // previous navigation (e.g. session-ensure on orchestrator resume), which interrupts this
   // goto; either login URL ends on the password form, so wait for the field instead.
   await page.goto("/login/password").catch(() => undefined)
-  await expect(page.getByLabel("Username or email")).toBeVisible({ timeout: 30_000 })
-  await page.getByLabel("Username or email").fill(setup.ownerUserName)
+  await expect(page.getByLabel("Full email address or username")).toBeVisible({ timeout: 30_000 })
+  await page.getByLabel("Full email address or username").fill(setup.ownerUserName)
   await page.getByLabel("Password", { exact: true }).fill(setup.ownerPassword)
   await page.getByRole("button", { name: "Sign in", exact: true }).click()
   await page.waitForURL(/\/orgs\/[^/]+\/users|\/account/, { timeout: 30_000 })

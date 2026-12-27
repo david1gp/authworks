@@ -1770,13 +1770,13 @@ login.emailOtp.verifying,Weryfikowanie...
 login.error.codeInvalid,Kod jest nieprawidłowy lub wygasł.
 login.error.organizationAccessDenied,Nie masz dostępu do tej organizacji.
 login.error.codeRequired,Wprowadź sześciocyfrowy kod weryfikacyjny.
-login.error.credentialsInvalid,Nieprawidłowa nazwa użytkownika lub hasło.
+login.error.credentialsInvalid,Nie udało się zalogować przy użyciu tych danych. Sprawdź pełny adres e-mail lub nazwę użytkownika i hasło albo zresetuj hasło.
 login.error.credentialsRequired,Wprowadź swoją nazwę użytkownika i hasło.
 login.error.emailRecoveryRequired,Wpisz adres e-mail swojego konta.
 login.error.emailRequired,Wpisz prawidłowy adres e-mail.
 login.error.enrollmentMissing,Rozpocznij konfigurację modułu uwierzytelniającego przed potwierdzeniem kodu.
 login.error.mfaEnrollmentRequired,"Twoja organizacja wymaga weryfikacji dwuetapowej, ale nie jest dostępna żadna metoda, z której możesz skorzystać. Skontaktuj się z administratorem."
-login.error.identifierRequired,Wpisz nazwę użytkownika lub adres e-mail.
+login.error.identifierRequired,Wpisz pełny adres e-mail lub nazwę użytkownika.
 login.error.nameRequired,"Wpisz nazwę, która będzie wyświetlana na Twoim koncie."
 login.error.newPasswordRequired,Wpisz nowe hasło.
 login.error.passwordMismatch,Hasła nie pasują.
@@ -1818,9 +1818,13 @@ login.mfa.enrollDescription,Wybierz metodę konfiguracji weryfikacji dwuetapowej
 login.mfa.enrollTitle,Skonfiguruj weryfikację dwuetapową
 login.mfa.enterRecoveryCode,Wpisz zapisany kod odzyskiwania.
 login.mfa.enterSixDigits,Wpisz 6 cyfr.
+login.mfa.expiredDescription,"Ten etap weryfikacji wygasł lub strona została przeładowana. Rozpocznij logowanie od nowa, aby kontynuować."
+login.mfa.expiredTitle,Zaloguj się ponownie
 login.mfa.factorUnavailable,Ten czynnik nie jest dostępny w bieżącym kontrakcie logowania.
 login.mfa.loadingOptions,Ładowanie opcji weryfikacji dwuetapowej...
 login.mfa.loadingOptionsDescription,Pobieranie dostępnych drugich czynników.
+login.mfa.noFactorsDescription,"Twoje konto nie ma drugiego etapu, którego można tu użyć. Skontaktuj się z administratorem."
+login.mfa.noFactorsTitle,Brak dostępnej metody weryfikacji
 login.mfa.optionalDescription,Skonfiguruj weryfikację dwuetapową dla większego bezpieczeństwa albo pomiń ją na razie.
 login.mfa.optionalTitle,Opcjonalna weryfikacja dwuetapowa
 login.mfa.optionsUnavailableDescription,Nie udało się załadować dostępnych drugich czynników.
@@ -1841,6 +1845,7 @@ login.mfa.recoveryCodeDetail,Użyj jednego z zapisanych jednorazowych kodów odz
 login.mfa.recoveryCodeLabel,Kod odzyskiwania
 login.mfa.resend,Wyślij kod ponownie
 login.mfa.resendIn,Wyślij ponownie za {seconds} s
+login.mfa.restart,Rozpocznij logowanie od nowa
 login.mfa.retryOptions,Ponów ładowanie opcji
 login.mfa.satisfiedDescription,Twoje logowanie już spełnia zasady weryfikacji dwuetapowej.
 login.mfa.satisfiedTitle,Weryfikacja dwuetapowa spełniona
@@ -1876,7 +1881,8 @@ login.password.description,Wprowadź dane uwierzytelniające swojego konta {orga
 login.password.expiredDescription,"Hasło wygasło. Ustaw nowe hasło, aby kontynuować."
 login.password.forgot,Zapomniałeś hasła?
 login.password.hide,Ukryj hasło
-login.password.identifier,Nazwa użytkownika lub adres e-mail
+login.password.identifier,Pełny adres e-mail lub nazwa użytkownika
+login.password.identifierHint,"Wpisz pełny adres, łącznie z częścią po znaku @, lub wybraną nazwę użytkownika."
 login.password.label,Hasło
 login.password.new,Nowe hasło
 login.password.passwordRequired,Wpisz hasło.

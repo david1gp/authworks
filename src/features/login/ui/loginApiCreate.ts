@@ -123,6 +123,9 @@ export function loginApiCreate(options: { readonly baseUrl: string; readonly fet
       guarded(realmId, `${realmPath(realmId)}/sessions/logout`, {}, sessionRevocationResponseSchema),
     mfaChallengeComplete: (realmId: string, token: string, code: string) =>
       post(`${realmPath(realmId)}/mfa/challenge/complete`, { code, token }, mfaLoginResponseSchema),
+    // Unauthenticated: the challenge token alone authorises reading which second factors can complete it.
+    mfaChallengeRead: (realmId: string, token: string) =>
+      post(`${realmPath(realmId)}/mfa/challenge/read`, { token }, mfaChallengeResponseSchema),
     // Unauthenticated: the challenge token alone authorises picking which second factor the challenge uses.
     mfaChallengeFactorSelect: (realmId: string, token: string, factor: MfaFactor) =>
       post(`${realmPath(realmId)}/mfa/challenge/factor`, { factor, token }, mfaChallengeResponseSchema),
