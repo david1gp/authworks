@@ -232,6 +232,7 @@ async function githubIdentityFetch(
       )
     let email = providerStringGet(raw, "email")
     let emailVerified = false
+    let emailFailure: ExternalIdentityCallbackFailure | undefined
     const emailsResponse = await fetcher("https://api.github.com/user/emails", {
       headers: {
         accept: "application/vnd.github+json",
@@ -257,11 +258,17 @@ async function githubIdentityFetch(
         email = providerStringGet(selected, "email") ?? email
         emailVerified = providerBooleanGet(selected, "verified")
       }
-    }
+    } else
+      emailFailure = {
+        providerStatus: emailsResponse.status,
+        reason: emailsResponse.ok ? "userinfo_invalid" : "userinfo_rejected",
+        step: "userinfo",
+      }
     const picture = providerPictureGet(raw, "avatar_url")
     return resultCreate({
       displayName: providerStringGet(raw, "name") ?? undefined,
       ...(email === null ? {} : { email }),
+      ...(emailFailure === undefined ? {} : { emailFailure }),
       emailVerified,
       externalSubject: subject,
       ...(picture === undefined ? {} : { picture }),
@@ -724,7 +731,7 @@ function externalIdentityOidcPortCreate(fetcher: typeof fetch, timeoutMs: number
         discovery.data.userinfoEndpoint,
         token.data.accessToken,
       )
-      const profile = userinfo ?? {}
+      const profile = userinfo.profile
       const email = providerStringGet(profile, "email") ?? providerStringGet(claims.data, "email") ?? undefined
       const emailVerified =
         providerBooleanGet(profile, "email_verified") || providerBooleanGet(claims.data, "email_verified")
@@ -737,6 +744,7 @@ function externalIdentityOidcPortCreate(fetcher: typeof fetch, timeoutMs: number
       return resultCreate({
         ...(displayName === undefined ? {} : { displayName }),
         ...(email === undefined ? {} : { email }),
+        ...(userinfo.failure === undefined ? {} : { emailFailure: userinfo.failure }),
         emailVerified,
         externalSubject: subject,
         issuer: issuer.data,
@@ -862,23 +870,33 @@ async function externalIdentityOidcTokenFetch(
   }
 }
 
+/** Userinfo is optional: a failed request yields an empty profile and the cause, never an error. */
 async function externalIdentityOidcUserinfoGet(
   fetcher: typeof fetch,
   timeoutMs: number,
   userinfoEndpoint: string | undefined,
   accessToken: string,
-): Promise<Record<string, unknown> | null> {
-  if (userinfoEndpoint === undefined) return null
+): Promise<{ readonly failure?: ExternalIdentityCallbackFailure; readonly profile: Record<string, unknown> }> {
+  if (userinfoEndpoint === undefined) return { profile: {} }
   try {
     const response = await fetcher(userinfoEndpoint, {
       headers: { accept: "application/json", authorization: `Bearer ${accessToken}` },
       signal: AbortSignal.timeout(timeoutMs),
     })
     const raw = (await response.json().catch(() => undefined)) as unknown
-    if (!response.ok || typeof raw !== "object" || raw === null) return null
-    return raw as Record<string, unknown>
-  } catch (_error) {
-    return null
+    if (!response.ok || typeof raw !== "object" || raw === null)
+      return {
+        failure: {
+          ...(response.ok ? {} : { providerError: providerErrorGet(raw) }),
+          providerStatus: response.status,
+          reason: response.ok ? "userinfo_invalid" : "userinfo_rejected",
+          step: "userinfo",
+        },
+        profile: {},
+      }
+    return { profile: raw as Record<string, unknown> }
+  } catch (error) {
+    return { failure: providerFetchFailureCreate(error, "userinfo"), profile: {} }
   }
 }
 
