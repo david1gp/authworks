@@ -247,7 +247,7 @@ async function setupCreate() {
     testkit.advance(60_000)
   }
 
-  return { authorize, loginPageOpen, passwordSignIn, requests, submit, testkit, totpCode, totpEnroll }
+  return { authorize, browserFetch, loginPageOpen, passwordSignIn, requests, submit, testkit, totpCode, totpEnroll }
 }
 
 function handleRead(response: Response): string {
@@ -306,25 +306,37 @@ describe("a remembered account while the application asks for a fresh sign-in", 
     expect((await page.resumed())?.headers.get("location")).toStartWith(`${redirectUri}?code=`)
   })
 
-  test("prompt=login with a second factor: password, code, then the application receives its code", async () => {
-    const setup = await signedInBrowserCreate()
-    setup.totpEnroll()
-    const page = await setup.loginPageOpen(handleRead(await setup.authorize({ prompt: "login" })))
+  const secondFactorRequests: readonly (readonly [string, Record<string, string>])[] = [
+    ["prompt=login", { prompt: "login" }],
+    ["acr_values=multi_factor", { acr_values: "multi_factor" }],
+    ["multi_factor in a long acr_values list", { acr_values: `urn:example:${"x".repeat(300)} multi_factor` }],
+  ]
+  for (const [name, params] of secondFactorRequests) {
+    test(`${name} with a second factor: password, code, then the application receives its code`, async () => {
+      const setup = await signedInBrowserCreate()
+      // The remembered session stays single-factor: the factor is added after it signed in.
+      setup.totpEnroll()
+      const handle = handleRead(await setup.authorize(params))
+      const details = await setup.browserFetch(`${origin}/oauth2/interaction?interaction=${handle}`)
+      expect(await details.json()).toMatchObject({ sign_in_required: true })
+      const page = await setup.loginPageOpen(handle)
 
-    await page.state.recentAccountSelect(page.state.recentAccounts()[0])
-    await settle()
-    await setup.passwordSignIn(page)
-    if (page.state.screen() === "mfa") page.state.go("mfa-totp")
-    await settle()
-    expect(page.state.screen()).toBe("mfa-totp")
-    expect(page.resumed()).toBeUndefined()
-    page.state.mfaCodeSet(setup.totpCode())
-    flush()
-    await page.state.mfaSubmit(setup.submit)
-    await settle()
+      await page.state.recentAccountSelect(page.state.recentAccounts()[0])
+      await settle()
+      expect(setup.requests.some((path) => path.endsWith("/sessions/recent/resume"))).toBe(false)
+      await setup.passwordSignIn(page)
+      if (page.state.screen() === "mfa") page.state.go("mfa-totp")
+      await settle()
+      expect(page.state.screen()).toBe("mfa-totp")
+      expect(page.resumed()).toBeUndefined()
+      page.state.mfaCodeSet(setup.totpCode())
+      flush()
+      await page.state.mfaSubmit(setup.submit)
+      await settle()
 
-    expect((await page.resumed())?.headers.get("location")).toStartWith(`${redirectUri}?code=`)
-  })
+      expect((await page.resumed())?.headers.get("location")).toStartWith(`${redirectUri}?code=`)
+    })
+  }
 })
 
 test("without a request for a fresh sign-in a remembered account resumes as before", async () => {
