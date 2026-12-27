@@ -9,6 +9,7 @@ import type { Secret } from "../../../platform/secrets/Secret.js"
 import type { StorageDatabase } from "../../../platform/storage/storageDatabaseOpen.js"
 import { storageEventAppend } from "../../../platform/storage/storageEventAppend.js"
 import { storageTransactionRun } from "../../../platform/storage/storageTransactionRun.js"
+import { oidcInteractionOrganizationContextGet } from "../../oidc/server/oidcInteractionOrganizationContextGet.js"
 import { oidcInteractionOrganizationContextSet } from "../../oidc/server/oidcInteractionOrganizationContextSet.js"
 import { organizationLoginPolicyEnforce } from "../../organizations/actions/organizationLoginPolicyEnforce.js"
 import { organizationTable } from "../../organizations/persistence/organizationTable.js"
@@ -55,32 +56,42 @@ export async function externalIdentityStart(
   const realm = realmGet({ context, database: options.database, realmId: options.realmId })
   if (!realm.success || realm.data.realm.status !== "active")
     return resultErrorCreate(op, "The external identity provider is unavailable.", "external-identities.read-failed")
+  // A running OIDC request keeps its organization when a later start omits it. A different one from the client
+  // is refused below, where the interaction context is set.
+  let requestedOrganizationId = parsed.output.organizationId
+  if (requestedOrganizationId === undefined && parsed.output.interaction !== undefined) {
+    const interactionOrganization = oidcInteractionOrganizationContextGet({
+      database: options.database,
+      handle: parsed.output.interaction,
+      realmId: options.realmId,
+    })
+    if (!interactionOrganization.success) return interactionOrganization
+    requestedOrganizationId = interactionOrganization.data
+  }
   const repository = externalIdentityRepositoryCreate(options.database.db)
   const provider = repository.externalIdentityProviderGet(options.realmId, options.providerId)
   if (!provider.success) return provider
   if (
     provider.data === null ||
     !provider.data.enabled ||
-    (parsed.output.organizationId === undefined && provider.data.organizationId !== null) ||
-    (parsed.output.organizationId !== undefined &&
+    (requestedOrganizationId === undefined && provider.data.organizationId !== null) ||
+    (requestedOrganizationId !== undefined &&
       provider.data.organizationId !== null &&
-      provider.data.organizationId !== parsed.output.organizationId)
+      provider.data.organizationId !== requestedOrganizationId)
   )
     return resultErrorCreate(op, "The external identity provider is unavailable.", "external-identities.read-failed")
-  if (parsed.output.organizationId !== undefined) {
+  if (requestedOrganizationId !== undefined) {
     const organization = options.database.db
       .select({ id: organizationTable.id, realmId: organizationTable.realmId, status: organizationTable.status })
       .from(organizationTable)
-      .where(
-        and(eq(organizationTable.id, parsed.output.organizationId), eq(organizationTable.realmId, options.realmId)),
-      )
+      .where(and(eq(organizationTable.id, requestedOrganizationId), eq(organizationTable.realmId, options.realmId)))
       .get()
     if (organization === undefined || organization.status !== "active")
       return resultErrorCreate(op, "The external identity provider is unavailable.", "external-identities.read-failed")
   }
   const loginContext = organizationLoginContextResolve({
     executor: options.database.db,
-    organizationId: provider.data.organizationId ?? parsed.output.organizationId,
+    organizationId: provider.data.organizationId ?? requestedOrganizationId,
     realmId: options.realmId,
   })
   if (!loginContext.success)
