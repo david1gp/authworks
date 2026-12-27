@@ -1838,6 +1838,7 @@ login.mfa.passkeyEnrollmentUnavailableTitle,Configurazione passkey non disponibi
 login.mfa.passkeyUnavailableDescription,La verifica passkey come secondo fattore non è disponibile in questo flusso di accesso.
 login.mfa.passkeyUnavailableNotice,Il trasporto MFA passkey non è configurato per questa richiesta Authworks.
 login.mfa.passkeyUnavailableTitle,Passkey non disponibile
+login.mfa.passkeyUnsupportedDescription,Questo browser o dispositivo non può usare passkey e una passkey è il suo unico secondo passaggio. Usi un altro browser o dispositivo.
 login.mfa.passkeyVerify,Verifica con passkey
 login.mfa.recoveryCode,Codice de recuperación
 login.mfa.recoveryCodeDescription,Use uno de los codices de un solo uso que guardó al configurar la verifica.

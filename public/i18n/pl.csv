@@ -1838,6 +1838,7 @@ login.mfa.passkeyEnrollmentUnavailableTitle,Konfiguracja klucza dostępu niedost
 login.mfa.passkeyUnavailableDescription,Weryfikacja kluczem dostępu jako drugim czynnikiem nie jest dostępna w tym logowaniu.
 login.mfa.passkeyUnavailableNotice,Transport MFA klucza dostępu nie jest skonfigurowany dla tego żądania Authworks.
 login.mfa.passkeyUnavailableTitle,Klucz dostępu niedostępny
+login.mfa.passkeyUnsupportedDescription,"Ta przeglądarka lub urządzenie nie obsługuje kluczy dostępu, a klucz dostępu to Twój jedyny drugi etap. Użyj innej przeglądarki lub innego urządzenia."
 login.mfa.passkeyVerify,Weryfikuj kluczem dostępu
 login.mfa.recoveryCode,Kod odzyskiwania
 login.mfa.recoveryCodeDescription,Użyj jednego z kodów jednorazowych zapisanych podczas konfigurowania weryfikacji.

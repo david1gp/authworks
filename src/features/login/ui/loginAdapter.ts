@@ -29,6 +29,11 @@ export type LoginAdapter = {
   readonly emailOtpStart: (email: string) => Promise<Result<EmailOtpStartResponse>>
   readonly emailOtpVerify: (challengeId: string, code: string) => Promise<Result<LoginAuthenticationOutcome>>
   readonly interactionResume: () => void
+  /**
+   * Whether the server says the running authorization request only accepts a new sign-in (`prompt=login`,
+   * `max_age`, a missing second factor). Without it (demo fixtures) a remembered account always resumes.
+   */
+  readonly interactionSignInRequired?: () => Promise<Result<boolean>>
   readonly logout: () => Promise<Result<{ readonly revoked: boolean }>>
   readonly mfaComplete: (token: string, code: string) => Promise<Result<LoginAuthenticationOutcome>>
   /**

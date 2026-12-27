@@ -1838,6 +1838,7 @@ login.mfa.passkeyEnrollmentUnavailableTitle,Passkey-instelling niet beschikbaar
 login.mfa.passkeyUnavailableDescription,Verificatie met een passkey als tweede factor is niet beschikbaar in deze aanmeldflow.
 login.mfa.passkeyUnavailableNotice,Passkey-MFA-transport is niet geconfigureerd voor dit Authworks-verzoek.
 login.mfa.passkeyUnavailableTitle,Passkey niet beschikbaar
+login.mfa.passkeyUnsupportedDescription,Deze browser of dit apparaat kan geen passkeys gebruiken en een passkey is uw enige tweede stap. Gebruik een andere browser of een ander apparaat.
 login.mfa.passkeyVerify,Verifiëren met passkey
 login.mfa.recoveryCode,Code de recuperación
 login.mfa.recoveryCodeDescription,Use uno de los codes de un solo uso que guardó al configurar la verificatie.
@@ -1866,7 +1867,7 @@ login.passkey.description,"Confirme con el bloqueo de pantalla, uw huella digita
 login.passkey.permissionDenied,Toegang tot de passkey is geweigerd. Sta toegang tot passkeys voor deze site toe en probeer het opnieuw.
 login.passkey.submit,Continuar con la clave de acceso
 login.passkey.title,Inloggen con una clave de acceso
-login.passkey.unsupported,Este navegador o dispositivo no puede usar claves de acceso. Kies otro método de inicio de sesión.
+login.passkey.unsupported,Deze browser of dit apparaat kan geen passkeys gebruiken. Kies een andere inlogmethode.
 login.passkey.unsupportedTitle,Passkey wordt niet ondersteund
 login.password.back,Terug naar methoden
 login.password.changeDescription,Kies una contraseña nueva antes de continuar.

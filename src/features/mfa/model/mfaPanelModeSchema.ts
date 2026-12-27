@@ -6,6 +6,7 @@ export const mfaPanelModeSchema = v.picklist([
   "loading",
   "none",
   "optional",
+  "passkey-unsupported",
   "satisfied",
   "select",
   "unavailable",

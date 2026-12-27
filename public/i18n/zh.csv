@@ -1838,6 +1838,7 @@ login.mfa.passkeyEnrollmentUnavailableTitle,通行密钥设置不可用
 login.mfa.passkeyUnavailableDescription,此登录流程不支持使用通行密钥验证第二因素。
 login.mfa.passkeyUnavailableNotice,此 Authworks 请求未配置通行密钥 MFA 传输。
 login.mfa.passkeyUnavailableTitle,通行密钥不可用
+login.mfa.passkeyUnsupportedDescription,此浏览器或设备无法使用通行密钥，而通行密钥是您唯一的第二步验证方式。请使用其他浏览器或设备。
 login.mfa.passkeyVerify,使用通行密钥验证
 login.mfa.recoveryCode,恢复代码
 login.mfa.recoveryCodeDescription,使用您设置验证时保存的一次性代码之一。

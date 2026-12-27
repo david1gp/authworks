@@ -1838,6 +1838,7 @@ login.mfa.passkeyEnrollmentUnavailableTitle,Passkey-Einrichtung nicht verfügbar
 login.mfa.passkeyUnavailableDescription,Die Bestätigung mit einem Passkey als zweitem Faktor ist in diesem Anmeldevorgang nicht verfügbar.
 login.mfa.passkeyUnavailableNotice,Der Passkey-MFA-Transport ist für diese Authworks-Anmeldeanfrage nicht eingerichtet.
 login.mfa.passkeyUnavailableTitle,Passkey nicht verfügbar
+login.mfa.passkeyUnsupportedDescription,"Dieser Browser oder dieses Gerät kann keine Passkeys verwenden, und ein Passkey ist Ihr einziger zweiter Schritt. Verwenden Sie einen anderen Browser oder ein anderes Gerät."
 login.mfa.passkeyVerify,Mit Passkey bestätigen
 login.mfa.recoveryCode,Wiederherstellungscode
 login.mfa.recoveryCodeDescription,"Verwenden Sie einen der Einmalcodes, die Sie bei der Einrichtung der Bestätigung gespeichert haben."

@@ -96,6 +96,15 @@ export function MfaPanel(props: {
             title={messageTranslate(state.mode() === "expired" ? "login.mfa.expiredTitle" : "login.mfa.noFactorsTitle")}
           />
         </Match>
+        <Match when={state.mode() === "passkey-unsupported"}>
+          <LoginNoticePanel
+            actionLabel={messageTranslate("login.mfa.restart")}
+            description={messageTranslate("login.mfa.passkeyUnsupportedDescription")}
+            kind="error"
+            onAction={props.onRestart}
+            title={messageTranslate("login.passkey.unsupportedTitle")}
+          />
+        </Match>
         <Match when={state.mode() === "satisfied"}>
           <LoginPanelHeader
             headingId="mfa-panel-title"

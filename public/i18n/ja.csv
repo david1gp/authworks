@@ -1838,6 +1838,7 @@ login.mfa.passkeyEnrollmentUnavailableTitle,パスキー設定を利用できま
 login.mfa.passkeyUnavailableDescription,このログインフローではパスキーによる2つ目の要素の確認を利用できません。
 login.mfa.passkeyUnavailableNotice,このAuthworksログイン要求ではパスキーMFAの通信が設定されていません。
 login.mfa.passkeyUnavailableTitle,パスキーを利用できません
+login.mfa.passkeyUnsupportedDescription,このブラウザーまたはデバイスはパスキーを使用できませんが、2段階目の手段はパスキーのみです。別のブラウザーまたはデバイスを使用してください。
 login.mfa.passkeyVerify,パスキーで確認
 login.mfa.recoveryCode,復旧コード
 login.mfa.recoveryCodeDescription,確認の設定時に保存した1回限り使用できるコードのいずれかを使用してください。

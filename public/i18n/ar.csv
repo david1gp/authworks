@@ -1838,6 +1838,7 @@ login.mfa.passkeyEnrollmentUnavailableTitle,إعداد مفتاح المرور �
 login.mfa.passkeyUnavailableDescription,التحقق بمفتاح المرور كعامل ثانٍ غير متاح في تسجيل الدخول هذا.
 login.mfa.passkeyUnavailableNotice,نقل MFA بمفتاح المرور غير مهيأ لطلب Authworks هذا.
 login.mfa.passkeyUnavailableTitle,مفتاح المرور غير متاح
+login.mfa.passkeyUnsupportedDescription,لا يمكن لهذا المتصفح أو الجهاز استخدام مفاتيح المرور، ومفتاح المرور هو خطوتك الثانية الوحيدة. استخدم متصفحًا أو جهازًا آخر.
 login.mfa.passkeyVerify,التحقق باستخدام مفتاح المرور
 login.mfa.recoveryCode,رمز استرداد
 login.mfa.recoveryCodeDescription,استخدم أحد الرموز أحادية الاستخدام التي حفظتها عند إعداد التحقق.
