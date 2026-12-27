@@ -8,5 +8,5 @@ grep -Fx 'ExecStart=/usr/local/bin/bun --aot-program-file .bun-aot/authworks.aot
 grep -Fx 'EnvironmentFile=-%h/current/.prodctl-runtime.env' "$unit"
 if grep -q 'start.bash' "$unit"; then echo 'unit still starts the wrapper' >&2; exit 1; fi
 grep -Fx 'BUN_AOT_ENTRY=dist/server/server.js' "$here/prodctl.env"
-grep -Fx 'BUN_AOT_COMPILE_ARGS=--compile-exec-argv=--no-env-file --compile-exec-argv=--console-depth=5' "$here/prodctl.env"
+grep -Fx 'BUN_AOT_COMPILE_ARGS=--compile-exec-argv=--no-env-file --compile-exec-argv=--console-depth=5 --compile-exec-argv=--dns-result-order=ipv4first' "$here/prodctl.env"
 echo 'unit.test.bash: ok'
