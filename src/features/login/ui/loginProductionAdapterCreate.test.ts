@@ -395,3 +395,24 @@ describe("loginProductionAdapterCreate discovery reads", () => {
     expect(calls.filter((call) => call.method === "recentList")).toHaveLength(2)
   })
 })
+
+describe("loginProductionAdapterCreate second-factor choices", () => {
+  test("reads the available factors with the seeded token and skips reselecting the current one", async () => {
+    const seed = "s".repeat(43)
+    const { adapter, calls, realmId } = adapterCreate({
+      mfaChallengeRead: async (_realm: string, token: string) =>
+        resultCreate({
+          challenge: { ...factorChallenge(token, "totp").challenge, availableFactors: ["totp", "recovery_code"] },
+          token,
+        }),
+      mfaChallengeComplete: async () => resultCreate({ authentication }),
+    })
+    adapter.mfaChallengeTokenSet?.(seed)
+
+    expect(await adapter.mfaChallengeFactors?.()).toMatchObject({ data: ["totp", "recovery_code"], success: true })
+    await adapter.mfaComplete(seed, "123456")
+
+    expect(calls.map((call) => call.method)).toEqual(["mfaChallengeRead", "mfaChallengeComplete"])
+    expect(calls[0]?.args).toEqual([realmId, seed] as never)
+  })
+})

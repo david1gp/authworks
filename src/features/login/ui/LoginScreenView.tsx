@@ -70,6 +70,15 @@ export function LoginScreenView(props: { readonly state: LoginPageState }) {
         {(discovery) => (
           <LoginFrame bootstrap={discovery()} busy={state.pending()} screen={state.screen()}>
             <Switch>
+              <Match when={state.mfaChallengeLost()}>
+                <MfaPanel
+                  factors={[]}
+                  mode="expired"
+                  onBack={state.mfaRestart}
+                  onRestart={state.mfaRestart}
+                  onSelect={() => {}}
+                />
+              </Match>
               <Match when={state.screen() === "chooser"}>
                 <MethodChooser
                   discovery={discovery()}
@@ -299,6 +308,7 @@ export function LoginScreenView(props: { readonly state: LoginPageState }) {
                   mode={state.mfaMode()}
                   onBack={() => state.go("chooser")}
                   onContinue={() => state.go("signed-in")}
+                  onRestart={state.mfaRestart}
                   onRetry={state.mfaOptionsRetry}
                   onSelect={(factor) =>
                     state.go(
@@ -323,10 +333,11 @@ export function LoginScreenView(props: { readonly state: LoginPageState }) {
               </Match>
               <Match when={state.screen() === "mfa-totp" || state.screen() === "mfa-recovery-code"}>
                 <MfaCodePanel
+                  backLabel={state.mfaSingleFactor() ? messageTranslate("login.mfa.restart") : undefined}
                   code={state.code.get()}
                   errorMessage={state.errorMessage()}
                   kind={state.screen() === "mfa-totp" ? "totp" : "recovery_code"}
-                  onBack={() => state.go("mfa")}
+                  onBack={state.mfaBack}
                   onCode={state.mfaCodeSet}
                   onSubmit={state.mfaSubmit}
                   pending={state.pending()}
@@ -343,12 +354,13 @@ export function LoginScreenView(props: { readonly state: LoginPageState }) {
               >
                 <MfaEmailOtpPanel
                   available={state.mfaEmailOtpAvailable()}
+                  backLabel={state.mfaSingleFactor() ? messageTranslate("login.mfa.restart") : undefined}
                   code={state.code.get()}
                   countdown={state.mfaEmailOtpResendCountdown()}
                   email={state.email.get()}
                   errorMessage={state.errorMessage()}
                   notice={state.mfaEmailOtpNotice()}
-                  onBack={() => state.go("mfa")}
+                  onBack={state.mfaBack}
                   onCode={state.mfaCodeSet}
                   onEnroll={state.mfaEmailOtpEnroll}
                   onResend={state.mfaEmailOtpResend}
@@ -364,8 +376,9 @@ export function LoginScreenView(props: { readonly state: LoginPageState }) {
                   errorMessage={state.errorMessage()}
                   identifier={state.identifier.get()}
                   identifierInputRegister={state.identifierInputRegister}
+                  backLabel={state.mfaSingleFactor() ? messageTranslate("login.mfa.restart") : undefined}
                   mfaContinuation
-                  onBack={() => state.go("mfa")}
+                  onBack={state.mfaBack}
                   onContinue={state.mfaPasskeyAuthenticate}
                   onIdentifier={state.identifier.set}
                   onRememberIdentifier={state.rememberIdentifierChange}

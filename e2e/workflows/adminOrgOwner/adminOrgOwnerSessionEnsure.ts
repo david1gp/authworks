@@ -56,7 +56,9 @@ export async function adminOrgOwnerSessionEnsure(setup: AdminOrgOwnerSetup): Pro
   // Wait for a settled marker before branching.
   const usersHeading = page.getByRole("heading", { name: "Users" }).first()
   const deniedHeading = page.getByRole("heading", { name: "Access unavailable" })
-  const loginMarker = page.getByRole("heading", { name: "Choose a method" }).or(page.getByLabel("Username or email"))
+  const loginMarker = page
+    .getByRole("heading", { name: "Choose a method" })
+    .or(page.getByLabel("Full email address or username"))
   await expect(usersHeading.or(deniedHeading).or(loginMarker)).toBeVisible({ timeout: 30_000 })
   if (/\/login/.test(page.url())) {
     await adminOrgOwnerSignIn(page, setup)

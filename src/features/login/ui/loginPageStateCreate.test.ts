@@ -46,6 +46,7 @@ const stateCreate = (
   onNavigate: (path: string) => void = () => {},
   recoveryToken: () => string = () => "recovery-token",
   initialMfaChallengeToken: () => string | undefined = () => undefined,
+  mfaChallengeRequired = false,
 ) => {
   const browserWindow = new Window()
   previousGlobals.set("document", globalValues.document)
@@ -64,6 +65,7 @@ const stateCreate = (
       basePath: "/demo/login",
       initialDiscovery: initialStatus === "loading" ? undefined : () => initialDiscovery,
       initialMfaChallengeToken,
+      mfaChallengeRequired: () => mfaChallengeRequired,
       initialStatus: initialStatus === undefined ? () => "ready" : () => initialStatus,
       navigate: onNavigate,
       recoveryToken,
@@ -1261,5 +1263,107 @@ describe("loginPageStateCreate item-26 polish", () => {
 
     flush()
     expect(state.errorMessage()).toBe("The session request failed.")
+  })
+})
+
+describe("loginPageStateCreate second-factor choices", () => {
+  const seeded = (
+    route: LoginScreen,
+    adapter: Partial<LoginAdapter>,
+    navigated: string[] = [],
+    token: string | undefined = "s".repeat(43),
+  ) => {
+    const [screen] = createSignal<LoginScreen>(route)
+    return stateCreate(
+      screen,
+      "ready",
+      undefined,
+      "success",
+      adapter,
+      demoLoginBootstrap,
+      (path) => navigated.push(path),
+      undefined,
+      () => token,
+      true,
+    )
+  }
+  const settle = async () => {
+    await flushEffects()
+    await flushEffects()
+  }
+
+  test("lists exactly the factors the server reports for a redirect-seeded challenge", async () => {
+    const state = seeded("mfa", {
+      mfaChallengeFactors: async () => resultCreate(["passkey", "totp", "recovery_code"] as const),
+    })
+    await settle()
+
+    expect(state.mfaMode()).toBe("select")
+    expect(state.mfaFactors()).toEqual(["passkey", "totp", "recovery_code"])
+    expect(state.screen()).toBe("mfa")
+  })
+
+  test("goes straight to the only factor and restarts sign-in when going back from it", async () => {
+    const navigated: string[] = []
+    const state = seeded("mfa", { mfaChallengeFactors: async () => resultCreate(["totp"] as const) }, navigated)
+    await settle()
+
+    expect(state.screen()).toBe("mfa-totp")
+    expect(state.mfaSingleFactor()).toBe(true)
+    state.mfaBack()
+    flush()
+    expect(state.screen()).toBe("chooser")
+    expect(navigated).toEqual(["/demo/login/mfa/totp", "/demo/login/chooser"])
+  })
+
+  test("explains that no factor is usable", async () => {
+    const state = seeded("mfa", { mfaChallengeFactors: async () => resultCreate([] as const) })
+    await settle()
+
+    expect(state.mfaMode()).toBe("none")
+    state.mfaRestart()
+    flush()
+    expect(state.screen()).toBe("chooser")
+  })
+
+  test("reports an expired challenge", async () => {
+    const state = seeded("mfa", {
+      mfaChallengeFactors: async () =>
+        resultErrorCodedCreate("loginMfaChallengeFactors", "The MFA challenge is invalid.", "mfa.invalid"),
+    })
+    await settle()
+
+    expect(state.mfaMode()).toBe("expired")
+  })
+
+  test("offers a retry when the factors cannot be read", async () => {
+    let reads = 0
+    const state = seeded("mfa", {
+      mfaChallengeFactors: async () =>
+        ++reads === 1
+          ? resultErrorCodedCreate("loginMfaChallengeFactors", "The request failed.", "mfa.read-failed")
+          : resultCreate(["totp", "recovery_code"] as const),
+    })
+    await settle()
+
+    expect(state.mfaMode()).toBe("unavailable")
+    state.mfaOptionsRetry()
+    await settle()
+    expect(state.mfaMode()).toBe("select")
+    expect(state.mfaFactors()).toEqual(["totp", "recovery_code"])
+  })
+
+  test("a reload that lost the challenge token offers to start sign-in again", async () => {
+    for (const route of ["mfa", "mfa-totp", "mfa-recovery-code", "mfa-email-otp-code", "mfa-passkey"] as const) {
+      const state = seeded(route, {}, [], "")
+      await settle()
+
+      expect(state.mfaChallengeLost()).toBe(true)
+      state.mfaRestart()
+      flush()
+      expect(state.screen()).toBe("chooser")
+      expect(state.mfaChallengeLost()).toBe(false)
+      for (const cleanup of cleanups.splice(0)) cleanup()
+    }
   })
 })

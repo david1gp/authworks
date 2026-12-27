@@ -10,7 +10,7 @@ import type { AdminMemberDeniedSetup } from "./adminMemberDeniedSetupCreate.js"
 export async function adminMemberDeniedSignIn(setup: AdminMemberDeniedSetup): Promise<void> {
   const page = setup.context.page
   await page.goto("/login/password")
-  await page.getByLabel("Username or email").fill(setup.memberUserName)
+  await page.getByLabel("Full email address or username").fill(setup.memberUserName)
   await page.getByLabel("Password", { exact: true }).fill(setup.memberPassword)
   await page.getByRole("button", { name: "Sign in", exact: true }).click()
   await page.waitForURL(/\/account/, { timeout: 30_000 })

@@ -19,7 +19,7 @@ export async function liveOrgAdminSignIn(
 ): Promise<string> {
   for (let attempt = 1; ; attempt += 1) {
     await page.goto("/login/password")
-    await page.getByLabel("Username or email", { exact: true }).fill(credentials.username)
+    await page.getByLabel("Full email address or username", { exact: true }).fill(credentials.username)
     await page.getByLabel("Password", { exact: true }).fill(credentials.password)
     await page.getByRole("button", { name: "Sign in", exact: true }).click()
     const rateLimited = page.getByRole("alert").filter({ hasText: rateLimitedText })

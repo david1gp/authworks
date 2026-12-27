@@ -25,7 +25,7 @@ export const productionAuthTest = base.extend<ProductionAuthFixtures>({
           return url.origin === targetOrigin && url.pathname.endsWith("/password/login")
         })
         await page.goto("/login/password?return_to=%2Faccount")
-        await page.getByLabel("Username or email", { exact: true }).fill(username)
+        await page.getByLabel("Full email address or username", { exact: true }).fill(username)
         await page.getByLabel("Password", { exact: true }).fill(password)
         await page.getByRole("button", { name: "Sign in", exact: true }).click()
 

@@ -1770,13 +1770,13 @@ login.emailOtp.verifying,Vérification en cours...
 login.error.codeInvalid,Le code est incorrect ou a expiré.
 login.error.organizationAccessDenied,Vous n'avez pas accès à cette organisation.
 login.error.codeRequired,Saisissez le code de vérification à six chiffres.
-login.error.credentialsInvalid,Nom d’utilisateur ou mot de passe incorrect.
+login.error.credentialsInvalid,"Ces informations de connexion n’ont pas fonctionné. Vérifiez votre adresse e-mail complète ou votre nom d’utilisateur et votre mot de passe, ou réinitialisez votre mot de passe."
 login.error.credentialsRequired,Saisissez votre nom d’utilisateur et votre mot de passe.
 login.error.emailRecoveryRequired,Saisissez l’adresse e-mail de votre compte.
 login.error.emailRequired,Saisissez une adresse e-mail valide.
 login.error.enrollmentMissing,Commencez la configuration de l’application d’authentification avant de confirmer un code.
 login.error.mfaEnrollmentRequired,"Votre organisation exige la vérification en deux étapes, mais aucune méthode utilisable n’est disponible. Contactez votre administrateur."
-login.error.identifierRequired,Saisissez votre nom d’utilisateur ou votre adresse e-mail.
+login.error.identifierRequired,Saisissez votre adresse e-mail complète ou votre nom d’utilisateur.
 login.error.nameRequired,Saisissez le nom à afficher sur votre compte.
 login.error.newPasswordRequired,Saisissez un nouveau mot de passe.
 login.error.passwordMismatch,Les mots de passe ne correspondent pas.
@@ -1818,9 +1818,13 @@ login.mfa.enrollDescription,Sélectionnez une méthode pour configurer la valida
 login.mfa.enrollTitle,Configurer la validation en deux étapes
 login.mfa.enterRecoveryCode,Saisissez un code de récupération enregistré.
 login.mfa.enterSixDigits,Saisissez 6 chiffres.
+login.mfa.expiredDescription,Cette étape de vérification a expiré ou la page a été rechargée. Recommencez la connexion pour continuer.
+login.mfa.expiredTitle,Reconnectez-vous
 login.mfa.factorUnavailable,Ce facteur n’est pas disponible dans le contrat de connexion actuel.
 login.mfa.loadingOptions,Chargement des options de validation en deux étapes...
 login.mfa.loadingOptionsDescription,Récupération des choix de deuxième facteur disponibles.
+login.mfa.noFactorsDescription,Votre compte n’a aucune seconde étape utilisable ici. Contactez votre administrateur.
+login.mfa.noFactorsTitle,Aucune méthode de vérification disponible
 login.mfa.optionalDescription,Configurez la validation en deux étapes pour plus de sécurité ou ignorez-la pour le moment.
 login.mfa.optionalTitle,Validation en deux étapes facultative
 login.mfa.optionsUnavailableDescription,Impossible de charger les choix de deuxième facteur disponibles.
@@ -1841,6 +1845,7 @@ login.mfa.recoveryCodeDetail,Utilisez l’un de vos codes de récupération à u
 login.mfa.recoveryCodeLabel,Code de récupération
 login.mfa.resend,Renvoyer le code
 login.mfa.resendIn,Renvoyer dans {seconds} secondes
+login.mfa.restart,Recommencer la connexion
 login.mfa.retryOptions,Réessayer de charger les options
 login.mfa.satisfiedDescription,Votre connexion respecte déjà la règle de validation en deux étapes.
 login.mfa.satisfiedTitle,Validation en deux étapes satisfaite
@@ -1876,7 +1881,8 @@ login.password.description,Saisissez les identifiants de votre compte {organizat
 login.password.expiredDescription,Votre mot de passe a expiré. Définissez-en un nouveau pour continuer.
 login.password.forgot,Mot de passe oublié ?
 login.password.hide,Masquer le mot de passe
-login.password.identifier,Nom d’utilisateur ou adresse e-mail
+login.password.identifier,Adresse e-mail complète ou nom d’utilisateur
+login.password.identifierHint,"Saisissez votre adresse complète, y compris la partie après le @, ou le nom d’utilisateur choisi."
 login.password.label,Mot de passe
 login.password.new,Nouveau mot de passe
 login.password.passwordRequired,Saisissez votre mot de passe.

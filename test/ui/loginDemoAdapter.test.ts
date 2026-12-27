@@ -64,7 +64,9 @@ describe("deterministic login demo adapter", () => {
 
     expect(result.success).toBe(false)
     if (result.success) return
-    expect(result.errorMessage).toBe("Incorrect username or password.")
+    expect(result.errorMessage).toBe(
+      "Those sign-in details didn't work. Check your full email address or username and password, or reset your password.",
+    )
   })
 
   test("the valid password fixture stays pending before it completes", async () => {

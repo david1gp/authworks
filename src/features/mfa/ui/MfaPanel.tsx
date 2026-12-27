@@ -11,6 +11,7 @@ import type { MessageKey } from "../../../ui/i18n/model/messageKeySchema.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { LoginBackLink } from "../../login/ui/LoginBackLink.js"
 import { LoginMessages } from "../../login/ui/LoginMessages.js"
+import { LoginNoticePanel } from "../../login/ui/LoginNoticePanel.js"
 import { LoginPanelHeader } from "../../login/ui/LoginPanelHeader.js"
 import { LoginSubmitButton } from "../../login/ui/LoginSubmitButton.js"
 import type { MfaFactor } from "../model/mfaFactorSchema.js"
@@ -31,6 +32,7 @@ export function MfaPanel(props: {
   readonly mode?: MfaPanelMode
   readonly onBack: () => void
   readonly onContinue?: () => void
+  readonly onRestart?: () => void
   readonly onRetry?: () => void
   readonly onSelect: (factor: MfaFactor) => void
   readonly onSkip?: () => void
@@ -81,6 +83,17 @@ export function MfaPanel(props: {
             disabled={props.pending}
             label={messageTranslate("login.mfa.backToMethods")}
             onBack={props.onBack}
+          />
+        </Match>
+        <Match when={state.mode() === "expired" || state.mode() === "none"}>
+          <LoginNoticePanel
+            actionLabel={messageTranslate("login.mfa.restart")}
+            description={messageTranslate(
+              state.mode() === "expired" ? "login.mfa.expiredDescription" : "login.mfa.noFactorsDescription",
+            )}
+            kind="error"
+            onAction={props.onRestart}
+            title={messageTranslate(state.mode() === "expired" ? "login.mfa.expiredTitle" : "login.mfa.noFactorsTitle")}
           />
         </Match>
         <Match when={state.mode() === "satisfied"}>

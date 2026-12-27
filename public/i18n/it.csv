@@ -1770,13 +1770,13 @@ login.emailOtp.verifying,Verifica in corso...
 login.error.codeInvalid,Il codice non è corretto o è scaduto.
 login.error.organizationAccessDenied,Non hai accesso a questa organizzazione.
 login.error.codeRequired,Inserisca el codice de verifica de seis dígitos.
-login.error.credentialsInvalid,Nome utente o password non corretti.
+login.error.credentialsInvalid,"Accesso non riuscito con questi dati. Controlla l'indirizzo email completo o il nome utente e la password, oppure reimposta la password."
 login.error.credentialsRequired,Inserisca il suo nombre de usuario y contraseña.
 login.error.emailRecoveryRequired,Inserisci l'indirizzo email del tuo account.
 login.error.emailRequired,Inserisca una indirizzo de e-mail válida.
 login.error.enrollmentMissing,Inicie la configuración de la aplicación de autenticación antes de confirmar un codice.
 login.error.mfaEnrollmentRequired,La tua organizzazione richiede la verifica in due passaggi ma nessun metodo utilizzabile è disponibile. Contatta il tuo amministratore.
-login.error.identifierRequired,Inserisci il nome utente o l'indirizzo email.
+login.error.identifierRequired,Inserisci l'indirizzo email completo o il nome utente.
 login.error.nameRequired,Inserisca el nombre que se mostrará en il suo account.
 login.error.newPasswordRequired,Inserisci una nuova password.
 login.error.passwordMismatch,Las contraseñas no coinciden.
@@ -1818,9 +1818,13 @@ login.mfa.enrollDescription,Seleziona un metodo per configurare la verifica in d
 login.mfa.enrollTitle,Configura la verifica in due passaggi
 login.mfa.enterRecoveryCode,Inserisci un codice di recupero salvato.
 login.mfa.enterSixDigits,Inserisci 6 cifre.
+login.mfa.expiredDescription,Questa verifica è scaduta o la pagina è stata ricaricata. Ricomincia l'accesso per continuare.
+login.mfa.expiredTitle,Accedi di nuovo
 login.mfa.factorUnavailable,Questo fattore non è disponibile nel contratto di accesso corrente.
 login.mfa.loadingOptions,Caricamento delle opzioni di verifica in due passaggi...
 login.mfa.loadingOptionsDescription,Recupero delle opzioni disponibili per il secondo fattore.
+login.mfa.noFactorsDescription,Il tuo account non ha un secondo passaggio utilizzabile qui. Contatta l'amministratore.
+login.mfa.noFactorsTitle,Nessun metodo di verifica disponibile
 login.mfa.optionalDescription,Configura la verifica in due passaggi per maggiore sicurezza o saltala per ora.
 login.mfa.optionalTitle,Verifica in due passaggi facoltativa
 login.mfa.optionsUnavailableDescription,Non è stato possibile caricare le opzioni disponibili per il secondo fattore.
@@ -1841,6 +1845,7 @@ login.mfa.recoveryCodeDetail,Usa uno dei codici di recupero monouso salvati.
 login.mfa.recoveryCodeLabel,Codice de recuperación
 login.mfa.resend,Invia di nuovo il codice
 login.mfa.resendIn,Invia di nuovo tra {seconds} secondi
+login.mfa.restart,Ricomincia l'accesso
 login.mfa.retryOptions,Riprova a caricare le opzioni
 login.mfa.satisfiedDescription,Il tuo accesso soddisfa già i requisiti della verifica in due passaggi.
 login.mfa.satisfiedTitle,Verifica in due passaggi soddisfatta
@@ -1876,7 +1881,8 @@ login.password.description,Inserisca las credenciales de il suo account de {orga
 login.password.expiredDescription,La password è scaduta. Impostane una nuova per continuare.
 login.password.forgot,¿Olvidó il suo contraseña?
 login.password.hide,Ocultar contraseña
-login.password.identifier,Nombre de usuario o e-mail electrónico
+login.password.identifier,Indirizzo email completo o nome utente
+login.password.identifierHint,"Usa l'indirizzo completo, compresa la parte dopo la @, o il nome utente che hai scelto."
 login.password.label,Password
 login.password.new,Password nueva
 login.password.passwordRequired,Inserisci la password.

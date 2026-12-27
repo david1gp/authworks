@@ -17,7 +17,9 @@ export async function adminRealmAdministratorSessionEnsure(setup: AdminRealmAdmi
   // URL sampled right after navigation can still be /admin/users on a signed-out page.
   // Wait for a settled marker before branching.
   const usersHeading = page.getByRole("heading", { name: "Users" }).first()
-  const loginMarker = page.getByRole("heading", { name: "Choose a method" }).or(page.getByLabel("Username or email"))
+  const loginMarker = page
+    .getByRole("heading", { name: "Choose a method" })
+    .or(page.getByLabel("Full email address or username"))
   await expect(usersHeading.or(loginMarker)).toBeVisible({ timeout: 30_000 })
   if (/\/login/.test(page.url())) {
     await adminRealmAdministratorSignIn(page, setup)

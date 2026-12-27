@@ -59,7 +59,7 @@ test("the password panel uses the source heading and navigation copy without an 
 test("the demo password flow succeeds and resumes the interaction", async ({ page }) => {
   await page.goto("/demo/login/password")
 
-  await expect(page.getByLabel("Username or email")).toHaveValue("alex@acme.example")
+  await expect(page.getByLabel("Full email address or username")).toHaveValue("alex@acme.example")
   await expect(page.getByLabel("Remember this identifier")).toBeChecked()
   await page.getByLabel("Password", { exact: true }).fill("demo-password")
   await page.getByRole("button", { name: "Sign in", exact: true }).click()
@@ -71,12 +71,16 @@ test("the demo password flow succeeds and resumes the interaction", async ({ pag
 test("the demo password error state reports invalid credentials in place", async ({ page }) => {
   await page.goto("/demo/login/password?state=error")
 
-  await expect(page.getByRole("alert")).toContainText("Incorrect username or password.")
-  await page.getByLabel("Username or email").fill("alex@acme.example")
+  await expect(page.getByRole("alert")).toContainText(
+    "Those sign-in details didn't work. Check your full email address or username and password, or reset your password.",
+  )
+  await page.getByLabel("Full email address or username").fill("alex@acme.example")
   await page.getByLabel("Password", { exact: true }).fill("wrong-password")
 
   await page.getByRole("button", { name: "Sign in", exact: true }).click()
-  await expect(page.getByRole("alert")).toContainText("Incorrect username or password.")
+  await expect(page.getByRole("alert")).toContainText(
+    "Those sign-in details didn't work. Check your full email address or username and password, or reset your password.",
+  )
   await expect(page).toHaveURL(/\/demo\/login\/password\?state=error$/)
 })
 
@@ -88,7 +92,7 @@ test("the demo password submit exposes its pending state before completion", asy
   const pendingButton = page.getByRole("button", { name: "Signing in...", exact: true })
   await expect(pendingButton).toBeDisabled()
   await expect(pendingButton).toHaveAttribute("aria-busy", "true")
-  await expect(page.getByLabel("Username or email")).toBeDisabled()
+  await expect(page.getByLabel("Full email address or username")).toBeDisabled()
   await expect(page).toHaveURL(/\/demo\/login\/signed-in/)
 })
 
@@ -113,7 +117,7 @@ test("client-side validation runs before any adapter call", async ({ page }) => 
 test("a second-factor challenge routes the demo sign-in to verification", async ({ page }) => {
   await page.goto("/demo/login/password?state=expired")
 
-  await page.getByLabel("Username or email").fill("alex@acme.example")
+  await page.getByLabel("Full email address or username").fill("alex@acme.example")
   await page.getByLabel("Password", { exact: true }).fill("demo-password")
   await page.getByRole("button", { name: "Sign in", exact: true }).click()
 

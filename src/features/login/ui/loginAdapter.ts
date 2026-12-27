@@ -1,6 +1,7 @@
 import type { Result } from "#result"
 import type { EmailOtpStartResponse } from "../../emailOtp/public/emailOtpStartResponseSchema.js"
 import type { MfaChallengeResponse } from "../../mfa/public/mfaChallengeResponseSchema.js"
+import type { MfaFactor } from "../../mfa/public/mfaFactorSchema.js"
 import type { MfaTotpEnrollmentStartResponse } from "../../mfa/public/mfaTotpEnrollmentStartResponseSchema.js"
 import type { OrganizationDiscoveryResponse } from "../../organizations/public/organizationDiscoveryResponseSchema.js"
 import type { PasskeyAuthenticationStatus } from "../../passkeys/public/passkeyAuthenticationStatusSchema.js"
@@ -35,6 +36,11 @@ export type LoginAdapter = {
    * challenge issued because MFA is required but no factor is enrolled: it only permits TOTP enrollment.
    */
   readonly mfaChallengeTokenSet?: (token: string, purpose?: "enroll") => void
+  /**
+   * Second factors the server reports as usable for the tracked login challenge, in the order to offer them.
+   * Without it (demo fixtures) the organization policy provides the roster.
+   */
+  readonly mfaChallengeFactors?: () => Promise<Result<readonly MfaFactor[]>>
   /**
    * Optional MFA email transport. Production binds start, resend, verify, and enroll against the
    * tracked login challenge token: the challenge start delivers a code to the verified account

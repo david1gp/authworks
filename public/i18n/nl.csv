@@ -1770,13 +1770,13 @@ login.emailOtp.verifying,Bezig met verifiëren...
 login.error.codeInvalid,De code is onjuist of verlopen.
 login.error.organizationAccessDenied,U hebt geen toegang tot deze organisatie.
 login.error.codeRequired,Voer in el code de verificatie de seis dígitos.
-login.error.credentialsInvalid,Onjuiste gebruikersnaam of wachtwoord.
+login.error.credentialsInvalid,"Inloggen met deze gegevens is niet gelukt. Controleer je volledige e-mailadres of gebruikersnaam en je wachtwoord, of stel je wachtwoord opnieuw in."
 login.error.credentialsRequired,Voer in uw nombre de usuario y contraseña.
 login.error.emailRecoveryRequired,Voer het e-mailadres van uw account in.
 login.error.emailRequired,Voer in una adres de e-mail válida.
 login.error.enrollmentMissing,Inicie la configuración de la aplicación de autenticación antes de confirmar un code.
 login.error.mfaEnrollmentRequired,"Je organisatie vereist verificatie in twee stappen, maar er is geen methode beschikbaar die je kunt gebruiken. Neem contact op met je beheerder."
-login.error.identifierRequired,Voer uw gebruikersnaam of e-mailadres in.
+login.error.identifierRequired,Voer je volledige e-mailadres of gebruikersnaam in.
 login.error.nameRequired,Voer in el nombre que se mostrará en uw account.
 login.error.newPasswordRequired,Voer een nieuw wachtwoord in.
 login.error.passwordMismatch,Las contraseñas no coinciden.
@@ -1818,9 +1818,13 @@ login.mfa.enrollDescription,Kies een methode om verificatie in twee stappen voor
 login.mfa.enrollTitle,Verificatie in twee stappen instellen
 login.mfa.enterRecoveryCode,Voer een opgeslagen herstelcode in.
 login.mfa.enterSixDigits,Voer 6 cijfers in.
+login.mfa.expiredDescription,Deze verificatiestap is verlopen of de pagina is opnieuw geladen. Begin opnieuw met inloggen om door te gaan.
+login.mfa.expiredTitle,Log opnieuw in
 login.mfa.factorUnavailable,Deze factor is niet beschikbaar in het huidige aanmeldcontract.
 login.mfa.loadingOptions,Opties voor verificatie in twee stappen laden...
 login.mfa.loadingOptionsDescription,De beschikbare tweede factoren ophalen.
+login.mfa.noFactorsDescription,Je account heeft geen tweede stap die hier kan worden gebruikt. Neem contact op met je beheerder.
+login.mfa.noFactorsTitle,Geen verificatiemethode beschikbaar
 login.mfa.optionalDescription,Stel verificatie in twee stappen in voor extra beveiliging of sla dit voorlopig over.
 login.mfa.optionalTitle,Optionele verificatie in twee stappen
 login.mfa.optionsUnavailableDescription,De beschikbare tweede factoren konden niet worden geladen.
@@ -1841,6 +1845,7 @@ login.mfa.recoveryCodeDetail,Gebruik een van uw opgeslagen eenmalige herstelcode
 login.mfa.recoveryCodeLabel,Code de recuperación
 login.mfa.resend,Code opnieuw verzenden
 login.mfa.resendIn,Opnieuw verzenden over {seconds} seconden
+login.mfa.restart,Opnieuw beginnen met inloggen
 login.mfa.retryOptions,Opties opnieuw laden
 login.mfa.satisfiedDescription,Uw aanmelding voldoet al aan het beleid voor verificatie in twee stappen.
 login.mfa.satisfiedTitle,Verificatie in twee stappen voldaan
@@ -1876,7 +1881,8 @@ login.password.description,Voer in las credenciales de uw account de {organizati
 login.password.expiredDescription,Uw wachtwoord is verlopen. Stel een nieuw wachtwoord in om door te gaan.
 login.password.forgot,¿Olvidó uw contraseña?
 login.password.hide,Ocultar contraseña
-login.password.identifier,Nombre de usuario o e-mail electrónico
+login.password.identifier,Volledig e-mailadres of gebruikersnaam
+login.password.identifierHint,"Gebruik je volledige adres, inclusief het deel na de @, of je gekozen gebruikersnaam."
 login.password.label,Wachtwoord
 login.password.new,Wachtwoord nueva
 login.password.passwordRequired,Voer uw wachtwoord in.

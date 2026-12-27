@@ -1770,13 +1770,13 @@ login.emailOtp.verifying,Wird überprüft...
 login.error.codeInvalid,Der Code ist falsch oder abgelaufen.
 login.error.organizationAccessDenied,Sie haben keinen Zugriff auf diese Organisation.
 login.error.codeRequired,Geben Sie den sechsstelligen Bestätigungscode ein.
-login.error.credentialsInvalid,Benutzername oder Passwort ist falsch.
+login.error.credentialsInvalid,"Die Anmeldung mit diesen Daten hat nicht geklappt. Prüfen Sie Ihre vollständige E-Mail-Adresse oder Ihren Benutzernamen und Ihr Passwort, oder setzen Sie Ihr Passwort zurück."
 login.error.credentialsRequired,Geben Sie Ihren Benutzernamen und Ihr Passwort ein.
 login.error.emailRecoveryRequired,Geben Sie die E-Mail-Adresse Ihres Kontos ein.
 login.error.emailRequired,Geben Sie eine gültige E-Mail-Adresse ein.
 login.error.enrollmentMissing,"Starten Sie die Einrichtung der Authenticator-App, bevor Sie einen Code bestätigen."
 login.error.mfaEnrollmentRequired,"Ihre Organisation verlangt die Bestätigung in zwei Schritten, aber es ist keine für Sie nutzbare Methode verfügbar. Wenden Sie sich an Ihre Administratorin oder Ihren Administrator."
-login.error.identifierRequired,Geben Sie Ihren Benutzernamen oder Ihre E-Mail-Adresse ein.
+login.error.identifierRequired,Geben Sie Ihre vollständige E-Mail-Adresse oder Ihren Benutzernamen ein.
 login.error.nameRequired,"Geben Sie den Namen ein, der in Ihrem Konto angezeigt werden soll."
 login.error.newPasswordRequired,Geben Sie ein neues Passwort ein.
 login.error.passwordMismatch,Die Passwörter stimmen nicht überein.
@@ -1818,9 +1818,13 @@ login.mfa.enrollDescription,Wählen Sie eine Methode zur Einrichtung der Bestät
 login.mfa.enrollTitle,Bestätigung in zwei Schritten einrichten
 login.mfa.enterRecoveryCode,Geben Sie einen gespeicherten Wiederherstellungscode ein.
 login.mfa.enterSixDigits,6 Ziffern eingeben.
+login.mfa.expiredDescription,"Dieser Bestätigungsschritt ist abgelaufen oder die Seite wurde neu geladen. Starten Sie die Anmeldung neu, um fortzufahren."
+login.mfa.expiredTitle,Bitte erneut anmelden
 login.mfa.factorUnavailable,Dieser Faktor ist im aktuellen Anmeldevertrag nicht verfügbar.
 login.mfa.loadingOptions,Optionen für die Bestätigung in zwei Schritten werden geladen...
 login.mfa.loadingOptionsDescription,Die verfügbaren Optionen für den zweiten Faktor werden abgerufen.
+login.mfa.noFactorsDescription,Für Ihr Konto gibt es hier keinen nutzbaren zweiten Schritt. Wenden Sie sich an Ihren Administrator.
+login.mfa.noFactorsTitle,Keine Bestätigungsmethode verfügbar
 login.mfa.optionalDescription,Richten Sie zur zusätzlichen Sicherheit die Bestätigung in zwei Schritten ein oder überspringen Sie sie vorerst.
 login.mfa.optionalTitle,Optionale Bestätigung in zwei Schritten
 login.mfa.optionsUnavailableDescription,Die verfügbaren Optionen für den zweiten Faktor konnten nicht geladen werden.
@@ -1841,6 +1845,7 @@ login.mfa.recoveryCodeDetail,Verwenden Sie einen Ihrer gespeicherten einmaligen 
 login.mfa.recoveryCodeLabel,Wiederherstellungscode
 login.mfa.resend,Code erneut senden
 login.mfa.resendIn,Erneut senden in {seconds} Sekunden
+login.mfa.restart,Anmeldung neu starten
 login.mfa.retryOptions,Laden der Optionen wiederholen
 login.mfa.satisfiedDescription,Ihre Anmeldung erfüllt bereits die Richtlinie für die Bestätigung in zwei Schritten.
 login.mfa.satisfiedTitle,Bestätigung in zwei Schritten erfüllt
@@ -1876,7 +1881,8 @@ login.password.description,Geben Sie die Zugangsdaten für Ihr {organization}-Ko
 login.password.expiredDescription,"Ihr Passwort ist abgelaufen. Legen Sie ein neues Passwort fest, um fortzufahren."
 login.password.forgot,Passwort vergessen?
 login.password.hide,Passwort ausblenden
-login.password.identifier,Benutzername oder E-Mail-Adresse
+login.password.identifier,Vollständige E-Mail-Adresse oder Benutzername
+login.password.identifierHint,"Geben Sie Ihre vollständige Adresse ein, einschließlich des Teils nach dem @, oder Ihren gewählten Benutzernamen."
 login.password.label,Passwort
 login.password.new,Neues Passwort
 login.password.passwordRequired,Geben Sie Ihr Passwort ein.
