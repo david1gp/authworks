@@ -45,7 +45,7 @@ function createUser(
   email: string,
   profile?: { displayName?: string; firstName?: string; lastName?: string },
 ) {
-  return userCreate({
+  const created = userCreate({
     context: realmSystemContextCreate("system"),
     database,
     input: {
@@ -59,6 +59,18 @@ function createUser(
     },
     realmId,
   })
+  // Only active users can get a session.
+  if (created.success)
+    expect(
+      userLifecycleSet({
+        context: realmSystemContextCreate("system"),
+        database,
+        input: { state: "active" },
+        realmId,
+        userId: created.data.user.id,
+      }).success,
+    ).toBe(true)
+  return created
 }
 
 test("password sign-in records last sign-in while bootstrap-admin sessions leave users untouched", async () => {
@@ -133,21 +145,6 @@ test("impersonation sessions do not record a sign-in for the target user", async
     const target = createUser(database, realm.data.realm.id, "impersonation-target", "impersonation-target@example.com")
     expect(admin.success && target.success).toBe(true)
     if (!admin.success || !target.success) return
-    const activatedAdmin = userLifecycleSet({
-      context: realmSystemContextCreate("system"),
-      database,
-      input: { state: "active" },
-      realmId: realm.data.realm.id,
-      userId: admin.data.user.id,
-    })
-    const activatedTarget = userLifecycleSet({
-      context: realmSystemContextCreate("system"),
-      database,
-      input: { state: "active" },
-      realmId: realm.data.realm.id,
-      userId: target.data.user.id,
-    })
-    expect(activatedAdmin.success && activatedTarget.success).toBe(true)
     const organization = organizationCreate({
       context: realmSystemContextCreate("system"),
       database,

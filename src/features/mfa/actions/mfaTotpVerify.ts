@@ -8,6 +8,7 @@ import type { Secret } from "../../../platform/secrets/Secret.js"
 import type { StorageDatabase } from "../../../platform/storage/storageDatabaseOpen.js"
 import { storageTransactionRun } from "../../../platform/storage/storageTransactionRun.js"
 import { eventSecurityEventAppend } from "../../events/server/eventSecurityEventAppend.js"
+import { userSessionContextValidate } from "../../users/server/userSessionContextValidate.js"
 import { mfaPolicyDefaults } from "../domain/mfaPolicyDefaults.js"
 import { mfaTotpCodeVerify } from "../domain/mfaTotpCodeVerify.js"
 import { mfaTotpSecretProtect } from "../domain/mfaTotpSecretProtect.js"
@@ -40,6 +41,12 @@ export function mfaTotpVerify(options: MfaTotpVerifyOptions): Result<MfaTotpVeri
     return resultErrorCreate(op, "The TOTP verification timestamp is invalid.", "mfa.invalid-timestamp")
   const correlationId = options.correlationId ?? uuidv7Create(runtime)
   const transactionResult = storageTransactionRun<MfaTotpVerifyTransactionResult>(options.database, (transaction) => {
+    const activeUser = userSessionContextValidate({
+      executor: transaction,
+      realmId: options.realmId,
+      userId: options.userId,
+    })
+    if (!activeUser.success) return resultErrorCreate(op, "The MFA code is invalid.", "mfa.unauthorized")
     const repository = mfaRepositoryCreate(transaction)
     const enrollment = repository.mfaEnrollmentActiveGet(options.realmId, options.userId)
     if (!enrollment.success) return enrollment

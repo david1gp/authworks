@@ -8,6 +8,8 @@ import { storageTransactionRun } from "../../../platform/storage/storageTransact
 import { realmGet } from "../../realms/actions/realmGet.js"
 import { realmSystemContextCreate } from "../../realms/domain/realmSystemContextCreate.js"
 import { type SessionRow, sessionTable } from "../../sessions/persistence/sessionTable.js"
+import { sessionImpersonatorAccessRetained } from "../../sessions/server/sessionImpersonatorAccessRetained.js"
+import { sessionUserAccessRetained } from "../../sessions/server/sessionUserAccessRetained.js"
 import { type UserRow, userTable } from "../../users/persistence/userTable.js"
 import { oidcClockSkewMs } from "../domain/oidcClockSkewMs.js"
 import { oidcHashCreate } from "../domain/oidcHashCreate.js"
@@ -79,7 +81,12 @@ export function oidcAccessTokenContextResolve(
       .from(userTable)
       .where(and(eq(userTable.realmId, options.realmId), eq(userTable.id, access.data.userId)))
       .get()
-    if (user === undefined || user.state !== "active" || user.deletedAt !== null)
+    const retained = sessionUserAccessRetained(transaction, { realmId: options.realmId, user })
+    const impersonator = sessionImpersonatorAccessRetained(transaction, {
+      impersonatorId: session.impersonatorId,
+      realmId: options.realmId,
+    })
+    if (user === undefined || !retained.success || !retained.data || !impersonator.success || !impersonator.data)
       return resultErrorCreate("oidcAccessTokenContextInvalidToken", "The access token is invalid.")
     const client = repository.clientGet(options.realmId, access.data.clientId)
     if (!client.success) return client

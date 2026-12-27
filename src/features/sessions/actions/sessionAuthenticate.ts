@@ -16,6 +16,8 @@ import { sessionPublicViewCreate } from "../domain/sessionPublicViewCreate.js"
 import { sessionRepositoryCreate } from "../persistence/sessionRepositoryCreate.js"
 import type { Session } from "../public/sessionSchema.js"
 import { sessionSubjectTypeSchema } from "../public/sessionSubjectTypeSchema.js"
+import { sessionImpersonatorAccessRetained } from "../server/sessionImpersonatorAccessRetained.js"
+import { sessionUserAccessRetained } from "../server/sessionUserAccessRetained.js"
 
 const sessionLastUsedWriteIntervalMilliseconds = 60_000
 
@@ -59,11 +61,12 @@ export function sessionAuthenticate(options: SessionAuthenticateOptions): Result
   if (!subjectType.success) return resultErrorCreate(op, "Session authorization is invalid.", "sessions.invalid")
   if (subjectType.output === "user") {
     const user = options.database.db
-      .select({ id: userTable.id, state: userTable.state })
+      .select({ deletedAt: userTable.deletedAt, id: userTable.id, state: userTable.state })
       .from(userTable)
       .where(and(eq(userTable.realmId, options.realmId), eq(userTable.id, found.data.subjectId)))
       .get()
-    if (user === undefined || user.state !== "active" || found.data.userId !== found.data.subjectId)
+    const retained = sessionUserAccessRetained(options.database.db, { realmId: options.realmId, user })
+    if (!retained.success || !retained.data || found.data.userId !== found.data.subjectId)
       return resultErrorCreate(op, "Session authorization is invalid.", "sessions.invalid")
     if (found.data.authenticationMethod === "bootstrap_admin")
       return resultErrorCreate(op, "Session authorization is invalid.", "sessions.invalid")
@@ -109,22 +112,11 @@ export function sessionAuthenticate(options: SessionAuthenticateOptions): Result
     const permissions = sessionImpersonationPermissionsParse(found.data.impersonationPermissions)
     if (!permissions.success) return resultErrorCreate(op, "Session authorization is invalid.", "sessions.invalid")
     impersonationPermissions = permissions.data
-    const impersonator = options.database.db
-      .select({ id: userTable.id, state: userTable.state })
-      .from(userTable)
-      .where(and(eq(userTable.realmId, options.realmId), eq(userTable.id, found.data.impersonatorId)))
-      .get()
-    const bootstrap = options.database.db
-      .select({ id: realmBootstrapAdminTable.adminId })
-      .from(realmBootstrapAdminTable)
-      .where(
-        and(
-          eq(realmBootstrapAdminTable.realmId, options.realmId),
-          eq(realmBootstrapAdminTable.adminId, found.data.impersonatorId),
-        ),
-      )
-      .get()
-    if ((impersonator === undefined || impersonator.state !== "active") && bootstrap === undefined)
+    const impersonatorRetained = sessionImpersonatorAccessRetained(options.database.db, {
+      impersonatorId: found.data.impersonatorId,
+      realmId: options.realmId,
+    })
+    if (!impersonatorRetained.success || !impersonatorRetained.data)
       return resultErrorCreate(op, "Session authorization is invalid.", "sessions.invalid")
   }
   // lastUsedAt is only used for listing order and display, never for expiry, so a

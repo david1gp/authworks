@@ -18,6 +18,7 @@ import { organizationLoginContextResolve } from "../../organizations/server/orga
 import { organizationMembershipContextValidate } from "../../organizations/server/organizationMembershipContextValidate.js"
 import { realmAdministratorIs } from "../../realms/server/realmAdministratorIs.js"
 import { userLastSignInRecord } from "../../users/server/userLastSignInRecord.js"
+import { userSessionContextValidate } from "../../users/server/userSessionContextValidate.js"
 import { sessionCredentialCreate } from "../domain/sessionCredentialCreate.js"
 import { sessionCredentialHashCreate } from "../domain/sessionCredentialHashCreate.js"
 import { sessionPublicViewCreate } from "../domain/sessionPublicViewCreate.js"
@@ -213,6 +214,12 @@ export function sessionIssue(options: SessionIssueOptions): Result<SessionCreden
         return resultErrorCreate(op, "The session MFA factor is not permitted by policy.", "sessions.forbidden")
     }
     sessionLifetimeMs = (policy.data.sessionLifetimeSeconds ?? sessionDefaultLifetimeMs / 1_000) * 1_000
+  }
+  // Every sign-in method lifts an expired automatic lockout before it gets here, so any other state is refused.
+  if (subjectType.output === "user") {
+    const user = userSessionContextValidate({ executor, realmId: options.realmId, userId: subjectId })
+    if (!user.success)
+      return resultErrorCreate(op, "A session cannot be created for this user.", "sessions.unauthorized")
   }
   const expiresAt = options.expiresAt ?? now + sessionLifetimeMs
   if (!Number.isSafeInteger(expiresAt) || expiresAt <= now)

@@ -25,6 +25,7 @@ import type { SessionRow } from "../persistence/sessionTable.js"
 import type { SessionAssuranceRequiredDetails } from "../public/sessionAssuranceRequiredDetailsSchema.js"
 import type { SessionCredentialResponse } from "../public/sessionCredentialResponseSchema.js"
 import { sessionSchema } from "../public/sessionSchema.js"
+import { sessionUserAccessRetained } from "../server/sessionUserAccessRetained.js"
 import { sessionAuthenticate } from "./sessionAuthenticate.js"
 
 type SessionRecentResumeOptions = {
@@ -243,12 +244,14 @@ function sessionRecentResumeSubjectValidate(
 ): boolean {
   if (subjectType === "user") {
     const user = database
-      .select({ state: userTable.state })
+      .select({ deletedAt: userTable.deletedAt, id: userTable.id, state: userTable.state })
       .from(userTable)
       .where(and(eq(userTable.realmId, session.realmId), eq(userTable.id, session.subjectId)))
       .get()
+    const retained = sessionUserAccessRetained(database, { realmId: session.realmId, user })
     return (
-      user?.state === "active" &&
+      retained.success &&
+      retained.data &&
       session.userId === session.subjectId &&
       session.authenticationMethod !== "bootstrap_admin"
     )

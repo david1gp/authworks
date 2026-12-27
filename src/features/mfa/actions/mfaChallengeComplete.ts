@@ -22,6 +22,7 @@ import { sessionEventTypes } from "../../sessions/events/sessionEventTypes.js"
 import { sessionRotatedEventPayloadSchema } from "../../sessions/events/sessionRotatedEventPayloadSchema.js"
 import { sessionRepositoryCreate } from "../../sessions/persistence/sessionRepositoryCreate.js"
 import { sessionTable } from "../../sessions/persistence/sessionTable.js"
+import { userSessionContextValidate } from "../../users/server/userSessionContextValidate.js"
 import { mfaChallengeTokenHashCreate } from "../domain/mfaChallengeTokenHashCreate.js"
 import { mfaPolicyDefaults } from "../domain/mfaPolicyDefaults.js"
 import { mfaRecoveryCodeHashCreate } from "../domain/mfaRecoveryCodeHashCreate.js"
@@ -103,6 +104,13 @@ function mfaChallengeCompleteTransaction(options: MfaChallengeCompleteTransactio
     challenge.data.attempts >= challenge.data.maxAttempts
   )
     return resultErrorCreate(op, "The MFA challenge is invalid.", "mfa.invalid")
+  // Checked before any code is looked at, so a blocked user neither gets a session nor uses up a recovery code.
+  const activeUser = userSessionContextValidate({
+    executor: options.database,
+    realmId: options.realmId,
+    userId: challenge.data.userId,
+  })
+  if (!activeUser.success) return resultErrorCreate(op, "The MFA code is invalid.", "mfa.unauthorized")
   const challengeContext = mfaLoginChallengeContextGet({
     executor: options.database,
     now: options.now,

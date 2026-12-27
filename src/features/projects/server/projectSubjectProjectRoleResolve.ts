@@ -5,6 +5,7 @@ import type { StorageExecutor } from "../../../platform/storage/storageSchema.js
 import { authorizationRoleKeysResolve } from "../../authorization/actions/authorizationRoleKeysResolve.js"
 import { organizationPrimaryDomainResolve } from "../../organizations/server/organizationPrimaryDomainResolve.js"
 import { organizationSubjectMembershipList } from "../../organizations/server/organizationSubjectMembershipList.js"
+import { sessionUserAccessRetained } from "../../sessions/server/sessionUserAccessRetained.js"
 import { userRepositoryCreate } from "../../users/persistence/userRepositoryCreate.js"
 import { projectRoleKeysDecode } from "../domain/projectRoleKeysDecode.js"
 import { projectRepositoryCreate } from "../persistence/projectRepositoryCreate.js"
@@ -38,7 +39,9 @@ export function projectSubjectProjectRoleResolve(
 
   const user = userRepositoryCreate(options.executor).userGet(options.realmId, options.userId)
   if (!user.success) return user
-  if (user.data === null || user.data.state !== "active" || user.data.deletedAt !== null) return resultCreate([])
+  const retained = sessionUserAccessRetained(options.executor, { realmId: options.realmId, user: user.data })
+  if (!retained.success) return retained
+  if (!retained.data) return resultCreate([])
 
   const memberships = organizationSubjectMembershipList({
     executor: options.executor,
