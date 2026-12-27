@@ -16,6 +16,7 @@ import { userEventTypes } from "../events/userEventTypes.js"
 import { userProfilePictureCleanupRepositoryCreate } from "../persistence/userProfilePictureCleanupRepositoryCreate.js"
 import { userRepositoryCreate } from "../persistence/userRepositoryCreate.js"
 import type { User } from "../public/userSchema.js"
+import { userAccessRevoke } from "./userAccessRevoke.js"
 import { userProfilePictureCleanupDrain } from "./userProfilePictureCleanupDrain.js"
 
 type UserDeleteOptions = {
@@ -48,6 +49,17 @@ export async function userDelete(options: UserDeleteOptions): Promise<Result<{ u
     if (current.data === null) return resultErrorCreate(op, "The user was not found.", "users.not-found")
     if (current.data.state === "deleted")
       return resultErrorCreate(op, "The user has already been deleted.", "users.already-deleted")
+    const revoked = userAccessRevoke({
+      actorId: options.context.actorId,
+      correlationId,
+      database: options.database,
+      now: deletedAt,
+      realmId: options.realmId,
+      runtime,
+      transaction,
+      userId: options.userId,
+    })
+    if (!revoked.success) return revoked
     const deleted = repository.userUpdate(options.realmId, options.userId, {
       deletedAt,
       state: "deleted",
