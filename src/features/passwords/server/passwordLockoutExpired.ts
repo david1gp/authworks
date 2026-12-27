@@ -10,10 +10,13 @@ import { userEventTypes } from "../../users/events/userEventTypes.js"
 import { userStateChangedEventPayloadSchema } from "../../users/events/userStateChangedEventPayloadSchema.js"
 import { passwordRepositoryCreate } from "../persistence/passwordRepositoryCreate.js"
 
+const lockEventMetadataSchema = v.object({ source: v.picklist(["passwords", "email_otp", "whatsapp_otp"]) })
+
 /**
- * Whether a user in state `locked` was locked by wrong passwords and that lockout is over.
- * An administrator can lock again while an old expired lockout row remains, so the lock event
- * itself must come from password sign-in. Anything unclear counts as still locked.
+ * The one rule for every sign-in method: whether a user in state `locked` was locked automatically
+ * by failed sign-in attempts and no such lockout is still running. An administrator can lock while
+ * old expired lockout rows remain, so the lock event itself must prove the automatic cause.
+ * Anything unclear counts as still locked.
  */
 export function passwordLockoutExpired(
   executor: StorageExecutor,
@@ -23,7 +26,7 @@ export function passwordLockoutExpired(
   const lockout = passwordRepositoryCreate(executor).passwordLockoutGet(input.realmId, input.userId)
   if (!lockout.success) return lockout
   const lockedUntil = lockout.data?.lockedUntil
-  if (lockedUntil === null || lockedUntil === undefined || lockedUntil > input.now) return resultCreate(false)
+  if (lockedUntil !== null && lockedUntil !== undefined && lockedUntil > input.now) return resultCreate(false)
   const otpLockout = otpLockoutRepositoryCreate(executor).otpLockoutGet(input.realmId, input.userId)
   if (!otpLockout.success) return otpLockout
   const otpLockedUntil = otpLockout.data?.lockedUntil
@@ -43,8 +46,10 @@ export function passwordLockoutExpired(
       .orderBy(desc(storageEventTable.position))
       .get()
     const payload = v.safeParse(userStateChangedEventPayloadSchema, stateChange?.payload)
-    const metadata = v.safeParse(v.object({ source: v.literal("passwords") }), stateChange?.metadata)
-    return resultCreate(payload.success && payload.output.to === "locked" && metadata.success)
+    const metadata = v.safeParse(lockEventMetadataSchema, stateChange?.metadata)
+    return resultCreate(
+      payload.success && payload.output.from === "active" && payload.output.to === "locked" && metadata.success,
+    )
   } catch (_error) {
     return resultErrorCreate(op, "The lockout history could not be read.", "passwords.read-failed")
   }

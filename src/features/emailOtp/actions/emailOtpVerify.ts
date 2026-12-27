@@ -17,6 +17,7 @@ import { organizationLoginContextValidate } from "../../organizations/server/org
 import { passwordPolicyResolve } from "../../passwords/domain/passwordPolicyResolve.js"
 import { passwordRepositoryCreate } from "../../passwords/persistence/passwordRepositoryCreate.js"
 import type { PasswordPolicy } from "../../passwords/public/passwordPolicySchema.js"
+import { passwordLockoutExpired } from "../../passwords/server/passwordLockoutExpired.js"
 import { realmGet } from "../../realms/actions/realmGet.js"
 import type { RealmSystemContext } from "../../realms/domain/realmSystemContext.js"
 import type { RealmTenantContext } from "../../realms/domain/realmTenantContext.js"
@@ -276,16 +277,11 @@ function emailOtpVerifyTransaction(options: EmailOtpVerifyTransactionOptions): R
   const user = repository.emailOtpUserGet(options.realmId, userId)
   if (!user.success) return user
   let verifiedUser = user.data
-  let passwordLockedOut = false
   if (verifiedUser !== null && verifiedUser.state === "locked") {
-    const passwordLockout = passwordRepositoryCreate(options.database).passwordLockoutGet(options.realmId, userId)
-    if (!passwordLockout.success)
+    const expired = passwordLockoutExpired(options.database, { now: options.now, realmId: options.realmId, userId })
+    if (!expired.success)
       return resultCreate({ errorMessage: "The email OTP code is invalid.", failure: true as const })
-    passwordLockedOut =
-      passwordLockout.data?.lockedUntil !== null &&
-      passwordLockout.data?.lockedUntil !== undefined &&
-      passwordLockout.data.lockedUntil > options.now
-    if (!passwordLockedOut) {
+    if (expired.data) {
       const unlocked = options.database
         .update(userTable)
         .set({ state: "active", updatedAt: options.now, version: verifiedUser.version + 1 })
@@ -321,7 +317,6 @@ function emailOtpVerifyTransaction(options: EmailOtpVerifyTransactionOptions): R
   const emails = userEmailRepositoryCreate(options.database).userEmailList(options.realmId, userId)
   if (!emails.success) return resultErrorCreate(op, "The email OTP code is invalid.", "email-otp.read-failed")
   const eligible =
-    !passwordLockedOut &&
     verifiedUser !== null &&
     verifiedUser.state === "active" &&
     verifiedUser.deletedAt === null &&
@@ -452,7 +447,8 @@ function emailOtpFailureLockoutRecord(
   if (!locked) return resultCreate({ locked: false })
   const user = emailOtpRepositoryCreate(options.database).emailOtpUserGet(options.realmId, options.userId)
   if (!user.success) return user
-  if (user.data === null || user.data.state === "locked") return resultCreate({ locked: true })
+  // Only an active user is locked: locking a suspended user would let the expiry lift the suspension.
+  if (user.data === null || user.data.state !== "active") return resultCreate({ locked: true })
   const updated = options.database
     .update(userTable)
     .set({ state: "locked", updatedAt: options.now, version: user.data.version + 1 })

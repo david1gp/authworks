@@ -22,6 +22,7 @@ import { passwordLockoutEventPayloadSchema } from "../events/passwordLockoutEven
 import { passwordLoginEventPayloadSchema } from "../events/passwordLoginEventPayloadSchema.js"
 import { passwordUnlockedEventPayloadSchema } from "../events/passwordUnlockedEventPayloadSchema.js"
 import { passwordRepositoryCreate } from "../persistence/passwordRepositoryCreate.js"
+import { passwordLockoutExpired } from "../server/passwordLockoutExpired.js"
 
 type PasswordLoginFailureRecordOptions = {
   readonly context: RealmSystemContext | RealmTenantContext
@@ -81,8 +82,8 @@ export function passwordLoginFailureRecord(
     let userVersion = current.data.version
     let userUnlocked = false
     if (current.data.state === "locked") {
-      const existingUntil = currentLockout.data?.lockedUntil
-      if (existingUntil === null || existingUntil === undefined || existingUntil > now)
+      const expired = passwordLockoutExpired(transaction, { now, realmId: options.realmId, userId })
+      if (!expired.success || !expired.data)
         return resultErrorCreate("passwordLogin", "The credentials are invalid.", "passwords.unauthorized")
       const unlocked = transaction
         .update(userTable)
