@@ -82,3 +82,5 @@ zitadel `apps/login/acceptance` (username-password, register, email-verify, pass
   check `AUTHWORKS_SYSTEM_SECRET` (server refuses at boot instead).
 - Closed later: a new external-provider account gets `member` on the flow's organization when its registration is open
   (`externalIdentityMembershipComposed.test.ts`). Existing accounts are not backfilled.
+  A provider start that omits the organization keeps the one of the running OIDC request
+  (`externalIdentityHostedSignInMembership.test.ts`).
