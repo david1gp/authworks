@@ -22,6 +22,7 @@ import { teamCreate } from "../../teams/actions/teamCreate.js"
 import { teamMemberAssign } from "../../teams/actions/teamMemberAssign.js"
 import { teamMemberUnassign } from "../../teams/actions/teamMemberUnassign.js"
 import { userCreate } from "../../users/actions/userCreate.js"
+import { userEmailVerificationSet } from "../../users/actions/userEmailVerificationSet.js"
 import { userLifecycleSet } from "../../users/actions/userLifecycleSet.js"
 import { userServerAppCreate } from "../../users/server/userServerAppCreate.js"
 
@@ -368,9 +369,13 @@ test("directory access resolves invitedBy from the accepted invitation and nulls
     })
     expect(created.success).toBe(true)
     if (!created.success) throw new Error(created.errorMessage)
+    const invitedUser = { context: realmSystemContextCreate("system"), database, realmId, userId: invited }
+    expect(userLifecycleSet({ ...invitedUser, input: { state: "active" } }).success).toBe(true)
+    expect(userEmailVerificationSet({ ...invitedUser, input: { state: "verified" } }).success).toBe(true)
     const accepted = organizationInvitationAccept({
       database,
       input: { token: created.data.token, userId: invited },
+      realmId,
     })
     expect(accepted.success).toBe(true)
     const directAdded = organizationMembershipCreate({

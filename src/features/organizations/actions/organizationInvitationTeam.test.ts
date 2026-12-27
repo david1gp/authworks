@@ -13,6 +13,7 @@ import { teamDelete } from "../../teams/actions/teamDelete.js"
 import { teamMemberAssign } from "../../teams/actions/teamMemberAssign.js"
 import { teamRepositoryCreate } from "../../teams/persistence/teamRepositoryCreate.js"
 import { userCreate } from "../../users/actions/userCreate.js"
+import { userEmailVerificationSet } from "../../users/actions/userEmailVerificationSet.js"
 import { userLifecycleSet } from "../../users/actions/userLifecycleSet.js"
 import { organizationRepositoryCreate } from "../persistence/organizationRepositoryCreate.js"
 import { organizationCreate } from "./organizationCreate.js"
@@ -44,6 +45,9 @@ function seedUser(database: StorageDatabase, realmId: string, userName: string):
   })
   expect(created.success).toBe(true)
   if (!created.success) throw new Error(created.errorMessage)
+  const target = { context: realmSystemContextCreate("system"), database, realmId, userId: created.data.user.id }
+  expect(userLifecycleSet({ ...target, input: { state: "active" } }).success).toBe(true)
+  expect(userEmailVerificationSet({ ...target, input: { state: "verified" } }).success).toBe(true)
   return { email: `${userName}@example.com`, id: created.data.user.id }
 }
 
@@ -172,6 +176,7 @@ test("invitation accept with teamId creates the team membership and resolves inv
     const accepted = organizationInvitationAccept({
       database,
       input: { token: created.data.token, userId: invitee.id },
+      realmId,
     })
     expect(accepted.success).toBe(true)
     expect(teamIdOf(database, organization.id, invitee.id)).toBe(teamId)
@@ -218,6 +223,7 @@ test("invitations without teamId leave team assignment and views empty", async (
     const accepted = organizationInvitationAccept({
       database,
       input: { token: created.data.token, userId: invitee.id },
+      realmId,
     })
     expect(accepted.success).toBe(true)
     expect(teamIdOf(database, organization.id, invitee.id)).toBeNull()
@@ -261,15 +267,6 @@ test("me accept with teamId assigns the team and moves existing members", async 
     })
     expect(created.success).toBe(true)
     if (!created.success) throw new Error(created.errorMessage)
-    expect(
-      userLifecycleSet({
-        context: realmSystemContextCreate("system"),
-        database,
-        input: { state: "active" },
-        realmId,
-        userId: invitee.id,
-      }).success,
-    ).toBe(true)
     const accepted = organizationInvitationMeAccept({
       context: realmTenantContextCreate(realmId, invitee.id),
       database,
@@ -312,6 +309,7 @@ test("accept with a team the invitee leads or a deleted team keeps the org membe
       organizationInvitationAccept({
         database,
         input: { token: conflictInvite.data.token, userId: leader.id },
+        realmId,
       }).success,
     ).toBe(true)
     expect(teamIdOf(database, organization.id, leader.id)).toBe(teamB)
@@ -331,6 +329,7 @@ test("accept with a team the invitee leads or a deleted team keeps the org membe
     const newcomerAccept = organizationInvitationAccept({
       database,
       input: { token: doomedInvite.data.token, userId: newcomer.id },
+      realmId,
     })
     expect(newcomerAccept.success).toBe(true)
     if (!newcomerAccept.success) throw new Error(newcomerAccept.errorMessage)

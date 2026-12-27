@@ -116,7 +116,7 @@ test("every API client publishes its complete method set", () => {
     "realmTenantUpdate",
     "realmUpdate",
   ])
-  expect(Object.keys(organizations.organizationApiClientCreate(options))).toHaveLength(63)
+  expect(Object.keys(organizations.organizationApiClientCreate(options))).toHaveLength(61)
   expect(Object.keys(users.userApiClientCreate(options))).toEqual([
     "userCreate",
     "userGet",

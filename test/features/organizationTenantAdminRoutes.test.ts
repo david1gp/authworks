@@ -14,6 +14,7 @@ import { realmTenantContextCreate } from "../../src/features/realms/domain/realm
 import { sessionIssue } from "../../src/features/sessions/actions/sessionIssue.js"
 import { sessionCsrfTokenCreate } from "../../src/features/sessions/domain/sessionCsrfTokenCreate.js"
 import { userCreate } from "../../src/features/users/actions/userCreate.js"
+import { userEmailVerificationSet } from "../../src/features/users/actions/userEmailVerificationSet.js"
 import { userLifecycleSet } from "../../src/features/users/actions/userLifecycleSet.js"
 import { resultCreate } from "../../src/platform/errors/resultCreate.js"
 import type { StorageDatabase } from "../../src/platform/storage/storageDatabaseOpen.js"
@@ -246,10 +247,23 @@ test("tenant invitation revocation blocks later acceptance", async () => {
     })
     expect(created.success).toBe(true)
     if (!created.success) return
+    expect(
+      userEmailVerificationSet({
+        context: realmSystemContextCreate("system"),
+        database,
+        input: { state: "verified" },
+        realmId: alphaId,
+        userId: invitee.id,
+      }).success,
+    ).toBe(true)
     const revoked = await adminA.organizationTenantInvitationRevoke(alphaId, orgAId, created.data.invitation.id)
     expect(revoked).toMatchObject({ data: { revoked: true }, success: true })
     expect(
-      organizationInvitationAccept({ database, input: { token: created.data.token, userId: invitee.id } }),
+      organizationInvitationAccept({
+        database,
+        input: { token: created.data.token, userId: invitee.id },
+        realmId: alphaId,
+      }),
     ).toMatchObject({ code: "organizations.pending", success: false })
 
     const pending = await adminA.organizationTenantInvitationCreate(alphaId, orgAId, {

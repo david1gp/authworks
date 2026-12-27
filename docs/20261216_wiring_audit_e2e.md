@@ -37,8 +37,9 @@ extend e2e coverage modelled on zitadel's login acceptance (`apps/login/acceptan
    `e2e/accountProfilePages.spec.ts:83` stale `aria-controls` after select). Remaining e2e suites never ran
    (harness stops on first failing suite). — status: done (all suites green in targeted reruns; open: proxy 502s
    for unmocked `user-42` profile requests in productionShells and OIDC protocol-docs organization request → 5c)
-2. Dev proxy fix (finding 1) + dead-route removal. — status: done (invitation accept/decline kept: used by org
-   API client + CLI)
+2. Dev proxy fix (finding 1) + dead-route removal. — status: done (invitation accept/decline were first kept for the
+   org API client + CLI; later removed because they let an anonymous token holder name any user ID. Client and CLI use
+   the signed-in `/me` routes, which require the invited, verified email.)
 3. Mail: no-SMTP fallback + production guard (finding 2); Stalwart SMTP config for production env. — status: done
    (prod env contains SMTP + `AUTHWORKS_EMAIL_GENERATOR_BASE_URL` keys). Production refuses to start without mail
    config.
