@@ -15,6 +15,8 @@ import { projectSubjectProjectRoleResolve } from "../../projects/server/projectS
 import { realmGet } from "../../realms/actions/realmGet.js"
 import { realmSystemContextCreate } from "../../realms/domain/realmSystemContextCreate.js"
 import { type SessionRow, sessionTable } from "../../sessions/persistence/sessionTable.js"
+import { sessionImpersonatorAccessRetained } from "../../sessions/server/sessionImpersonatorAccessRetained.js"
+import { sessionUserAccessRetained } from "../../sessions/server/sessionUserAccessRetained.js"
 import { type UserProfileRow, userProfileTable } from "../../users/persistence/userProfileTable.js"
 import { type UserRow, userTable } from "../../users/persistence/userTable.js"
 import { oidcAccessTokenRoleClaimsCreate } from "../domain/oidcAccessTokenRoleClaimsCreate.js"
@@ -830,12 +832,21 @@ function oidcTokenSubjectGet(
     oidcTokenStageReport(onStage, "session")
     return resultErrorCreate("oidcTokenInvalidGrant", "The authenticated session is no longer valid.")
   }
+  const impersonator = sessionImpersonatorAccessRetained(transaction, {
+    impersonatorId: session.impersonatorId,
+    realmId,
+  })
+  if (!impersonator.success || !impersonator.data) {
+    oidcTokenStageReport(onStage, "session")
+    return resultErrorCreate("oidcTokenInvalidGrant", "The authenticated session is no longer valid.")
+  }
   const user = transaction
     .select()
     .from(userTable)
     .where(and(eq(userTable.realmId, realmId), eq(userTable.id, userId)))
     .get()
-  if (user === undefined || user.state !== "active" || user.deletedAt !== null) {
+  const retained = sessionUserAccessRetained(transaction, { realmId, user })
+  if (user === undefined || !retained.success || !retained.data) {
     oidcTokenStageReport(onStage, "user")
     return resultErrorCreate("oidcTokenInvalidGrant", "The authenticated user is no longer valid.")
   }

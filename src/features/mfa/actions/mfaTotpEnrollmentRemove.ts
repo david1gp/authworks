@@ -10,6 +10,7 @@ import { storageTransactionRun } from "../../../platform/storage/storageTransact
 import { eventSecurityEventAppend } from "../../events/server/eventSecurityEventAppend.js"
 import { sessionCredentialHashCreate } from "../../sessions/domain/sessionCredentialHashCreate.js"
 import { sessionTable } from "../../sessions/persistence/sessionTable.js"
+import { userSessionContextValidate } from "../../users/server/userSessionContextValidate.js"
 import { mfaEventPayloadSchema } from "../events/mfaEventPayloadSchema.js"
 import { mfaEventTypes } from "../events/mfaEventTypes.js"
 import { mfaRepositoryCreate } from "../persistence/mfaRepositoryCreate.js"
@@ -38,6 +39,12 @@ export function mfaTotpEnrollmentRemove(
   if (!Number.isSafeInteger(now) || now < 0)
     return resultErrorCreate(op, "The TOTP removal timestamp is invalid.", "mfa.invalid-timestamp")
   return storageTransactionRun(options.database, (transaction) => {
+    const activeUser = userSessionContextValidate({
+      executor: transaction,
+      realmId: options.realmId,
+      userId: options.userId,
+    })
+    if (!activeUser.success) return resultErrorCreate(op, "The MFA code is invalid.", "mfa.unauthorized")
     const repository = mfaRepositoryCreate(transaction)
     const enrollment =
       options.enrollmentId === undefined

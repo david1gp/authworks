@@ -24,6 +24,7 @@ import { userEmailRepositoryCreate } from "../persistence/userEmailRepositoryCre
 import type { UserEmailAddressAddVerifyRequest } from "../public/userEmailAddressAddVerifyRequestSchema.js"
 import { userEmailAddressAddVerifyRequestSchema } from "../public/userEmailAddressAddVerifyRequestSchema.js"
 import type { UserEmailAddressAddVerifyResponse } from "../public/userEmailAddressAddVerifyResponseSchema.js"
+import { userSessionContextValidate } from "../server/userSessionContextValidate.js"
 
 type UserEmailAddressAddVerifyOptions = {
   readonly clientIp?: string
@@ -57,6 +58,12 @@ export function userEmailAddressAddVerify(
     return resultErrorCreate(op, "The email verification timestamp is invalid.", "users.invalid-timestamp")
   const recent = userEmailChangeRecentAuthenticationValidate(options.session, options.realmId, options.userId, now)
   if (!recent.success) return recent
+  const activeUser = userSessionContextValidate({
+    executor: options.database.db,
+    realmId: options.realmId,
+    userId: options.userId,
+  })
+  if (!activeUser.success) return resultErrorCreate(op, "A recent authentication is required.", "users.unauthorized")
   const correlationId = options.correlationId ?? uuidv7Create(runtime)
   const committed = storageTransactionRun(options.database, (transaction) =>
     userEmailAddressAddVerifyTransaction({

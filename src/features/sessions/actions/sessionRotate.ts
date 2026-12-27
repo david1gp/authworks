@@ -23,6 +23,8 @@ import { sessionRepositoryCreate } from "../persistence/sessionRepositoryCreate.
 import type { SessionAssuranceRequiredDetails } from "../public/sessionAssuranceRequiredDetailsSchema.js"
 import type { SessionCredentialResponse } from "../public/sessionCredentialResponseSchema.js"
 import { sessionSubjectTypeSchema } from "../public/sessionSubjectTypeSchema.js"
+import { sessionImpersonatorAccessRetained } from "../server/sessionImpersonatorAccessRetained.js"
+import { sessionUserAccessRetained } from "../server/sessionUserAccessRetained.js"
 
 type SessionRotateOptions = {
   readonly database: StorageDatabase
@@ -110,11 +112,12 @@ export function sessionRotate(options: SessionRotateOptions): Result<SessionCred
     if (!subjectType.success) return resultErrorCreate(op, "Session rotation is invalid.", "sessions.invalid")
     if (subjectType.output === "user") {
       const user = transaction
-        .select({ state: userTable.state })
+        .select({ deletedAt: userTable.deletedAt, id: userTable.id, state: userTable.state })
         .from(userTable)
         .where(and(eq(userTable.realmId, options.realmId), eq(userTable.id, current.data.subjectId)))
         .get()
-      if (user === undefined || user.state !== "active" || current.data.userId !== current.data.subjectId)
+      const retained = sessionUserAccessRetained(transaction, { realmId: options.realmId, user })
+      if (!retained.success || !retained.data || current.data.userId !== current.data.subjectId)
         return resultErrorCreate(op, "Session rotation is invalid.", "sessions.invalid")
       if (current.data.authenticationMethod === "bootstrap_admin")
         return resultErrorCreate(op, "Session rotation is invalid.", "sessions.invalid")
@@ -146,25 +149,12 @@ export function sessionRotate(options: SessionRotateOptions): Result<SessionCred
       )
         return resultErrorCreate(op, "Session rotation is invalid.", "sessions.invalid")
     }
-    if (current.data.impersonatorId !== null) {
-      const impersonator = transaction
-        .select({ id: userTable.id, state: userTable.state })
-        .from(userTable)
-        .where(and(eq(userTable.realmId, options.realmId), eq(userTable.id, current.data.impersonatorId)))
-        .get()
-      const bootstrap = transaction
-        .select({ id: realmBootstrapAdminTable.adminId })
-        .from(realmBootstrapAdminTable)
-        .where(
-          and(
-            eq(realmBootstrapAdminTable.realmId, options.realmId),
-            eq(realmBootstrapAdminTable.adminId, current.data.impersonatorId),
-          ),
-        )
-        .get()
-      if ((impersonator === undefined || impersonator.state !== "active") && bootstrap === undefined)
-        return resultErrorCreate(op, "Session rotation is invalid.", "sessions.invalid")
-    }
+    const impersonatorRetained = sessionImpersonatorAccessRetained(transaction, {
+      impersonatorId: current.data.impersonatorId,
+      realmId: options.realmId,
+    })
+    if (!impersonatorRetained.success || !impersonatorRetained.data)
+      return resultErrorCreate(op, "Session rotation is invalid.", "sessions.invalid")
     const rotated = repository.sessionRotate(
       options.realmId,
       current.data.id,

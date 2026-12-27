@@ -7,6 +7,8 @@ import type { StorageDatabase } from "../../../platform/storage/storageDatabaseO
 import { realmGet } from "../../realms/actions/realmGet.js"
 import { realmSystemContextCreate } from "../../realms/domain/realmSystemContextCreate.js"
 import { sessionTable } from "../../sessions/persistence/sessionTable.js"
+import { sessionImpersonatorAccessRetained } from "../../sessions/server/sessionImpersonatorAccessRetained.js"
+import { sessionUserAccessRetained } from "../../sessions/server/sessionUserAccessRetained.js"
 import { userTable } from "../../users/persistence/userTable.js"
 import { oidcClientSecretMatches } from "../domain/oidcClientSecretMatches.js"
 import { oidcClockSkewMs } from "../domain/oidcClockSkewMs.js"
@@ -107,7 +109,13 @@ export function oidcTokenIntrospect(options: OidcTokenIntrospectOptions): Result
     .from(userTable)
     .where(and(eq(userTable.realmId, options.realmId), eq(userTable.id, row.userId)))
     .get()
-  if (user === undefined || user.state !== "active" || user.deletedAt !== null) return resultCreate({ active: false })
+  const retained = sessionUserAccessRetained(transaction, { realmId: options.realmId, user })
+  if (user === undefined || !retained.success || !retained.data) return resultCreate({ active: false })
+  const impersonator = sessionImpersonatorAccessRetained(transaction, {
+    impersonatorId: session.impersonatorId,
+    realmId: options.realmId,
+  })
+  if (!impersonator.success || !impersonator.data) return resultCreate({ active: false })
   let scope = ""
   try {
     const parsedScope = v.safeParse(v.array(v.string()), JSON.parse(row.scope))

@@ -12,6 +12,7 @@ import { eventSecurityEventAppend } from "../../events/server/eventSecurityEvent
 import { passkeyUsableAuthenticationMethodRead } from "../../passkeys/server/passkeyUsableAuthenticationMethodRead.js"
 import { passwordUsableAuthenticationMethodRead } from "../../passwords/server/passwordUsableAuthenticationMethodRead.js"
 import type { Session } from "../../sessions/public/sessionSchema.js"
+import { userSessionContextValidate } from "../../users/server/userSessionContextValidate.js"
 import { externalIdentityEventPayloadSchema } from "../events/externalIdentityEventPayloadSchema.js"
 import { externalIdentityEventTypes } from "../events/externalIdentityEventTypes.js"
 import { externalIdentityRepositoryCreate } from "../persistence/externalIdentityRepositoryCreate.js"
@@ -43,6 +44,13 @@ export function externalIdentityUnlink(options: ExternalIdentityUnlinkOptions): 
     return resultErrorCreate(op, "Session authorization is required.", "external-identities.unauthorized")
   if (options.externalSubject.length === 0 || options.providerId.length === 0)
     return resultErrorCreate(op, "The external identity is invalid.", "external-identities.invalid")
+  const activeUser = userSessionContextValidate({
+    executor: options.database.db,
+    realmId: options.realmId,
+    userId: options.userId,
+  })
+  if (!activeUser.success)
+    return resultErrorCreate(op, "Session authorization is required.", "external-identities.unauthorized")
   const identity = externalIdentityRepositoryCreate(options.database.db).externalIdentityList(
     options.realmId,
     options.userId,
