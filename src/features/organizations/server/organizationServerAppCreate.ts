@@ -26,9 +26,7 @@ import { organizationDomainRealmSeed } from "../actions/organizationDomainRealmS
 import { organizationDomainRemove } from "../actions/organizationDomainRemove.js"
 import { organizationDomainVerify } from "../actions/organizationDomainVerify.js"
 import { organizationGet } from "../actions/organizationGet.js"
-import { organizationInvitationAccept } from "../actions/organizationInvitationAccept.js"
 import { organizationInvitationCreate } from "../actions/organizationInvitationCreate.js"
-import { organizationInvitationDecline } from "../actions/organizationInvitationDecline.js"
 import { organizationInvitationList } from "../actions/organizationInvitationList.js"
 import { organizationInvitationMeAccept } from "../actions/organizationInvitationMeAccept.js"
 import { organizationInvitationMeDecline } from "../actions/organizationInvitationMeDecline.js"
@@ -59,7 +57,6 @@ import { organizationDomainDnsVerificationPortCreate } from "../domain/organizat
 import { organizationBrandingSetRequestSchema } from "../public/organizationBrandingSetRequestSchema.js"
 import { organizationCreateRequestSchema } from "../public/organizationCreateRequestSchema.js"
 import { organizationDomainClaimRequestSchema } from "../public/organizationDomainClaimRequestSchema.js"
-import { organizationInvitationAcceptRequestSchema } from "../public/organizationInvitationAcceptRequestSchema.js"
 import { organizationInvitationCreateRequestSchema } from "../public/organizationInvitationCreateRequestSchema.js"
 import type { OrganizationInvitationDelivery } from "../public/organizationInvitationDeliverySchema.js"
 import { organizationInvitationMeAcceptRequestSchema } from "../public/organizationInvitationMeAcceptRequestSchema.js"
@@ -727,44 +724,6 @@ export function organizationServerAppCreate(options: OrganizationServerAppCreate
         input: input.output,
         realmId: context.req.param("realmId"),
       }),
-    )
-  })
-
-  app.post("/organizations/invitations/accept", async (context) => {
-    const body = await organizationRequestJsonRead(context)
-    if (!body.success) return organizationErrorResponseCreate(context, body)
-    const input = v.safeParse(organizationInvitationAcceptRequestSchema, body.data)
-    if (!input.success)
-      return organizationErrorResponseCreate(
-        context,
-        resultErrorCodedCreate(
-          "organizationInvitationAccept",
-          "The invitation acceptance is invalid.",
-          "organizations.invalid",
-        ),
-      )
-    return organizationResultResponseCreate(
-      context,
-      organizationInvitationAccept({ database: options.database, input: input.output }),
-    )
-  })
-
-  app.post("/organizations/invitations/decline", async (context) => {
-    const body = await organizationRequestJsonRead(context)
-    if (!body.success) return organizationErrorResponseCreate(context, body)
-    const input = v.safeParse(organizationInvitationAcceptRequestSchema, body.data)
-    if (!input.success)
-      return organizationErrorResponseCreate(
-        context,
-        resultErrorCodedCreate(
-          "organizationInvitationDecline",
-          "The invitation decline is invalid.",
-          "organizations.invalid",
-        ),
-      )
-    return organizationResultResponseCreate(
-      context,
-      organizationInvitationDecline({ database: options.database, input: input.output }),
     )
   })
 

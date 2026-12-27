@@ -38,7 +38,6 @@ import {
   type OrganizationDomainResponse,
   organizationDomainResponseSchema,
 } from "../public/organizationDomainResponseSchema.js"
-import { type OrganizationInvitationAcceptRequest } from "../public/organizationInvitationAcceptRequestSchema.js"
 import {
   type OrganizationInvitationCreateRequest,
   organizationInvitationCreateRequestSchema,
@@ -47,10 +46,6 @@ import {
   type OrganizationInvitationCreateResponse,
   organizationInvitationCreateResponseSchema,
 } from "../public/organizationInvitationCreateResponseSchema.js"
-import {
-  type OrganizationInvitationDeclineResponse,
-  organizationInvitationDeclineResponseSchema,
-} from "../public/organizationInvitationDeclineResponseSchema.js"
 import {
   type OrganizationInvitationListResponse,
   organizationInvitationListResponseSchema,
@@ -1000,20 +995,6 @@ export function organizationApiClientCreate(options: OrganizationApiClientCreate
         `/system/realms/${encodeURIComponent(realmId)}/organizations/${encodeURIComponent(organizationId)}/invitations/${encodeURIComponent(invitationId)}/revoke`,
         jsonRequest({}),
         organizationInvitationRevokeResponseSchema,
-      )
-    },
-    organizationInvitationAccept(
-      input: OrganizationInvitationAcceptRequest,
-    ): Promise<Result<OrganizationMembershipResponse>> {
-      return request("/organizations/invitations/accept", jsonRequest(input), organizationMembershipResponseSchema)
-    },
-    organizationInvitationDecline(
-      input: OrganizationInvitationAcceptRequest,
-    ): Promise<Result<OrganizationInvitationDeclineResponse>> {
-      return request(
-        "/organizations/invitations/decline",
-        jsonRequest(input),
-        organizationInvitationDeclineResponseSchema,
       )
     },
     organizationInvitationMeList(
