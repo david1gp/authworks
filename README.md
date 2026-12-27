@@ -823,6 +823,17 @@ Consent is skipped when the client is trusted or when it does not require
 consent, so a consent screen appears only for untrusted clients with
 `requireConsent` enabled. `prompt=consent` always forces the screen.
 
+`prompt=login`, `prompt=select_account`, `max_age=0`, and an outlived `max_age`
+send a browser to the login page, even with a session. The request completes
+only with an authentication time after the request was made. `prompt=none`
+never shows a page: the application receives `login_required` or
+`interaction_required` on its registered redirect URI with `state`.
+`acr_values=multi_factor` leads through the second factor; a user who cannot
+provide one returns to the application with
+`unmet_authentication_requirements`. It is not enforced when the list also
+accepts `authenticated`, and other values are ignored. API (non-HTML) requests
+receive the same errors as JSON.
+
 ## Layout
 
 ```txt
