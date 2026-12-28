@@ -84,3 +84,5 @@ zitadel `apps/login/acceptance` (username-password, register, email-verify, pass
   (`externalIdentityMembershipComposed.test.ts`). Existing accounts are not backfilled.
   A provider start that omits the organization keeps the one of the running OIDC request
   (`externalIdentityHostedSignInMembership.test.ts`).
+  A sign-in reads provider, login policy and OIDC request again after the token exchange, in the transaction that
+  creates the account and session; a change in between refuses it.
