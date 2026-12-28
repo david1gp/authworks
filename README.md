@@ -175,17 +175,17 @@ only this service and takes effect with the unit installed by a deploy.
 
 ### Rollback and registration verification
 
-To roll back to the known release `dfd041fd`, run the documented deploy command from a clean checkout of it, as a
-separate worktree so that the current checkout stays untouched. `bun run deploy` also rolls the matching CLI out to
-the configured targets (`bun run deploy:cli` repeats only that step):
+To roll back, first look up the commit of the previous release: the deployment notes of the installation record it, and
+`prodctl status authworks` shows the commit that runs now, so note it before every deploy. Then deploy that commit from a
+separate worktree, so that the current checkout stays untouched. Deploy only the service with
+`bash ops/prodctl/deploy.bash`; `bun run deploy` would also roll the CLI of that old commit out to the configured
+targets:
 
 ```bash
-git worktree add ../authworks-rollback dfd041fd
-cp .env.deploy-cli ../authworks-rollback/ # if present: it is untracked and names the CLI targets
+git worktree add ../authworks-rollback <previous-release-commit>
 cd ../authworks-rollback
-bun install --frozen-lockfile
-bun run deploy
-authworks --version
+bash ops/prodctl/deploy.bash
+prodctl status authworks
 ```
 
 Then check `curl -fsS https://auth.example.com/health` (your public origin) and sign in once with Google. Roll back
