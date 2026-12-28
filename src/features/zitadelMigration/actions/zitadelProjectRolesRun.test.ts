@@ -526,6 +526,32 @@ test("email addresses are masked in every report string and error, and email rol
   })
 })
 
+test("role keys with unusual or adjacent email addresses are never written, reported or journaled", async () => {
+  await fixtureRun(async (fixture) => {
+    const keys = ["synthetic'@example.invalid", "first@example.invalid,second@example.invalid"]
+    const alice = fixture.userAdd("alice")
+    const app = fixture.projectAdd("App", ["viewer", ...keys])
+    const journalPath = join(fixture.directory, "journal.jsonl")
+    const report = unwrap(
+      await zitadelProjectRolesRun({
+        apply: { journalPath },
+        mapping: noMapping,
+        realmId: fixture.realmId,
+        source: sourceCreate([
+          grantCreate("1", alice, app, ["viewer"]),
+          ...keys.map((key, index) => grantCreate(`email-${index}`, alice, app, [key])),
+        ]),
+        target: fixture.targetCreate(fixture.tokenFor(fixture.adminId)),
+      }),
+    )
+    expect(report).toMatchObject({ applied: 1, notApplied: 0 })
+    expect(report.entries.filter((entry) => entry.reason === "role-key-email")).toHaveLength(1)
+    expect(JSON.stringify(report)).not.toContain("example.invalid")
+    expect(await readFile(journalPath, "utf8")).not.toContain("@")
+    expect(assignmentsRead(fixture).find((row) => row.user_id === alice)?.role_keys).toBe('["viewer"]')
+  })
+})
+
 test("several source projects mapped to one project are reported as a merge", async () => {
   await fixtureRun(async (fixture) => {
     const scenario = scenarioCreate(fixture)

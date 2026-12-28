@@ -169,9 +169,8 @@ function pairEntriesCreate(
   if (project === undefined) return [...entries, skip(usable, "project-missing")]
   if (!project.active) return [...entries, skip(usable, "project-inactive")]
 
-  // Reports mask email addresses and the journal keeps exact keys, so keys that look like one are never written.
-  const emailKeyIncluded = (roleKeys: readonly string[]) =>
-    roleKeys.some((key) => zitadelProjectRolesTextMask(key) !== key)
+  // The journal keeps exact keys, so a key that could be an email address is never written, whatever the mask detects.
+  const emailKeyIncluded = (roleKeys: readonly string[]) => roleKeys.some((key) => key.includes("@"))
   const withEmailKey = usable.filter((grant) => emailKeyIncluded(grant.roleKeys))
   if (withEmailKey.length > 0) entries.push(skip(withEmailKey, "role-key-email"))
   usable = usable.filter((grant) => !withEmailKey.includes(grant))
