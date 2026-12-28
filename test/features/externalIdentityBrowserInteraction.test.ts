@@ -13,6 +13,8 @@ import { mfaPolicySet } from "../../src/features/mfa/actions/mfaPolicySet.js"
 import { mfaTotpEnrollmentConfirm } from "../../src/features/mfa/actions/mfaTotpEnrollmentConfirm.js"
 import { mfaTotpEnrollmentStart } from "../../src/features/mfa/actions/mfaTotpEnrollmentStart.js"
 import { mfaTotpCodeCreate } from "../../src/features/mfa/domain/mfaTotpCodeCreate.js"
+import { oidcHashCreate } from "../../src/features/oidc/domain/oidcHashCreate.js"
+import { oidcRepositoryCreate } from "../../src/features/oidc/persistence/oidcRepositoryCreate.js"
 import { organizationCreate } from "../../src/features/organizations/actions/organizationCreate.js"
 import { organizationLoginPolicySet } from "../../src/features/organizations/actions/organizationLoginPolicySet.js"
 import { realmCreate } from "../../src/features/realms/actions/realmCreate.js"
@@ -64,6 +66,26 @@ function providerPort(providerType: "github" | "google" = "google"): ExternalIde
   }
 }
 
+/** A stored, still pending OIDC request with a known handle. */
+function pendingInteractionSeed(database: StorageDatabase, realmId: string, handle: string) {
+  const created = oidcRepositoryCreate(database.db).interactionCreate({
+    authorizationRequestId: null,
+    bindingHash: oidcHashCreate(`binding-${handle}`),
+    completedAt: null,
+    createdAt: database.runtime.now(),
+    expiresAt: database.runtime.now() + 10 * 60 * 1_000,
+    handleHash: oidcHashCreate(handle),
+    id: `interaction-${handle}`,
+    organizationId: null,
+    realmId,
+    requestEncrypted: "unused",
+    resumePath: `/oauth2/authorize?interaction=${handle}`,
+    sessionId: null,
+    userId: null,
+  })
+  expect(created.success).toBe(true)
+}
+
 test("browser external callbacks issue only a cookie and resume opaque interaction state", async () => {
   await withDatabase(async (database) => {
     const realm = realmCreate({
@@ -97,6 +119,7 @@ test("browser external callbacks issue only a cookie and resume opaque interacti
       publicOrigin: "https://external-browser.example.com",
     })
     const interaction = "A".repeat(43)
+    pendingInteractionSeed(database, realm.data.realm.id, interaction)
     const start = await app.request(
       `https://external-browser.example.com/realms/${realm.data.realm.id}/external-identity/${provider.data.provider.id}/start`,
       {
@@ -711,6 +734,7 @@ test("interaction browser callbacks keep the MFA challenge alongside the OIDC re
       publicOrigin: "https://external-mfa-interaction.example.com",
     })
     const interaction = "B".repeat(43)
+    pendingInteractionSeed(database, realm.data.realm.id, interaction)
     const start = await app.request(
       `https://external-mfa-interaction.example.com/realms/${realm.data.realm.id}/external-identity/${provider.data.provider.id}/start`,
       {

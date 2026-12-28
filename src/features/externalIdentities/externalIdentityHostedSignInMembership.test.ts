@@ -14,25 +14,35 @@ import type { LoginDiscovery } from "../login/ui/loginAdapter.js"
 import { loginApiCreate } from "../login/ui/loginApiCreate.js"
 import { loginProductionAdapterCreate } from "../login/ui/loginProductionAdapterCreate.js"
 import { oidcClientCreate } from "../oidc/actions/oidcClientCreate.js"
+import { oidcHashCreate } from "../oidc/domain/oidcHashCreate.js"
+import { oidcRepositoryCreate } from "../oidc/persistence/oidcRepositoryCreate.js"
 import { oidcSigningKeyCreate } from "../oidc/actions/oidcSigningKeyCreate.js"
 import { organizationCreate } from "../organizations/actions/organizationCreate.js"
 import { organizationDomainRealmSeed } from "../organizations/actions/organizationDomainRealmSeed.js"
+import { organizationLifecycleSet } from "../organizations/actions/organizationLifecycleSet.js"
+import { organizationLoginPolicySet } from "../organizations/actions/organizationLoginPolicySet.js"
 import { organizationRepositoryCreate } from "../organizations/persistence/organizationRepositoryCreate.js"
 import { realmCreate } from "../realms/actions/realmCreate.js"
 import { realmSystemContextCreate } from "../realms/domain/realmSystemContextCreate.js"
 import { externalIdentityProviderCreate } from "./actions/externalIdentityProviderCreate.js"
+import { externalIdentityProviderDisable } from "./actions/externalIdentityProviderDisable.js"
+import { externalIdentityProviderUpdate } from "./actions/externalIdentityProviderUpdate.js"
 import type { ExternalIdentityProviderPort } from "./domain/externalIdentityProviderPort.js"
 
 const redirectUri = "https://client.example/callback"
 const systemSecret = "hosted-provider-membership-secret"
 const email = "hosted-provider-user@example.com"
 const context = realmSystemContextCreate()
+// Runs while the provider exchange is pending, so a test can change state between the two reads.
+let exchangeInterrupt: (() => void) | undefined
 
 const providerPort: ExternalIdentityProviderPort = {
   authorizationUrlCreate(_configuration, input) {
     return resultCreate(`https://provider.example/authorize?state=${encodeURIComponent(input.state)}`)
   },
-  callbackExchange(_configuration, input) {
+  async callbackExchange(_configuration, input) {
+    await Promise.resolve()
+    exchangeInterrupt?.()
     return Promise.resolve(
       resultCreate({
         displayName: "Hosted Provider User",
@@ -63,6 +73,7 @@ async function withHostedLogin(domain: string, operation: (fixture: HostedLogin)
     stop = fixture.stop
     await operation(fixture)
   } finally {
+    exchangeInterrupt = undefined
     globalThis.fetch = previousFetch
     globals.location = previousLocation
     stop()
@@ -213,10 +224,25 @@ function hostedLoginCreate(
       userId: membership.userId,
     }))
   }
+  const count = (table: string) =>
+    (database.sqlite.query(`SELECT COUNT(*) AS total FROM ${table}`).get() as { total: number }).total
+  const interactionResume = async (returned: Response) => {
+    const resumed = await browserFetch(returned.headers.get("location") ?? "", {
+      headers: { accept: "text/html" },
+      redirect: "manual",
+    })
+    return new URL(resumed.headers.get("location") ?? "", origin)
+  }
+  // A later sign-in comes from a browser without the earlier session.
+  const browserReset = () => cookies.clear()
   return {
     api,
+    browserReset,
     codes,
+    count,
+    database,
     interactionOpen,
+    interactionResume,
     loginPageAdapterOpen,
     memberships,
     organizationId,
@@ -263,7 +289,9 @@ test("a provider start that omits the organization uses the one the OIDC request
     expect(restarted.success).toBe(true)
     if (!restarted.success) return
     globalThis.location.assign(restarted.data.authorizationUrl)
-    expect((await fixture.providerReturn()).status).toBe(302)
+    const resumed = await fixture.interactionResume(await fixture.providerReturn())
+    expect(`${resumed.origin}${resumed.pathname}`).toBe(redirectUri)
+    expect(resumed.searchParams.get("code")).toBeTruthy()
     expect(fixture.memberships()).toHaveLength(1)
   })
 })
@@ -283,5 +311,136 @@ test("a provider start cannot move a running OIDC request to another organizatio
     expect((await fixture.providerReturn()).status).toBe(302)
     expect(fixture.memberships()).toHaveLength(1)
     expect(fixture.memberships(otherId)).toHaveLength(0)
+  })
+})
+
+type ExchangeChange = (fixture: HostedLogin, interaction: string) => void
+
+function resultExpect(result: { readonly success: boolean }) {
+  expect(result.success).toBe(true)
+}
+
+const exchangeChanges: readonly (readonly [string, ExchangeChange])[] = [
+  [
+    "the provider is disabled",
+    ({ database, providerId, realmId }) =>
+      resultExpect(externalIdentityProviderDisable({ context, database, providerId, realmId })),
+  ],
+  [
+    "account creation is disabled",
+    ({ database, providerId, realmId }) =>
+      resultExpect(
+        externalIdentityProviderUpdate({
+          context,
+          database,
+          encryptionSecret: systemSecret,
+          input: { allowAccountCreation: false },
+          providerId,
+          realmId,
+        }),
+      ),
+  ],
+  [
+    "the provider is removed from the login policy",
+    ({ database, organizationId, realmId }) =>
+      resultExpect(
+        organizationLoginPolicySet({ context, database, input: { providerIds: [] }, organizationId, realmId }),
+      ),
+  ],
+  [
+    "the organization is deactivated",
+    ({ database, organizationId, realmId }) =>
+      resultExpect(
+        organizationLifecycleSet({ context, database, input: { status: "inactive" }, organizationId, realmId }),
+      ),
+  ],
+  [
+    "the OIDC request expires",
+    // Only the request: the provider transaction has the same lifetime and stays pending here.
+    ({ database }) => database.sqlite.run("UPDATE oidc_interactions SET expires_at = ?", [database.runtime.now()]),
+  ],
+  [
+    "the OIDC request is completed",
+    ({ database, realmId }, interaction) => {
+      const repository = oidcRepositoryCreate(database.db)
+      const found = repository.interactionGetByHandleHash(realmId, oidcHashCreate(interaction))
+      if (!found.success || found.data === null) throw new Error("The interaction was not found.")
+      resultExpect(repository.interactionComplete(realmId, found.data.id, database.runtime.now()))
+    },
+  ],
+]
+
+const signInTables = ["users", "external_identities", "organization_memberships", "sessions"] as const
+
+/** Starts a provider sign-in for a new OIDC request and returns from the provider after the change. */
+async function providerSignInInterrupted(fixture: HostedLogin, change?: ExchangeChange) {
+  exchangeInterrupt = undefined
+  fixture.browserReset()
+  const interaction = await fixture.interactionOpen()
+  const page = await fixture.loginPageAdapterOpen(interaction)
+  expect((await page.providerStart(fixture.providerId)).success).toBe(true)
+  exchangeInterrupt = change === undefined ? undefined : () => change(fixture, interaction)
+  return fixture.providerReturn()
+}
+
+test("an unchanged provider sign-in during an OIDC request ends with an authorization code", async () => {
+  await withHostedLogin("hosted-unchanged.example.com", async (fixture) => {
+    const resumed = await fixture.interactionResume(await providerSignInInterrupted(fixture, () => {}))
+    expect(resumed.searchParams.get("code")).toBeTruthy()
+    expect(fixture.memberships()).toHaveLength(1)
+  })
+})
+
+for (const [name, change] of exchangeChanges) {
+  test(`a new account is refused when ${name} during the provider exchange`, async () => {
+    await withHostedLogin("hosted-refused.example.com", async (fixture) => {
+      let eventsAfterChange = 0
+      const returned = await providerSignInInterrupted(fixture, (current, interaction) => {
+        change(current, interaction)
+        eventsAfterChange = current.count("events")
+      })
+      expect(returned.status).toBe(302)
+      expect(returned.headers.get("location")).toStartWith("/login?")
+      for (const table of signInTables) expect([table, fixture.count(table)]).toEqual([table, 0])
+      // Only the failure record written outside the rolled-back sign-in remains.
+      expect(fixture.count("events")).toBe(eventsAfterChange + 1)
+    })
+  })
+}
+
+for (const [name, change] of exchangeChanges.filter(([name]) => name !== "account creation is disabled")) {
+  test(`an existing account gets no session when ${name} during the provider exchange`, async () => {
+    await withHostedLogin("hosted-existing.example.com", async (fixture) => {
+      const first = await fixture.interactionResume(await providerSignInInterrupted(fixture))
+      expect(first.searchParams.get("code")).toBeTruthy()
+      const sessions = fixture.count("sessions")
+
+      const returned = await providerSignInInterrupted(fixture, change)
+      expect(returned.headers.get("location")).toStartWith("/login?")
+      expect(fixture.count("sessions")).toBe(sessions)
+      expect(fixture.memberships()).toHaveLength(1)
+    })
+  })
+}
+
+test("an existing account can still sign in after account creation is disabled during the exchange", async () => {
+  await withHostedLogin("hosted-existing-allowed.example.com", async (fixture) => {
+    await fixture.interactionResume(await providerSignInInterrupted(fixture))
+    const change = exchangeChanges.find(([name]) => name === "account creation is disabled")?.[1]
+    const resumed = await fixture.interactionResume(await providerSignInInterrupted(fixture, change))
+    expect(resumed.searchParams.get("code")).toBeTruthy()
+  })
+})
+
+test("parallel provider returns for one sign-in create one account, membership and session", async () => {
+  await withHostedLogin("hosted-parallel.example.com", async (fixture) => {
+    const interaction = await fixture.interactionOpen()
+    const page = await fixture.loginPageAdapterOpen(interaction)
+    expect((await page.providerStart(fixture.providerId)).success).toBe(true)
+
+    const returned = await Promise.all([fixture.providerReturn(), fixture.providerReturn()])
+    const locations = returned.map((response) => response.headers.get("location") ?? "")
+    expect(locations.filter((location) => location.startsWith("/login?"))).toHaveLength(1)
+    for (const table of signInTables) expect([table, fixture.count(table)]).toEqual([table, 1])
   })
 })

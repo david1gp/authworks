@@ -147,19 +147,13 @@ async function externalIdentityCallbackRun(
     })
     if (!interaction.success) return failed("interaction_invalid", "transaction")
   }
-  const provider = repository.externalIdentityProviderGet(options.realmId, options.providerId)
+  const provider = externalIdentityCallbackProviderRead(options.database.db, transactionRow)
   if (!provider.success) {
     trace.failure = { reason: "sign_in_failed", step: "provider" }
     return provider
   }
-  if (provider.data === null) return failed("provider_missing", "provider")
-  if (!provider.data.enabled) return failed("provider_disabled", "provider")
-  if (
-    provider.data.redirectUri !== transactionRow.redirectUri ||
-    (provider.data.organizationId !== null && provider.data.organizationId !== transactionRow.organizationId)
-  )
-    return failed("provider_changed", "provider")
-  const providerRow = provider.data
+  if ("refusal" in provider.data) return failed(provider.data.refusal, "provider")
+  const providerRow = provider.data.provider
   const port = options.providerPorts[providerRow.type as keyof ExternalIdentityProviderPorts]
   if (port === undefined) return failed("provider_unsupported", "provider")
   const scopes = externalIdentityProviderScopesValidate(
@@ -231,14 +225,6 @@ async function externalIdentityCallbackRun(
       providerId: options.providerId,
     })
   }
-  const policy = organizationLoginPolicyEnforce({
-    database: options.database,
-    realmId: options.realmId,
-    method: "external_identity",
-    organizationId: loginContext.data.organizationId,
-    providerId: options.providerId,
-  })
-  if (!policy.success) return failed("policy_rejected", "policy")
   trace.failure = { reason: "sign_in_failed", step: "sign_in" }
   const committed = storageTransactionRun(options.database, (executor) =>
     externalIdentitySignInCommit({
@@ -250,7 +236,7 @@ async function externalIdentityCallbackRun(
       policyDatabase: options.database,
       realmId: options.realmId,
       now,
-      provider: providerRow,
+      providerId: providerRow.id,
       runtime,
       transaction: transactionRow,
     }),
@@ -369,7 +355,7 @@ type ExternalIdentitySignInCommitOptions = {
   readonly policyDatabase: StorageDatabase
   readonly realmId: string
   readonly now: number
-  readonly provider: ExternalIdentityProviderRow
+  readonly providerId: string
   readonly runtime: Pick<ReturnType<typeof runtimeCreate>, "now" | "randomBytes">
   readonly trace: ExternalIdentityCallbackTrace
   readonly transaction: ExternalIdentityOAuthTransactionRow
@@ -393,9 +379,43 @@ function externalIdentitySignInCommit(
     return resultErrorCreate(op, externalIdentityTransactionExpiryMessage, "external-identities.invalid")
   }
   const organizationId = loginContext.data.organizationId
+  // The token exchange was asynchronous: the provider, the login policy and the OIDC request may have changed
+  // since they were checked, so they are read again in the transaction that grants access.
+  const currentProvider = externalIdentityCallbackProviderRead(options.database, options.transaction)
+  if (!currentProvider.success) return currentProvider
+  if ("refusal" in currentProvider.data) {
+    options.trace.failure = { reason: currentProvider.data.refusal, step: "provider" }
+    return resultErrorCreate(op, externalIdentityTransactionExpiryMessage, "external-identities.invalid")
+  }
+  const provider = currentProvider.data.provider
+  const loginPolicy = organizationLoginPolicyEnforce({
+    database: options.policyDatabase,
+    executor: options.database,
+    method: "external_identity",
+    organizationId,
+    providerId: options.providerId,
+    realmId: options.realmId,
+  })
+  if (!loginPolicy.success) {
+    options.trace.failure = { reason: "policy_rejected", step: "policy" }
+    return resultErrorCreate(op, externalIdentityTransactionExpiryMessage, "external-identities.invalid")
+  }
+  if (options.transaction.interactionHandle !== null) {
+    // Reads through the same SQLite connection, so it sees the state of this transaction.
+    const interaction = oidcInteractionOrganizationContextValidate({
+      database: options.policyDatabase,
+      handle: options.transaction.interactionHandle,
+      ...(organizationId === undefined ? {} : { organizationId }),
+      realmId: options.realmId,
+    })
+    if (!interaction.success) {
+      options.trace.failure = { reason: "interaction_invalid", step: "transaction" }
+      return resultErrorCreate(op, externalIdentityTransactionExpiryMessage, "external-identities.invalid")
+    }
+  }
   const existing = repository.externalIdentityGetByProviderSubject(
     options.realmId,
-    options.provider.id,
+    provider.id,
     options.identity.externalSubject,
   )
   if (!existing.success) return existing
@@ -475,11 +495,11 @@ function externalIdentitySignInCommit(
       }
       const eligibleEmail = emailUser?.state === "active" || lockoutExpired ? emailUser : undefined
       const providerSupportsAutoLinking =
-        options.provider.type === "google" ||
-        options.provider.type === "github" ||
-        options.provider.type === "microsoft" ||
-        options.provider.type === "apple" ||
-        options.provider.type === "oidc"
+        provider.type === "google" ||
+        provider.type === "github" ||
+        provider.type === "microsoft" ||
+        provider.type === "apple" ||
+        provider.type === "oidc"
       if (eligibleEmail !== undefined && providerSupportsAutoLinking) {
         const policy = organizationLoginPolicyResolve({
           database: options.policyDatabase,
@@ -508,7 +528,7 @@ function externalIdentitySignInCommit(
         )
       }
     } else {
-      if (!options.provider.allowAccountCreation) {
+      if (!provider.allowAccountCreation) {
         options.trace.failure = { reason: "account_creation_disabled", step: "sign_in" }
         return resultErrorCreate(
           op,
@@ -643,7 +663,7 @@ function externalIdentitySignInCommit(
       externalSubject: options.identity.externalSubject,
       id: uuidv7Create(options.runtime),
       realmId: options.realmId,
-      providerId: options.provider.id,
+      providerId: provider.id,
       updatedAt: options.now,
       userId,
       username: options.identity.username ?? null,
@@ -658,8 +678,8 @@ function externalIdentitySignInCommit(
       action: autoLinked ? "linked" : "account_created",
       externalSubject: options.identity.externalSubject,
       identityId: identityRow.id,
-      providerId: options.provider.id,
-      providerType: options.provider.type,
+      providerId: provider.id,
+      providerType: provider.type,
       userId,
     })
     if (!identityPayload.success)
@@ -710,8 +730,8 @@ function externalIdentitySignInCommit(
     action: "authentication_succeeded",
     externalSubject: options.identity.externalSubject,
     identityId: identityRow.id,
-    providerId: options.provider.id,
-    providerType: options.provider.type,
+    providerId: provider.id,
+    providerType: provider.type,
     userId,
   })
   if (!authPayload.success)
@@ -766,10 +786,33 @@ function externalIdentitySignInCommit(
   }
   return resultCreate({
     authentication: { authenticatedAt: options.now, realmId: options.realmId, userId },
-    identity: externalIdentityViewCreate(identityRow, options.provider.type),
+    identity: externalIdentityViewCreate(identityRow, provider.type),
     kind: "authenticated",
     ...authenticationResult.data,
   })
+}
+
+/** The provider of a flow as it is now, or why it can no longer complete that flow. */
+function externalIdentityCallbackProviderRead(
+  executor: Parameters<typeof externalIdentityRepositoryCreate>[0],
+  transaction: ExternalIdentityOAuthTransactionRow,
+): Result<
+  | { readonly provider: ExternalIdentityProviderRow }
+  | { readonly refusal: "provider_changed" | "provider_disabled" | "provider_missing" }
+> {
+  const provider = externalIdentityRepositoryCreate(executor).externalIdentityProviderGet(
+    transaction.realmId,
+    transaction.providerId,
+  )
+  if (!provider.success) return provider
+  if (provider.data === null) return resultCreate({ refusal: "provider_missing" })
+  if (!provider.data.enabled) return resultCreate({ refusal: "provider_disabled" })
+  if (
+    provider.data.redirectUri !== transaction.redirectUri ||
+    (provider.data.organizationId !== null && provider.data.organizationId !== transaction.organizationId)
+  )
+    return resultCreate({ refusal: "provider_changed" })
+  return resultCreate({ provider: provider.data })
 }
 
 function externalIdentityClaimsValidate(
