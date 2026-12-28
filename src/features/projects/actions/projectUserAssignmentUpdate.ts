@@ -40,6 +40,9 @@ export function projectUserAssignmentUpdate(
   const op = "projectUserAssignmentUpdate"
   const parsed = patchInputParse(op, projectUserAssignmentUpdateRequestSchema, options.input, "projects.empty-patch")
   if (!parsed.success) return parsed
+  const { expectedRoleKeys } = parsed.data
+  if (expectedRoleKeys !== undefined && parsed.data.roleKeys === undefined)
+    return resultErrorCodedCreate(op, "The patch is empty.", "projects.empty-patch")
   const runtime = options.runtime ?? options.database.runtime
   const updatedAt = runtime.now()
   if (!Number.isSafeInteger(updatedAt) || updatedAt < 0)
@@ -69,6 +72,16 @@ export function projectUserAssignmentUpdate(
     if (!authorized.success) return authorized
     const currentRoleKeys = projectRoleKeysDecode(current.data.roleKeys)
     if (!currentRoleKeys.success) return currentRoleKeys
+    // Compared inside the transaction, so that no change can slip in between this check and the write.
+    if (
+      expectedRoleKeys !== undefined &&
+      JSON.stringify([...expectedRoleKeys].sort()) !== JSON.stringify([...currentRoleKeys.data].sort())
+    )
+      return resultErrorCodedCreate(
+        op,
+        "The assignment's role keys are not the expected ones. Nothing was changed.",
+        "projects.conflict",
+      )
     const roleKeys = parsed.data.roleKeys ?? currentRoleKeys.data
     const encodedRoleKeys = projectRoleKeysEncode(roleKeys)
     if (!encodedRoleKeys.success) return encodedRoleKeys
