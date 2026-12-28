@@ -771,6 +771,13 @@ const client = projectApiClientCreate({ baseUrl: SERVER_URL, token: TOKEN })
 await client.projectUserAssignmentCreate(REALM_ID, PROJECT_ID, { userId: USER_ID, roleKeys: ["reader"] })
 ```
 
+### Transferring project roles from ZITADEL
+
+`authworks zitadel-migration project-roles --profile <name> --zitadel-profile <name> --mapping <path>` previews which
+project user assignments and role keys ZITADEL user grants would add; `--apply --journal <path>` writes them. It only
+adds. Mapping file, selection, and undo are described in
+[`docs/20260824_zitadel_migration.md`](docs/20260824_zitadel_migration.md#project-role-transfer).
+
 ## External identity providers
 
 Google, GitHub, Microsoft, Apple, and generic OIDC providers are configured per realm (optionally per

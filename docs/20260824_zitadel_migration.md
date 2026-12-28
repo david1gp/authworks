@@ -67,6 +67,41 @@ the public provider credential bundle schema. The bundle is validated before imp
 contents are never included in errors or output. `--credential-output` retains its existing generated-credential
 behavior.
 
+## Project role transfer
+
+ZITADEL user grants are not part of the snapshot, export, or import. `zitadel-migration project-roles` adds them to
+Authworks project user assignments on its own, without the import.
+
+```bash
+authworks zitadel-migration project-roles \
+  --profile <authworks-profile> --zitadel-profile <zitadel-cli-profile> \
+  --mapping ./project-roles-mapping.json \
+  --source-user <zitadelUserId> --source-project <zitadelProjectId>   # both optional and repeatable
+# the same command, writing:
+authworks zitadel-migration project-roles ... --apply --journal ./project-roles-<date>.jsonl
+```
+
+The mapping file is `{"projects": {"<zitadelProjectId>": "<authworksProjectId>"}, "users": {"<zitadelUserId>":
+"<authworksUserId>"}}`; both keys are optional. Without an entry only the exact same ID matches. Names are only listed
+as suggestions. Unknown fields, unknown targets, and two ZITADEL users resolving to one Authworks user are refused.
+
+- The Authworks profile needs a realm administrator session. The command uses the `/realms/<realmId>/...` routes over
+  HTTP and never opens SQLite. ZITADEL is only read; every organization is queried for its grants, so its token must
+  see the whole instance. An incomplete listing fails the run.
+- Without `--apply` nothing is written. The JSON report lists per user and project `create`, `add-role-keys`,
+  `present`, or `skip` with a reason, warns about admin-like role keys, and masks email addresses.
+- It only adds: grants of one pair are merged and existing keys are kept. It creates no users, projects, or role keys,
+  and it skips a grant whose role key is missing on the target project.
+- A second run changes nothing. A concurrent change or a failed write stops the run with exit code 1; run the preview
+  again before writing anything further.
+- `--journal` is a new mode 600 JSON Lines file. Each write has an `intent` line and a `done` or `failed` line with the
+  assignment ID, `action`, `previousRoleKeys`, and `roleKeys`.
+
+To undo, take the `done` lines with an administrator session: for `create`, `DELETE
+/realms/<realmId>/projects/<projectId>/assignments/<assignmentId>`; for `add-role-keys`, `PATCH` the same path with
+`{"roleKeys": <previousRoleKeys>}`. Check first that the assignment still has the journaled `roleKeys`, so that later
+changes are not reverted. An `intent` line without `done` may or may not have been written; check that assignment.
+
 ## Tasks
 
 - [x] 1. Add source-record persistence and storage composition with realm/source/entity uniqueness and isolation tests.
