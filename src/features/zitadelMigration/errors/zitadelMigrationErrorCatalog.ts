@@ -4,6 +4,7 @@ export const zitadelMigrationErrorCatalog = [
   { code: "zitadel-migration.credentials-required", httpStatus: 401, retryable: false },
   { code: "zitadel-migration.invalid", httpStatus: 400, retryable: false },
   { code: "zitadel-migration.invalid-plan", httpStatus: 400, retryable: false },
+  { code: "zitadel-migration.mapping-invalid", httpStatus: 400, retryable: false },
   { code: "zitadel-migration.realm-invalid", httpStatus: 404, retryable: false },
   { code: "zitadel-migration.snapshot-invalid", httpStatus: 400, retryable: false },
   { code: "zitadel-migration.source-invalid", httpStatus: 503, retryable: false },

@@ -11,6 +11,7 @@ import { zitadelMigrationRun } from "../actions/zitadelMigrationRun.js"
 import { zitadelApiClientCreate } from "../client/zitadelApiClientCreate.js"
 import { zitadelMigrationProviderCredentialBundleSchema } from "../public/zitadelMigrationProviderCredentialBundleSchema.js"
 import { zitadelMigrationSnapshotSchema } from "../public/zitadelMigrationSnapshotSchema.js"
+import { zitadelProjectRolesCliCommand } from "./zitadelProjectRolesCliCommand.js"
 
 type ExportCliFlags = {
   readonly apiUrl?: string
@@ -221,6 +222,7 @@ export const zitadelMigrationCliCommands = buildRouteMap({
   routes: {
     export: exportCommand,
     import: importCommand,
+    projectRoles: zitadelProjectRolesCliCommand,
     run: runCommand,
   },
   docs: { brief: "ZITADEL migration" },
