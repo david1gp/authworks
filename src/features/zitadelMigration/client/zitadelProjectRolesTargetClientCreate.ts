@@ -45,29 +45,47 @@ export function zitadelProjectRolesTargetClientCreate(options: ZitadelProjectRol
       ),
     assignmentCreate: (projectId: string, userId: string, roleKeys: readonly string[]) =>
       projects.projectTenantUserAssignmentCreate(realmId, projectId, { roleKeys: [...roleKeys], userId }),
-    assignmentUpdate: (projectId: string, assignmentId: string, roleKeys: readonly string[]) =>
-      projects.projectTenantUserAssignmentUpdate(realmId, projectId, assignmentId, { roleKeys: [...roleKeys] }),
+    // A server without `expectedRoleKeys` rejects the unknown field, so it can never update without the comparison.
+    assignmentUpdate: (
+      projectId: string,
+      assignmentId: string,
+      roleKeys: readonly string[],
+      expectedRoleKeys: readonly string[],
+    ) =>
+      projects.projectTenantUserAssignmentUpdate(realmId, projectId, assignmentId, {
+        roleKeys: [...roleKeys],
+        expectedRoleKeys: [...expectedRoleKeys],
+      }),
   }
 }
 
-async function pagesRead<T>(
+/** Authworks pages by cursor and reports no total: the listing ends where the server returns no next page token. */
+async function pagesRead<T extends { readonly id: string }>(
   pageRead: (pageToken: string | undefined) => Promise<Result<{ items: T[]; nextPageToken?: string }>>,
 ): Promise<Result<T[]>> {
   const items: T[] = []
   const seen = new Set<string>()
+  const ids = new Set<string>()
   let pageToken: string | undefined
   do {
     const page = await pageRead(pageToken)
     if (!page.success) return page
-    items.push(...page.data.items)
+    for (const item of page.data.items) {
+      if (ids.has(item.id)) return incomplete("an entry is repeated across pages")
+      ids.add(item.id)
+      items.push(item)
+    }
     pageToken = page.data.nextPageToken
-    if (pageToken !== undefined && seen.has(pageToken))
-      return resultErrorCodedCreate(
-        "zitadelProjectRolesTargetClient",
-        "The Authworks listing is incomplete (page token repeated).",
-        "zitadel-migration.read-failed",
-      )
+    if (pageToken !== undefined && seen.has(pageToken)) return incomplete("page token repeated")
     if (pageToken !== undefined) seen.add(pageToken)
   } while (pageToken !== undefined)
   return resultCreate(items)
+}
+
+function incomplete(reason: string): Result<never> {
+  return resultErrorCodedCreate(
+    "zitadelProjectRolesTargetClient",
+    `The Authworks listing is incomplete (${reason}).`,
+    "zitadel-migration.read-failed",
+  )
 }

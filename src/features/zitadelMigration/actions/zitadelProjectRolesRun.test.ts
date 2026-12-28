@@ -4,12 +4,14 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { serverApplicationCreate } from "../../../compositions/serverApplicationCreate.js"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
+import { resultErrorCodedCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
 import { storageDatabaseOpen } from "../../../platform/storage/storageDatabaseOpen.js"
 import { organizationCreate } from "../../organizations/actions/organizationCreate.js"
 import { projectCreate } from "../../projects/actions/projectCreate.js"
 import { projectLifecycleSet } from "../../projects/actions/projectLifecycleSet.js"
 import { projectRoleCreate } from "../../projects/actions/projectRoleCreate.js"
 import { projectUserAssignmentCreate } from "../../projects/actions/projectUserAssignmentCreate.js"
+import { projectUserAssignmentUpdate } from "../../projects/actions/projectUserAssignmentUpdate.js"
 import { realmAdministratorGrant } from "../../realms/actions/realmAdministratorGrant.js"
 import { realmCreate } from "../../realms/actions/realmCreate.js"
 import { realmSystemContextCreate } from "../../realms/domain/realmSystemContextCreate.js"
@@ -24,6 +26,7 @@ import { zitadelProjectRolesRun } from "./zitadelProjectRolesRun.js"
 
 const domain = "project-roles.example.com"
 const system = realmSystemContextCreate()
+const noMapping: ZitadelProjectRolesMapping = { projects: {}, users: {} }
 
 function unwrap<T>(result: { success: true; data: T } | { success: false; errorMessage: string }): T {
   if (!result.success) throw new Error(result.errorMessage)
@@ -385,5 +388,160 @@ test("a session without administrator permission fails without writing", async (
     expect(JSON.stringify(result)).not.toContain(token)
     expect(assignmentsRead(fixture)).toEqual(before)
     await writeFile(journalPath, "", { flag: "wx" })
+  })
+})
+
+test("a role list changed by an administrator between the last read and the write is not overwritten", async () => {
+  await fixtureRun(async (fixture) => {
+    const scenario = scenarioCreate(fixture)
+    const target = fixture.targetCreate(fixture.tokenFor(fixture.adminId))
+    const report = unwrap(
+      await zitadelProjectRolesRun({
+        apply: { journalPath: join(fixture.directory, "journal.jsonl") },
+        mapping: scenario.mapping,
+        realmId: fixture.realmId,
+        source: scenario.source,
+        sourceProjectIds: ["source-app"],
+        sourceUserIds: [scenario.bob],
+        target: {
+          ...target,
+          assignmentUpdate: async (...args) => {
+            // The administrator revokes "viewer" and grants "admin" just before the command writes.
+            unwrap(
+              projectUserAssignmentUpdate({
+                assignmentId: scenario.bobApp,
+                context: system,
+                database: fixture.database,
+                input: { roleKeys: ["admin"] },
+                projectId: scenario.app,
+                realmId: fixture.realmId,
+              }),
+            )
+            return target.assignmentUpdate(...args)
+          },
+        },
+      }),
+    )
+    expect(report).toMatchObject({ applied: 0, notApplied: 1 })
+    expect(report).toHaveProperty("failure")
+    const row = assignmentsRead(fixture).find((row) => row.user_id === scenario.bob && row.project_id === scenario.app)
+    expect(row?.role_keys).toBe('["admin"]')
+  })
+})
+
+test("an assignment created in parallel ends in a conflict and is not overwritten", async () => {
+  await fixtureRun(async (fixture) => {
+    const scenario = scenarioCreate(fixture)
+    const target = fixture.targetCreate(fixture.tokenFor(fixture.adminId))
+    const report = unwrap(
+      await zitadelProjectRolesRun({
+        apply: { journalPath: join(fixture.directory, "journal.jsonl") },
+        mapping: scenario.mapping,
+        realmId: fixture.realmId,
+        source: scenario.source,
+        sourceProjectIds: ["source-app"],
+        sourceUserIds: ["source-alice"],
+        target: {
+          ...target,
+          assignmentCreate: async (projectId, userId, roleKeys) => {
+            unwrap(await target.assignmentCreate(projectId, userId, ["editor"]))
+            return target.assignmentCreate(projectId, userId, roleKeys)
+          },
+        },
+      }),
+    )
+    expect(report).toMatchObject({ applied: 0, notApplied: 1 })
+    expect(report).toHaveProperty("failure.message", expect.stringContaining("already assigned"))
+    const row = assignmentsRead(fixture).find((row) => row.user_id === scenario.alice)
+    expect(row?.role_keys).toBe('["editor"]')
+  })
+})
+
+test("email addresses are masked in every report string and error, and email role keys are never written", async () => {
+  await fixtureRun(async (fixture) => {
+    const alice = fixture.userAdd("alice")
+    const bob = fixture.userAdd("bob")
+    const app = fixture.projectAdd("App of owner@secret.example.com", ["viewer", "lead@secret.example.com"])
+    fixture.projectAdd("Gone by gone@secret.example.com", ["viewer"])
+    unwrap(
+      projectUserAssignmentCreate({
+        context: system,
+        database: fixture.database,
+        input: { roleKeys: ["lead@secret.example.com"], userId: bob },
+        projectId: app,
+        realmId: fixture.realmId,
+      }),
+    )
+    const source: ZitadelProjectRolesSourceClient = {
+      ...sourceCreate([
+        grantCreate("1", alice, app, ["viewer"]),
+        grantCreate("2", alice, app, ["lead@secret.example.com"]),
+        grantCreate("3", bob, app, ["viewer"]),
+        grantCreate("4", alice, "source-gone", ["viewer"]),
+      ]),
+      projectsList: async (ids) =>
+        resultCreate(
+          ids.map((id) => ({
+            id,
+            name: id === app ? "Source of owner@secret.example.com" : "Gone by gone@secret.example.com",
+            active: true,
+          })),
+        ),
+    }
+    const target = fixture.targetCreate(fixture.tokenFor(fixture.adminId))
+    const journalPath = join(fixture.directory, "journal.jsonl")
+    const report = unwrap(
+      await zitadelProjectRolesRun({
+        apply: { journalPath },
+        mapping: noMapping,
+        realmId: fixture.realmId,
+        source,
+        target,
+      }),
+    )
+    expect(JSON.stringify(report)).not.toContain("@secret.example.com")
+    expect(report.entries.filter((entry) => entry.reason === "role-key-email")).toHaveLength(2)
+    expect(report).toMatchObject({ applied: 1, notApplied: 0 })
+    expect(assignmentsRead(fixture).find((row) => row.user_id === alice)?.role_keys).toBe('["viewer"]')
+    expect(await readFile(journalPath, "utf8")).not.toContain("@")
+
+    const serverError = resultErrorCodedCreate("test", "Refused for eve@secret.example.com", "projects.forbidden")
+    const read = await zitadelProjectRolesRun({
+      mapping: noMapping,
+      realmId: fixture.realmId,
+      source,
+      target: { ...target, usersList: async () => serverError },
+    })
+    const mapped = await zitadelProjectRolesRun({
+      mapping: { projects: { "typo@secret.example.com": app }, users: {} },
+      realmId: fixture.realmId,
+      source: { ...source, projectsList: async () => resultCreate([{ id: app, name: "App", active: true }]) },
+      sourceProjectIds: [app],
+      target,
+    })
+    for (const result of [read, mapped]) {
+      expect(result.success).toBe(false)
+      expect(JSON.stringify(result)).not.toContain("@secret.example.com")
+    }
+  })
+})
+
+test("several source projects mapped to one project are reported as a merge", async () => {
+  await fixtureRun(async (fixture) => {
+    const scenario = scenarioCreate(fixture)
+    const report = unwrap(
+      await zitadelProjectRolesRun({
+        mapping: scenario.mapping,
+        realmId: fixture.realmId,
+        source: scenario.source,
+        target: fixture.targetCreate(fixture.tokenFor(fixture.adminId)),
+      }),
+    )
+    expect(report.projectMergeWarnings).toMatchObject([
+      {
+        projectId: scenario.app,
+        sourceProjects: [{ sourceProjectId: "source-app" }, { sourceProjectId: "source-inactive" }],
+      },
+    ])
   })
 })

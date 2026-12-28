@@ -10,7 +10,7 @@ import {
   type ZitadelProjectRolesTargetProject,
   type ZitadelProjectRolesTargetUser,
 } from "../domain/zitadelProjectRolesPlanCreate.js"
-import { zitadelProjectRolesTextMask } from "../domain/zitadelProjectRolesTextMask.js"
+import { zitadelProjectRolesReportMask } from "../domain/zitadelProjectRolesReportMask.js"
 import type { ZitadelProjectRolesMapping } from "../public/zitadelProjectRolesMappingSchema.js"
 
 type ZitadelProjectRolesRunOptions = {
@@ -27,6 +27,11 @@ type ZitadelProjectRolesRunOptions = {
 }
 
 export async function zitadelProjectRolesRun(options: ZitadelProjectRolesRunOptions) {
+  // Planning and writing use exact values; everything that leaves this function is masked.
+  return zitadelProjectRolesReportMask(await projectRolesTransfer(options))
+}
+
+async function projectRolesTransfer(options: ZitadelProjectRolesRunOptions) {
   const { source, target, mapping } = options
 
   const organizationIds = await source.organizationIdsList()
@@ -88,6 +93,21 @@ export async function zitadelProjectRolesRun(options: ZitadelProjectRolesRunOpti
       : sourceProjectId
     return projectId !== undefined && projectsById.has(projectId) ? projectId : undefined
   }
+  const mergedSources = new Map<string, string[]>()
+  for (const sourceId of new Set([...Object.keys(mapping.projects), ...grantedProjectIds])) {
+    const projectId = projectIdResolve(sourceId)
+    if (projectId !== undefined) mergedSources.set(projectId, [...(mergedSources.get(projectId) ?? []), sourceId])
+  }
+  const projectMergeWarnings = [...mergedSources]
+    .filter(([, sourceIds]) => sourceIds.length > 1)
+    .map(([projectId, sourceIds]) => ({
+      message:
+        "Several ZITADEL projects go into one Authworks project. Their role keys are merged, and equal keys " +
+        "become one role. Check that this is intended before --apply.",
+      projectId,
+      projectName: projectsById.get(projectId)?.name ?? projectId,
+      sourceProjects: sourceIds.sort().map((id) => ({ sourceProjectId: id, name: sourceProjects.get(id)?.name ?? id })),
+    }))
   const claimedUserIds = new Map<string, string>()
   for (const grant of allGrants.data) {
     const userId = userIdResolve(grant.userId)
@@ -144,13 +164,13 @@ export async function zitadelProjectRolesRun(options: ZitadelProjectRolesRunOpti
     const name = sourceUsers.get(id)?.name ?? id
     return {
       sourceUserId: id,
-      name: zitadelProjectRolesTextMask(name),
+      name,
       candidates: [...targetUsers.values()]
         .filter((user) => nameNormalize(user.name) === nameNormalize(name))
         .map((user) => ({
           userId: user.id,
-          name: zitadelProjectRolesTextMask(user.name),
-          ...(user.email === undefined ? {} : { email: zitadelProjectRolesTextMask(user.email) }),
+          name: user.name,
+          ...(user.email === undefined ? {} : { email: user.email }),
         })),
     }
   })
@@ -176,6 +196,7 @@ export async function zitadelProjectRolesRun(options: ZitadelProjectRolesRunOpti
       selectedGrants: grants.length,
     },
     counts,
+    projectMergeWarnings,
     entries: plan.entries,
     adminRoleWarnings: plan.warnings,
     suggestions: { users: userSuggestions, projects: projectSuggestions },
@@ -231,7 +252,7 @@ async function planApply(
         resultCreate({
           applied,
           notApplied: writes.length - applied,
-          failure: { userId, projectId, message: zitadelProjectRolesTextMask(message) },
+          failure: { userId, projectId, message },
         })
 
       // The plan must still describe the target, otherwise stop instead of overwriting another change.
@@ -249,7 +270,12 @@ async function planApply(
       const written =
         entry.assignmentId === undefined
           ? await options.target.assignmentCreate(projectId, userId, entry.resultRoleKeys)
-          : await options.target.assignmentUpdate(projectId, entry.assignmentId, entry.resultRoleKeys)
+          : await options.target.assignmentUpdate(
+              projectId,
+              entry.assignmentId,
+              entry.resultRoleKeys,
+              entry.previousRoleKeys,
+            )
       if (!written.success) {
         await journalWrite({ type: "failed", ...record })
         return failed(`${written.errorMessage} Check the assignment with a new preview before any further write.`)

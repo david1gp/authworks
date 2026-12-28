@@ -8,6 +8,7 @@ import { connectionProfileCliOutputRedact } from "../../connectionProfiles/cli/c
 import { zitadelProjectRolesRun } from "../actions/zitadelProjectRolesRun.js"
 import { zitadelProjectRolesSourceClientCreate } from "../client/zitadelProjectRolesSourceClientCreate.js"
 import { zitadelProjectRolesTargetClientCreate } from "../client/zitadelProjectRolesTargetClientCreate.js"
+import { zitadelProjectRolesTextMask } from "../domain/zitadelProjectRolesTextMask.js"
 import { zitadelProjectRolesMappingSchema } from "../public/zitadelProjectRolesMappingSchema.js"
 
 type ProjectRolesCliFlags = {
@@ -29,7 +30,7 @@ export const zitadelProjectRolesCliCommand = buildCommand({
   async func(this: ApplicationContext, flags: ProjectRolesCliFlags) {
     const secrets: string[] = []
     const errorWrite = (message: string) => {
-      this.process.stderr.write(`${connectionProfileCliOutputRedact(message, secrets)}\n`)
+      this.process.stderr.write(`${zitadelProjectRolesTextMask(connectionProfileCliOutputRedact(message, secrets))}\n`)
       this.process.exitCode = 1
     }
     if (flags.apply === true && flags.journal === undefined) return errorWrite("--apply requires --journal PATH.")

@@ -84,17 +84,28 @@ authworks zitadel-migration project-roles ... --apply --journal ./project-roles-
 The mapping file is `{"projects": {"<zitadelProjectId>": "<authworksProjectId>"}, "users": {"<zitadelUserId>":
 "<authworksUserId>"}}`; both keys are optional. Without an entry only the exact same ID matches. Names are only listed
 as suggestions. Unknown fields, unknown targets, and two ZITADEL users resolving to one Authworks user are refused.
+Several ZITADEL projects may go into one Authworks project; the report then lists them in `projectMergeWarnings`, and
+equal role keys become one role.
 
 - The Authworks profile needs a realm administrator session. The command uses the `/realms/<realmId>/...` routes over
   HTTP and never opens SQLite. ZITADEL is only read; the grants are queried per listed organization. ZITADEL lists only
   the organizations the token may see, without saying that others exist: check `source.organizationIds` in the report,
-  and use an instance-wide token when grants of other organizations matter. An incomplete listing fails the run.
+  and use an instance-wide token when grants of other organizations matter. An incomplete listing fails the run:
+  repeated IDs across pages, or a count that differs from the total ZITADEL reports for organizations, user grants, or
+  users. The project listing's total is unreliable, so every granted and mapped project must be found by ID instead.
+  Authworks listings report no total and end where no next page token is returned.
 - Without `--apply` nothing is written. The JSON report lists per user and project `create`, `add-role-keys`,
-  `present`, or `skip` with a reason, warns about admin-like role keys, and masks email addresses.
+  `present`, or `skip` with a reason, warns about admin-like role keys, and masks email addresses in the report and in
+  errors. A role key that looks like an email address is never written (`role-key-email`); neither is an addition to an
+  assignment that already holds such a key.
 - It only adds: grants of one pair are merged and existing keys are kept. It creates no users, projects, or role keys,
   and it skips a grant whose role key is missing on the target project.
 - A second run changes nothing. A concurrent change or a failed write stops the run with exit code 1; run the preview
   again before writing anything further.
+- An update of an existing assignment sends the role keys it was planned with as `expectedRoleKeys`. The server compares
+  them in the write transaction and answers `409 projects.conflict` when they differ. A server without this field
+  rejects the request and changes nothing, so upgrade the server before `--apply` when keys are added to existing
+  assignments. A parallel create of the same assignment ends in `409 projects.already-exists`.
 - `--journal` is a new mode 600 JSON Lines file. Each write has an `intent` line and a `done` or `failed` line with the
   assignment ID, `action`, `previousRoleKeys`, and `roleKeys`.
 

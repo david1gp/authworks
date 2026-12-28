@@ -44,6 +44,7 @@ export type ZitadelProjectRolesSkipReason =
   | "project-missing"
   | "project-inactive"
   | "role-key-missing"
+  | "role-key-email"
 
 export type ZitadelProjectRolesPlanEntry = {
   readonly outcome: "create" | "add-role-keys" | "present" | "skip"
@@ -168,6 +169,14 @@ function pairEntriesCreate(
   if (project === undefined) return [...entries, skip(usable, "project-missing")]
   if (!project.active) return [...entries, skip(usable, "project-inactive")]
 
+  // Reports mask email addresses and the journal keeps exact keys, so keys that look like one are never written.
+  const emailKeyIncluded = (roleKeys: readonly string[]) =>
+    roleKeys.some((key) => zitadelProjectRolesTextMask(key) !== key)
+  const withEmailKey = usable.filter((grant) => emailKeyIncluded(grant.roleKeys))
+  if (withEmailKey.length > 0) entries.push(skip(withEmailKey, "role-key-email"))
+  usable = usable.filter((grant) => !withEmailKey.includes(grant))
+  if (usable.length === 0) return entries
+
   const defined = new Set(project.roleKeys)
   const complete = usable.filter((grant) => grant.roleKeys.every((key) => defined.has(key)))
   const incomplete = usable.filter((grant) => !complete.includes(grant))
@@ -190,6 +199,8 @@ function pairEntriesCreate(
   // Authworks refuses an update that still contains a key the project no longer defines.
   const stale = previousRoleKeys.filter((key) => !defined.has(key))
   if (stale.length > 0) return [...entries, skip(complete, "role-key-missing", stale)]
+  // An update sends and journals the existing keys too.
+  if (emailKeyIncluded(previousRoleKeys)) return [...entries, skip(complete, "role-key-email")]
   return [
     ...entries,
     entryCreate(complete, {

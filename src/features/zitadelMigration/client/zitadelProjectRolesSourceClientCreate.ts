@@ -1,6 +1,10 @@
 import type { ZitadelConfig } from "@adaptive-ds/zitadel-cli/config"
 import { userGrantServiceListUserGrants } from "@adaptive-ds/zitadel-cli/legacy_v1"
-import { projectServiceListProjects, userServiceListUsers } from "@adaptive-ds/zitadel-cli/v2"
+import {
+  organizationServiceListOrganizations,
+  projectServiceListProjects,
+  userServiceListUsers,
+} from "@adaptive-ds/zitadel-cli/v2"
 import type { Transport } from "@connectrpc/connect"
 import type { Result } from "#result"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
@@ -10,7 +14,6 @@ import type {
   ZitadelProjectRolesSourceProject,
   ZitadelProjectRolesSourceUser,
 } from "../domain/zitadelProjectRolesPlanCreate.js"
-import { zitadelApiClientCreate } from "./zitadelApiClientCreate.js"
 
 type ZitadelProjectRolesSourceClientCreateOptions = {
   readonly baseUrl: string
@@ -30,32 +33,46 @@ export function zitadelProjectRolesSourceClientCreate(options: ZitadelProjectRol
   const baseUrl = options.baseUrl.replace(/\/+$/, "")
   const pageSize = options.pageSize ?? 100
   // ZITADEL sorts grants unstably, so offset paging repeats and skips rows. The largest page avoids paging; above it
-  // a repeated row fails the run.
-  const grantPageSize = options.pageSize ?? 1000
+  // a repeated row fails the run. Organizations are read the same way.
+  const largePageSize = options.pageSize ?? 1000
   const config: ZitadelConfig = { baseUrl, token: options.token }
-  const api = zitadelApiClientCreate({
-    baseUrl,
-    pageSize,
-    token: options.token,
-    ...(options.fetch === undefined ? {} : { fetch: options.fetch }),
-    ...(options.transport === undefined ? {} : { transport: options.transport }),
-  })
 
   return {
+    /** Fails unless the pages hold exactly as many different organizations as ZITADEL reports. */
     async organizationIdsList(): Promise<Result<string[]>> {
-      const result = await api.organizationsList()
-      if (!result.success) return result
-      const ids: string[] = []
-      for (const record of result.data) {
-        if (typeof record.id !== "string" || record.id === "") return incomplete("organization without ID")
-        ids.push(record.id)
+      const ids = new Set<string>()
+      let offset = 0
+      let expectedTotal: bigint | undefined
+      for (;;) {
+        const response = await organizationServiceListOrganizations({
+          config,
+          ...(options.transport === undefined ? {} : { transport: options.transport }),
+          request: { query: { asc: true, limit: largePageSize, offset: BigInt(offset) } },
+        })
+        if (!response.success) return requestFailed(response.errorMessage)
+        const page = response.data.result
+        const total = response.data.details?.totalResult
+        if (page.length === 0 && offset === 0 && (total === undefined || total === 0n)) break
+        if (total === undefined || (expectedTotal !== undefined && total !== expectedTotal))
+          return incomplete("organization total changed or is missing")
+        expectedTotal = total
+        if (page.length === 0) return incomplete("organization page is empty before the total was reached")
+        for (const organization of page) {
+          if (!organization.id) return incomplete("organization without ID")
+          if (ids.has(organization.id)) return incomplete("organization repeated across pages")
+          ids.add(organization.id)
+        }
+        offset += page.length
+        if (BigInt(offset) > total) return incomplete("organization total is inconsistent")
+        if (BigInt(offset) === total) break
       }
-      return resultCreate(ids)
+      return resultCreate([...ids])
     },
 
     /**
      * Reads only the named projects. The full v2 project listing repeats a project once per project grant and can
-     * report a total above the rows it returns, so completeness is checked per requested ID instead.
+     * report a total above the rows it returns, so neither the total nor repeated IDs can be checked. Completeness is
+     * checked per requested ID instead: the run fails when a granted or mapped project is not among the rows.
      */
     async projectsList(projectIds: readonly string[]): Promise<Result<ZitadelProjectRolesSourceProject[]>> {
       const projects = new Map<string, ZitadelProjectRolesSourceProject>()
@@ -91,7 +108,7 @@ export function zitadelProjectRolesSourceClientCreate(options: ZitadelProjectRol
           const response = await userGrantServiceListUserGrants({
             config: { ...config, organizationId },
             ...(options.fetch === undefined ? {} : { fetch: options.fetch }),
-            request: { queries: [], query: { asc: true, limit: grantPageSize, offset } },
+            request: { queries: [], query: { asc: true, limit: largePageSize, offset } },
           })
           if (!response.success) return requestFailed(response.errorMessage)
           const page = response.data.result
@@ -133,6 +150,9 @@ export function zitadelProjectRolesSourceClientCreate(options: ZitadelProjectRol
         })
         if (!response.success) return requestFailed(response.errorMessage)
         const found = new Map(response.data.result.map((user) => [user.userId, user]))
+        const total = response.data.details?.totalResult
+        if (found.size !== response.data.result.length) return incomplete("user listed twice")
+        if (total !== undefined && total !== BigInt(found.size)) return incomplete("user total is inconsistent")
         for (const userId of batch) {
           const user = found.get(userId)
           if (user === undefined) return incomplete("a granted user is not listed")
