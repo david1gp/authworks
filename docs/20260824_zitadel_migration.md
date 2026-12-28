@@ -86,8 +86,9 @@ The mapping file is `{"projects": {"<zitadelProjectId>": "<authworksProjectId>"}
 as suggestions. Unknown fields, unknown targets, and two ZITADEL users resolving to one Authworks user are refused.
 
 - The Authworks profile needs a realm administrator session. The command uses the `/realms/<realmId>/...` routes over
-  HTTP and never opens SQLite. ZITADEL is only read; every organization is queried for its grants, so its token must
-  see the whole instance. An incomplete listing fails the run.
+  HTTP and never opens SQLite. ZITADEL is only read; the grants are queried per listed organization. ZITADEL lists only
+  the organizations the token may see, without saying that others exist: check `source.organizationIds` in the report,
+  and use an instance-wide token when grants of other organizations matter. An incomplete listing fails the run.
 - Without `--apply` nothing is written. The JSON report lists per user and project `create`, `add-role-keys`,
   `present`, or `skip` with a reason, warns about admin-like role keys, and masks email addresses.
 - It only adds: grants of one pair are merged and existing keys are kept. It creates no users, projects, or role keys,

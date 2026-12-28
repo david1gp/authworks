@@ -20,8 +20,12 @@ sourceRpc.service(OrganizationService, {
 })
 sourceRpc.service(ProjectService, {
   listProjects: () => ({
-    pagination: { totalResult: 1n },
-    projects: [{ projectId: "source-project", name: "App", state: 1 }],
+    // A total above the returned rows and a repeated row, as ZITADEL answers for granted and hidden projects.
+    pagination: { totalResult: 3n },
+    projects: [
+      { projectId: "source-project", name: "App", state: 1 },
+      { projectId: "source-project", name: "App", state: 1, grantedOrganizationId: "other-org" },
+    ],
   }),
 })
 sourceRpc.service(UserService, {

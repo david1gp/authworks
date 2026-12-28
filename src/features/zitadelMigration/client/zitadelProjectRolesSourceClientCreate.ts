@@ -1,6 +1,6 @@
 import type { ZitadelConfig } from "@adaptive-ds/zitadel-cli/config"
 import { userGrantServiceListUserGrants } from "@adaptive-ds/zitadel-cli/legacy_v1"
-import { userServiceListUsers } from "@adaptive-ds/zitadel-cli/v2"
+import { projectServiceListProjects, userServiceListUsers } from "@adaptive-ds/zitadel-cli/v2"
 import type { Transport } from "@connectrpc/connect"
 import type { Result } from "#result"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
@@ -22,10 +22,16 @@ type ZitadelProjectRolesSourceClientCreateOptions = {
 
 export type ZitadelProjectRolesSourceClient = ReturnType<typeof zitadelProjectRolesSourceClientCreate>
 
+const projectBatchSize = 20
+const projectBatchLimit = 500
+
 /** Read-only ZITADEL access for the project role transfer. Every listing is complete or fails. */
 export function zitadelProjectRolesSourceClientCreate(options: ZitadelProjectRolesSourceClientCreateOptions) {
   const baseUrl = options.baseUrl.replace(/\/+$/, "")
   const pageSize = options.pageSize ?? 100
+  // ZITADEL sorts grants unstably, so offset paging repeats and skips rows. The largest page avoids paging; above it
+  // a repeated row fails the run.
+  const grantPageSize = options.pageSize ?? 1000
   const config: ZitadelConfig = { baseUrl, token: options.token }
   const api = zitadelApiClientCreate({
     baseUrl,
@@ -47,16 +53,32 @@ export function zitadelProjectRolesSourceClientCreate(options: ZitadelProjectRol
       return resultCreate(ids)
     },
 
-    async projectsList(): Promise<Result<ZitadelProjectRolesSourceProject[]>> {
-      const result = await api.projectsList([])
-      if (!result.success) return result
-      const projects: ZitadelProjectRolesSourceProject[] = []
-      for (const record of result.data) {
-        if (typeof record.projectId !== "string" || typeof record.name !== "string")
-          return incomplete("project without ID or name")
-        projects.push({ id: record.projectId, name: record.name, active: record.state === 1 })
+    /**
+     * Reads only the named projects. The full v2 project listing repeats a project once per project grant and can
+     * report a total above the rows it returns, so completeness is checked per requested ID instead.
+     */
+    async projectsList(projectIds: readonly string[]): Promise<Result<ZitadelProjectRolesSourceProject[]>> {
+      const projects = new Map<string, ZitadelProjectRolesSourceProject>()
+      for (let start = 0; start < projectIds.length; start += projectBatchSize) {
+        const batch = projectIds.slice(start, start + projectBatchSize)
+        const response = await projectServiceListProjects({
+          config,
+          ...(options.transport === undefined ? {} : { transport: options.transport }),
+          request: {
+            pagination: { asc: true, limit: projectBatchLimit, offset: 0n },
+            filters: [{ filter: { case: "inProjectIdsFilter", value: { ids: batch } } }],
+          },
+        })
+        if (!response.success) return requestFailed(response.errorMessage)
+        const rows = response.data.projects
+        if (rows.length >= projectBatchLimit) return incomplete("project listing may be truncated")
+        for (const row of rows) {
+          // The owner's row has no granted organization; it wins over the rows for project grants.
+          if (projects.has(row.projectId) && row.grantedOrganizationId) continue
+          projects.set(row.projectId, { id: row.projectId, name: row.name, active: row.state === 1 })
+        }
       }
-      return resultCreate(projects)
+      return resultCreate([...projects.values()])
     },
 
     /** The management API returns only the grants owned by the organization in context, so each is read. */
@@ -69,7 +91,7 @@ export function zitadelProjectRolesSourceClientCreate(options: ZitadelProjectRol
           const response = await userGrantServiceListUserGrants({
             config: { ...config, organizationId },
             ...(options.fetch === undefined ? {} : { fetch: options.fetch }),
-            request: { queries: [], query: { asc: true, limit: pageSize, offset } },
+            request: { queries: [], query: { asc: true, limit: grantPageSize, offset } },
           })
           if (!response.success) return requestFailed(response.errorMessage)
           const page = response.data.result

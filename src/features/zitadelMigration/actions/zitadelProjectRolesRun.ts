@@ -31,12 +31,22 @@ export async function zitadelProjectRolesRun(options: ZitadelProjectRolesRunOpti
 
   const organizationIds = await source.organizationIdsList()
   if (!organizationIds.success) return organizationIds
-  const sourceProjectList = await source.projectsList()
-  if (!sourceProjectList.success) return sourceProjectList
   const allGrants = await source.userGrantsList(organizationIds.data)
   if (!allGrants.success) return allGrants
+  const selectedUsers = new Set(options.sourceUserIds ?? [])
+  const selectedProjects = new Set(options.sourceProjectIds ?? [])
+  const grants = allGrants.data.filter(
+    (grant) =>
+      (selectedUsers.size === 0 || selectedUsers.has(grant.userId)) &&
+      (selectedProjects.size === 0 || selectedProjects.has(grant.projectId)),
+  )
+  const grantedProjectIds = [...new Set(grants.map((grant) => grant.projectId))]
+  const sourceProjectList = await source.projectsList(
+    [...new Set([...grantedProjectIds, ...Object.keys(mapping.projects)])].sort(),
+  )
+  if (!sourceProjectList.success) return sourceProjectList
   const sourceProjects = new Map(sourceProjectList.data.map((project) => [project.id, project]))
-  if (allGrants.data.some((grant) => !sourceProjects.has(grant.projectId)))
+  if (grantedProjectIds.some((id) => !sourceProjects.has(id)))
     return resultErrorCodedCreate(
       "zitadelProjectRolesRun",
       "The ZITADEL source export is incomplete (a granted project is not listed).",
@@ -88,13 +98,6 @@ export async function zitadelProjectRolesRun(options: ZitadelProjectRolesRunOpti
     claimedUserIds.set(userId, grant.userId)
   }
 
-  const selectedUsers = new Set(options.sourceUserIds ?? [])
-  const selectedProjects = new Set(options.sourceProjectIds ?? [])
-  const grants = allGrants.data.filter(
-    (grant) =>
-      (selectedUsers.size === 0 || selectedUsers.has(grant.userId)) &&
-      (selectedProjects.size === 0 || selectedProjects.has(grant.projectId)),
-  )
   const sourceUserList = await source.usersList([...new Set(grants.map((grant) => grant.userId))].sort())
   if (!sourceUserList.success) return sourceUserList
   const sourceUsers = new Map(sourceUserList.data.map((user) => [user.id, user]))
@@ -168,8 +171,7 @@ export async function zitadelProjectRolesRun(options: ZitadelProjectRolesRunOpti
     mode: options.apply === undefined ? ("preview" as const) : ("apply" as const),
     realmId: options.realmId,
     source: {
-      organizations: organizationIds.data.length,
-      projects: sourceProjects.size,
+      organizationIds: organizationIds.data,
       grants: allGrants.data.length,
       selectedGrants: grants.length,
     },

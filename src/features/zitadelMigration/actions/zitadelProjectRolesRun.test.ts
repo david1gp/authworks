@@ -117,15 +117,18 @@ function grantCreate(
 
 function sourceCreate(grants: readonly ZitadelProjectRolesGrant[], machineIds: readonly string[] = []) {
   const projectIds = [...new Set(grants.map((grant) => grant.projectId))]
+  const known = new Set([...projectIds, "source-app", "source-inactive", "source-gone"])
   const source: ZitadelProjectRolesSourceClient = {
     organizationIdsList: async () => resultCreate(["source-org"]),
-    projectsList: async () =>
+    projectsList: async (ids) =>
       resultCreate(
-        [...new Set([...projectIds, "source-app", "source-inactive", "source-gone"])].map((id) => ({
-          id,
-          name: id === "source-gone" ? "Suggested Project" : `Project ${id}`,
-          active: id !== "source-inactive",
-        })),
+        ids
+          .filter((id) => known.has(id))
+          .map((id) => ({
+            id,
+            name: id === "source-gone" ? "Suggested Project" : `Project ${id}`,
+            active: id !== "source-inactive",
+          })),
       ),
     userGrantsList: async () => resultCreate([...grants]),
     usersList: async (userIds) =>
