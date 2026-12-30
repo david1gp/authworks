@@ -115,7 +115,7 @@ WhatsApp tables, User detail inner tables, UI kit showcase entries.
 
 ## Constraints
 
-- Repo rules in `AGENTS.md`: Bun, `bun run check`, Biome, explicit `.js` import
+- Repo rules: Bun, `bun run check`, Biome, explicit `.js` import
   specifiers, feature boundaries, tests beside features, max test concurrency 1.
 - Code style: one export per file, subject-first names, view-only `.tsx` (state in
   `<name>StateCreate.ts`), `createSignalObject`, Result instead of throws.

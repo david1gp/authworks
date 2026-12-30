@@ -25,7 +25,7 @@ Close the four open points left by the admin redesign (2026-11-06):
 
 ## Tasks
 
-All work in the worktree from Task 0. Subagents: smallest correct change, existing `package.json` libraries only, no new deps. Follow `code-style` skill + `AGENTS.md` (Bun, Biome, tests `--max-concurrency=1` semantics, run only targeted tests per task; full `bun run check` only in Task 6). New English catalog keys must be added to all 14 CSVs (English value) in the same task so parity tests stay green.
+All work in the worktree from Task 0. Subagents: smallest correct change, existing `package.json` libraries only, no new deps. Follow `code-style` skill + repo rules (Bun, Biome, tests `--max-concurrency=1` semantics, run only targeted tests per task; full `bun run check` only in Task 6). New English catalog keys must be added to all 14 CSVs (English value) in the same task so parity tests stay green.
 
 ### Task 0 — Worktree setup
 
@@ -54,7 +54,7 @@ Each: read `/tmp/i18n-todo/{locale}.json`, translate every entry into that local
 ### Task 6 — Verify + ship
 
 - `bun run check` in worktree (format, typecheck, tests max-concurrency 1, build). Fix failures via fresh subagents scoped to the failing file.
-- Browser check (managed/repo e2e only, no ad-hoc server per AGENTS — prior thread used repo e2e against dev target on a dedicated port): targeted specs for sessions/metadata/signing-keys + admin workflows if labels changed.
+- Browser check (managed/repo e2e only, no ad-hoc server — prior thread used repo e2e against dev target on a dedicated port): targeted specs for sessions/metadata/signing-keys + admin workflows if labels changed.
 - `/commits` skill → merge `fix/admin-open-points` into `main` → cleanup worktree/branch/servers → e2e on dev/preview → fix → commits → `git push`. Deploy only if user asks (not requested yet).
 
 ## Status

@@ -27,7 +27,7 @@ Redesign the whole authworks web UI (admin console, account, invitations, hosted
 - **Destructive actions**: every revoke/delete/remove/deactivate is an icon button (trash or matching mdi icon, `aria-label` + `title`) opening a shared confirm dialog (title, description, destructive confirm label, pending, error). No `window.confirm`.
 - **Hosted login / consent / invitations / account-less pages**: centered card layout (`max-w-sm`/`max-w-md`, surface card, border, `rounded-panel`), org branding (logo/colors from login policy/branding) still honoured, same tokens, primary button = accent. Keep all flows, field names, autocomplete attributes and test ids.
 - **i18n**: all UI text via message keys (`scripts/uiTextLiteralsCheck.ts` enforces no literal UI text); add new keys to the existing message catalogs (all locales present).
-- **Code style**: follow repo AGENTS.md + `code-style` skill (one export per file, subject-first names, `.js` import specifiers). Use existing deps only; no new dependencies.
+- **Code style**: follow the `code-style` skill (one export per file, subject-first names, `.js` import specifiers). Use existing deps only; no new dependencies.
 
 ## Dev / verification
 

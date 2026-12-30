@@ -48,7 +48,7 @@ for operators, without changing account or sign-in end-user pages.
     violations.
 - Use only existing dependencies (`solid-js`, `@solidjs/router`, `@adaptive-ds/mdi`, `@corvu/*`, `cn`, Tailwind).
   Do not add libraries.
-- Follow the `code-style` skill and AGENTS.md: one export per file, view-only `.tsx`, feature boundaries, `.js` import
+- Follow the `code-style` skill: one export per file, view-only `.tsx`, feature boundaries, `.js` import
   specifiers.
 
 ## Visual spec (compact mode)

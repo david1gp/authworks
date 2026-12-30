@@ -20,7 +20,7 @@ Behavior and access rules must stay identical.
 
 ## Rules for subagents
 
-- Read `AGENTS.md` and follow the `code-style` skill (`/home/david/.pi/agent/skills/code-style/SKILL.md`).
+- Follow the `code-style` skill (`/home/david/.pi/agent/skills/code-style/SKILL.md`).
 - Use existing libraries from `package.json`; add none.
 - Tests: only run focused files, `bun --conditions=browser test <file> --max-concurrency=1`. Add/adjust regression
   tests beside the code. Typecheck with `bun --check`. Format with `bunx biome format --write <files>`.

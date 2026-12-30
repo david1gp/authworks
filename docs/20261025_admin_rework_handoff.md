@@ -114,7 +114,7 @@ these spawn their own real server via `e2e/authworksE2eServer*.ts`. 6 tests fail
 
 ## Key locations
 
-- Plan: `docs/20261023_admin_rework.md`. Code style: the `code-style` skill. Repo rules: `AGENTS.md` (Bun, Biome,
+- Plan: `docs/20261023_admin_rework.md`. Code style: the `code-style` skill. Repo rules (Bun, Biome,
   tests with max concurrency 1).
 - New admin UI:
   - Users, user profile, roles and realm administrators: `src/features/directory/ui/` (backend in

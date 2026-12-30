@@ -33,7 +33,7 @@ admin page makes 1–2 requests; revisits within the cache window make only the 
 
 ## Rules for subagents
 
-- Read `AGENTS.md`; follow `/home/david/.pi/agent/skills/code-style/SKILL.md`. Use existing libraries only.
+- Follow `/home/david/.pi/agent/skills/code-style/SKILL.md`. Use existing libraries only.
 - Focused tests only: `bun --conditions=browser test <files> --isolate --max-concurrency=1`; typecheck `bun --check`;
   `bun run scripts/uiTextLiteralsCheck.ts`; `bunx biome format --write <changed files>`. No `bun run check`, no
   build, no e2e, no commit (main agent does these). Other agents edit other files in parallel: stay in scope, never

@@ -114,7 +114,7 @@ Verify each suffix against `productionRouteContractMap.ts` when implementing.
      `src/features/**` and `src/ui/**`, org slug edit field. Targeted tests only.
 4. Final validation (only in the last increment): update e2e specs that
    reference `/admin`, run full `bun run check` (tests
-   `--max-concurrency=1` per AGENTS.md), browser smoke of redirect + switcher
+   `--max-concurrency=1`), browser smoke of redirect + switcher
    if the e2e harness covers it.
 
 ## Exclusions

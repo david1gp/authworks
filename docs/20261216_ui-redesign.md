@@ -41,7 +41,7 @@ Redesign the whole authworks web UI (admin console, account, invitations, hosted
   - All management functionality reachable and working (add/edit/remove emails/phones/passkeys/authenticator/identities, password, recovery codes, session/app revoke, org selection/access, consent revoke, export, delete). Demo "Add passkey" must work.
 - **Invitations**: list rows + centered accept card.
 - **i18n**: all UI text via message keys in all locales (`scripts/uiTextLiteralsCheck.ts`); targeted catalog edits only.
-- **Code style**: repo AGENTS.md + `code-style` skill. Existing deps only.
+- **Code style**: `code-style` skill. Existing deps only.
 
 ## Dev / verification
 
