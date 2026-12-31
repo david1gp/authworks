@@ -6,13 +6,10 @@ import { mdiInformationOutline } from "@adaptive-ds/mdi/mdiInformationOutline.js
 export type ToastVariant = keyof typeof toastVariant
 
 export const toastVariant = {
-  // filled grayscale
   filled: "filled",
   subtle: "subtle",
   default: "default",
-  // filled colors
   primary: "primary",
-  // filled colors status
   success: "success",
   info: "info",
   warning: "warning",
@@ -20,13 +17,10 @@ export const toastVariant = {
 } as const
 
 export const toastVariantIcon = {
-  // filled grayscale
   filled: "",
   subtle: "",
   default: "",
-  // filled colors
   primary: "",
-  // filled colors status
   success: mdiCheckCircle,
   info: mdiInformationOutline,
   warning: mdiAlertCircle,

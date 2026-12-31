@@ -16,11 +16,6 @@ import { accountAccessBoundaryStateGet } from "./accountAccessBoundaryStateGet.j
 import { accountEffectiveAccessSourceGet } from "./accountEffectiveAccessSourceGet.js"
 import { accountOrganizationPanelStateCreate } from "./accountOrganizationPanelStateCreate.js"
 
-/**
- * Detail of the organization selected in the Access panel: a compact identity row, a facts grid for the
- * membership and organization permissions, and the effective project access as dense rows. It shows only
- * member-visible, organization-scoped data; viewing an organization never changes the session context.
- */
 export function AccountOrganizationPanel(props: {
   readonly active: boolean
   readonly effectiveAccessBoundary: ReturnType<typeof accountAccessBoundaryStateGet>
@@ -38,7 +33,6 @@ export function AccountOrganizationPanel(props: {
     organizationId: () => props.membership.organization.id,
   })
   return (
-    // Both conditional roles support aria-labelledby.
     <div
       aria-labelledby={`${props.id}-membership-title`}
       class="grid min-w-0 [&>*]:min-w-0"

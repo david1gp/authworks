@@ -1,4 +1,3 @@
-/** Masks an email destination before it is shown on the one-time-code step. */
 export function emailOtpEmailMask(email: string): string {
   const at = email.lastIndexOf("@")
   if (at <= 0 || at === email.length - 1) return "your email address"

@@ -424,8 +424,6 @@ function importIdentityProvider(
   state: ImportState,
   credentials?: ZitadelMigrationProviderCredentialBundle,
 ): Result<void> {
-  // A provider cannot be created from a snapshot: the destination requires a
-  // client secret, and secrets are deliberately not part of the snapshot.
   const mapping = sourceRecords.sourceRecordGet(realmId, sourceInstance, "identityProvider", input.sourceId)
   if (!mapping.success) return mapping
   if (input.authworksType === null || input.authworksType === undefined)
@@ -445,9 +443,6 @@ function importIdentityProvider(
     )
   const scopes = externalIdentityProviderScopesValidate(input.authworksType, credential?.scopes)
   if (!scopes.success) return scopes
-  // Destination activation requires both an explicitly active source record
-  // and a complete destination credential bundle.  A missing bundle must
-  // never leave an already-mapped provider usable.
   const targetEnabled = credential !== undefined && input.enabled === true
   if (mapping.data === null && credential === undefined)
     return unsupportedResult(state, "identityProviders", input.sourceId, "destination-credentials-required")
@@ -493,9 +488,6 @@ function importIdentityProvider(
     return unsupportedResult(state, "identityProviders", input.sourceId, "destination-provider-missing")
   if (current.data.type !== input.authworksType)
     return skipResult(state, "identityProviders", input.sourceId, "provider-type-conflict")
-  // Provider credentials are intentionally absent from ordinary snapshots.  A
-  // mapped provider can therefore be reconciled only as disabled and must be
-  // explicitly rotated afterwards.
   if (credential === undefined) {
     state.requiresRotation.add(input.sourceId)
     state.unsupported.push({
@@ -877,15 +869,11 @@ function importMachineUser(
       : repository.userGet(realmId, organizationId, mapping.data.destinationId)
   if (!existing.success) return existing
   if (mapping.data !== null && existing.data !== null) {
-    // A mapped row keeps a previously assigned deterministic fallback name so
-    // re-imports stay stable, but a changed source name renames the destination.
     const fallbackName = `${normalizedName.data}-${machineUserSourceSuffix(sourceInstance, input.organizationId, input.sourceId)}`
     if (existing.data.userName === destinationName || existing.data.userName === fallbackName)
       destinationName = existing.data.userName
   }
   if (mapping.data === null) {
-    // Never let an unmapped import update a destination owned by another source.
-    // Check both the precomputed name and the deterministic fallback independently.
     const candidates = [
       destinationName,
       `${normalizedName.data}-${machineUserSourceSuffix(sourceInstance, input.organizationId, input.sourceId)}`,
@@ -901,7 +889,6 @@ function importMachineUser(
       }
       const owners = sourceRecords.sourceRecordFindByDestination(realmId, "machineUser", named.data.id)
       if (!owners.success) return owners
-      // ownership is checked before any destination update
       if (owners.data.some((record) => record.sourceId !== input.sourceId)) {
         if (candidate === destinationName) continue
         return skipResult(state, "machineUsers", input.sourceId, "conflict")
@@ -954,7 +941,6 @@ function importMachineUser(
     return resultCreate(undefined)
   }
   if (existing.data !== null && existing.data.userName !== values.userName) {
-    // A source rename must not steal a name held by another destination.
     const clash = repository.userGetByName(realmId, organizationId, values.userName)
     if (!clash.success) return clash
     if (clash.data !== null && clash.data.id !== existing.data.id)
@@ -1000,8 +986,6 @@ function machineUserSourceSuffix(sourceInstance: string, organizationId: string,
 
 function sourceTimestamp(value: number | undefined, source: unknown): number {
   if (value !== undefined) return value
-  // ZITADEL omits timestamps for some provider/link/policy records. This is a
-  // stable snapshot-derived value, not a destination or wall-clock timestamp.
   const digest = createHash("sha256").update(JSON.stringify(source)).digest()
   return digest.readUInt32BE(0) + 1
 }
@@ -1063,7 +1047,6 @@ function importUser(
     state.userIds.set(input.id, destinationId)
     return sourceRecordStore(sourceRecords, realmId, sourceInstance, "user", input.id, destinationId, input.updatedAt)
   }
-  // An imported lock must not expire like the automatic lockout the last state event may still describe.
   let lockoutReplaced = false
   if (current.data.state === "locked" && source.state === "locked") {
     const automatic = passwordLockoutAutomatic(stateEvents.transaction, { realmId, userId: destinationId })
@@ -1103,7 +1086,6 @@ function importUser(
       stateEvents.runtime,
     )
     if (!event.success) return event
-    // Like a block set by an administrator here, an imported block ends the existing access for good.
     if (source.state !== "active" && source.state !== "initial") {
       const revoked = userAccessRevoke({
         ...stateEvents,
@@ -1817,8 +1799,6 @@ function importStateCreate(snapshot: ZitadelMigrationSnapshot): ImportState {
   for (const input of snapshot.machineUsers) {
     const normalized = userNameNormalize(input.name)
     if (!normalized.success) continue
-    // Uniqueness is per organization: the same name in different organizations
-    // must not force deterministic suffixes on each other.
     const key = `${input.organizationId}\u0000${normalized.data}`
     const group = groups.get(key) ?? { inputs: [], name: normalized.data }
     group.inputs.push(input)

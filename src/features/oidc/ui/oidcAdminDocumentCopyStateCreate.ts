@@ -1,6 +1,5 @@
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 
-/** Local view state for copying a read-only protocol document to the clipboard. */
 export function oidcAdminDocumentCopyStateCreate(options: { readonly writeText?: (value: string) => Promise<void> }) {
   const copiedKey = createSignalObject<string | undefined>(undefined)
 
@@ -10,7 +9,6 @@ export function oidcAdminDocumentCopyStateCreate(options: { readonly writeText?:
       await writeText(value)
       copiedKey.set(key)
     } catch {
-      // The document remains fully visible and selectable, so a denied clipboard is harmless.
       copiedKey.set(undefined)
     }
   }

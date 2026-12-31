@@ -3,11 +3,6 @@ import type { DirectoryEntry } from "../public/directoryEntrySchema.js"
 import { directoryOrganizationRolesGet } from "./directoryOrganizationRolesGet.js"
 import { directoryRoleLabelKeyGet } from "./directoryRoleLabelKeyGet.js"
 
-/**
- * Plain-text role summary for a directory user card. Organization scope renders
- * "Role, Role"; "all" scope renders one "Org: Role, Role" segment per membership.
- * Empty string when the entry carries no roles in scope.
- */
 export function directoryUserCardRoleTextGet(
   entry: DirectoryEntry,
   organizationId: string,

@@ -4,7 +4,6 @@ import { impersonationAdminShellBannerStateCreate } from "../../features/imperso
 import { ConfirmDialog } from "../confirm/ConfirmDialog.js"
 import { confirmStateCreate } from "../confirm/confirmStateCreate.js"
 
-/** Mounts the persistent impersonation banner and end action above every authenticated shell. */
 export function ProductionImpersonationBannerSlot() {
   const confirmState = confirmStateCreate()
   const state = impersonationAdminShellBannerStateCreate({ confirm: confirmState.confirm })

@@ -78,10 +78,6 @@ import { userVerificationRequestSchema } from "../users/public/userVerificationR
 import type { McpToolDefinition } from "./mcpToolRegistry.js"
 import { mcpToolResult } from "./mcpToolResult.js"
 
-// Mirrors mcpReadToolsRegister: scopes are informational only. Every tool
-// registers regardless of scopes; the underlying action enforces the
-// credential permission as the hard gate. Optional so existing callers that
-// pass no scopes keep registering the full tool set.
 type McpWriteToolsRegisterOptions = {
   readonly context: RealmTenantContext
   readonly database: StorageDatabase

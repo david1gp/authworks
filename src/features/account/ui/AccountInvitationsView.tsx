@@ -14,7 +14,6 @@ import { AccountStateBoundary } from "./AccountStateBoundary.js"
 import { accountAccessBoundaryStateGet } from "./accountAccessBoundaryStateGet.js"
 import type { AccountAccessStatus } from "./accountAccessStatusSchema.js"
 
-/** Pending invitations as one compact list with a clear "open" action per row. */
 export function AccountInvitationsView(props: {
   readonly error?: string
   readonly invitationHref?: string

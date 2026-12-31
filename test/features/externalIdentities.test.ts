@@ -1479,8 +1479,6 @@ test("external identity browser callback issues an HttpOnly session cookie witho
       `https://external-browser.example.com/realms/${realm.id}/external-identity/${provider.id}/callback?code=code&state=${encodeURIComponent(state)}`,
       { headers: { [sessionBrowserModeHeaderName]: "true" } },
     )
-    // Direct hosted-login sign-in has no OIDC interaction, so a browser callback redirects into
-    // the UI with the session cookie instead of rendering raw JSON.
     expect(callback.status).toBe(302)
     expect(callback.headers.get("location")).toBe("/account")
     const cookie = callback.headers.get("set-cookie") ?? ""
@@ -1756,8 +1754,6 @@ test("linking works with a stale session and requests the provider account choos
     })
     expect(login.success).toBe(true)
     if (!login.success || login.data.session === undefined) return
-    // Age the session past any freshness window: the provider round-trip plus the explicit
-    // confirmation authorizes the link, exactly like every other OAuth connect flow.
     testkit.advance(6 * 60 * 1_000)
     const linkStart = await externalIdentityLinkStart({
       allowDevelopmentFallback: true,
@@ -1775,7 +1771,6 @@ test("linking works with a stale session and requests the provider account choos
     const authorizationUrl = new URL(linkStart.data.authorizationUrl)
     expect(authorizationUrl.searchParams.get("prompt")).toBe("select_account")
     const linkState = authorizationUrl.searchParams.get("state") ?? ""
-    // A cancelled first attempt must neither block the retry nor reuse its event version.
     externalIdentityCallbackFailureRecord({
       database,
       failure: { reason: "provider_denied", step: "authorization" },
@@ -1980,7 +1975,6 @@ test("apple sign-in verifies the id token, signs the client secret, and keeps th
     const { state, nonce, url } = await appleSignInStart(database, testkit, realm.id, provider.id, ports)
     expect(url.searchParams.get("scope")).toBe("name email")
     expect(nonce.length).toBeGreaterThan(0)
-    // Apple sends a private relay address with a string-verified flag; it is stored as the account email.
     currentIdToken = appleIdTokenCreate(
       keys.idTokenPrivateKey,
       appleIdTokenClaimsCreate({ email: "relay-9f3k2@privaterelay.appleid.com", nonce }),
@@ -2007,7 +2001,6 @@ test("apple sign-in verifies the id token, signs the client secret, and keeps th
       externalSubject: "apple-sub-1",
       providerType: "apple",
     })
-    // The token endpoint receives the documented parameters with a freshly signed client secret.
     expect(requests).toEqual(["https://appleid.apple.com/auth/token", "https://appleid.apple.com/auth/keys"])
     const body = tokenBodies[0]
     expect(body?.get("client_id")).toBe("com.example.services")
@@ -2046,7 +2039,6 @@ test("apple sign-in verifies the id token, signs the client secret, and keeps th
     expect(database.db.select().from(userTable).where(eq(userTable.id, userId)).get()?.email).toBe(
       "relay-9f3k2@privaterelay.appleid.com",
     )
-    // A returning sign-in without the user field links by the stable subject.
     const again = await appleSignInStart(database, testkit, realm.id, provider.id, ports)
     currentIdToken = appleIdTokenCreate(
       keys.idTokenPrivateKey,
@@ -2077,7 +2069,6 @@ test("apple sign-in links a verified email to an existing account", async () => 
       fetch: appleFetchCreate({ idTokenGet: () => currentIdToken, jwks: keys.jwks, requests: [], tokenBodies: [] }),
     })
     const { state, nonce } = await appleSignInStart(database, testkit, realm.id, provider.id, ports)
-    // A different Apple subject with the same verified email auto-links, like Google.
     currentIdToken = appleIdTokenCreate(
       keys.idTokenPrivateKey,
       appleIdTokenClaimsCreate({ email: "ada@example.com", nonce, sub: "apple-sub-2" }),
@@ -2140,7 +2131,6 @@ test("apple provider rejects invalid issuers, audiences, nonces, expiries, and m
   ]) {
     expect((await exchange(claims))?.success).toBe(false)
   }
-  // A token signed by another key fails verification.
   const forged = appleIdTokenCreate(otherKeys.privateKey, appleIdTokenClaimsCreate({ nonce: "expected-nonce" }))
   const forgedPorts = externalIdentityProviderPortCreate({
     fetch: providerFetchCreate(async (target) => {
@@ -2151,7 +2141,6 @@ test("apple provider rejects invalid issuers, audiences, nonces, expiries, and m
     }),
   })
   expect((await forgedPorts.apple?.callbackExchange(configuration, input))?.success).toBe(false)
-  // A missing id_token and an unreachable token endpoint both fail.
   const missingPorts = externalIdentityProviderPortCreate({
     fetch: providerFetchCreate(async (target) => {
       if (target.toString() === "https://appleid.apple.com/auth/token")
@@ -2162,7 +2151,6 @@ test("apple provider rejects invalid issuers, audiences, nonces, expiries, and m
   })
   expect((await missingPorts.apple?.callbackExchange(configuration, input))?.success).toBe(false)
   expect((await exchange(appleIdTokenClaimsCreate({ nonce: "expected-nonce" }), input, 400))?.success).toBe(false)
-  // Without team or key IDs the port fails before any network call.
   const unconfiguredPorts = externalIdentityProviderPortCreate({
     fetch: providerFetchCreate(async () => {
       throw new Error("must not call the network without Apple key configuration")
@@ -2176,12 +2164,10 @@ test("apple provider rejects invalid issuers, audiences, nonces, expiries, and m
       )
     )?.success,
   ).toBe(false)
-  // A malformed first-login user field fails instead of creating a nameless link.
   expect(
     (await exchange(appleIdTokenClaimsCreate({ nonce: "expected-nonce" }), { ...input, appleUserField: "not-json" }))
       ?.success,
   ).toBe(false)
-  // A boolean false verification flag is honored without failing the exchange.
   const unverified = await exchange(appleIdTokenClaimsCreate({ email_verified: false, nonce: "expected-nonce" }))
   expect(unverified?.success).toBe(true)
   if (unverified?.success) expect(unverified.data.emailVerified).toBe(false)
@@ -2236,7 +2222,6 @@ test("apple form_post callback completes sign-in from a cross-site POST body", a
     expect(cookie).toContain("HttpOnly")
     const token = /^session=([^;]+);/.exec(cookie)?.[1]
     expect(token).toHaveLength(43)
-    // A denied authorization POST redirects to the provider failure page instead of hanging.
     const denied = await app.request(
       `https://apple-post.example.com/realms/${realm.id}/external-identity/${provider.id}/callback`,
       {
@@ -2325,7 +2310,6 @@ const failureSecrets = [
   "failing-subject",
 ]
 
-/** Starts a direct browser sign-in; `finish` calls the callback and returns what was recorded for it. */
 async function browserSignInStart(
   database: StorageDatabase,
   realm: { readonly id: string; readonly domain: string },
@@ -2392,7 +2376,6 @@ async function browserSignInStart(
   }
 }
 
-/** A Google adapter whose token exchange yields a correctly signed ID token for the started transaction. */
 function googleSignedPortCreate(options: {
   readonly certsStatus?: number
   readonly nonceGet: () => string | null
@@ -2720,7 +2703,6 @@ test("account creation disabled, disabled auto-linking, and an inactive user are
   })
 })
 
-/** A verified user, either already linked to the external identity or only sharing its verified email. */
 async function lockoutScenarioCreate(
   database: StorageDatabase,
   testkit: ReturnType<typeof platformTestkitCreate>,
@@ -2794,7 +2776,6 @@ for (const path of ["linked", "auto-link"] as const) {
       (scenario, testkit) => {
         testkit.advance(16 * 60 * 1_000)
         scenario.setState("active")
-        // The expired lockout row is still there when the administrator locks again.
         scenario.setState("locked")
       },
     ],
@@ -2818,7 +2799,6 @@ for (const path of ["linked", "auto-link"] as const) {
         const scenario = await lockoutScenarioCreate(database, testkit, path)
         scenario.lockByWrongPasswords()
         block(scenario, testkit)
-        // The upgrade backfill must not change who may sign in.
         database.db
           .update(userTable)
           .set({ registrationVerificationMethod: null, registrationVerifiedAt: null, emailVerifiedAt: 1 })

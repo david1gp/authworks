@@ -28,8 +28,6 @@ export function productionRouteAppStateCreate(
     const matched = productionRouteScreenSelect(route(), location.pathname)
     if (matched === undefined) return undefined
     const orgSlug = productionRouteParamGet(matched.path, location.pathname, "orgSlug")
-    // Unknown slugs never render another organization's screen; the route falls back
-    // to the existing inaccessible panel instead of silently falling back to another org.
     if (orgSlug !== undefined && session.organizations.some((item) => item.slug === orgSlug) === false) {
       return undefined
     }
@@ -61,7 +59,6 @@ export function productionRouteAppStateCreate(
     guardState,
     redirectTarget,
     signInUrl: () => productionLoginRedirectUrlCreate(location),
-    /** Generic shell page title, skipped on the account workspace and on screens that render their own header. */
     pageHeaderVisible: () => productionShellKindSelect(route()) !== "account" && screen()?.ownsPageHeader !== true,
     routeParam: (name: string) => {
       const current = screen()

@@ -16,8 +16,6 @@ type FakeSession = {
   failCsrfWith(status: number | undefined): void
 }
 
-// Simulates the server: GET /sessions/csrf mints a token paired with the browser's csrf cookie, unsafe methods must
-// send the current token, and mismatches get the middleware's 403 `forbidden` response.
 function fakeSession(): FakeSession {
   let current = "token-0"
   let minted = 0

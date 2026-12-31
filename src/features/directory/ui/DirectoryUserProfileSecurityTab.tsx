@@ -40,7 +40,6 @@ const sessionMethodKeys = {
   whatsapp_otp: "login.chooser.emailOtpLabel",
 } as const satisfies Record<string, string>
 
-/** Resolves the session method label without throwing on unknown future methods. */
 function sessionMethodMessageKeyGet(method: string): MessageKey {
   return ((sessionMethodKeys as Record<string, MessageKey>)[method] ?? "login.chooser.passwordLabel") as MessageKey
 }
@@ -301,7 +300,6 @@ function SessionsTable(props: { readonly page: DirectoryUserProfilePageState }) 
   )
 }
 
-/** Security tab: authentication methods and sessions as two dense tables with icon-button revoke actions. */
 export function DirectoryUserProfileSecurityTab(props: { readonly state: DirectoryUserProfileViewState }) {
   const page = () => props.state.page
   return (

@@ -3,11 +3,6 @@ import type { WhatsappOtpUsageResponse } from "../../whatsappOtp/public/whatsapp
 const fixtureNow = Date.UTC(2026, 7, 21, 9, 30)
 const realmId = "01900000-0000-7000-8000-000000000001"
 
-/**
- * Plausible multi-sender quota fixture: one sender near its hourly limit, one
- * unhealthy sender, and one idle sender. Totals equal the per-sender sums, as
- * the production reader derives them from the same send log.
- */
 export const adminDemoWhatsappUsageFixture: WhatsappOtpUsageResponse = {
   attempts: {
     byStatusLastDay: { blocked: 2, failed: 4, sent: 105 },
@@ -72,7 +67,6 @@ export const adminDemoWhatsappUsageFixture: WhatsappOtpUsageResponse = {
       status: "sent",
     },
     {
-      // ~2d old: visible in the 3d and 7d windows, filtered out of the 24h view.
       createdAt: fixtureNow - 2_975 * 60_000,
       endpointId: "primary",
       purpose: "registration",
@@ -84,7 +78,6 @@ export const adminDemoWhatsappUsageFixture: WhatsappOtpUsageResponse = {
       status: "failed",
     },
     {
-      // ~6d old: visible only in the 7d window so the selector visibly filters.
       createdAt: fixtureNow - 8_960 * 60_000,
       endpointId: "primary",
       purpose: "sign_in",

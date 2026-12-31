@@ -4,10 +4,6 @@ import { getStoredConsent } from "./getStoredConsent.js"
 import { loadGoogleTag } from "./loadGoogleTag.js"
 import { updateConsentMode } from "./updateConsentMode.js"
 
-/**
- * Load gtag.js and configure GA4 / Google Ads, respecting the stored consent.
- * Safe to call on every page load — it no-ops when no tracking consent is given.
- */
 export function enableGoogleTracking(
   trackingConfig: GoogleTrackingConfig,
   config: ConsentConfig = defaultConsentConfig,

@@ -2,7 +2,6 @@ import type { Session } from "../../sessions/public/sessionSchema.js"
 
 const now = Date.now()
 
-/** Safe, deterministic device/session metadata for the administrator demo. */
 export const adminDemoUserSessionsFixture: readonly Session[] = [
   {
     assurance: "multi_factor",

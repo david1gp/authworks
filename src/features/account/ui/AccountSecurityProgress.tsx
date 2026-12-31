@@ -10,10 +10,6 @@ import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButt
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { accountSecurityProgressStateCreate } from "./accountSecurityProgressStateCreate.js"
 
-/**
- * Bounded multi-factor block of the profile card: heading, a full-width progress bar, the configured count
- * and a labelled button that reveals the per-method list. Each method row links to the matching security tile.
- */
 export function AccountSecurityProgress(props: {
   readonly state: ReturnType<typeof accountSecurityProgressStateCreate>
 }) {

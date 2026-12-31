@@ -2,14 +2,8 @@ import { For } from "solid-js"
 import { classMerge } from "#ui/utils/classMerge.js"
 import type { AuthenticatedField } from "./authenticatedField.js"
 
-/**
- * Definition-list facts grid for record detail: `auto-fit` columns of at least 12rem with a small label above
- * each value. `wide` fields span two columns (the whole row when only one fits) and wrap; identifiers stay single-line monospace with
- * truncation, so a long value never overflows its cell.
- */
 export function AuthenticatedFieldList(props: {
   readonly class?: string
-  /** Kept for existing callers; the grid now derives its column count from the available width. */
   readonly columns?: 2 | 3
   readonly fields: readonly AuthenticatedField[]
 }) {

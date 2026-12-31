@@ -9,7 +9,6 @@ import { LoginSubmitButton } from "../../login/ui/LoginSubmitButton.js"
 import { OidcConsentRequestSummary } from "./OidcConsentRequestSummary.js"
 import type { OidcConsentProductionState } from "./oidcConsentProductionStateCreate.js"
 
-/** Renders the production application-consent request inside either the login frame or the focus shell. */
 export function OidcConsentProductionView(props: { readonly state: OidcConsentProductionState }) {
   const state = props.state
   return (

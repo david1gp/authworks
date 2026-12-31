@@ -19,13 +19,11 @@ type OidcUserAccessRevokeOptions = {
   readonly now: number
   readonly realmId: string
   readonly runtime: Pick<ReturnType<typeof runtimeCreate>, "now" | "randomBytes">
-  /** Sessions of other users whose codes and tokens must go too, such as impersonations by this user. */
   readonly sessionIds: readonly string[]
   readonly transaction: StorageTransaction
   readonly userId: string
 }
 
-/** Uses up the unused authorization codes and revokes every access and refresh token family of the user. */
 export function oidcUserAccessRevoke(options: OidcUserAccessRevokeOptions): Result<void> {
   const op = "oidcUserAccessRevoke"
   const { transaction, realmId, userId } = options
@@ -66,7 +64,6 @@ export function oidcUserAccessRevoke(options: OidcUserAccessRevokeOptions): Resu
       if (!revoked.success) return revoked
     }
 
-    // Access tokens without a refresh token family, or whose family was already revoked.
     const accessTokens = transaction
       .update(oidcAccessTokenTable)
       .set({ revokedAt: options.now })

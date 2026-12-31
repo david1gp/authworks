@@ -18,16 +18,12 @@ type ZitadelProjectRolesRunOptions = {
   readonly target: ZitadelProjectRolesTargetClient
   readonly realmId: string
   readonly mapping: ZitadelProjectRolesMapping
-  /** ZITADEL user IDs; empty selects all. */
   readonly sourceUserIds?: readonly string[]
-  /** ZITADEL project IDs; empty selects all. */
   readonly sourceProjectIds?: readonly string[]
-  /** Without it, the run is a preview and writes nothing. */
   readonly apply?: { readonly journalPath: string }
 }
 
 export async function zitadelProjectRolesRun(options: ZitadelProjectRolesRunOptions) {
-  // Planning and writing use exact values; everything that leaves this function is masked.
   return zitadelProjectRolesReportMask(await projectRolesTransfer(options))
 }
 
@@ -128,7 +124,6 @@ async function projectRolesTransfer(options: ZitadelProjectRolesRunOptions) {
     const project = projectId === undefined ? undefined : projectsById.get(projectId)
     if (project === undefined || targetProjects.has(project.id)) continue
     const active = project.status === "active"
-    // Authworks answers "not found" for the roles and assignments of an inactive project.
     if (!active) {
       targetProjects.set(project.id, { id: project.id, name: project.name, active, roleKeys: [], assignments: [] })
       continue
@@ -255,7 +250,6 @@ async function planApply(
           failure: { userId, projectId, message },
         })
 
-      // The plan must still describe the target, otherwise stop instead of overwriting another change.
       const current = await options.target.assignmentsList(projectId)
       if (!current.success) return failed(current.errorMessage)
       const assignment = current.data.find((candidate) => candidate.userId === userId)

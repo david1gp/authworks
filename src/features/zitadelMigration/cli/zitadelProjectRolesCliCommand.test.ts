@@ -20,7 +20,6 @@ sourceRpc.service(OrganizationService, {
 })
 sourceRpc.service(ProjectService, {
   listProjects: () => ({
-    // A total above the returned rows and a repeated row, as ZITADEL answers for granted and hidden projects.
     pagination: { totalResult: 3n },
     projects: [
       { projectId: "source-project", name: "App", state: 1 },
@@ -73,7 +72,6 @@ test("the command reads both systems over HTTP, previews, and prints no secret o
       const path = new URL(request.url).pathname
       if (request.method !== "GET") writes.push(path)
       expect(request.headers.get("authorization")).toBe(`Bearer ${authworksToken}`)
-      // An error response that echoes the token must not reach the output.
       return Response.json(
         {
           error: {

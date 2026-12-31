@@ -132,10 +132,6 @@ function DirectoryPeopleRow(props: {
   )
 }
 
-/**
- * Dense full-width people table: avatar + name, username, email, phone, team, role badges, last sign-in and
- * creation time. Copy buttons surface on row hover/focus; the whole row opens the profile.
- */
 export function DirectoryPeopleTable(props: {
   readonly entries: readonly DirectoryEntry[]
   readonly onSortChange: (sort: AuthenticatedDataTableSort) => void

@@ -4,7 +4,6 @@ import { languageSchema } from "../model/languageSchema.js"
 import { languageSelect } from "../model/languageSelect.js"
 import { languagesSupported } from "../model/languagesSupported.js"
 
-/** Creates the shared locale selector state for demo and production layouts. */
 export function languageSelectorStateCreate(browserWindow: () => Window = () => window) {
   return {
     language: i18nStore.language.get,

@@ -6,7 +6,6 @@ import { AuthenticatedThemeToggle } from "../../../ui/authenticated/Authenticate
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { LanguageSelector } from "../../../ui/i18n/ui/LanguageSelector.js"
 
-/** Language, theme, administration and sign-out controls shown in the account page header. */
 export function AccountWorkspaceToolbar(props: {
   readonly administrationHref?: string | undefined
   readonly userLabel?: string

@@ -40,7 +40,6 @@ export type WhatsappRecentRow = Pick<
   "createdAt" | "endpointId" | "purpose" | "sessionName" | "status"
 > & {
   readonly code: string
-  /** Full phone number, with the hash prefix as the pre-Phase-2 fallback display. */
   readonly phone: string
 }
 
@@ -49,7 +48,6 @@ export type WhatsappWindowOption = {
   readonly value: WhatsappOtpUsageQuery["window"]
 }
 
-/** Clamps a quota fill ratio to 0–100; an exhausted or missing limit renders full. */
 function whatsappQuotaPercent(sent: number, limit: number): number {
   if (limit <= 0) return 100
   return Math.min(100, Math.max(0, Math.round((sent / limit) * 100)))
@@ -79,10 +77,8 @@ function whatsappRecentStatusGet(status: "sent" | "failed" | "blocked"): Whatsap
   return { label: messageTranslate("admin.whatsapp.statusSent"), tone: "success" }
 }
 
-/** Derives every WhatsApp usage presentation value from the loaded usage response. */
 export function adminWhatsappViewStateCreate(options: {
   readonly usage: () => WhatsappOtpUsageResponse | undefined
-  /** Current recent-activity window; defaults to 24h for callers without a selector (realm tile). */
   readonly window?: () => WhatsappOtpUsageQuery["window"]
 }) {
   const usage = options.usage
@@ -99,10 +95,6 @@ export function adminWhatsappViewStateCreate(options: {
       status: row.status,
     }))
 
-  // Window option objects keep stable identities across recentWindow changes so Solid
-  // <For> keeps row DOM; only the per-row selected flag (read via windowSelected) updates.
-  // Labels still re-translate, so a language change mints new objects while a window
-  // change reuses refs. The cache is instance-scoped over the three fixed keys.
   const windowOptionCache = new Map<WhatsappOtpUsageQuery["window"], WhatsappWindowOption>()
   const windowOptions = (): readonly WhatsappWindowOption[] =>
     (

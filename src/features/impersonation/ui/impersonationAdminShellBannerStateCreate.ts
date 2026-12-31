@@ -11,11 +11,6 @@ import { productionSessionContextGet } from "../../../ui/production/productionSe
 import type { ImpersonationAdminSession } from "./impersonationAdminAdapter.js"
 import { impersonationAdminProductionAdapterCreate } from "./impersonationAdminProductionAdapterCreate.js"
 
-/**
- * The minimal state behind the persistent shell banner. It only resolves whether the current
- * browser session is impersonated and offers the explicit end action; it never reads or holds
- * a session credential, and it renders nothing when there is no impersonation.
- */
 export function impersonationAdminShellBannerStateCreate(options: {
   readonly confirm: (message: string) => boolean | Promise<boolean>
 }) {
@@ -40,7 +35,6 @@ export function impersonationAdminShellBannerStateCreate(options: {
     realmId: realmId.get,
   })
   const active = createSignalObject<ImpersonationAdminSession | null>(null)
-  /** A refused end, shown inside the banner; the banner never changes the page state. */
   const refusal = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
   const pending = createSignalObject(false)
   const [now, nowSet] = createSignal(Date.now())
@@ -52,7 +46,6 @@ export function impersonationAdminShellBannerStateCreate(options: {
     }
     let current = true
     void untrack(adapter.activeGet).then((result) => {
-      // A failed probe simply means no banner; it must never block the surrounding page.
       if (current) active.set(result.success ? result.data : null)
     })
     return () => {
@@ -60,7 +53,6 @@ export function impersonationAdminShellBannerStateCreate(options: {
     }
   })
 
-  // The countdown is only ticked while an impersonation is actually active.
   createEffect(
     () => active.get() !== null,
     (running) => {
@@ -87,7 +79,6 @@ export function impersonationAdminShellBannerStateCreate(options: {
     end: async () => {
       const current = active.get()
       if (current === null) return
-      // Ending impersonation is destructive for the current browser session, so it is confirmed.
       const confirmed = await confirmAction(
         messageTranslate("admin.impersonation.endConfirm", { subject: current.subjectLabel }),
       )

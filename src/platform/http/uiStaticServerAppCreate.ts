@@ -51,7 +51,6 @@ export function uiStaticServerAppCreate(options: UiStaticServerAppCreateOptions 
     }
     const staticFile = await uiStaticFileResponseCreate(uiDirectory, pathname, uiStaticCacheControlResolve(pathname))
     if (staticFile !== null) {
-      // Successful static file hits are not logged by the HTTP diagnostics middleware.
       context.set(httpDiagnosticSkipVariable, true)
       return staticFile
     }

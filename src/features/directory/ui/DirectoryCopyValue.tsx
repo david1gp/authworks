@@ -3,10 +3,6 @@ import { Show } from "solid-js"
 import { classMerge } from "#ui/utils/classMerge.js"
 import { AuthenticatedCopyButton } from "../../../ui/authenticated/AuthenticatedCopyButton.js"
 
-/**
- * A truncating table value whose copy button only appears while the row (`group/row`) is hovered or
- * holds focus. The button stays in the tab order, so keyboard users reach it.
- */
 export function DirectoryCopyValue(props: {
   readonly adornment?: JSX.Element
   readonly class?: string

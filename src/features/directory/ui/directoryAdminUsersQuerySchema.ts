@@ -21,7 +21,6 @@ export const directoryAdminUsersQuerySchema = v.strictObject({
 
 export type DirectoryAdminUsersQuery = v.InferOutput<typeof directoryAdminUsersQuerySchema>
 
-/** Validated URL state for the users page; unknown or absent params fall back to defaults. */
 export function directoryAdminUsersQueryParse(search: string): DirectoryAdminUsersQuery {
   const params = new URLSearchParams(search)
   const parsed = v.safeParse(directoryAdminUsersQuerySchema, {

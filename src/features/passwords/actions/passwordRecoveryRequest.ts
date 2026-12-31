@@ -62,9 +62,6 @@ export function passwordRecoveryRequest(options: PasswordRecoveryRequestOptions)
       }),
     )
     if (!limited.success) return limited
-    // The recovery request contract is always-accepted, so a 429 would leak
-    // enumeration signal. When limited, return accepted without creating or
-    // delivering a token instead.
     if (!limited.data.allowed) return resultCreate({ accepted: true })
   }
   if (!email.success) return resultCreate({ accepted: true })

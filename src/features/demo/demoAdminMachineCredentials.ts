@@ -4,10 +4,6 @@ import { demoRealmId } from "./demoRealmId.js"
 const billingSyncId = "01900000-0000-7000-8000-000000000071"
 const reportExporterId = "01900000-0000-7000-8000-000000000072"
 
-/**
- * Credential metadata only. A stored secret value is never part of this fixture, mirroring
- * the write-only production contract where a secret exists solely at the moment it is issued.
- */
 export const demoAdminMachineCredentials: MachineCredential[] = [
   {
     createdAt: 1_754_054_400_000,
@@ -29,7 +25,6 @@ export const demoAdminMachineCredentials: MachineCredential[] = [
     scopes: ["billing.read"],
   },
   {
-    // Already past the fixture "now", so the expiry state is visible without waiting.
     createdAt: 1_753_968_000_000,
     expiresAt: 1_754_572_800_000,
     id: "01900000-0000-7000-8000-000000000083",

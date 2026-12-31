@@ -1,11 +1,6 @@
 import type { ProductionRouteGuardContext } from "../../../ui/production/productionRouteGuardContext.js"
 import { productionShellAccessPermits } from "../../../ui/production/productionShellAccessPermits.js"
 
-/**
- * Use only resolved access for the active organization, never unrelated memberships. Realm
- * administrators continue to the realm overview; organization owners/admins continue to the
- * users page of the active organization slug.
- */
 export function accountWorkspaceAdministrationHrefGet(
   guard: ProductionRouteGuardContext,
   organizations: readonly { readonly id: string; readonly slug?: string | undefined }[],

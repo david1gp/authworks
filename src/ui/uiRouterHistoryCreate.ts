@@ -1,6 +1,5 @@
 import { browserHistory, type RouterHistory } from "@solidjs/router"
 
-/** Keep router location reactive when the debounced UI search writer replaces the current URL. */
 export function uiRouterHistoryCreate(): RouterHistory {
   const history = browserHistory()
   return {

@@ -1,9 +1,5 @@
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 
-/**
- * Local view state for the one-time client secret panel. The secret is only ever read
- * from the accessor it is given; it is never copied into storage or a URL.
- */
 export function oidcAdminSecretPanelStateCreate(options: {
   readonly onAcknowledge: () => void
   readonly secret: () => string | undefined
@@ -21,7 +17,6 @@ export function oidcAdminSecretPanelStateCreate(options: {
       copyFailed.set(false)
       copied.set(true)
     } catch {
-      // A denied clipboard permission must not block the operator; the value stays selectable.
       copyFailed.set(true)
     }
   }

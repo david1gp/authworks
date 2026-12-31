@@ -4,11 +4,6 @@ import { classMerge } from "#ui/utils/classMerge.js"
 import { AuthenticatedDensityContext } from "./AuthenticatedDensityContext.js"
 import { authenticatedRelativeTimeStateCreate } from "./authenticatedRelativeTimeStateCreate.js"
 
-/**
- * Relative timestamp (`5 minutes ago`) that exposes the absolute local time in its `title` and
- * `datetime` attributes. Renders the `fallback` slot (for example a translated "Never") when no
- * date is available.
- */
 export function AuthenticatedRelativeTime(props: {
   readonly class?: string
   readonly fallback?: JSX.Element

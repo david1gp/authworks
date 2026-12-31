@@ -25,7 +25,6 @@ type UiTextLiteralDiagnostic = {
   readonly reason: string
 }
 
-// These attributes carry DOM, styling, route, schema, or component-state values rather than visible prose.
 const technicalAttributeNames = new Set([
   "accept",
   "acceptCharset",
@@ -82,7 +81,6 @@ const technicalAttributeNames = new Set([
   "inputmode",
 ])
 
-// These attributes are user-visible or assistive text and must use messageTranslate (or ttc for compatibility).
 const textAttributeNames = new Set([
   "alt",
   "aria-label",
@@ -94,7 +92,6 @@ const textAttributeNames = new Set([
   "title",
 ])
 
-// UI state modules assign visible prose to these signal/field names, so their literals must be typed keys.
 const stateMessageTargets = new Set([
   "discoveryMessage",
   "error",
@@ -124,16 +121,11 @@ function filesGet(root: string): readonly string[] {
 
 type LiteralReport = (node: Node, text: string, reason: string) => void
 
-/**
- * State literals are only prose when they read like a sentence. Identifiers, enum values,
- * URLs, and single tokens never contain whitespace, so they stay exempt.
- */
 function stateTextIsProse(text: string): boolean {
   const normalized = text.replace(/\s+/g, " ").trim()
   return /\s/.test(normalized) && /[A-Za-zÀ-ÖØ-öø-ÿ]/.test(normalized)
 }
 
-/** Reports literal prose written into a user-visible message signal such as `formError.set("...")`. */
 function stateMessageVisit(node: Node, report: LiteralReport): void {
   if (!isCallExpression(node) || !isPropertyAccessExpression(node.expression)) return
   const setter = node.expression
@@ -148,13 +140,11 @@ function stateMessageVisit(node: Node, report: LiteralReport): void {
   if (text !== undefined && stateTextIsProse(text)) report(argument, text, `${target} message`)
 }
 
-/** Reports literal prose returned from a user-visible message accessor such as `error: () => "..."`. */
 function stateAccessorVisit(node: Node, report: LiteralReport): void {
   if (!isPropertyAssignment(node) || !isIdentifier(node.name)) return
   const target = node.name.text
   if (!stateMessageTargets.has(target) || !isArrowFunction(node.initializer)) return
   const visit = (child: Node) => {
-    // Comparison operands carry fixture-state and enum values rather than visible prose.
     const isComparisonOperand = child.parent !== undefined && isBinaryExpression(child.parent)
     const text = isExpression(child) && !isComparisonOperand ? literalValueGet(child) : undefined
     if (text !== undefined && stateTextIsProse(text)) report(child, text, `${target} message`)
@@ -184,7 +174,6 @@ function callIsTtc(expression: Expression): boolean {
   return isCallExpression(expression) && isIdentifier(expression.expression) && expression.expression.text === "ttc"
 }
 
-/** Finds visible TSX UI prose that bypasses the typed i18n catalog. */
 export async function uiTextLiteralsCheck(root: string): Promise<readonly UiTextLiteralDiagnostic[]> {
   const diagnostics: UiTextLiteralDiagnostic[] = []
   const api = new API({ cwd: root })

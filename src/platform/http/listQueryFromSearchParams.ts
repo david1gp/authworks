@@ -3,11 +3,6 @@ import { listPageSizeResolve } from "./listPageSizeResolve.js"
 import { listQueryParse } from "./listQueryParse.js"
 import type { ListQuery } from "./listQuerySchema.js"
 
-/**
- * Parses pagination/search/sort params into a `ListQuery`. Extra filter params (for
- * example `organizationId`, `role`, `state`) are silently dropped: routes read them
- * separately against their own schemas. Unknown value types still fail validation.
- */
 export function listQueryFromSearchParams(
   input: URLSearchParams | Readonly<Record<string, string>>,
   options?: { readonly parameters?: readonly string[] },

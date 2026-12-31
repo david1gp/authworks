@@ -5,11 +5,6 @@ import { Icon } from "#ui/static/icon/Icon.jsx"
 import { classMerge } from "#ui/utils/classMerge.js"
 import type { AuthenticatedStatusTone } from "../../../ui/authenticated/authenticatedStatusTone.js"
 
-/**
- * The tile's subject icon: a bare large line icon (accent, or red for danger tiles) with the tile's one status
- * as a small badge on its bottom-right corner (green check = configured/active, alert = not configured). The
- * status text stays available to assistive technology and as tooltip. Neutral status shows no badge.
- */
 export function AccountPanelIcon(props: {
   readonly icon: string
   readonly status?: string

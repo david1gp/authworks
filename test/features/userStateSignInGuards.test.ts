@@ -55,7 +55,6 @@ function resultData<T>(result: { success: true; data: T } | { success: false; er
   return result.data
 }
 
-/** One registered user with a verified email who can sign in with a password. */
 function scenarioCreate(database: StorageDatabase, testkit: ReturnType<typeof platformTestkitCreate>) {
   const runtime = testkit.runtime
   const system = realmSystemContextCreate()
@@ -156,7 +155,6 @@ const blockedStates: Record<string, (scenario: Scenario) => void> = {
   },
 }
 
-// A block set by an administrator also consumes the open challenges, so they are gone before the state is read.
 const administratorBlocks = new Set(["locked by an administrator", "suspended", "inactive"])
 
 for (const [name, block] of Object.entries(blockedStates)) {
@@ -185,7 +183,6 @@ for (const [name, block] of Object.entries(blockedStates)) {
           runtime: scenario.runtime,
         }),
       )
-      // A sign-in by email code leaves no usable second factor, so it has to set one up.
       const { token } = resultData(
         mfaLoginChallengeStart({
           database: scenario.database,

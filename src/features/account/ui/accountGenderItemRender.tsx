@@ -13,7 +13,6 @@ function accountGenderIconPathGet(value: string): string {
   return mdiHelpCircleOutline
 }
 
-/** Renders one gender option with its icon inside the shared single-select control. */
 export function accountGenderItemRender(value: string): JSX.Element {
   return (
     <span class="flex items-center gap-2">

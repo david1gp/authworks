@@ -147,7 +147,6 @@ describe("mfaLoginChallengeStart legacy mode", () => {
       expect(enroll.data.token).toHaveLength(43)
       expect(enroll.data.challenge.expiresAt).toBeGreaterThan(0)
 
-      // An enrolled factor always wins over enrollment.
       const enrolled = mfaLoginChallengeStart({
         database,
         enrollmentAllowed: true,
@@ -161,7 +160,6 @@ describe("mfaLoginChallengeStart legacy mode", () => {
       if (!enrolled.success) return
       expect(enrolled.data.challenge.purpose).toBe("login")
 
-      // Optional mode never forces enrollment.
       policySet(database, realmId, "optional")
       const optional = mfaLoginChallengeStart({
         database,

@@ -1,47 +1,4 @@
 #!/usr/bin/env bun
-/**
- * Collect OIDC client IDs scattered across `.env*` files on a remote host
- * (default `leo@leo-server:~/projects`), then import them through the
- * existing ZITADEL migration path (`zitadelMigrationExport` + `zitadelMigrationImport`).
- *
- * The remote inventory is a coverage check: every live remote client ID is
- * matched against the exported ZITADEL snapshot (`sourceId` / `clientId`,
- * including the app-id part of `appId@projectId` client IDs) and the import
- * report, so missing ZITADEL applications are visible instead of silently
- * skipped.
- *
- * Usage:
- *   bun run scripts/zitadelRemoteClientIdsImport.ts --inventory-only
- *   ZITADEL_API_URL=https://auth.example.com \
- *   ZITADEL_SERVICE_ACCOUNT_TOKEN=... \
- *   bun run scripts/zitadelRemoteClientIdsImport.ts --snapshot-out ./snapshot.json
- *   ZITADEL_API_URL=... ZITADEL_SERVICE_ACCOUNT_TOKEN=... \
- *   AUTHWORKS_DATABASE_PATH=./authworks.sqlite AUTHWORKS_REALM_ID=... \
- *   bun run scripts/zitadelRemoteClientIdsImport.ts --dry-run
- *
- * Flags (all optional, `--flag value` or `--flag=value`; every default is saved
- * in this file so routine runs need no flags):
- *   --ssh-host HOST              SSH target for the remote scan
- *   --projects-dir DIR           Remote directory to scan
- *   --zitadel-dir DIR            Local contentoren-server/zitadel checkout
- *   --inventory-only             Only scan + print the remote inventory
- *   --inventory-out PATH         Write the remote inventory as JSON
- *   --snapshot-out PATH          Write the exported ZITADEL snapshot (mode 0600)
- *   --database PATH              Authworks SQLite path (or AUTHWORKS_DATABASE_PATH,
- *                                default ./authworks.sqlite)
- *   --realm-id ID                Authworks realm ID (or AUTHWORKS_REALM_ID;
- *                                otherwise found by --realm-domain or created)
- *   --realm-domain DOMAIN        Realm domain to find or create
- *   --realm-name NAME            Realm name when creation is needed
- *   --api-url URL                ZITADEL API URL (or ZITADEL_API_URL,
- *                                default from <zitadel-dir>/zitadel-cli.env)
- *   --token TOKEN                ZITADEL token (or ZITADEL_SERVICE_ACCOUNT_TOKEN,
- *                                default from <zitadel-dir>/podman/zitadel.env)
- *   --page-size NUMBER           ZITADEL search page size (or ZITADEL_SEARCH_PAGE_SIZE)
- *   --dry-run                    Plan the import without changing the database
- *   --authoritative              Delete stale source-owned records on import
- *   --confirm-destructive        Acknowledge authoritative deletion
- */
 
 import { execFileSync } from "node:child_process"
 import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs"
@@ -55,11 +12,6 @@ import { zitadelMigrationImport } from "../src/features/zitadelMigration/actions
 import { zitadelApiClientCreate } from "../src/features/zitadelMigration/client/zitadelApiClientCreate.js"
 import { storageDatabaseOpen } from "../src/platform/storage/storageDatabaseOpen.js"
 
-// Saved source locations so future runs need no questions asked:
-// - Remote `.env*` scan: leo@leo-server:~/projects
-// - ZITADEL connection: ~/leo_internal/contentoren-server/zitadel
-//   (API URL from zitadel-cli.env, token from podman/zitadel.env)
-// - Import target: ./authworks.sqlite, realm ensured by domain.
 const defaultSshHost = "leo@leo-server"
 const defaultProjectsDir = "~/projects"
 const defaultZitadelDir = join(homedir(), "leo_internal", "contentoren-server", "zitadel")
@@ -116,7 +68,6 @@ function environmentText(name: string): string | undefined {
 
 function valueClean(raw: string): string {
   let value = raw.trim()
-  // Strip trailing shell comments (`KEY=value # comment`), keeping quoted `#`.
   if (!value.startsWith('"') && !value.startsWith("'") && value.includes(" #")) {
     value = value.slice(0, value.indexOf(" #")).trim()
   }
@@ -150,9 +101,6 @@ function projectGet(file: string, projectsDir: string): string {
 
 function remoteInventoryCollect(host: string, projectsDir: string): RemoteInventory {
   const watchedKeys = [...clientIdKeys, ...contextKeys].join("|")
-  // Single SSH round-trip: one `KEY=value` line per match, prefixed with the
-  // file path. Dependency/cache/vcs/build output is excluded so vendored
-  // `.env.example` files do not pollute the inventory.
   const excludeDirs = ["node_modules", ".cache", ".git", "dist", "build", ".next", "coverage"]
     .map((dir) => `--exclude-dir=${dir}`)
     .join(" ")
@@ -172,7 +120,6 @@ function remoteInventoryCollect(host: string, projectsDir: string): RemoteInvent
   const perFile = new Map<string, Map<string, string>>()
   for (const line of output.split("\n")) {
     if (line.length === 0) continue
-    // Format: `<file>:<lineno>:KEY=value`
     const firstColon = line.indexOf(":")
     if (firstColon === -1) continue
     const secondColon = line.indexOf(":", firstColon + 1)
@@ -352,7 +299,6 @@ async function main(): Promise<void> {
     return
   }
 
-  // Reuse the existing ZITADEL import path: export a snapshot, then import it.
   const exported = await zitadelMigrationExport({
     api: zitadelApiClientCreate({ baseUrl: apiUrl, pageSize, token }),
   })

@@ -2,7 +2,6 @@ import { AuthenticatedConfirmDialog } from "../../../ui/authenticated/Authentica
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { ProjectAdminDeactivateState } from "./projectAdminDeactivateStateCreate.js"
 
-/** Confirmation before a project, application, or grant is deactivated; cancelling changes nothing. */
 export function ProjectAdminDeactivateConfirm(props: { readonly state: ProjectAdminDeactivateState }) {
   const state = props.state
   return (

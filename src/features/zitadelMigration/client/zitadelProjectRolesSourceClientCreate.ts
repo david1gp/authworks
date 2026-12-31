@@ -28,17 +28,13 @@ export type ZitadelProjectRolesSourceClient = ReturnType<typeof zitadelProjectRo
 const projectBatchSize = 20
 const projectBatchLimit = 500
 
-/** Read-only ZITADEL access for the project role transfer. Every listing is complete or fails. */
 export function zitadelProjectRolesSourceClientCreate(options: ZitadelProjectRolesSourceClientCreateOptions) {
   const baseUrl = options.baseUrl.replace(/\/+$/, "")
   const pageSize = options.pageSize ?? 100
-  // ZITADEL sorts grants unstably, so offset paging repeats and skips rows. The largest page avoids paging; above it
-  // a repeated row fails the run. Organizations are read the same way.
   const largePageSize = options.pageSize ?? 1000
   const config: ZitadelConfig = { baseUrl, token: options.token }
 
   return {
-    /** Fails unless the pages hold exactly as many different organizations as ZITADEL reports. */
     async organizationIdsList(): Promise<Result<string[]>> {
       const ids = new Set<string>()
       let offset = 0
@@ -69,11 +65,6 @@ export function zitadelProjectRolesSourceClientCreate(options: ZitadelProjectRol
       return resultCreate([...ids])
     },
 
-    /**
-     * Reads only the named projects. The full v2 project listing repeats a project once per project grant and can
-     * report a total above the rows it returns, so neither the total nor repeated IDs can be checked. Completeness is
-     * checked per requested ID instead: the run fails when a granted or mapped project is not among the rows.
-     */
     async projectsList(projectIds: readonly string[]): Promise<Result<ZitadelProjectRolesSourceProject[]>> {
       const projects = new Map<string, ZitadelProjectRolesSourceProject>()
       for (let start = 0; start < projectIds.length; start += projectBatchSize) {
@@ -90,7 +81,6 @@ export function zitadelProjectRolesSourceClientCreate(options: ZitadelProjectRol
         const rows = response.data.projects
         if (rows.length >= projectBatchLimit) return incomplete("project listing may be truncated")
         for (const row of rows) {
-          // The owner's row has no granted organization; it wins over the rows for project grants.
           if (projects.has(row.projectId) && row.grantedOrganizationId) continue
           projects.set(row.projectId, { id: row.projectId, name: row.name, active: row.state === 1 })
         }
@@ -98,7 +88,6 @@ export function zitadelProjectRolesSourceClientCreate(options: ZitadelProjectRol
       return resultCreate([...projects.values()])
     },
 
-    /** The management API returns only the grants owned by the organization in context, so each is read. */
     async userGrantsList(organizationIds: readonly string[]): Promise<Result<ZitadelProjectRolesGrant[]>> {
       const grants = new Map<string, ZitadelProjectRolesGrant>()
       for (const organizationId of organizationIds) {

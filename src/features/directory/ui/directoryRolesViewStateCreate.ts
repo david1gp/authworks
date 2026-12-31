@@ -15,10 +15,6 @@ const dialogSearchSchema = v.object({
   role: v.optional(v.string()),
 })
 
-/**
- * View state for the roles page: URL-held new/edit role dialogs with a
- * display-name-derived key, form input, and backend-schema validation.
- */
 export function directoryRolesViewStateCreate(options: {
   readonly asParam: () => string | undefined
   readonly basePath: string | (() => string)
@@ -90,7 +86,6 @@ export function directoryRolesViewStateCreate(options: {
   const isEditing = () => dialog() === "edit-role"
   const dialogOpen = () => dialog() !== undefined
 
-  // Opening a dialog (re)seeds the form; the edit form tracks the stored role.
   createEffect(
     () => {
       if (!dialogOpen()) return undefined

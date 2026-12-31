@@ -427,9 +427,6 @@ export function zitadelApiClientCreate(options: ZitadelApiClientCreateOptions) {
           )
         const payload = recordGet(await response.json())
         const policy = recordGet(payload?.policy)
-        // ZITADEL returns the effective default policy without an organization
-        // override. Preserve that distinction for the exporter: it must not
-        // turn an inherited policy into an organization snapshot row.
         if (policy === undefined && payload?.isDefault === true) return resultCreate({ isDefault: true })
         if (policy === undefined)
           return resultErrorCodedCreate(
@@ -451,11 +448,6 @@ export function zitadelApiClientCreate(options: ZitadelApiClientCreateOptions) {
     },
 
     async identityProvidersList(organizationIds: readonly string[]): Promise<Result<ZitadelRecord[]>> {
-      // The typed package intentionally only exposes the legacy IDP listing. The
-      // template endpoints are the source of truth for current installations and
-      // are also the only listing that includes organization-owned templates.
-      // Keep the transport-backed path for callers/tests that explicitly provide
-      // a Connect transport for the legacy compatibility operation.
       if (options.transport === undefined)
         return identityProviderTemplatesList({
           baseUrl,
@@ -572,8 +564,6 @@ async function identityProviderTemplatesList(options: {
     }
     const priorOrganizationId = stringGet(prior.organizationId)
     const organizationId = stringGet(candidate.organizationId)
-    // An instance-owned provider is inherited into every organization response.
-    // Deduplicate that copy without assigning it the queried organization.
     if (priorOrganizationId === undefined && organizationId === undefined) continue
     if (priorOrganizationId !== undefined && priorOrganizationId === organizationId) continue
     return sourceIncomplete("zitadelApiClientIdentityProviderTemplates", "provider ownership conflicted")
@@ -987,8 +977,6 @@ function pageFingerprint(records: readonly ZitadelRecord[]): string {
 }
 
 function stableSerialize(value: unknown): string {
-  // Protobuf's 64-bit fields are bigint at runtime. Keep this serializer
-  // private to fingerprints: snapshot JSON must retain its existing shape.
   if (typeof value === "bigint") return `{"$bigint":${JSON.stringify(value.toString())}}`
   if (value === undefined) return "undefined"
   if (value === null || typeof value !== "object") return JSON.stringify(value) ?? "undefined"
@@ -1009,7 +997,6 @@ function applicationNormalize(application: Record<string, unknown>): ZitadelReco
         ? undefined
         : {
             ...configuration.value,
-            // Generated protobuf messages omit enum fields whose value is zero.
             ...(configuration.value.authMethodType === undefined ? { authMethodType: 0 } : {}),
             ...(configuration.value.applicationType === undefined ? { applicationType: 0 } : {}),
           }
@@ -1023,10 +1010,6 @@ function applicationNormalize(application: Record<string, unknown>): ZitadelReco
     state: application.state,
     creationDate: application.creationDate,
     changeDate: application.changeDate,
-    // Keep the wire discriminator: the exporter must classify every source
-    // application before attempting to map it.  The generated client exposes
-    // it as the oneof case, while hand-shaped/direct responses expose it on
-    // the application itself (or its direct configuration).
     ...(application.applicationType === undefined && configuration?.case !== undefined
       ? { applicationType: configuration.case.replace(/Configuration$/, "").toLowerCase() }
       : application.applicationType === undefined &&

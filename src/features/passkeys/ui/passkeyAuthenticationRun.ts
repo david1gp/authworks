@@ -9,7 +9,6 @@ import { passkeyBase64UrlEncode } from "./passkeyBase64UrlEncode.js"
 import { passkeyCapabilityCheck } from "./passkeyCapabilityCheck.js"
 import { passkeyCeremonyErrorClassify } from "./passkeyCeremonyErrorClassify.js"
 
-/** Runs the browser WebAuthn assertion ceremony for a server-issued authentication challenge. */
 export async function passkeyAuthenticationRun(
   start: PasskeyAuthenticationStartResponse,
   options?: { readonly statusSet?: (status: PasskeyAuthenticationStatus) => void },

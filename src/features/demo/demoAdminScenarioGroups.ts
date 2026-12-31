@@ -4,13 +4,10 @@ const pageStates = ["success", "loading", "error"] as const
 const collectionStates = ["success", "empty", "loading", "error"] as const
 const authorizationStates = ["success", "empty", "loading", "error", "permission-denied", "cross-tenant"] as const
 const authorizationPageStates = ["success", "loading", "error", "permission-denied", "cross-tenant"] as const
-// OIDC destinations additionally expose the one-time secret and redacted secret states.
 const oidcCollectionStates = [...authorizationStates, "expired", "one-time", "redacted"] as const
 const oidcPageStates = [...authorizationPageStates, "expired", "one-time", "redacted"] as const
-// Machine-user destinations additionally expose the one-time and redacted credential states.
 const machineCollectionStates = [...authorizationStates, "expired", "one-time", "redacted"] as const
 const machinePageStates = [...authorizationPageStates, "expired", "one-time", "redacted"] as const
-// Guarded impersonation exposes each eligibility, lifecycle, and refusal outcome.
 const impersonationStates = [
   "success",
   "loading",

@@ -4,16 +4,11 @@ import { authenticatedShellDrawerStateCreate } from "./authenticatedShellDrawerS
 import { authenticatedSidebarCollapsedStateCreate } from "./authenticatedSidebarCollapsedStateCreate.js"
 import { authenticatedSuiteAppUrls } from "./authenticatedSuiteAppUrls.js"
 
-/**
- * Layout state of the suite shell shared by the production and demo shells: the persisted desktop
- * icon rail, the mobile drawer (closes on every navigation) and the suite app URLs.
- */
 export function authenticatedShellStateCreate() {
   const location = useLocation()
   const collapsed = authenticatedSidebarCollapsedStateCreate()
   const drawer = authenticatedShellDrawerStateCreate()
 
-  // The drawer closes on every navigation, however the route changed.
   createEffect(
     () => location.pathname,
     () => {

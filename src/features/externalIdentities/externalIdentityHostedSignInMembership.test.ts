@@ -33,7 +33,6 @@ const redirectUri = "https://client.example/callback"
 const systemSecret = "hosted-provider-membership-secret"
 const email = "hosted-provider-user@example.com"
 const context = realmSystemContextCreate()
-// Runs while the provider exchange is pending, so a test can change state between the two reads.
 let exchangeInterrupt: (() => void) | undefined
 
 const providerPort: ExternalIdentityProviderPort = {
@@ -57,7 +56,6 @@ const providerPort: ExternalIdentityProviderPort = {
   },
 }
 
-/** A composed server and one browser that runs the hosted login's real adapter and API client against it. */
 async function withHostedLogin(domain: string, operation: (fixture: HostedLogin) => Promise<void>) {
   const directory = await mkdtemp(join(tmpdir(), "authworks-hosted-membership-"))
   const testkit = platformTestkitCreate()
@@ -233,7 +231,6 @@ function hostedLoginCreate(
     })
     return new URL(resumed.headers.get("location") ?? "", origin)
   }
-  // A later sign-in comes from a browser without the earlier session.
   const browserReset = () => cookies.clear()
   return {
     api,
@@ -284,7 +281,6 @@ test("a provider start that omits the organization uses the one the OIDC request
     const page = await fixture.loginPageAdapterOpen(interaction)
     expect((await page.providerStart(fixture.providerId)).success).toBe(true)
 
-    // Started again without naming the organization: the second sign-in replaces the first one.
     const restarted = await fixture.api.providerStart(fixture.realmId, fixture.providerId, { interaction })
     expect(restarted.success).toBe(true)
     if (!restarted.success) return
@@ -356,7 +352,6 @@ const exchangeChanges: readonly (readonly [string, ExchangeChange])[] = [
   ],
   [
     "the OIDC request expires",
-    // Only the request: the provider transaction has the same lifetime and stays pending here.
     ({ database }) => database.sqlite.run("UPDATE oidc_interactions SET expires_at = ?", [database.runtime.now()]),
   ],
   [
@@ -372,7 +367,6 @@ const exchangeChanges: readonly (readonly [string, ExchangeChange])[] = [
 
 const signInTables = ["users", "external_identities", "organization_memberships", "sessions"] as const
 
-/** Starts a provider sign-in for a new OIDC request and returns from the provider after the change. */
 async function providerSignInInterrupted(fixture: HostedLogin, change?: ExchangeChange) {
   exchangeInterrupt = undefined
   fixture.browserReset()
@@ -402,7 +396,6 @@ for (const [name, change] of exchangeChanges) {
       expect(returned.status).toBe(302)
       expect(returned.headers.get("location")).toStartWith("/login?")
       for (const table of signInTables) expect([table, fixture.count(table)]).toEqual([table, 0])
-      // Only the failure record written outside the rolled-back sign-in remains.
       expect(fixture.count("events")).toBe(eventsAfterChange + 1)
     })
   })

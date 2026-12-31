@@ -1,7 +1,6 @@
 import { englishCatalog } from "../../../ui/i18n/model/englishCatalog.js"
 import type { PasskeyAuthenticationStatus } from "../public/passkeyAuthenticationStatusSchema.js"
 
-/** Maps browser WebAuthn failures to safe, retryable login states without exposing native details. */
 export function passkeyCeremonyErrorClassify(error: unknown): {
   readonly message: string
   readonly status: Extract<PasskeyAuthenticationStatus, "permission-denied" | "ceremony-failure">

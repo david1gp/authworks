@@ -5,7 +5,6 @@ import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { AccountSecurityHistoryItem } from "../public/accountSecurityHistoryItemSchema.js"
 import { accountSecurityHistoryMessageKeyGet } from "./accountSecurityHistoryMessageKeyGet.js"
 
-/** The latest few security events as one compact line each, shown in the activity tile while it is collapsed. */
 export function AccountSecurityHistoryPreview(props: { readonly items: readonly AccountSecurityHistoryItem[] }) {
   return (
     <ul class="m-0 grid min-w-0 list-none gap-0.5 p-0 text-sm" data-security-history-preview>

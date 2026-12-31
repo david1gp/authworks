@@ -114,7 +114,6 @@ function primaryComplete(
 describe("mfa lifetime policy", () => {
   for (const mode of [undefined, "disabled", "optional"] as const) {
     for (const enrolled of [false, true]) {
-      // Policy x enrolled matrix: an enrolled factor is challenged unless the realm explicitly disables MFA.
       const challenged = enrolled && mode !== "disabled"
       test(`password login with ${mode ?? "default (no row)"} policy and ${enrolled ? "an enrolled" : "no"} TOTP factor ${challenged ? "is challenged" : "gets a session"}`, async () => {
         await withTestkit(async (database, testkit) => {

@@ -56,7 +56,6 @@ export function OidcAdminClientListView(props: {
       key: "project",
     },
     {
-      // Long exact URIs stay on one truncated line; the remaining ones collapse into a count with the full list as tooltip.
       cell: (client) => (
         <span class="flex min-w-0 items-center gap-2" title={client.redirectUris.join("\n")}>
           <span class="min-w-0 truncate font-mono text-xs text-muted-foreground">{client.redirectUris[0]}</span>
@@ -207,7 +206,6 @@ export function OidcAdminClientListView(props: {
         reloading={state.page.reloading()}
       >
         <AuthenticatedSection>
-          {/* A search with no matches shows the empty state instead of a header-only table. */}
           <Show
             fallback={
               <AuthenticatedEmptyState

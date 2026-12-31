@@ -37,8 +37,6 @@ const wahaUsageWindowMs = {
 
 export function wahaUsageReaderCreate(options: WahaUsageReaderCreateOptions) {
   return {
-    // Implements the whatsappOtp usage port structurally; the composition call
-    // site typechecks the shape so the features stay decoupled.
     whatsappOtpUsageGet(input: {
       readonly limit: number
       readonly realmId: string

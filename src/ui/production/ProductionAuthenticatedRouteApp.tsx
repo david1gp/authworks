@@ -8,8 +8,6 @@ import { ProductionStatePanel } from "./ProductionStatePanel.js"
 import { productionErrorBoundaryLog } from "./productionErrorBoundaryLog.js"
 import type { productionRouteAppStateCreate } from "./productionRouteAppStateCreate.js"
 
-// Everything except the hosted login screen. Loaded lazily by ProductionRouteApp so /login does not download
-// the admin, account, invitation, and consent adapters.
 export function ProductionAuthenticatedRouteApp(props: {
   readonly state: ReturnType<typeof productionRouteAppStateCreate>
 }) {

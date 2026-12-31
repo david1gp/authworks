@@ -149,8 +149,6 @@ test("project production and development boundaries register the fixed confident
       expect(productionEnvelopes).toHaveLength(1)
       expect(productionEnvelopes[0]).toContain(`"kind":"authworks.${slug}-production-oidc-credential"`)
 
-      // Slugs without a live development client keep an empty development
-      // list, which the server rejects; only their production client is ensured.
       if (expected.development.length > 0) {
         const developmentEnvelopes: string[] = []
         const development = await oidcProjectDevelopmentClientEnsure({
@@ -216,10 +214,7 @@ test("project production and development boundaries register the fixed confident
 })
 
 test("migrated development callbacks keep their same-prefix wonder1.de alias", () => {
-  // These live production callbacks intentionally run on the wonder1 host.
   const productionWonder1Exempt = new Set(["crm", "work"])
-  // Retired hosts have no same-prefix wonder1.de alias expectation; every
-  // remaining legacy development callback must keep its alias.
   const legacyWithoutAlias = new Set<string>([])
   const entries = Object.values(oidcProjectBoundaryRegistry)
   const migratedAliases = entries.flatMap((entry) =>

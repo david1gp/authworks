@@ -22,12 +22,10 @@ export function createTableAtoms<T>(props: CreateTableAtoms<T>): FilterableTable
 }
 
 export type TableAtomState<T> = {
-  // input
   columnDefs: SignalObject<TableColumnDef<T>[]>
   columnFilter: SignalObject<string[]>
   rows: SignalObject<T[]>
   rowFilterColumnKeys: string[]
-  // internal state
   entriesPerPage: number
   sortDir: SignalObject<SortDir>
   sortColumn: SignalObject<TableColumnDef<T>>
@@ -44,38 +42,27 @@ export interface FilterableTableAtoms<T> extends TableAtomState<T> {
   getRowAmountTotal: Accessor<number>
   getRowAmountFiltered: Accessor<number>
   hasRows: Accessor<boolean>
-  // transferDebouncedInput: WritableAtom<null, [], void>
   sortHeaderClickAction: (sortHeader: TableColumnDef<T>) => void
   incrementPage: () => void
   decrementPage: () => void
-  // csv
   getCsvContent: Accessor<string>
 }
 
 const log = false
 
-//
-// state
-//
-
 function createTableAtomsState<T>({
   columns,
   columnFilter,
   rows,
-  // rowFilter,
   rowFilterColumnKeys,
   entriesPerPage,
   getCsvFilenameAtom,
 }: CreateTableAtoms<T>): TableAtomState<T> {
   return {
-    // input
     columnDefs: Array.isArray(columns) ? createSignalObject(columns) : columns,
     columnFilter: createColumnFilter(columnFilter),
     rows: Array.isArray(rows) ? createSignalObject(rows) : rows,
-    // rowFilter: createStringAtom(rowFilter),
-    // rowFilterInput: createStringAtom(rowFilter),
     rowFilterColumnKeys: rowFilterColumnKeys,
-    // internal state
     entriesPerPage: entriesPerPage ?? defaultEntriesPerPage,
     sortDir: createSignalObject<SortDir>(defaultSortDir),
     sortColumn: createSignalObject(createTableColumnDef<T>()),
@@ -90,14 +77,7 @@ function createColumnFilter(f: string[] | SignalObject<string[]>): SignalObject<
   return f
 }
 
-//
-// computed state
-//
-
 function createTableAtomsComputed<T>(state: TableAtomState<T>): FilterableTableAtoms<T> {
-  //
-  // columns
-  //
   const columnsFiltered = () => {
     const columns = state.columnDefs.get()
     const columnFilter = state.columnFilter.get()
@@ -106,9 +86,6 @@ function createTableAtomsComputed<T>(state: TableAtomState<T>): FilterableTableA
   const columnsFilteredAmount = () => {
     return columnsFiltered().length
   }
-  //
-  // rows
-  //
   const rowsFiltered = () => {
     const rows = state.rows.get()
     const rowFilter = searchInputSignal.get()
@@ -148,21 +125,16 @@ function createTableAtomsComputed<T>(state: TableAtomState<T>): FilterableTableA
   const hasRows = () => {
     return getRowAmountTotal() >= 1
   }
-  //
-  // actions
-  //
   const sortHeaderClickAction = (sortColumn: TableColumnDef<T>) => {
     const prevHeader = state.sortColumn.get()
     const sortDir = state.sortDir.get()
     const nextSortDirState = nextSortDir(prevHeader, sortColumn, sortDir)
-    // console.log(prevHeader?.name, "->", sortColumn.name, sortDir, "->", nextSortDirState)
     state.sortDir.set(nextSortDirState)
     state.sortColumn.set(sortColumn)
   }
   const decrementPage = () => {
     const currentPage = state.currentPage.get()
     const next = Math.max(0, currentPage - 1)
-    // console.log(currentPage, "->", next)
     if (next === currentPage) return
     state.currentPage.set(next)
   }
@@ -171,13 +143,9 @@ function createTableAtomsComputed<T>(state: TableAtomState<T>): FilterableTableA
     const entries = getRowAmountFiltered()
     const maxPage = Math.floor(entries / state.entriesPerPage)
     const next = Math.min(maxPage, currentPage + 1)
-    // console.log(currentPage, "->", next, "details:", { entries, maxPage })
     if (next === currentPage) return
     state.currentPage.set(next)
   }
-  //
-  // csv
-  //
   const getCsvContent = () => {
     const rows = rowsFilteredSorted()
     const columns = columnsFiltered()
@@ -187,7 +155,6 @@ function createTableAtomsComputed<T>(state: TableAtomState<T>): FilterableTableA
   }
   return {
     ...state,
-    // computed state
     columnsFiltered,
     columnsFilteredAmount,
     rowsFiltered,
@@ -195,18 +162,12 @@ function createTableAtomsComputed<T>(state: TableAtomState<T>): FilterableTableA
     getRowAmountTotal,
     getRowAmountFiltered,
     hasRows,
-    // transferDebouncedInput,
     sortHeaderClickAction,
     decrementPage,
     incrementPage,
-    // csv
     getCsvContent,
   }
 }
-
-//
-// header click
-//
 
 function nextSortDir<T>(
   prevColumn: TableColumnDef<T> | null,
@@ -227,17 +188,12 @@ function iterateSortDir(d: SortDir): SortDir {
   }
 }
 
-//
-// paging
-//
-
 function getPagedRows<T>(rows: T[], state: TableAtomState<T>, currentPage: number) {
   const entries = rows.length
   const maxEntriesPerPage = state.entriesPerPage
   if (entries <= maxEntriesPerPage) return rows
   const from = currentPage * maxEntriesPerPage
   const to = Math.min((currentPage + 1) * maxEntriesPerPage, entries)
-  // console.log(currentPage, from, to, entries)
 
   return rows.filter((r, i) => i >= from && i < to)
 }

@@ -12,10 +12,6 @@ import type { MachineAdminScreen } from "./machineAdminScreenSchema.js"
 const dialogSchema = v.picklist(["machine-user", "machine-user-edit", "credential"])
 const issueKindSchema = v.picklist(["api_key", "personal_access_token"])
 
-/**
- * Wires the adapter-agnostic page state to URL-held view state so dialogs, search, the
- * selected credential subject, and the issue kind survive reloads and deep links.
- */
 export function machineAdminScreenStateCreate(options: {
   readonly adapter: MachineAdminAdapter
   readonly basePath: string | (() => string)
@@ -26,7 +22,6 @@ export function machineAdminScreenStateCreate(options: {
   readonly reloadKey?: () => string
   readonly screen: () => MachineAdminScreen
 }) {
-  // Destructive prompts are rendered in-app, so they are translated and always cancelable.
   const confirmState = confirmStateCreate()
   const basePath = () => (typeof options.basePath === "function" ? options.basePath() : options.basePath)
   const location = useLocation()
@@ -56,7 +51,6 @@ export function machineAdminScreenStateCreate(options: {
   const issueKindSet = (kind: v.InferOutput<typeof issueKindSchema>) =>
     searchParamsSet((params) => params.set("kind", kind))
 
-  // The detail screen takes its subject from the route; the overview takes it from the query.
   const machineUserId = () =>
     options.screen() === "machine-credentials" ? selectedMachineUserId() : options.machineUserId()
 

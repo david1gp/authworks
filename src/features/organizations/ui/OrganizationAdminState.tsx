@@ -6,13 +6,11 @@ import { ProductionReloadRegion } from "../../../ui/production/ProductionReloadR
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
 import type { OrganizationAdminStatus } from "./organizationAdminStatusSchema.js"
 
-/** Renders the shared loading, empty, error, denied, and assurance states for administration pages. */
 export function OrganizationAdminState(props: {
   readonly children: JSX.Element
   readonly emptyDetail: string
   readonly error?: string
   readonly onRetry: () => void
-  /** True while a refetch keeps the previous content on screen. */
   readonly reloading?: boolean
   readonly status: OrganizationAdminStatus
 }) {

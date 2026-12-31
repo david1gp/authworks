@@ -6,7 +6,6 @@ import { projectCreateRequestSchema } from "../public/projectCreateRequestSchema
 import type { ProjectListQuery } from "../public/projectListQuerySchema.js"
 import type { ProjectAdminPageState } from "./projectAdminPageStateCreate.js"
 
-/** View state for the project directory: debounced search, status filter, create dialog, and navigation. */
 export function projectAdminListViewStateCreate(options: {
   readonly basePath: string | (() => string)
   readonly createOpen: () => boolean
@@ -23,7 +22,6 @@ export function projectAdminListViewStateCreate(options: {
   const organizationId = createSignalObject(untrack(options.organizationId) ?? "")
   const formError = createSignalObject<string | undefined>(undefined)
 
-  // Projects arrive server-filtered by search and status; the view renders the loaded page as-is.
   const filteredProjects = () => options.page.projects()
   const searchInput = (value: string) => options.searchSet(value)
   const createSubmit = async (event: SubmitEvent) => {

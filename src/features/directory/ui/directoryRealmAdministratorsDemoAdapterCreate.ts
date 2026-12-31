@@ -99,11 +99,6 @@ const personMatchesSearch = (person: DirectoryRealmAdminSearchFixture, search: s
   return `${person.displayName} ${person.email} ${person.userName}`.toLowerCase().includes(needle)
 }
 
-/**
- * Fixture-backed adapter: three administrators plus five further searchable
- * users, honouring the same search contract the production adapter sends to
- * the server, so the demo exercises the same page state machine.
- */
 export function directoryRealmAdministratorsDemoAdapterCreate(
   fixtureState: () => DemoFixtureState,
 ): DirectoryRealmAdministratorsAdapter {
@@ -198,7 +193,6 @@ export function directoryRealmAdministratorsDemoAdapterCreate(
   }
 }
 
-/** Deterministic resource id helper reuse for the demo grant path. */
 export function directoryRealmAdministratorsDemoIdGenerate(): string {
   return demoResourceIdGenerate()
 }

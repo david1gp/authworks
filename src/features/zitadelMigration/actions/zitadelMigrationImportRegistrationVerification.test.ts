@@ -59,7 +59,6 @@ test("an imported verified user can sign in and re-import keeps verification con
     })
     expect(signedIn.success).toBe(true)
 
-    // A previously imported user without the fields is repaired by the next import.
     database.sqlite
       .query("UPDATE users SET registration_verified_at = NULL, registration_verification_method = NULL")
       .run()

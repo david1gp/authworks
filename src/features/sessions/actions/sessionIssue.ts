@@ -155,8 +155,6 @@ export function sessionIssue(options: SessionIssueOptions): Result<SessionCreden
     organizationId !== undefined &&
     authenticationMethod.output !== "external_identity"
   ) {
-    // Realm administrators may establish a session in any active organization, mirroring
-    // the organization switch; only other users need an active membership here.
     const administrator = realmAdministratorIs({ database: executor, realmId: options.realmId, userId: subjectId })
     if (!administrator.success) return administrator
     if (!administrator.data) {
@@ -215,7 +213,6 @@ export function sessionIssue(options: SessionIssueOptions): Result<SessionCreden
     }
     sessionLifetimeMs = (policy.data.sessionLifetimeSeconds ?? sessionDefaultLifetimeMs / 1_000) * 1_000
   }
-  // Every sign-in method lifts an expired automatic lockout before it gets here, so any other state is refused.
   if (subjectType.output === "user") {
     const user = userSessionContextValidate({ executor, realmId: options.realmId, userId: subjectId })
     if (!user.success)

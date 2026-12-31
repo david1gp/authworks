@@ -22,7 +22,6 @@ describe("demo landmark composition", () => {
       const source = await sourceRead(path)
       expect(source.match(/<main\b/g), path).toHaveLength(1)
     }
-    // The admin demo renders its single main through the shared suite shell frame.
     const adminDemo = await sourceRead("../../src/features/admin/ui/AdminDemoApp.tsx")
     expect(adminDemo).toContain("<AuthenticatedShellFrame")
     expect(adminDemo.match(/<main\b/g)).toBeNull()

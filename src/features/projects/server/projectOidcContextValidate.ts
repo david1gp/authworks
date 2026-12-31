@@ -166,10 +166,5 @@ function projectOidcAuthorizationCheck(options: {
 }
 
 function projectOidcContextInvalid(op: string): Result<never> {
-  // The code stays in the projects namespace even though every consumer lives in
-  // the OIDC feature: protocol error mapping keys on op (or falls back to
-  // invalid_request) and the item-12 denial message stays generic, so the
-  // wire response is unchanged. Management callers (oidcClientCreate/Update)
-  // propagate this code with the same 400 status as before.
   return resultErrorCodedCreate(op, "The OIDC client context is invalid.", "projects.invalid")
 }

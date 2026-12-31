@@ -12,14 +12,7 @@ import { messageTranslate } from "../i18n/model/messageTranslate.js"
 import { LanguageSelector } from "../i18n/ui/LanguageSelector.js"
 import { productionIdentityMenuStateCreate } from "./productionIdentityMenuStateCreate.js"
 
-/**
- * Sidebar user popover: a single avatar-plus-name button whose menu hosts the profile
- * destination together with the language and theme controls, so the rail footer needs no
- * separate preference rows. Surfaces without an account (such as the demo shell) omit the
- * profile and sign-out destinations and keep only the preference controls.
- */
 export function ProductionIdentityMenu(props: {
-  /** Icon rail: only the avatar is shown. */
   readonly collapsed?: boolean
   readonly name: string
   readonly pictureUrl?: string | undefined

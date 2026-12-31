@@ -2,7 +2,6 @@ import type { UserAuthenticationMethods } from "../../users/public/userAuthentic
 
 const now = Date.UTC(2026, 7, 21, 9, 30)
 
-/** Safe, deterministic authentication-method metadata for the administrator demo. */
 export const adminDemoUserAuthenticationMethodsFixture: UserAuthenticationMethods = {
   emailOtp: { available: true },
   passkeys: {

@@ -8,7 +8,6 @@ export const adminRealmQuerySchema = v.strictObject({
 
 export type AdminRealmQuery = v.InferOutput<typeof adminRealmQuerySchema>
 
-/** Validated URL state for the realm page; unknown or absent params fall back to defaults. */
 export function adminRealmQueryParse(search: string): AdminRealmQuery {
   const params = new URLSearchParams(search)
   const parsed = v.safeParse(adminRealmQuerySchema, {

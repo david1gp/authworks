@@ -138,7 +138,6 @@ test("an anonymous caller cannot accept or decline an invitation for any user ID
       }
     }
     expect(fixture.memberIds()).toEqual([])
-    // the invitation is still pending for its invitee
     expect((await fixture.answer("accept", invitee.id, token)).status).toBe(200)
   })
 })

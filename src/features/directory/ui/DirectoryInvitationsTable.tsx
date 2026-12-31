@@ -12,10 +12,6 @@ import { organizationAdminInvitationStatusTone } from "../../organizations/ui/or
 import { DirectoryCopyValue } from "./DirectoryCopyValue.js"
 import { directoryRoleLabelKeyGet } from "./directoryRoleLabelKeyGet.js"
 
-/**
- * Dense pending-invitations table. Revoking a pending invitation is an icon button; the page state asks for
- * confirmation before it mutates.
- */
 export function DirectoryInvitationsTable(props: {
   readonly invitations: readonly OrganizationInvitation[]
   readonly onRevoke: (invitation: OrganizationInvitation) => void

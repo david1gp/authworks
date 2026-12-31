@@ -5,7 +5,6 @@ import { productionPageReloadStateCreate } from "../../../ui/production/producti
 import type { Event } from "../../events/public/eventSchema.js"
 import type { AdminActivityAdapter } from "./adminActivityAdapter.js"
 
-/** The context accessors must reflect the live selection, not its initial value. */
 export function adminActivityStateCreate(options: {
   readonly adapter: AdminActivityAdapter
   readonly realmId: () => string
@@ -26,7 +25,6 @@ export function adminActivityStateCreate(options: {
     const organization = options.organizationId()
     const identity = `activity:${realm}:${organization ?? ""}`
     const memoryQuery = token ?? ""
-    // A revisit of the same realm or organization and page restores its stored rows at once, then refetches.
     if (!pageReload.shows(identity)) {
       const snapshot = productionPageMemory.get<{ readonly events: readonly Event[]; readonly nextToken?: string }>(
         identity,
@@ -39,7 +37,6 @@ export function adminActivityStateCreate(options: {
         status.set(snapshot.events.length === 0 ? "empty" : "ready")
       }
     }
-    // Paging or refetching the same realm or organization keeps the last-good rows visible (dimmed).
     const attempt = pageReload.start(
       identity,
       status.get() === "ready" || status.get() === "empty" || pageReload.shows(identity),

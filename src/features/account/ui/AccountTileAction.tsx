@@ -1,11 +1,6 @@
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 
-/**
- * The one action button of a summary tile that opens an existing dialog or runs an action directly (Edit, Add,
- * Change password, Generate new codes, Download export, Delete account). The accessible name adds the tile
- * title so repeated labels such as "Edit" stay distinguishable.
- */
 export function AccountTileAction(props: {
   readonly disabled?: boolean
   readonly icon: string

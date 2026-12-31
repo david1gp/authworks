@@ -71,11 +71,6 @@ function AuthenticatedUiKitDemoTableUserCell(props: { readonly row: DemoUiKitTab
   )
 }
 
-/**
- * Showcase for every `src/ui/authenticated` primitive on realistic administration fixtures: a
- * users-like table with avatar cells, chips, and relative timestamps plus the surrounding page
- * chrome (tabs, sub-navigation, profile header, option cards, stat tiles, search, and skeleton).
- */
 export function AuthenticatedUiKitDemo() {
   const state = authenticatedUiKitDemoStateCreate()
 

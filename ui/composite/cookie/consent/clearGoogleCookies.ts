@@ -1,6 +1,5 @@
 const googleCookiePrefixes = ["_ga", "_gid", "_gat", "_gcl", "_gac"]
 
-/** Best-effort removal of Google's first-party cookies after consent is withdrawn. */
 export function clearGoogleCookies(): void {
   if (typeof document === "undefined") return
 

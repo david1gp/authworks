@@ -3,7 +3,6 @@ import { resultErrorCreate } from "../../../platform/errors/resultErrorCreate.js
 import { loginPreferenceKey } from "./loginPreferenceKey.js"
 import type { LoginPreference } from "./loginPreferenceSchema.js"
 
-/** Saves a validated organization-scoped hosted-login preference. */
 export function loginPreferenceSave(
   storage: Storage,
   organizationId: string,

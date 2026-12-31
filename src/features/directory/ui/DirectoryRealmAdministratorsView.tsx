@@ -41,7 +41,6 @@ export type DirectoryRealmAdministratorsShellState = {
 
 const administratorNameGet = (admin: RealmAdministrator): string => directoryRealmAdministratorNameGet(admin)
 
-/** The realm administrators page: table of administrators with grant picker and guarded revoke. */
 export function DirectoryRealmAdministratorsView(props: { readonly state: DirectoryRealmAdministratorsShellState }) {
   const view = () => props.state.view
   const page = () => view().page

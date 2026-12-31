@@ -7,7 +7,6 @@ import type { MayHaveClass } from "#ui/utils/MayHaveClass.js"
 
 export interface InfoPopoverProps extends MayHaveClass, HasChildren {}
 
-/** Info icon button revealing a help popover. */
 export function InfoPopover(p: InfoPopoverProps) {
   return (
     <CorvuPopover

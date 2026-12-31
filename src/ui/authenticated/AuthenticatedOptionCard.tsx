@@ -4,10 +4,6 @@ import { Icon } from "#ui/static/icon/Icon.jsx"
 import { classMerge } from "#ui/utils/classMerge.js"
 import { authenticatedOptionCardStateCreate } from "./authenticatedOptionCardStateCreate.js"
 
-/**
- * Selectable card for role and option choosers: radio/checkbox semantics with a visible selected
- * ring, optional bullet list, disabled state, and an `onSelect` callback.
- */
 export function AuthenticatedOptionCard(props: {
   readonly bullets?: readonly string[]
   readonly checkedRole?: "radio" | "checkbox"
@@ -24,7 +20,6 @@ export function AuthenticatedOptionCard(props: {
     onSelect: props.onSelect,
   })
   return (
-    // Keyboard handling is wired explicitly: the card toggles on Enter/Space like a native radio.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- selectable card with explicit keyboard support; aria-checked rides the explicit radio/checkbox role
     <div
       aria-checked={(props.selected ?? false) ? "true" : "false"}

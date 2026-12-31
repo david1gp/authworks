@@ -18,7 +18,6 @@ type HttpApiClientErrorResultCreateOptions = {
   readonly op: string
   readonly response: Response
   readonly responseErrorMessageGet?: (body: unknown, status: number) => string | undefined
-  /** The id this client sent; used when the response carries no valid id of its own. */
   readonly requestId?: string
 }
 

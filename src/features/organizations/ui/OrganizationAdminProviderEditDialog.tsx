@@ -12,10 +12,6 @@ import type { ExternalIdentityProvider } from "../../externalIdentities/public/e
 import { OrganizationAdminRefusalNotice } from "./OrganizationAdminRefusalNotice.js"
 import type { OrganizationAdminProviderEditDraft } from "./organizationAdminProviderEditRequestBuild.js"
 
-/**
- * Edit dialog for one identity provider. It is open exactly while an edit draft exists: the draft is created when
- * editing starts and cleared on cancel, close, or a successful save.
- */
 export function OrganizationAdminProviderEditDialog(props: {
   readonly edit: OrganizationAdminProviderEditDraft | undefined
   readonly onInput: (
@@ -30,7 +26,6 @@ export function OrganizationAdminProviderEditDialog(props: {
   readonly pending: boolean
   readonly provider: ExternalIdentityProvider
   readonly secret: string
-  /** A refused save, shown inside the dialog so it stays open for a retry. */
   readonly refusal?: ProductionErrorDetailValue
   readonly validationMessage?: string
 }) {

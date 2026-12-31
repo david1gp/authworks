@@ -2,10 +2,6 @@ import { Show } from "solid-js"
 import type { AuthenticatedAvatarSize } from "./authenticatedAvatarSize.js"
 import { authenticatedAvatarStateCreate } from "./authenticatedAvatarStateCreate.js"
 
-/**
- * Circular user mark: photo when it loads, otherwise initials on a deterministic tone derived
- * from the name. Broken images fall back to initials instead of a broken-image glyph.
- */
 export function AuthenticatedAvatar(props: {
   readonly class?: string
   readonly name: string

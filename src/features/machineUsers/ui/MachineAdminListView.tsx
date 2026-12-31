@@ -26,7 +26,6 @@ import { MachineAdminStateBoundary } from "./MachineAdminStateBoundary.js"
 import type { machineAdminListViewStateCreate } from "./machineAdminListViewStateCreate.js"
 import { machineUserStatusTone } from "./machineUserStatusTone.js"
 
-/** Machine user directory: header with create dialog, one search toolbar, and a dense whole-row-link table. */
 export function MachineAdminListView(props: { readonly state: ReturnType<typeof machineAdminListViewStateCreate> }) {
   const state = props.state
   const columns: AuthenticatedDataTableColumn<MachineUser>[] = [
@@ -34,7 +33,6 @@ export function MachineAdminListView(props: { readonly state: ReturnType<typeof 
       cell: (machineUser) => (
         <span class="grid min-w-0">
           <span class="truncate font-medium">{machineUser.displayName}</span>
-          {/* The user name doubles as the client ID, so the exact value stays inspectable. */}
           <span class="truncate font-mono text-xs text-muted-foreground" title={machineUser.userName}>
             {machineUser.userName}
           </span>
@@ -138,7 +136,6 @@ export function MachineAdminListView(props: { readonly state: ReturnType<typeof 
                 {(message) => <AuthenticatedNotice message={message()} tone="danger" />}
               </Show>
 
-              {/* Creation issues client credentials once, so the warning precedes the action. */}
               <p class="rounded-control border border-warning/35 bg-warning-soft px-3.5 py-3 text-xs leading-5 text-warning">
                 {messageTranslate("admin.machine.users.createSecretHint")}
               </p>

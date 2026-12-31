@@ -6,7 +6,6 @@ import { type LoginPreference, loginPreferenceSchema } from "./loginPreferenceSc
 
 const identifierMaxAge = 180 * 24 * 60 * 60 * 1000
 
-/** Loads and validates the optional, organization-scoped remembered identifier. */
 export function loginPreferenceLoad(storage: Storage, organizationId: string): Result<LoginPreference | undefined> {
   const op = "loginPreferenceLoad"
   const key = loginPreferenceKey(organizationId)
@@ -50,9 +49,7 @@ export function loginPreferenceLoad(storage: Storage, organizationId: string): R
 function preferenceRemove(storage: Storage, key: string): void {
   try {
     storage.removeItem(key)
-  } catch {
-    // Browser storage is an optional enhancement to the sign-in flow.
-  }
+  } catch {}
 }
 
 function loginPreferenceSaveWithoutResult(storage: Storage, key: string, preference: LoginPreference): boolean {

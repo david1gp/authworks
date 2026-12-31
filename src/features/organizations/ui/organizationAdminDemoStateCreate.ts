@@ -17,7 +17,6 @@ import { organizationAdminScreenStateCreate } from "./organizationAdminScreenSta
 
 const demoOrganizationId = "01900000-0000-7000-8000-000000000011"
 
-/** Binds the organization administration screens to network-free, URL-selectable demo fixtures. */
 export function organizationAdminDemoStateCreate(screen: () => OrganizationAdminScreen) {
   const location = useLocation()
   const params = useParams<{ organizationId?: string }>()
@@ -33,7 +32,6 @@ export function organizationAdminDemoStateCreate(screen: () => OrganizationAdmin
       ? undefined
       : "demo-invitation-token-0f9c31a7e5b24d68"
   }
-  // The demo shows the same in-app confirmation as production, so destructive flows stay faithful.
   const confirmState = confirmStateCreate()
   const page = organizationAdminPageStateCreate({
     adapter,

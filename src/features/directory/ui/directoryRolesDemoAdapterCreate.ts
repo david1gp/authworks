@@ -71,11 +71,6 @@ const extraRoles: ProjectRole[] = [
 
 const demoSummary = { roles: { admin: 3, guest: 1, member: 18, owner: 2 }, total: 24 }
 
-/**
- * Fixture-backed adapter: three projects (one shared through another owning
- * organization), two to three roles each, honouring the `?as=` actor only
- * through the view gating — every demo actor may manage owned projects.
- */
 export function directoryRolesDemoAdapterCreate(fixtureState: () => DemoFixtureState): DirectoryRolesAdapter {
   const projects = [...demoAdminProjects, extraProject]
   const roles = [...demoAdminProjectRoles, ...extraRoles]

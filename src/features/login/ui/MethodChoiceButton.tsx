@@ -21,9 +21,6 @@ type MethodChoiceButtonProps = {
 }
 
 export function MethodChoiceButton(props: MethodChoiceButtonProps) {
-  // Apple Human Interface Guidelines require the approved black (or white) button with the
-  // Apple logo and "Sign in with Apple" text. The contrast variant renders exactly those
-  // two styles and adapts to the theme.
   const apple = () => props.method === "external-identity" && props.providerType === "apple"
   return (
     <Button

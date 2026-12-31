@@ -6,7 +6,6 @@ import { AdminWhatsappView } from "./AdminWhatsappView.js"
 import type { adminPageStateCreate } from "./adminPageStateCreate.js"
 import type { AdminScreen } from "./adminScreenSchema.js"
 
-/** Renders any administration screen from state alone, without knowing its transport. */
 export function AdminScreenView(props: {
   readonly basePath: string
   readonly screen: AdminScreen

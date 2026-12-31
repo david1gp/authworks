@@ -5,33 +5,20 @@ import { classMerge } from "#ui/utils/classMerge.js"
 const classesTextFillBlack = "text-black fill-black"
 const classesTextFillWhite = "text-white fill-white"
 
-const classesBlackWhite = classArr(
-  classesTextFillBlack,
-  "dark:text-white", // dark text
-  "dark:fill-white", // dark fill
-)
+const classesBlackWhite = classArr(classesTextFillBlack, "dark:text-white", "dark:fill-white")
 
-const classesWhiteWhite = classArr(
-  classesTextFillWhite,
-  "dark:text-white", // dark text
-  "dark:fill-white", // dark fill
-)
+const classesWhiteWhite = classArr(classesTextFillWhite, "dark:text-white", "dark:fill-white")
 
-const baseClasses = classArr(
-  "size-6", // size
-)
+const baseClasses = classArr("size-6")
 
 const buttonIconClasses = {
   none: "",
-  // transparent bg
   outline: classesBlackWhite,
   ghost: classesBlackWhite,
   link: classesBlackWhite,
-  // filled grayscale
   filled: classesBlackWhite,
   subtle: classesBlackWhite,
   contrast: classArr(classesTextFillWhite, "dark:text-black dark:fill-black"),
-  // filled colors
   filledYellow: classArr(classesTextFillWhite, "dark:text-yellow-100 dark:fill-yellow-100"),
   filledOrange: classArr(classesTextFillWhite, "dark:text-orange-100 dark:fill-orange-100"),
   filledAmber: classArr(classesTextFillWhite, "dark:text-amber-100 dark:fill-amber-100"),
@@ -40,9 +27,7 @@ const buttonIconClasses = {
   filledGreen: classesWhiteWhite,
   filledBlue: classArr(classesTextFillWhite, "dark:text-blue-100 dark:fill-blue-100"),
   filledIndigo: classArr(classesTextFillWhite, "dark:text-indigo-100 dark:fill-indigo-100"),
-  // outlineRed: classesWhiteWhite,
   filledSky: classesWhiteWhite,
-  // filled gradient colors (always white on colored gradient)
   filledGreenGradient: classesWhiteWhite,
   filledYellowGradient: classesWhiteWhite,
   filledAmberGradient: classesWhiteWhite,
@@ -52,7 +37,6 @@ const buttonIconClasses = {
   filledBlueGradient: classesWhiteWhite,
   filledBlueGreenGradient: classesWhiteWhite,
   filledIndigoGradient: classesWhiteWhite,
-  // outlined colors
   outlineRed: classArr("text-red-500 fill-red-500 dark:text-red-700 dark:fill-red-700"),
 } as const satisfies Record<ButtonVariant, string>
 

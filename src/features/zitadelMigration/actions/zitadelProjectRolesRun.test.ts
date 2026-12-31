@@ -175,7 +175,6 @@ function scenarioCreate(fixture: Awaited<ReturnType<typeof fixtureCreate>>) {
     ).assignment.id
   const bobApp = assignmentAdd(bob, app, ["viewer"])
   assignmentAdd(bob, other, ["viewer"])
-  // bob has the same ID in both systems; alice's IDs differ and are mapped.
   const grants = [
     grantCreate("1", "source-alice", "source-app", ["admin"]),
     grantCreate("2", "source-alice", "source-app", ["viewer"]),
@@ -356,7 +355,6 @@ test("invalid mappings are refused", async () => {
       { projects: { "source-typo": scenario.app }, users: {} },
       { projects: {}, users: { "source-alice": unknownId } },
       { projects: {}, users: { "source-alice": scenario.alice, "source-stranger": scenario.alice } },
-      // bob is matched by his own ID, so nobody else may be mapped to him
       { projects: {}, users: { "source-alice": scenario.bob } },
     ]
     for (const mapping of mappings) {
@@ -406,7 +404,6 @@ test("a role list changed by an administrator between the last read and the writ
         target: {
           ...target,
           assignmentUpdate: async (...args) => {
-            // The administrator revokes "viewer" and grants "admin" just before the command writes.
             unwrap(
               projectUserAssignmentUpdate({
                 assignmentId: scenario.bobApp,

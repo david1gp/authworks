@@ -26,7 +26,6 @@ describe("account browser clients", () => {
     expect((await users.userMeDelete("realm-one")).success).toBe(true)
 
     const mutations = requests.filter((request) => !request.url.endsWith("/sessions/csrf"))
-    // One cached CSRF token per realm serves all three mutations.
     expect(requests.filter((request) => request.url.endsWith("/sessions/csrf"))).toHaveLength(1)
     expect(mutations.map((request) => request.init?.method)).toEqual(["PATCH", "POST", "DELETE"])
     for (const mutation of mutations) {

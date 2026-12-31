@@ -1,12 +1,6 @@
 import { type JSX } from "@solidjs/web"
 import { Show } from "solid-js"
 
-/**
- * Compact page header of the standalone account pages (no sidebar shell around them): title and user on
- * the left, language/theme/sign-out on the right. It follows the shared page-header style (`min-h-11`,
- * bottom border, bleeding to the content edges) but wraps the actions below the title on a phone and only
- * sticks from `sm`, so a narrow screen never squeezes the title or loses height to a docked header.
- */
 export function AccountPageHeader(props: {
   readonly actions?: JSX.Element
   readonly meta?: string

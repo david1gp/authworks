@@ -352,8 +352,6 @@ export function oidcApiClientCreate(options: OidcApiClientCreateOptions) {
         return resultErrorCodedCreate(op, "The consent request is invalid.", "oidc.invalid-request")
       const csrf = await sessionCsrfTokenGet({ baseUrl: options.baseUrl, fetch: options.fetch, realmId })
       if (!csrf.success) return csrf
-      // Browsers hide 302 locations from fetch as opaque redirects, so the browser flow answers
-      // with the server-built redirect URL as JSON and the view follows it verbatim.
       let response: Response
       try {
         response = await (options.fetch ?? fetch)(httpUrlResolve(options.baseUrl, "/oauth2/consent"), {

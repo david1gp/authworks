@@ -279,11 +279,6 @@ export function externalIdentityRepositoryCreate(database: StorageExecutor) {
       }
     },
 
-    /**
-     * Claims the single failure event of a pending transaction. The conditional update is the only check, so
-     * concurrent callbacks cannot both win. Returns null when the event is already taken or the transaction
-     * belongs to another provider or is expired, consumed or validated.
-     */
     externalIdentityOAuthTransactionFailureClaim(
       id: string,
       providerId: string,

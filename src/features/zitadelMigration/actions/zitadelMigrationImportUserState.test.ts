@@ -211,7 +211,6 @@ test("repeating an unchanged import records no further state event", async () =>
 
 type ImportScenario = ReturnType<typeof scenarioCreate>
 
-/** Starts what can be started before the lock and returns the step that would complete the sign-in. */
 type SignInPrepare = () => () => boolean | Promise<boolean>
 
 const availability = { whatsappOtpAvailabilityGet: () => ({ data: { available: true }, success: true as const }) }
@@ -261,7 +260,6 @@ function externalSignInCreate(scenario: ImportScenario) {
   }
 }
 
-/** A requested code; no delivery already means that the sign-in is refused. */
 function codeSignInPrepare(scenario: ImportScenario, method: "email" | "WhatsApp"): ReturnType<SignInPrepare> {
   const { context, database, realmId, runtime } = scenario
   let delivery: { challengeId: string; code: string } | undefined

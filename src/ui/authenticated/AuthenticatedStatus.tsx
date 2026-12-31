@@ -2,7 +2,6 @@ import { classMerge } from "#ui/utils/classMerge.js"
 import type { AuthenticatedStatusTone } from "./authenticatedStatusTone.js"
 import { authenticatedStatusToneClassGet } from "./authenticatedStatusToneClassGet.js"
 
-/** Compact status pill with a leading dot, sized to sit inline in a dense table row. */
 export function AuthenticatedStatus(props: {
   readonly class?: string
   readonly label: string

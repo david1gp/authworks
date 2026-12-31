@@ -18,7 +18,7 @@ import { createSignalObject } from "#ui/utils/createSignalObject.js"
 export const themeSignal = createSignalObject<ThemeVariant>(themeVariant.os)
 
 export function themeInit() {
-  if (isServer) return // Skip during SSR
+  if (isServer) return
   const theme = getThemeFromStorageOrBrowserPref()
   themeSet(theme, false)
   themeRegisterStorageListener()

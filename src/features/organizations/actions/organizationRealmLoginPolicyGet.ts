@@ -28,10 +28,6 @@ export function organizationRealmLoginPolicyGet(
         "The login policy is not available in this tenant context.",
         "organizations.tenant-mismatch",
       )
-    // Realm admins keep working through the tenant check below. Active owners/admins of any
-    // active organization in the realm may additionally read the realm default login policy, which
-    // the configuration screen needs for inheritance display. Tenant mismatch is checked first so
-    // `owned` only inspects memberships when the realm matches.
     const owned = organizationRealmPolicyTenantReadAuthorize({
       context: options.context,
       database: options.database,
@@ -43,7 +39,6 @@ export function organizationRealmLoginPolicyGet(
   return organizationRealmLoginPolicyGetResult(options)
 }
 
-/** Reads the realm default login policy without any authorization check (callers authorize first). */
 function organizationRealmLoginPolicyGetResult(
   options: OrganizationRealmLoginPolicyGetOptions,
 ): Result<OrganizationLoginPolicyResponse> {
@@ -61,10 +56,6 @@ function organizationRealmLoginPolicyGetResult(
   })
 }
 
-/**
- * Allows the realm default login policy read for realm administrators and for active
- * owners/admins of any active organization in the realm.
- */
 function organizationRealmPolicyTenantReadAuthorize(options: {
   readonly context: RealmSystemContext | RealmTenantContext
   readonly database: StorageDatabase

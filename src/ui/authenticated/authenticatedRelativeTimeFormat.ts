@@ -1,4 +1,3 @@
-/** Formats a precise, abbreviated distance between two timestamps. */
 export function authenticatedRelativeTimeFormat(
   date: Date | number,
   now: Date | number,

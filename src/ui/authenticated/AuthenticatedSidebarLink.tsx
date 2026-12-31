@@ -3,10 +3,6 @@ import { Icon } from "#ui/static/icon/Icon.jsx"
 import { classMerge } from "#ui/utils/classMerge.js"
 import { authenticatedSidebarLinkClass } from "./authenticatedSidebarLinkClass.js"
 
-/**
- * Sidebar row with icon and label. Rail mode (`collapsed`) keeps only the icon plus `title` and
- * `aria-label` so the destination stays named.
- */
 export function AuthenticatedSidebarLink(props: {
   readonly collapsed?: boolean
   readonly current?: boolean

@@ -11,11 +11,6 @@ import { AccountSecurityProgress } from "./AccountSecurityProgress.js"
 import type { AccountPictureViewStatus } from "./accountPictureViewStatus.js"
 import type { accountSecurityProgressStateCreate } from "./accountSecurityProgressStateCreate.js"
 
-/**
- * The profile card, two columns from `md`: identity on the left (avatar, name, @username, email, phone with
- * copy buttons on hover) and the bounded multi-factor block on the right behind a vertical divider. Below
- * `md` the block stacks under the identity behind a horizontal divider.
- */
 export function AccountProfileIdentityStrip(props: {
   readonly displayName: string
   readonly email: string

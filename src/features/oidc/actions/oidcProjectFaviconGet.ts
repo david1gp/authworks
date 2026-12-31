@@ -38,11 +38,6 @@ type OidcProjectFaviconGetOptions = {
 const oidcProjectFaviconCache = new Map<string, OidcProjectFaviconCacheEntry>()
 const oidcProjectFaviconMaxBytes = 256 * 1024
 
-/**
- * Resolves a project's callback origin from its OIDC clients and proxies that
- * origin's favicon. Responses are cached per origin using the upstream cache
- * headers, defaulting to one week when the origin sends none.
- */
 export async function oidcProjectFaviconGet(
   options: OidcProjectFaviconGetOptions,
 ): Promise<Result<OidcProjectFavicon>> {

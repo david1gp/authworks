@@ -14,7 +14,6 @@ type SessionAdministratorRevokeOptions = {
   readonly userId: string
 }
 
-/** Revokes a target user's session while recording the administrator as the actor. */
 export function sessionAdministratorRevoke(
   options: SessionAdministratorRevokeOptions,
 ): Result<SessionRevocationResponse> {

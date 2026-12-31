@@ -1,4 +1,3 @@
-/** Decodes a base64url string from a WebAuthn contract into raw bytes. */
 export function passkeyBase64UrlDecode(value: string): Uint8Array<ArrayBuffer> {
   const base64 = value
     .replace(/-/g, "+")

@@ -17,7 +17,6 @@ const refusalCreate = (op: string, message: string, code: string, statusCode: nu
   return failure
 }
 
-/** A detail page for one client whose list and signing keys load, so only the refused call matters. */
 const detailPageCreate = (overrides: Partial<Record<keyof OidcAdminAdapter, unknown>>) =>
   createRoot(() => {
     const adapter = {

@@ -6,7 +6,6 @@ import { projectAdminProductionAdapterCreate } from "./projectAdminProductionAda
 import type { ProjectAdminScreen } from "./projectAdminScreenSchema.js"
 import { projectAdminScreenStateCreate } from "./projectAdminScreenStateCreate.js"
 
-/** Binds the project screens to realm-scoped browser clients and the active session context. */
 export function projectAdminProductionStateCreate(options: {
   readonly projectId: () => string | undefined
   readonly screen: () => ProjectAdminScreen

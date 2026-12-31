@@ -6,7 +6,6 @@ import type { StorageDatabase } from "../../../platform/storage/storageDatabaseO
 import { userProfileTable } from "../persistence/userProfileTable.js"
 import { userTable } from "../persistence/userTable.js"
 
-/** Call only after authorizing access to the selected users in the given realm. */
 export function userSessionDisplayList(options: {
   readonly database: StorageDatabase
   readonly realmId: string

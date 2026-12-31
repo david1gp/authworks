@@ -18,7 +18,6 @@ import type { ImpersonationAdminSession } from "./impersonationAdminAdapter.js"
 import type { ImpersonationAdminPageState } from "./impersonationAdminPageStateCreate.js"
 import { impersonationAdminRemainingFormat } from "./impersonationAdminRemainingFormat.js"
 
-/** The single stateless view shared by the production and demo impersonation adapters. */
 export function ImpersonationAdminView(props: {
   readonly basePath: string
   readonly state: ImpersonationAdminPageState
@@ -102,7 +101,6 @@ export function ImpersonationAdminView(props: {
         description={messageTranslate("admin.impersonation.description")}
         title={messageTranslate("admin.impersonation.title")}
       />
-      {/* The banner stays visible in every guarded state, so an active session is never hidden. */}
       <Show when={state.active()}>
         {(session) => (
           <ImpersonationAdminBanner

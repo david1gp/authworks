@@ -12,12 +12,6 @@ type OidcUserInfoClaimsSubject = {
   readonly user: UserRow
 }
 
-// acr carries the session assurance verbatim ("none", "authenticated", or
-// "multi_factor") and amr carries the distinct session authentication and MFA
-// method names (password, passkey, totp, email_otp, and their peers). Both
-// match the ID-token mapping in oidcTokenIssue, and auth_time is the session
-// creation second. All three are always present so callers never infer
-// single-factor from an absent claim.
 export function oidcUserInfoClaimsCreate(subject: OidcUserInfoClaimsSubject, scope: readonly string[]): OidcUserInfo {
   const claims: OidcUserInfo = {
     acr: subject.session.assurance as OidcUserInfo["acr"],
@@ -53,9 +47,6 @@ export function oidcUserInfoClaimsCreate(subject: OidcUserInfoClaimsSubject, sco
     if (subject.user.phoneNumber !== null) claims.phone_number = subject.user.phoneNumber
     claims.phone_number_verified = subject.user.phoneNumberVerifiedAt !== null
   }
-  // Users have no address fields, so the accepted `address` scope yields no
-  // address claim. OIDC Core allows authorized claims to be absent, so the
-  // scope succeeds with an empty address result instead of an error.
   if (scope.includes(oidcResourceOwnerScope) && subject.resourceOwnerOrganizationId !== undefined)
     claims[oidcResourceOwnerClaim] = subject.resourceOwnerOrganizationId
   return claims

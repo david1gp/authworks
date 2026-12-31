@@ -42,8 +42,7 @@ export function EmailOtpPanel(props: EmailOtpPanelProps) {
           props.step === "email"
             ? undefined
             : props.email.length === 0
-              ? // The code step was reached directly, so name no address rather than an empty one.
-                messageTranslate("login.mfa.emailOtpDescription")
+              ? messageTranslate("login.mfa.emailOtpDescription")
               : messageTranslate("login.emailOtp.codeDescription", { email: emailOtpEmailMask(props.email) })
         }
         headingId="login-title"

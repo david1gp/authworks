@@ -12,13 +12,6 @@ import { authenticatedDialogClasses } from "./authenticatedDialogClasses.js"
 import { authenticatedDialogStateCreate } from "./authenticatedDialogStateCreate.js"
 import { authenticatedDialogTriggerClassGet } from "./authenticatedDialogTriggerClassGet.js"
 
-/**
- * Modal dialog for authenticated pages. It uses authenticated surface tokens and only points the
- * trigger's `aria-controls` at the dialog while that element exists, because the vendored trigger
- * always references an id that is absent when the dialog is closed and assistive technology then
- * reports a dangling reference. Controlled closure also restores trigger focus explicitly, including
- * when an async success reload remounts the dialog before closing it.
- */
 export function AuthenticatedDialog(props: {
   readonly children: JSX.Element
   readonly class?: string

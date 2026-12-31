@@ -5,11 +5,6 @@ import type { AuthenticatedButtonVariant } from "./authenticatedButtonVariant.js
 
 type AuthenticatedDialogLegacyVariant = Exclude<ButtonVariant, AuthenticatedButtonVariant>
 
-/**
- * Exhaustive guard: every vendored variant outside the five authenticated ones
- * keeps its exact legacy `buttonCva2` output. Adding a variant to
- * `ButtonVariant` without listing it here fails typecheck.
- */
 const authenticatedDialogLegacyVariants: Record<AuthenticatedDialogLegacyVariant, true> = {
   none: true,
   link: true,
@@ -33,7 +28,6 @@ const authenticatedDialogLegacyVariants: Record<AuthenticatedDialogLegacyVariant
   filledIndigoGradient: true,
 }
 
-/** Authenticated variants share the single button recipe; legacy variants keep exact vendored output. */
 export function authenticatedDialogTriggerClassGet(variant: ButtonVariant = "ghost", customClass?: string) {
   if (
     variant === "filledBlue" ||

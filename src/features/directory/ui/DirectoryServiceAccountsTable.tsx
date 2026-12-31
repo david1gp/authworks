@@ -66,7 +66,6 @@ function DirectoryServiceAccountRow(props: { readonly account: MachineUser; read
   )
 }
 
-/** Dense service-account table: the row opens the machine user, a key icon opens its credentials. */
 export function DirectoryServiceAccountsTable(props: {
   readonly accounts: readonly MachineUser[]
   readonly basePath: string

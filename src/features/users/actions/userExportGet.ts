@@ -21,7 +21,6 @@ type UserExportGetOptions = {
   readonly userId: string
 }
 
-/** Assembles the self-service data export from existing read surfaces. Emits metadata only. */
 export function userExportGet(options: UserExportGetOptions): Result<UserExportResponse> {
   const op = "userExportGet"
   if (options.context.kind !== "tenant" || options.context.realmId !== options.realmId)

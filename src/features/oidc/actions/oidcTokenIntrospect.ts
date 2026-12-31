@@ -27,10 +27,6 @@ type OidcTokenIntrospectOptions = {
   readonly runtime?: Pick<ReturnType<typeof runtimeCreate>, "now" | "randomBytes">
 }
 
-// RFC 7662 token introspection for OIDC-issued tokens. Machine
-// client_credentials tokens live in the machine-credential store, not the
-// OIDC token tables, so they introspect as inactive; that scoping choice is
-// documented rather than bridged.
 export function oidcTokenIntrospect(options: OidcTokenIntrospectOptions): Result<OidcIntrospectionResponse> {
   const op = "oidcTokenIntrospect"
   const parsed = v.safeParse(oidcIntrospectionRequestSchema, options.input)

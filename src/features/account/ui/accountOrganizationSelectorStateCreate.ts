@@ -4,7 +4,6 @@ import type { OrganizationMe } from "../../organizations/public/organizationMeSc
 import { accountOrganizationSelectorModeGet } from "./accountOrganizationSelectorModeGet.js"
 import { accountOrganizationTabIndexResolve } from "./accountOrganizationTabIndexResolve.js"
 
-/** Local view state of the organization tab list: roving focus, keyboard moves, and select fallback. */
 export function accountOrganizationSelectorStateCreate(inputs: {
   readonly activeOrganizationId: () => string | undefined
   readonly onSelect: (organizationId: string) => void

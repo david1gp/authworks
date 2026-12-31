@@ -13,7 +13,6 @@ type UserAuthenticationMethodsAdministratorGetOptions = {
   readonly userId: string
 }
 
-/** Reads another realm-local user's authentication metadata after administrator authorization. */
 export function userAuthenticationMethodsAdministratorGet(
   options: UserAuthenticationMethodsAdministratorGetOptions,
 ): Result<UserAuthenticationMethods> {

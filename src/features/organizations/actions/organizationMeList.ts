@@ -39,8 +39,6 @@ export function organizationMeList(options: OrganizationMeListOptions): Result<O
       continue
     const membershipView = organizationMembershipPublicViewCreate(membership)
     if (!membershipView.success) return membershipView
-    // Branding is already public through organization discovery. Resolve it only after membership
-    // and tenant checks so this endpoint cannot reveal organizations the subject cannot access.
     const branding = organizationBrandingGet({
       database: options.database,
       organizationId: organization.data.id,

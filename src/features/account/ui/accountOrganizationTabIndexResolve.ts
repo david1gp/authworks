@@ -1,7 +1,3 @@
-/**
- * Resolves the tab a keyboard event moves to in a horizontal tab list, following the WAI-ARIA
- * pattern: arrows wrap around, Home/End jump to the edges, and any other key is ignored.
- */
 export function accountOrganizationTabIndexResolve(options: {
   readonly count: number
   readonly index: number

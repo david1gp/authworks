@@ -3,10 +3,6 @@ import { Show } from "solid-js"
 import { Icon } from "#ui/static/icon/Icon.jsx"
 import { classMerge } from "#ui/utils/classMerge.js"
 
-/**
- * One dense list row inside an `AccountPanel`: optional leading icon, a title with inline badges, a muted
- * single-line subtitle, and row actions (icon buttons) aligned to the row end.
- */
 export function AccountRow(props: {
   readonly actions?: JSX.Element
   readonly badges?: JSX.Element

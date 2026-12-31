@@ -63,7 +63,6 @@ function DirectoryTeamsRow(props: {
   )
 }
 
-/** Dense teams table; the whole row opens the team. The trailing "Unassigned" row lists people without a team. */
 export function DirectoryTeamsTable(props: {
   readonly hrefGet: (slug: string) => string
   readonly teams: readonly Team[]

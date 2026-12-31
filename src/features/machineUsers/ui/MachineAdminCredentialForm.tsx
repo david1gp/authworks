@@ -9,7 +9,6 @@ import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { MachineAdminRefusalNotice } from "./MachineAdminRefusalNotice.js"
 import type { machineAdminCredentialFormStateCreate } from "./machineAdminCredentialFormStateCreate.js"
 
-/** The shared issue form for personal access tokens and API keys. */
 export function MachineAdminCredentialForm(props: {
   readonly kindSet: (kind: "api_key" | "personal_access_token") => void
   readonly state: ReturnType<typeof machineAdminCredentialFormStateCreate>
@@ -80,7 +79,6 @@ export function MachineAdminCredentialForm(props: {
       <Show when={state.page.dialogErrorGet()}>{(detail) => <MachineAdminRefusalNotice detail={detail()} />}</Show>
       <Show when={state.formError()}>{(message) => <AuthenticatedNotice message={message()} tone="danger" />}</Show>
 
-      {/* The issued value is shown once, so the warning sits directly above the irreversible action. */}
       <p class="rounded-control border border-warning/35 bg-warning-soft px-3.5 py-3 text-xs leading-5 text-warning">
         {messageTranslate("admin.machine.credentials.onceWarning")}
       </p>

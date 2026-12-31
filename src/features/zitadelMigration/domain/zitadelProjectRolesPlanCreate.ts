@@ -61,7 +61,6 @@ export type ZitadelProjectRolesPlanEntry = {
   readonly previousRoleKeys: readonly string[]
   readonly addedRoleKeys: readonly string[]
   readonly resultRoleKeys: readonly string[]
-  /** Keys the assignment already has that no ZITADEL grant contains. They are kept. */
   readonly extraRoleKeys: readonly string[]
   readonly missingRoleKeys?: readonly string[]
 }
@@ -76,7 +75,6 @@ type ZitadelProjectRolesPlanCreateOptions = {
   readonly targetProjects: ReadonlyMap<string, ZitadelProjectRolesTargetProject>
 }
 
-/** Pure planning shared by the preview and the apply run. It only ever adds assignments and role keys. */
 export function zitadelProjectRolesPlanCreate(options: ZitadelProjectRolesPlanCreateOptions) {
   const pairs = new Map<string, ZitadelProjectRolesGrant[]>()
   for (const grant of options.grants) {
@@ -169,7 +167,6 @@ function pairEntriesCreate(
   if (project === undefined) return [...entries, skip(usable, "project-missing")]
   if (!project.active) return [...entries, skip(usable, "project-inactive")]
 
-  // The journal keeps exact keys, so a key that could be an email address is never written, whatever the mask detects.
   const emailKeyIncluded = (roleKeys: readonly string[]) => roleKeys.some((key) => key.includes("@"))
   const withEmailKey = usable.filter((grant) => emailKeyIncluded(grant.roleKeys))
   if (withEmailKey.length > 0) entries.push(skip(withEmailKey, "role-key-email"))
@@ -195,10 +192,8 @@ function pairEntriesCreate(
   const extraRoleKeys = previousRoleKeys.filter((key) => !sourceRoleKeys.includes(key))
   if (assignment !== undefined && addedRoleKeys.length === 0)
     return [...entries, entryCreate(complete, { outcome: "present", extraRoleKeys })]
-  // Authworks refuses an update that still contains a key the project no longer defines.
   const stale = previousRoleKeys.filter((key) => !defined.has(key))
   if (stale.length > 0) return [...entries, skip(complete, "role-key-missing", stale)]
-  // An update sends and journals the existing keys too.
   if (emailKeyIncluded(previousRoleKeys)) return [...entries, skip(complete, "role-key-email")]
   return [
     ...entries,

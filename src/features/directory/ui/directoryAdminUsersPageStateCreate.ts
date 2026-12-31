@@ -29,7 +29,6 @@ type FailedResult = { readonly code?: string; readonly errorMessage: string; rea
 export type DirectoryAdminUsersStatus =
   "loading" | "ready" | "empty" | "error" | "permission-denied" | "assurance-required" | "expired"
 
-/** Maps a coded API failure onto the status the users page presents. */
 export function directoryAdminUsersFailureStatusSelect(failure: FailedResult): DirectoryAdminUsersStatus {
   if (directorySessionExpiredGet(failure)) return "expired"
   if (failure.code === "sessions.assurance-required" || failure.code === "organizations.assurance-required")
@@ -43,30 +42,21 @@ export type { DirectoryAdminScope } from "./directoryAdminScopeSchema.js"
 
 export type DirectoryAdminUsersPageStateCreateOptions = {
   readonly adapter: DirectoryAdminAdapter
-  /** Renders in-app destructive confirmations; without one the revoke guard declines. */
   readonly confirm: (message: string) => boolean | Promise<boolean>
-  /** Forces the active tab (leader-scoped actors are restricted to the Teams tab). */
   readonly tabForce?: () => DirectoryAdminTab | undefined
-  /** Reactive tenant context; the list reloads when the active realm, organization, or access changes. */
   readonly realmId: () => string
   readonly organizationId: () => string
   readonly realmAdministrator: () => boolean
-  /** Reactive key forcing a reload, such as the selected demo fixture state. */
   readonly reloadKey?: () => string
   readonly search: () => string
   readonly invitationOrigin: string
   readonly invitationDemo?: boolean
-  /** Kept in memory only: the one-time invitation token is shown once after creation. */
   readonly invitationTokenSeed?: () => string | undefined
   readonly onInvitationTokenAcknowledge?: () => void
 }
 
 const pageSize = 20
 
-/**
- * Last-good rows of one users tab. Kept in memory only (never on disk), and only for the records the tab lists: the
- * one-time invitation token and the created service-account secret are never part of a snapshot.
- */
 type DirectoryAdminUsersMemorySnapshot = {
   readonly invitations?: OrganizationInvitation[]
   readonly invitationNextPageToken?: string
@@ -77,19 +67,12 @@ type DirectoryAdminUsersMemorySnapshot = {
   readonly summary?: DirectoryOrganizationUserSummary
 }
 
-/**
- * Shared, adapter-agnostic state for the users page: people search/sort/filter, service
- * accounts, pending invitations, and the invite/create dialogs. Views read only from here,
- * so production and demo render identically.
- */
 export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersPageStateCreateOptions) {
   const adapter = options.adapter
   const error = createSignalObject<string | undefined>(undefined)
   const notice = createSignalObject<string | undefined>(undefined)
   const validationMessage = createSignalObject<string | undefined>(undefined)
-  /** Refused inline action (invitation revoke): shown on the page, the page stays. */
   const actionRefusal = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
-  /** Refused submit of an open dialog: shown inside the dialog, the dialog stays open. */
   const formRefusal = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
   const pendingId = createSignalObject<string | undefined>(undefined)
   const summary = createSignalObject<DirectoryOrganizationUserSummary | undefined>(undefined)
@@ -113,18 +96,14 @@ export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersP
   }
   const people = createSignalObject<readonly DirectoryEntry[]>([])
   const status = createSignalObject<DirectoryAdminUsersStatus>("loading")
-  // Content is identified by the directory dataset and tab: paging, searching, and filtering the same tab keep the
-  // last-good rows visible, while switching tab, scope, or organization shows the full loading state.
   const contentScope = () => `${options.realmId()}.${options.organizationId()}.${scope()}`
   const contentIdentity = () => `${contentScope()}:${tab()}`
   const pageReload = productionPageReloadStateCreate()
 
-  /** Load failures only: this replaces the page state. */
   const fail = (result: FailedResult) => {
     error.set(result.errorMessage)
     status.set(directoryAdminUsersFailureStatusSelect(result))
   }
-  /** A refused mutation shows inline or inside the open dialog; a lost session or a step-up request uses the page state. */
   const refusalShow = (failure: ResultErr, channel: "action" | "form") => {
     if (directorySessionExpiredGet(failure) || productionStepUpRefusalIs(failure)) return fail(failure)
     const detail = productionErrorDetailGet(failure)
@@ -147,7 +126,6 @@ export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersP
     }
   }
 
-  // The page query (search, filters, sort, cursor) of the active tab; a revisit with the same query restores rows.
   const memoryQuery = () => {
     const activeTab = tab()
     if (activeTab === "service-accounts") return JSON.stringify({ pageToken: servicePageTokens.get().at(-1) ?? "" })
@@ -180,7 +158,6 @@ export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersP
     }
   }
 
-  // A revisit renders the last-good rows at once (dimmed by the reload region) and refetches behind them.
   const load = async () => {
     const identity = contentIdentity()
     const query = memoryQuery()
@@ -242,10 +219,7 @@ export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersP
       nextPageToken.set(data.nextPageToken)
       return status.set(data.items.length === 0 ? "empty" : "ready")
     }
-    // The tenant context or a newer request may have superseded this one while the
-    // adapter was in flight; a stale response must never repaint another org's tabs.
     if (scope() === "all") {
-      // The realm list has no companion data, so realm scope reads the organization summary separately.
       const [listed, summaryResult] = await Promise.all([
         adapter.realmUserList(peopleQuery()),
         adapter.organizationUserSummary(),
@@ -255,7 +229,6 @@ export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersP
       if (!summaryResult.success) return fail(summaryResult)
       return applyPeople(listed.data, summaryResult.data)
     }
-    // The organization list carries its summary in the same response (`include=summary`).
     const listed = await adapter.organizationUserList({ ...peopleQuery(), include: "summary" })
     if (!requestCurrent(requestId, requestRealmId, requestOrganizationId)) return
     if (!listed.success) return fail(listed)
@@ -274,8 +247,6 @@ export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersP
     else actionRefusal.set(undefined)
     const result = await operation()
     pendingId.set(undefined)
-    // The tenant context may have changed while the mutation was in flight; a stale
-    // completion must not repaint another organization's rows, secrets, or errors.
     if (requestRealmId !== options.realmId() || requestOrganizationId !== options.organizationId()) return undefined
     if (!result.success) {
       refusalShow(result, channel)
@@ -299,8 +270,6 @@ export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersP
     requestId === requestSequence && realmId === options.realmId() && organizationId === options.organizationId()
 
   const contextReset = () => {
-    // Cursors belong to the organization that produced them; rows and one-time dialog
-    // context belong to the organization that was active when they were created.
     pageTokens.set([])
     servicePageTokens.set([])
     invitationPageTokens.set([])
@@ -323,26 +292,17 @@ export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersP
 
   createEffect(effectKeyGet, (effectKey) =>
     untrack(() => {
-      // Dialog visibility lives in `?dialog=`, which the key above deliberately excludes.
-      // `on` reruns for every `location.search` change, so without this guard opening or
-      // closing a dialog refetches the list and flashes the loading state behind it.
       if (effectKey === lastEffectKey) return
       lastEffectKey = effectKey
-      // A new tenant context invalidates every cursor, row, and one-time dialog secret:
-      // drop them before loading so the previous organization's data is never shown.
       const nextContextKey = contextKey()
       if (nextContextKey !== lastContextKey) {
         lastContextKey = nextContextKey
         lastPeopleFilterKey = peopleFilterKey()
         contextReset()
-        // Resetting cursors changes the key above and would echo a second load; the
-        // recomputed key keeps that echo from refetching.
         lastEffectKey = effectKeyGet()
         void load()
         return
       }
-      // A page cursor belongs to the filter that produced it: drop it before loading a new
-      // filter, otherwise the new list starts mid-page and can come back empty.
       const filterKey = peopleFilterKey()
       if (lastPeopleFilterKey !== filterKey) {
         lastPeopleFilterKey = filterKey
@@ -487,7 +447,6 @@ export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersP
         "form",
       )
       if (created === undefined) return
-      // Creating a user does not join it to the organization; the organization scope adds the default member role.
       if (addToOrganization) {
         const membership = await mutate(
           `membership:create:${created.user.id}`,
@@ -496,7 +455,6 @@ export function directoryAdminUsersPageStateCreate(options: DirectoryAdminUsersP
         )
         if (membership === undefined) {
           if (requestOrganizationId !== options.organizationId()) return
-          // The user exists but is not a member: keep the dialog open with the reason, then reload the list.
           await load()
           notice.set(messageTranslate("admin.users.createdNotMember", { userName: created.user.userName }))
           return

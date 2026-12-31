@@ -599,9 +599,6 @@ function oidcTokenArtifactsIssue(options: OidcTokenArtifactsOptions): Result<Oid
   }
   const accessToken = oidcJwtSign({ alg: "RS256", kid: key.data.id, typ: "JWT" }, accessClaims, key.data.privateKey)
   if (!accessToken.success) return oidcTokenStageResult(accessToken, options, "signing_key")
-  // The ID token expiry follows the client id-token lifetime (falling back
-  // to the access-token lifetime, then the 300s default); the authorization
-  // code lifetime stays a global 60s.
   const idExpiresAt = options.now + lifetimes.idTokenLifetimeMs
   if (!Number.isSafeInteger(idExpiresAt))
     return oidcTokenStageError(options, "token_schema", "The token expiry is invalid.")
@@ -618,10 +615,6 @@ function oidcTokenArtifactsIssue(options: OidcTokenArtifactsOptions): Result<Oid
   if (options.nonce !== null) idClaims.nonce = options.nonce
   if (options.client.idTokenUserinfoAssertion === 1)
     Object.assign(idClaims, oidcUserInfoClaimsCreate(options.subject, options.scope))
-  // The ID token carries the same project-role claim shape as the access
-  // token, gated by its own flag: idTokenRoleAssertion mirrors
-  // accessTokenRoleAssertion end to end, and role resolution stays
-  // claims-only (see oidcAccessTokenRoleClaimsCreate).
   if (options.client.idTokenRoleAssertion === 1 && options.client.projectId !== null) {
     const idProjectRoles = projectSubjectProjectRoleResolve({
       executor: options.transaction,
@@ -634,8 +627,6 @@ function oidcTokenArtifactsIssue(options: OidcTokenArtifactsOptions): Result<Oid
   }
   const idToken = oidcJwtSign({ alg: "RS256", kid: key.data.id, typ: "JWT" }, idClaims, key.data.privateKey)
   if (!idToken.success) return oidcTokenStageResult(idToken, options, "signing_key")
-  // Refresh tokens are only minted when the granted scope includes
-  // offline_access (rotation always re-mints: the original grant had it).
   const refreshIssue = options.refreshToken !== undefined || options.scope.includes("offline_access")
   let refreshToken: string | null = null
   if (refreshIssue) {

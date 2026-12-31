@@ -15,7 +15,6 @@ interface CheckboxProps extends MayHaveClass, MayHaveChildren, MayHaveDisabled, 
   onChange: (checked: boolean) => void
 }
 
-/** Accessible labeled checkbox driven by a controlled `checked`/`onChange` pair. */
 export function Checkbox(p: CheckboxProps) {
   const rest = omit(p, "id", "checked", "onChange", "disabled", "class", "children")
   const handleToggle = () => {
@@ -38,10 +37,10 @@ export function Checkbox(p: CheckboxProps) {
       <div
         onClick={handleToggle}
         class={classMerge(
-          "size-6", // sizing + interaction
-          "cursor-pointer", // cursor
-          "flex items-center justify-center", // layout children
-          p.disabled && classesDisabledDirectly, // disabled state
+          "size-6",
+          "cursor-pointer",
+          "flex items-center justify-center",
+          p.disabled && classesDisabledDirectly,
         )}
         role="checkbox"
         aria-checked={p.checked ? "true" : "false"}
@@ -59,10 +58,7 @@ export function Checkbox(p: CheckboxProps) {
       <label
         id={p.id ? `${p.id}-label` : undefined}
         for={p.id}
-        class={classMerge(
-          "cursor-pointer", // interaction
-          p.disabled && classesDisabledDirectly, // disabled state
-        )}
+        class={classMerge("cursor-pointer", p.disabled && classesDisabledDirectly)}
         onClick={(e) => {
           e.preventDefault()
           handleToggle()

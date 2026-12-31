@@ -5,7 +5,6 @@ import { directoryRealmAdministratorsPageStateCreate } from "./directoryRealmAdm
 import { directoryRealmAdministratorsProductionAdapterCreate } from "./directoryRealmAdministratorsProductionAdapterCreate.js"
 import { directoryRealmAdministratorsViewStateCreate } from "./directoryRealmAdministratorsViewStateCreate.js"
 
-/** Binds the realm administrators screen to realm-scoped browser clients and URL-held dialog state. */
 export function directoryRealmAdministratorsProductionStateCreate() {
   const session = productionSessionContextGet()
   const location = useLocation()

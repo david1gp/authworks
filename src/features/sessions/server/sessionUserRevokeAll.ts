@@ -15,10 +15,6 @@ type SessionUserRevokeAllOptions = {
   readonly userId: string
 }
 
-/**
- * Revokes the user's own sessions and the sessions in which the user impersonates someone else.
- * Call it inside the transaction of the change that takes the access away.
- */
 export function sessionUserRevokeAll(
   options: SessionUserRevokeAllOptions,
 ): Result<{ impersonationSessionIds: string[] }> {

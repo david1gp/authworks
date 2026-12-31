@@ -239,7 +239,6 @@ export function OidcAdminClientDetailView(props: {
                   >
                     <p class="text-sm text-muted-foreground">{messageTranslate("admin.oidc.secret.description")}</p>
                     <div class="flex min-w-0 items-center gap-2">
-                      {/* The stored secret is unreadable, so only its redacted placeholder is presented. */}
                       <p
                         class="min-w-0 flex-1 truncate rounded-control border border-border-subtle bg-surface px-3 py-2 font-mono text-xs text-muted-foreground"
                         data-secret-redacted

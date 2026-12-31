@@ -17,7 +17,6 @@ import type { ProjectRole } from "../public/projectRoleSchema.js"
 import { ProjectAdminRefusalNotice } from "./ProjectAdminRefusalNotice.js"
 import type { projectAdminRolesTabStateCreate } from "./projectAdminRolesTabStateCreate.js"
 
-/** Roles tab: project roles with create dialog and delete actions. */
 export function ProjectDetailRolesTab(props: {
   readonly owned: boolean
   readonly state: ReturnType<typeof projectAdminRolesTabStateCreate>

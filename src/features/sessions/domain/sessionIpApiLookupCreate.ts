@@ -15,7 +15,6 @@ type SessionIpApiLookupCreateOptions = {
   readonly timeoutMs?: number
 }
 
-/** Looks up IP geolocation through an ip-api.com-compatible JSON endpoint. */
 export function sessionIpApiLookupCreate(options: SessionIpApiLookupCreateOptions = {}): SessionGeoLookupPort {
   const baseUrl = options.baseUrl ?? "http://ip-api.com/json/"
   const fetchFn = options.fetch ?? globalThis.fetch
@@ -29,9 +28,6 @@ export function sessionIpApiLookupCreate(options: SessionIpApiLookupCreateOption
         if (!response.ok) return null
         const parsed = v.safeParse(sessionIpApiResponseSchema, await response.json().catch(() => undefined))
         if (!parsed.success || parsed.output.status !== "success") return null
-        // An empty location (unknown response) is a lookup failure, not a
-        // location: caching it would pin the session to "unknown" and hide
-        // the real location once the endpoint resolves it.
         const location = {
           countryCode: sessionIpApiTextGet(parsed.output.countryCode),
           region: sessionIpApiTextGet(parsed.output.regionName ?? parsed.output.region),

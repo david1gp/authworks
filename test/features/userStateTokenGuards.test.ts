@@ -59,7 +59,6 @@ function resultData<T>(result: { success: true; data: T } | { success: false; er
   return result.data
 }
 
-/** A realm with a signed-in user, a signed-in administrator and an OIDC client of a project with a role. */
 function scenarioCreate(database: StorageDatabase, testkit: ReturnType<typeof platformTestkitCreate>) {
   const runtime = testkit.runtime
   const system = realmSystemContextCreate()
@@ -224,7 +223,6 @@ function scenarioCreate(database: StorageDatabase, testkit: ReturnType<typeof pl
     resultData(oidcTokenIntrospect({ database, input: { client_id: clientId, token }, realmId, runtime })).active
   const authenticates = (token: string) => sessionAuthenticate({ database, realmId, runtime, token }).success
 
-  /** Everything an already signed-in session holds: the session, two unused codes and a token pair. */
   function grantCreate(sessionToken: string, clientId = client.id) {
     const tokens = resultData(codeExchange(codeCreate(sessionToken, clientId), clientId))
     if (tokens.refresh_token === undefined) throw new Error("No refresh token")
@@ -390,7 +388,6 @@ for (const expired of [false, true]) {
       scenario.lockByFailures("member")
       if (expired) {
         scenario.testkit.advance(16 * 60 * 1_000)
-        // The access token and codes have expired; the refresh token and session have not.
         expect(scenario.authenticates(scenario.user.token)).toBe(true)
         expect(scenario.refresh(grant.refreshToken).success).toBe(true)
         return
@@ -405,7 +402,6 @@ for (const expired of [false, true]) {
       const impersonation = scenario.impersonate(scenario.admin.userId)
       const grant = scenario.grantCreate(impersonation.token)
       scenario.lockByFailures("administrator")
-      // An impersonation lasts at most 15 minutes, so "expired" means a shorter lockout has passed.
       if (expired) {
         scenario.database.db
           .update(passwordLockoutTable)
@@ -494,7 +490,6 @@ for (const state of ["suspended", "inactive", "initial", "deleted"] as const) {
       const { database, realmId, runtime } = scenario
       const second = resultData(scenario.passwordSignIn("member", password)).session
       if (second === undefined) throw new Error("No session")
-      // Written directly, so that the state alone has to refuse: the sessions are not revoked.
       database.db
         .update(userTable)
         .set({ state, deletedAt: state === "deleted" ? runtime.now() : null })

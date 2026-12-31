@@ -6,7 +6,6 @@ import type { ProductionErrorDetailValue } from "../../../ui/production/producti
 import { AccountPanel } from "./AccountPanel.js"
 import { AccountTileAction } from "./AccountTileAction.js"
 
-/** Data export tile: its one action downloads the export directly. */
 export function AccountExportCard(props: {
   readonly exportErrorDetail?: ProductionErrorDetailValue
   readonly exportPending: boolean

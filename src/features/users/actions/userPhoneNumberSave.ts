@@ -29,11 +29,6 @@ type UserPhoneNumberSaveOptions = {
   readonly userId: string
 }
 
-/**
- * Stores the caller's own phone number without verification, so an unreachable
- * WhatsApp delivery channel never discards the typed input. Only numbers no other
- * user holds verified can be saved; verification still happens through the OTP flow.
- */
 export function userPhoneNumberSave(options: UserPhoneNumberSaveOptions): Result<{ user: User }> {
   const op = "userPhoneNumberSave"
   const context = userPhoneNumberSaveContextValidate(options.context, options.realmId, options.userId)

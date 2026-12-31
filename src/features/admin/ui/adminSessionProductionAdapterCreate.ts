@@ -4,10 +4,6 @@ import { productionBootstrapHandoff } from "../../../ui/production/productionBoo
 import type { AdminAdapter } from "./adminAdapter.js"
 import type { adminApiCreate } from "./adminApiCreate.js"
 
-/**
- * Binds administrator sign-in and session inspection to the real browser session APIs. The
- * bootstrap credential is passed straight through to the exchange and is never persisted.
- */
 export function adminSessionProductionAdapterCreate(options: {
   readonly api: ReturnType<typeof adminApiCreate>
   readonly realmId: () => string

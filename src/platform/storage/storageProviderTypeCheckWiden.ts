@@ -6,12 +6,6 @@ import { resultErrorCreate } from "../errors/resultErrorCreate.js"
 const typeCheckPattern = /CHECK \(type IN \([^)]*\)\)/
 const widenedTypeCheck = "CHECK (type IN ('google', 'github', 'microsoft', 'apple', 'oidc'))"
 
-/**
- * Databases created before Apple support keep the narrower external provider type CHECK, which
- * SQLite cannot alter in place. Rebuild the table (SQLite's documented 12-step procedure) with
- * foreign keys disabled so linked external identities are not cascade-deleted. Must run outside a
- * transaction, before the schema is created.
- */
 export function storageProviderTypeCheckWiden(sqlite: Database): Result<void> {
   const op = "storageProviderTypeCheckWiden"
   const row = sqlite

@@ -20,11 +20,6 @@ export interface TabsTopProps
   texts?: TabsTopText
 }
 
-/**
- * Tabs with the trigger row rendered above the panels.
- * https://www.radix-ui.com/primitives/docs/components/tabs
- * https://github.com/radix-ui/primitives/blob/main/packages/react/tabs/src/Tabs.tsx
- **/
 export function TabsTop(p: TabsTopProps) {
   const baseId = createUniqueId()
   return (
@@ -35,9 +30,8 @@ export function TabsTop(p: TabsTopProps) {
         data-disabled={p.disabled}
         class={classArr(
           "flex flex-wrap gap-2",
-          // "grid gap-2 rounded-md p-2",
-          "bg-white dark:bg-black", // bg
-          "border border-slate-200 dark:border-slate-700", // border
+          "bg-white dark:bg-black",
+          "border border-slate-200 dark:border-slate-700",
           p.class,
         )}
       >
@@ -90,7 +84,6 @@ interface TabOptionProps extends MayHaveClass {
 }
 
 function TabOption(p: TabOptionProps): JSXElement {
-  // console.log("TabOption", p.value, "value:", p.valueSignal.get())
   return (
     <button
       type="button"
@@ -102,11 +95,10 @@ function TabOption(p: TabOptionProps): JSXElement {
       data-disabled={p.disabled}
       disabled={p.disabled}
       class={classArr(
-        // "block",
         "cursor-pointer select-none",
         "rounded-sm",
         "px-3 py-2 text-center",
-        isSelected(p) ? "bg-blue-500 text-white" : "hover:bg-slate-50 dark:hover:bg-slate-900", // bg hover
+        isSelected(p) ? "bg-blue-500 text-white" : "hover:bg-slate-50 dark:hover:bg-slate-900",
         "flex gap-2",
         p.class,
       )}
@@ -125,7 +117,6 @@ function TabContent(p: TabOptionProps): JSXElement {
       data-state={isSelected(p) ? "active" : "inactive"}
       aria-labelledby={makeTriggerId(p.baseId, p.value)}
       hidden={!isSelected(p)}
-      // WAI-ARIA tabs pattern requires the tabpanel to be focusable
       tabindex={0}
       class={classArr("")}
     >
@@ -148,7 +139,6 @@ interface SetActiveTabProps extends HasValueSignalString {
 
 function setActiveTab(p: SetActiveTabProps) {
   const prev = p.valueSignal.get()
-  // console.log("setActiveTab", p.value, "prev:", prev)
   if (prev === p.value) return
   p.valueSignal.set(p.value)
 }

@@ -25,8 +25,6 @@ export function ProductionRouteContent(props: { state: ReturnType<typeof product
     const guard = props.state.guardState()
     return guard.status === "authenticated" ? guard.realmId : undefined
   }
-  // Organization screens carry the slug in the path; the adapter needs the resolved id,
-  // which the guard context established from that slug (or the session default on realm paths).
   const guardOrganizationId = () => {
     const guard = props.state.guardState()
     return guard.status === "authenticated" ? guard.organizationId : undefined
@@ -65,7 +63,6 @@ export function ProductionRouteContent(props: { state: ReturnType<typeof product
   const impersonationScreen = () => props.state.shellKind() === "admin" && props.state.screen()?.key === "impersonation"
   return (
     <Switch>
-      {/* A failed route load replaces whatever screen the path names, so these come before the screen matches. */}
       <Match when={props.state.api.content === "loading"}>
         <ProductionStatePanel state="loading" />
       </Match>

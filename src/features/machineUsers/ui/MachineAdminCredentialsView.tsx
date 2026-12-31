@@ -14,7 +14,6 @@ import { MachineAdminSecretPanel } from "./MachineAdminSecretPanel.js"
 import { MachineAdminStateBoundary } from "./MachineAdminStateBoundary.js"
 import type { machineAdminCredentialsViewStateCreate } from "./machineAdminCredentialsViewStateCreate.js"
 
-/** The realm-wide credential overview, scoped to one machine user at a time. */
 export function MachineAdminCredentialsView(props: {
   readonly state: ReturnType<typeof machineAdminCredentialsViewStateCreate>
 }) {

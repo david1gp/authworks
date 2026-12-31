@@ -4,7 +4,6 @@ import type { ExternalIdentityProviderType } from "../public/externalIdentityPro
 export type ExternalIdentityProviderIdentity = {
   readonly displayName?: string
   readonly email?: string
-  /** Why a secondary request could not supply a verified email. Server-side only, for the failure record. */
   readonly emailFailure?: ExternalIdentityCallbackFailure
   readonly emailVerified: boolean
   readonly externalSubject: string

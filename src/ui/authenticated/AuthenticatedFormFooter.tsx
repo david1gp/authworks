@@ -1,7 +1,6 @@
 import { type JSX } from "@solidjs/web"
 import { classMerge } from "#ui/utils/classMerge.js"
 
-/** Sticky form footer holding the submit action (and any inline status) so Save stays reachable on long forms. */
 export function AuthenticatedFormFooter(props: { readonly children: JSX.Element; readonly class?: string }) {
   return (
     <div

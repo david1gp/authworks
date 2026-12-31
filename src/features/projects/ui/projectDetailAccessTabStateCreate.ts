@@ -5,7 +5,6 @@ import { projectGrantCreateRequestSchema } from "../public/projectGrantCreateReq
 import { projectAdminDeactivateStateCreate } from "./projectAdminDeactivateStateCreate.js"
 import type { ProjectAdminPageState } from "./projectAdminPageStateCreate.js"
 
-/** View state for the access tab: organization grants plus direct user assignments. */
 export function projectAdminAccessTabStateCreate(options: {
   readonly assignOpen: () => boolean
   readonly assignOpenSet: (open: boolean) => void
@@ -29,7 +28,6 @@ export function projectAdminAccessTabStateCreate(options: {
     onConfirm: (grantId) => grantLifecycleSet(grantId, "inactive"),
   })
 
-  /** Organization grants target other organizations so members inherit project roles. */
   const grantableOrganizations = () => {
     const owningOrganizationId = options.page.project()?.organizationId
     return options.page.organizations().filter((organization) => organization.id !== owningOrganizationId)

@@ -109,8 +109,6 @@ async function conformanceSetup(clientInput: Record<string, unknown>): Promise<C
     method: "POST",
   })
   expect(loginResponse.status).toBe(200)
-  // The JSON login answers with the session credential; browser mode would set
-  // the cookie instead. The protocol carries the token as a `session` cookie.
   const loginBody = (await loginResponse.json()) as { session?: { token?: string } }
   const sessionCookie =
     cookieValue(loginResponse.headers.get("set-cookie"), "session") || loginBody.session?.token || ""
@@ -238,7 +236,6 @@ test("refresh rotation replaces the token and rejects replay", async () => {
     const rotatedTokens = (await rotated.json()) as { access_token: string; refresh_token?: string }
     expect(rotatedTokens.access_token.length).toBeGreaterThan(0)
 
-    // The rotated credential chains before any replay: the newest token stays usable.
     if (rotatedTokens.refresh_token !== undefined) {
       const secondRotation = await setup.request("/oauth2/token", {
         body: new URLSearchParams({
@@ -252,7 +249,6 @@ test("refresh rotation replaces the token and rejects replay", async () => {
       expect(secondRotation.status).toBe(200)
     }
 
-    // Replaying a replaced token is rejected and revokes the family.
     const replay = await setup.request("/oauth2/token", {
       body: new URLSearchParams({
         client_id: setup.clientId,
@@ -462,8 +458,6 @@ test("discovery advertises endpoints that respond", async () => {
     expect(jwks.status).toBe(200)
     expect((((await jwks.json()) as { keys?: unknown[] }).keys ?? []).length).toBeGreaterThan(0)
 
-    // POST-only advertised endpoints exist and enforce client authentication:
-    // an empty call fails as invalid_client, not a missing route.
     const emptyToken = await setup.request("/oauth2/token", {
       body: "",
       headers: { "content-type": "application/x-www-form-urlencoded" },

@@ -3,8 +3,6 @@ import { type Result } from "#result"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate as resultErrorCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
 
-// Empty and whitespace-only values count as absent (Apple sends "" for
-// fields the user withheld); the trim below drops them. Non-strings still fail.
 const appleUserFieldSchema = v.strictObject({
   email: v.optional(v.pipe(v.string(), v.maxLength(320))),
   name: v.optional(
@@ -17,11 +15,6 @@ const appleUserFieldSchema = v.strictObject({
 
 export type AppleUserField = v.InferOutput<typeof appleUserFieldSchema>
 
-/**
- * Parses the `user` form field Apple POSTs to the callback on the first authorization
- * for a user (`{"name":{"firstName","lastName"},"email"}`). Later authorizations omit
- * it, so absent or empty input parses to null rather than an error.
- */
 export function appleUserFieldParse(raw: unknown): Result<AppleUserField | null> {
   const op = "appleUserFieldParse"
   if (raw === undefined || raw === null) return resultCreate(null)

@@ -3,10 +3,6 @@ import { mdiCheckCircleOutline } from "@adaptive-ds/mdi/mdiCheckCircleOutline.js
 import { Icon } from "#ui/static/icon/Icon.jsx"
 import { classMerge } from "#ui/utils/classMerge.js"
 
-/**
- * Single-line outcome message for an authenticated page. Success uses the polite status role so a
- * saved change is announced without interrupting, while danger asserts through the alert role.
- */
 export function AuthenticatedNotice(props: {
   readonly class?: string
   readonly message: string

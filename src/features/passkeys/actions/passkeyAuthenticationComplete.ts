@@ -533,7 +533,6 @@ function passkeyTransportsParse(
   }
 }
 
-/** Admits an active user, or lifts an expired automatic lockout for a passwordless sign-in. */
 function passkeyAuthenticationUserAdmit(
   options: PasskeyAuthenticationCompleteTransactionOptions,
   userId: string,

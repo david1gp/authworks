@@ -42,7 +42,6 @@ const discoveryBody = (host: string): OrganizationDiscoveryResponse => ({
   providers: [],
 })
 
-// Each test uses its own host: the memo lives for the whole test process.
 const installDiscoveryFetch = (host: string, options: { readonly status?: number } = {}) => {
   const requests: string[] = []
   Object.defineProperty(globalThis, "fetch", {

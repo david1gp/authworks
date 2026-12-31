@@ -19,14 +19,8 @@ import { directorySessionExpiredGet } from "./directorySessionExpiredGet.js"
 export type DirectoryRolesStatus =
   "loading" | "ready" | "empty" | "error" | "permission-denied" | "cross-tenant" | "expired"
 
-/**
- * Adapter-agnostic roles page state: organization summary plus every project of
- * the active organization with its roles. The last successful response is kept in
- * the in-memory page store (never on disk), so revisits render instantly, then refresh.
- */
 export function directoryRolesPageStateCreate(options: {
   readonly adapter: DirectoryRolesAdapter
-  /** Identifies the roles dataset (realm, organization, and any demo state); a change reloads the page. */
   readonly cacheKey: () => string
   readonly canManage: () => boolean
   readonly confirm: (request: ConfirmRequest) => boolean | Promise<boolean>
@@ -35,9 +29,7 @@ export function directoryRolesPageStateCreate(options: {
   const status = createSignalObject<DirectoryRolesStatus>("loading")
   const error = createSignalObject<string | undefined>(undefined)
   const notice = createSignalObject<string | undefined>(undefined)
-  /** Refused inline action (role delete): shown on the page, the page stays. */
   const actionRefusal = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
-  /** Refused submit of the open role dialog: shown inside the dialog, the dialog stays open. */
   const formRefusal = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
   const pendingId = createSignalObject<string | undefined>(undefined)
   const summary = createSignalObject<DirectoryOrganizationUserSummary | undefined>(undefined)
@@ -46,7 +38,6 @@ export function directoryRolesPageStateCreate(options: {
   const organizationId = () => options.organizationId()
 
   const pageReload = productionPageReloadStateCreate()
-  /** Load failures only: this replaces the page state. */
   const fail = (failure: { readonly code?: string; readonly errorMessage: string; readonly statusCode?: number }) => {
     error.set(failure.errorMessage)
     if (directorySessionExpiredGet(failure)) return status.set("expired")
@@ -55,8 +46,6 @@ export function directoryRolesPageStateCreate(options: {
     status.set("error")
   }
 
-  // A refetch keeps the shown content visible and only dims it; a first load without shown content shows the full
-  // loading state. A revisit restores the last-good roles from the in-memory store before the refetch.
   const load = async () => {
     const identity = options.cacheKey()
     if (!pageReload.shows(identity)) {
@@ -92,8 +81,6 @@ export function directoryRolesPageStateCreate(options: {
     if (!summaryResult.success) return fail(summaryResult)
     if (!roleResult.success) return fail(roleResult)
     if (!projectResult.success) return fail(projectResult)
-    // Roles arrive with their projects in the one list request. A project whose roles the actor may not read
-    // carries none; that denial fails the whole page, as the former separate bulk role read did.
     if (projectResult.data.some((project) => project.roles === undefined))
       return fail({ code: "projects.forbidden", errorMessage: messageTranslate("admin.common.permission") })
     const loaded: DirectoryRolesProjectEntry[] = projectResult.data.map(
@@ -116,7 +103,6 @@ export function directoryRolesPageStateCreate(options: {
     status.set("ready")
   }
 
-  /** A refused mutation shows inline or inside the open dialog; only a lost session expires the page. */
   const mutate = async <T>(
     id: string,
     operation: () => Promise<Result<T>>,

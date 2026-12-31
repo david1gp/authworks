@@ -453,7 +453,6 @@ test("all public API clients reject malformed success responses and preserve tra
     op: "realmApiClientRequest",
     success: false,
   })
-  // Every failed call carries the id the browser and server logs share, even when no response arrived.
   expect(JSON.parse(String(unreachable.success ? undefined : unreachable.errorData))).toEqual({
     requestId: expect.stringMatching(/^[A-Za-z0-9._-]{8,128}$/),
   })

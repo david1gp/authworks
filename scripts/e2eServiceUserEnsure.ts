@@ -11,10 +11,6 @@ type E2eServiceUserEnsureRunOptions = {
   readonly stdinRead: () => Promise<string>
 }
 
-// Documented stable exit codes (shared with e2eServiceUserEnsureFailureExitCodes):
-// 0 = ensured (stdout is the status envelope); 1 = internal/api failure;
-// 2 = environment or stdin failure; 32-39 = server-rejected stage;
-// 44-51 = documented input/state failures; 52-65 = documented API failures.
 function flagValueGet(argv: readonly string[], flag: string): string | undefined {
   for (let index = 0; index < argv.length; index += 1) {
     if (argv[index] === flag) return argv[index + 1]

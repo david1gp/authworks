@@ -5,10 +5,6 @@ import { sessionCsrfTokenGet } from "./sessionCsrfTokenGet.js"
 
 type SessionCsrfTokenOptions = Parameters<typeof sessionCsrfTokenGet>[0]
 
-/**
- * Returns the realm's browser CSRF token, fetching it at most once while it stays valid. Concurrent callers share one
- * in-flight request; a failed fetch is evicted so the next caller retries.
- */
 export function sessionCsrfTokenCachedGet(options: SessionCsrfTokenOptions): Promise<Result<string>> {
   const key = sessionCsrfTokenCacheKeyGet(options)
   const cached = sessionCsrfTokenCacheStore.get(key)

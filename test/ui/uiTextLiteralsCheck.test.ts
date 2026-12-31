@@ -50,7 +50,6 @@ test("the checker covers production and demo UI state modules without flagging n
   }
 }`,
   )
-  // Colocated tests are never part of the shipped UI and must stay exempt.
   writeFileSync(
     join(stateDirectory, "sampleAdminFormStateCreate.test.ts"),
     `test("fixture", () => { formError.set("Enter a client name in a test.") })`,

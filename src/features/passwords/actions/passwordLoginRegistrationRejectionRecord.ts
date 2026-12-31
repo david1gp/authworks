@@ -24,10 +24,6 @@ type PasswordLoginRegistrationRejectionRecordOptions = {
   readonly userId: string
 }
 
-/**
- * Records a sign-in rejected by the registration gate, right or wrong password alike. Lockout attempts are not
- * touched. As with failed logins, at most the policy's maximum attempts are recorded per lockout duration.
- */
 export function passwordLoginRegistrationRejectionRecord(
   options: PasswordLoginRegistrationRejectionRecordOptions,
 ): Result<unknown> {

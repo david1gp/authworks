@@ -22,7 +22,6 @@ function jwk(kid: string, material: keyof typeof publicJwks = "first") {
   return { ...publicJwks[material], alg: "RS256", kid, use: "sig" }
 }
 
-/** RSA parameters that must never be accepted, although the crypto library imports most of them. */
 const unusableRsaParameters = [
   ["an empty exponent", { e: "" }],
   ["a missing exponent", { e: undefined }],
@@ -39,7 +38,6 @@ function documentResponse(keys: readonly unknown[]): Response {
   return new Response(JSON.stringify({ keys }))
 }
 
-/** A cache over a scripted keys endpoint and a manual clock; change `reply` to change the provider. */
 function scenarioCreate(cacheControl?: string) {
   const state = {
     fetches: 0,
@@ -60,7 +58,6 @@ function scenarioCreate(cacheControl?: string) {
     const result = await cache.keyGet({ keyId, timeoutMs: 1_000, url })
     return result.success ? "key" : externalIdentityProviderFailureRead(result)
   }
-  /** Which generated key pair the cache hands out; `rejected` is a key whose signature check failed. */
   const materialGet = async (keyId: string, rejected?: KeyObject) => {
     const result = await cache.keyGet({
       keyId,
@@ -314,7 +311,6 @@ test("a rejected signature refreshes new material under the same key ID at most 
   const replaced = await materialGet("first", key)
   expect(replaced.material).toBe("replacement")
   expect(state.fetches).toBe(2)
-  // A request that still holds the old key gets the new one without another fetch.
   expect((await materialGet("first", key)).material).toBe("replacement")
   for (let index = 0; index < 20; index += 1)
     expect((await materialGet("first", replaced.key)).material).toEqual(unknownKey)

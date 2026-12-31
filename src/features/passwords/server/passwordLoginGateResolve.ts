@@ -6,10 +6,6 @@ import type { UserRow } from "../../users/persistence/userTable.js"
 import { passwordLoginRegistrationVerified } from "../domain/passwordLoginRegistrationVerified.js"
 import { passwordLockoutExpired } from "./passwordLockoutExpired.js"
 
-/**
- * Whether password sign-in to this account is rejected whatever password is given. It is decided without the
- * password, so that a rejection costs and records the same for a right and a wrong one.
- */
 export function passwordLoginGateResolve(
   executor: StorageExecutor,
   input: { readonly now: number; readonly realmId: string; readonly user: UserRow },

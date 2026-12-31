@@ -83,7 +83,6 @@ async function withSeededDatabase<T>(operation: (seed: McpToolsSeed) => Promise<
     })
     expect(machineUserCreated.success).toBe(true)
     if (!machineUserCreated.success) throw new Error(machineUserCreated.errorMessage)
-    // Organization tools require actor membership; scopes alone are not enough.
     const seedMembershipCreated = organizationMembershipCreate({
       context: system,
       database,
@@ -151,8 +150,6 @@ function scopedCredentialCreate(seed: McpToolsSeed, scopes: readonly string[], n
   return { machineUserId: machineUserCreated.data.machineUser.id, secret: apiKeyCreated.data.secret }
 }
 
-// Organization tools authorize actors per organization: enroll the credential
-// in every organization it must manage beyond its home organization.
 function organizationMemberEnroll(
   seed: McpToolsSeed,
   credential: McpToolsScopedCredential,
@@ -326,14 +323,10 @@ test("registers the expanded read and write tool sets", async () => {
         "user-profile-update",
       ].sort(),
     )
-    // Intentional exclusions: no matching safe machine-context surface exists.
     expect([...readNames, ...writeNames]).not.toContain("organization-invitation-create")
     expect([...readNames, ...writeNames]).not.toContain("user-email-primary-set")
     expect([...readNames, ...writeNames]).not.toContain("project-user-assignment-update")
     expect([...readNames, ...writeNames]).not.toContain("project-application-lifecycle-set")
-    // Item 20 exclusions: secret-bearing or oversized surfaces stay out of MCP
-    // by design (machine secret rotate, session revoke, OIDC secret writes,
-    // event export). Use the Admin/CLI/API surfaces instead.
     expect([...readNames, ...writeNames]).not.toContain("machine-credential-rotate")
     expect([...readNames, ...writeNames]).not.toContain("session-revoke")
     expect([...readNames, ...writeNames]).not.toContain("oidc-client-secret-rotate")
@@ -411,7 +404,6 @@ test("organization tools run with the matching scopes", async () => {
     const credential = scopedCredentialCreate(seed, mcpToolsFullScopes, "org-tools-worker")
     const secret = credential.secret
 
-    // organization-create requires a user actor; machine credentials cannot call it.
     const system = realmSystemContextCreate()
     const orgCreated = organizationCreate({
       context: system,
@@ -732,8 +724,6 @@ test("write tools stay forbidden without the matching scope", async () => {
     const membershipId = (mcpResultDataParse(membershipCreated.text).data as { membership: { id: string } }).membership
       .id
 
-    // The seed credential holds no scopes: every permission-gated tool must fail.
-    // realm-get and the user tools carry no permission gate, so they are excluded here.
     const forbiddenCalls: ReadonlyArray<{ readonly args: unknown; readonly name: string }> = [
       { args: { organizationId }, name: "organization-login-policy-get" },
       { args: { allowPassword: true, organizationId }, name: "organization-login-policy-set" },
@@ -828,7 +818,6 @@ test("oidc read tools run with the oidc.read scope", async () => {
     expect(keyCreated.success).toBe(true)
     if (!keyCreated.success) throw new Error(keyCreated.errorMessage)
 
-    // Scope-less credential: gated tools stay forbidden, public metadata stays open.
     for (const name of ["oidc-client-list", "oidc-client-get", "oidc-signing-key-list"]) {
       const denied = await mcpCall(seed, seed.unscopedSecret, name, name === "oidc-client-get" ? { clientId } : {})
       expect(`${name}: ${denied.text}`).toContain("authorization.forbidden")
@@ -844,7 +833,6 @@ test("oidc read tools run with the oidc.read scope", async () => {
     expect(listed.isError).toBeUndefined()
     const fetched = await mcpCall(seed, secret, "oidc-client-get", { clientId })
     expect(fetched.isError).toBeUndefined()
-    // Client views must never carry secret material.
     expect(fetched.text).not.toMatch(/secret/i)
     expect((mcpResultDataParse(fetched.text).data as { client: { id: string } }).client.id).toBe(clientId)
     const discovery = await mcpCall(seed, secret, "oidc-discovery-get", {})
@@ -913,12 +901,10 @@ test("session-list uses the session administrator gate", async () => {
     if (!targetCreated.success) throw new Error(targetCreated.errorMessage)
     const targetId = targetCreated.data.user.id
 
-    // Machine credentials are denied by the administrator gate, even scope-less here.
     const denied = await mcpCall(seed, seed.unscopedSecret, "session-list", { userId: targetId })
     expect(denied.isError).toBe(true)
     expect(denied.text).toContain("authorization.forbidden")
 
-    // A realm administrator user context reads through the same registered tool.
     const adminContext: RealmTenantContext = {
       actor: {
         actorId: adminCreated.data.user.id,

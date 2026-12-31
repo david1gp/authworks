@@ -37,7 +37,6 @@ describe("project administration production adapter", () => {
       `/realms/${realmId}/projects/${projectId}/assignments`,
     ])
     for (const request of requests) expect(request.init?.credentials).toBe("same-origin")
-    // Never the operator-only /system/** surface.
     expect(requests.every((request) => !request.url.includes("/system/"))).toBe(true)
   })
 

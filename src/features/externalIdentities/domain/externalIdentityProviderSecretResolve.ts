@@ -17,8 +17,6 @@ export function externalIdentityProviderSecretResolve(
   const op = "externalIdentityProviderSecretResolve"
   if (options.storedSecret.length === 0)
     return resultErrorCreate(op, "The external identity provider is unavailable.", "external-identities.read-failed")
-  // Rows written before secret encryption keep the plaintext value. They stay usable until
-  // the next provider update re-encrypts them; only the v1 envelope requires a key.
   if (!options.storedSecret.startsWith("v1.")) return resultCreate(options.storedSecret)
   const decrypted = externalIdentityClientSecretProtect(
     "decrypt",

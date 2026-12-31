@@ -60,7 +60,6 @@ describe("OIDC administration production adapter", () => {
       `/realms/${realmId}/oidc/consents/${userId}`,
     ])
     for (const request of requests) expect(request.init?.credentials).toBe("same-origin")
-    // The browser must never reach the operator-only system surface.
     expect(requests.every((request) => !request.url.includes("/system/"))).toBe(true)
   })
 

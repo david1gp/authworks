@@ -3,7 +3,6 @@ type RegistrationVerification = {
   readonly registrationVerificationMethod: string | null
 }
 
-/** Registration verification of an imported user, given its current destination row and imported email state. */
 export function zitadelMigrationUserRegistrationVerificationResolve(
   current: RegistrationVerification | null,
   emailVerifiedAt: number | null,

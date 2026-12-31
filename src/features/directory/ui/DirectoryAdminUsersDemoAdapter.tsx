@@ -3,7 +3,6 @@ import { DirectoryAdminUsersView } from "./DirectoryAdminUsersView.js"
 import { directoryAdminUsersDemoStateCreate } from "./directoryAdminUsersDemoStateCreate.js"
 import { directoryAdminUsersDialogsStateCreate } from "./directoryAdminUsersDialogsStateCreate.js"
 
-/** Demo mount for the users screen: fixture adapter honouring `?as=` plus the shared view. */
 export function DirectoryAdminUsersDemoAdapter() {
   const screen = directoryAdminUsersDemoStateCreate()
   const dialogs = directoryAdminUsersDialogsStateCreate({ page: screen.page, teams: screen.teams })

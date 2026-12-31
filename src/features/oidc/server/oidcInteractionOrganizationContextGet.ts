@@ -10,7 +10,6 @@ type OidcInteractionOrganizationContextGetOptions = {
   readonly realmId: string
 }
 
-/** The organization a running interaction already belongs to; none for an unknown, completed or expired one. */
 export function oidcInteractionOrganizationContextGet(
   options: OidcInteractionOrganizationContextGetOptions,
 ): Result<string | undefined> {

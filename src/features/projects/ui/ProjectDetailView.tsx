@@ -37,7 +37,6 @@ import { projectAdminStatusTone } from "./projectAdminStatusTone.js"
 
 type ProjectDetailScreenState = ReturnType<typeof projectAdminScreenStateCreate>
 
-/** Tabbed project detail: header with lifecycle menu, tabs, and the active tab content. */
 export function ProjectDetailView(props: { readonly state: ProjectDetailScreenState }) {
   const state = props.state
   const owned = () => state.page.projectOwned()

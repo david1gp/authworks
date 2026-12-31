@@ -64,8 +64,6 @@ export function mfaTotpEnrollmentRemove(
         ),
       )
       .get()
-    // Unconfirmed setups never held a usable secret, so their owner can discard them
-    // from any valid session. Confirmed authenticators still require step-up assurance.
     if (
       session === undefined ||
       session.revokedAt !== null ||

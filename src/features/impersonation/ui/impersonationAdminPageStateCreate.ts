@@ -22,15 +22,10 @@ import { impersonationAdminUserLabel } from "./impersonationAdminUserLabel.js"
 
 type FailedResult = { readonly code?: string; readonly errorMessage: string; readonly statusCode?: number }
 
-/** Only a 401 carrying a session code ends the session; every other refusal stays with the action that failed. */
 const sessionExpiredGet = (failure: FailedResult): boolean =>
   failure.statusCode === 401 &&
   (failure.code === "sessions.unauthorized" || failure.code === "sessions.authentication-required")
 
-/**
- * Last-good content of the impersonation screen: the guard, the active session summary, and the lists it shows. The
- * start form's draft (reason, duration, selections) is never part of a snapshot.
- */
 type ImpersonationAdminMemorySnapshot = {
   readonly active: ImpersonationAdminSession | null
   readonly eligibility: ImpersonationAdminEligibility
@@ -40,26 +35,14 @@ type ImpersonationAdminMemorySnapshot = {
 
 type ImpersonationAdminPageStateOptions = {
   readonly adapter: ImpersonationAdminAdapter
-  /** Audit-stream suffix below the shell base path; the demo shell keeps the events page. */
   readonly auditSuffix?: "/activity" | "/events"
   readonly confirm: (message: string) => boolean | Promise<boolean>
-  /** Renders the ended confirmation without a prior mutation, so the state is URL-reachable. */
   readonly endedSeed?: () => boolean
-  /** Injected so remaining-time display is deterministic in tests and demo fixtures. */
   readonly now: () => number
-  /** Reactive key forcing a reload, such as the selected demo fixture state. */
   readonly reloadKey?: () => string
-  /** The user the guarded start form is pre-bound to, when opened from a user detail page. */
   readonly targetUserId?: () => string | undefined
 }
 
-/**
- * Shared, adapter-agnostic state for the guarded impersonation controls and the persistent
- * banner. Views read only from here, so production and demo render identically.
- *
- * Nested impersonation is refused before any request is made and narrated to the operator,
- * and no session credential is ever held by this factory.
- */
 export function impersonationAdminPageStateCreate(options: ImpersonationAdminPageStateOptions) {
   const adapter = options.adapter
   const status = createSignalObject<ImpersonationAdminStatus>("loading")
@@ -75,10 +58,8 @@ export function impersonationAdminPageStateCreate(options: ImpersonationAdminPag
   const organizationId = createSignalObject("")
   const reason = createSignalObject("")
   const durationSeconds = createSignalObject(600)
-  /** Inline notice for a refused start or end: shown beside the action, never as a page-wide state. */
   const actionError = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
 
-  /** Load failures and session expiry only: this replaces the page state. */
   const fail = (result: FailedResult) => {
     error.set(result.errorMessage)
     if (sessionExpiredGet(result)) return status.set("expired")
@@ -86,15 +67,12 @@ export function impersonationAdminPageStateCreate(options: ImpersonationAdminPag
   }
 
   const pageReload = productionPageReloadStateCreate()
-  // Preselects the user the page was opened for, otherwise the first listed user, unless a draft already has one.
   const targetDefaultSelect = (listedUsers: readonly User[]) => {
     const preselected = options.targetUserId?.()
     if (preselected !== undefined && preselected.length > 0) targetUserId.set(preselected)
     else if (targetUserId.get().length === 0) targetUserId.set(listedUsers[0]?.id ?? "")
   }
 
-  // A refetch of the same subject keeps the last-good content visible (dimmed); a revisit restores the stored
-  // content at once and refetches behind it; another subject shows loading.
   const load = async () => {
     const identity = options.targetUserId?.() ?? ""
     if (!pageReload.shows(identity)) {
@@ -118,7 +96,6 @@ export function impersonationAdminPageStateCreate(options: ImpersonationAdminPag
       await loadContent(attempt)
     } finally {
       attempt.finish(status.get() === "ready")
-      // Only a fully permitted load is stored; a guard outcome is always re-decided by a fresh load.
       const eligibilityNow = eligibility.get()
       if (attempt.isCurrent() && status.get() === "ready" && eligibilityNow !== undefined)
         productionPageMemory.set(identity, "", {
@@ -135,11 +112,7 @@ export function impersonationAdminPageStateCreate(options: ImpersonationAdminPag
     if (!attempt.isCurrent()) return
     if (!current.success) return fail(current)
     eligibility.set(current.data)
-    // Guards resolve from eligibility alone: a denied or un-stepped-up actor never
-    // reaches the candidate/organization lists, which they are not allowed to read.
     if (current.data.nested) {
-      // A nested attempt only happens inside an impersonation, so the active session
-      // still loads and its banner stays visible in this guarded state.
       const nestedSession = await adapter.activeGet()
       if (!attempt.isCurrent()) return
       if (!nestedSession.success) return fail(nestedSession)
@@ -167,7 +140,6 @@ export function impersonationAdminPageStateCreate(options: ImpersonationAdminPag
     status.set("ready")
   }
 
-  /** A refused action: an inline notice beside it; a lost session or a step-up request uses the page state. */
   const refusalShow = (result: ResultErr) => {
     if (sessionExpiredGet(result) || productionStepUpRefusalIs(result)) return fail(result)
     actionError.set(productionErrorDetailGet(result))
@@ -196,7 +168,6 @@ export function impersonationAdminPageStateCreate(options: ImpersonationAdminPag
     durationSeconds,
     eligibility: eligibility.get,
     error: error.get,
-    /** Deep link into the audit stream filtered to this impersonation session. */
     eventsHref: (basePath: string) => {
       const session = active.get()
       const suffix = options.auditSuffix ?? "/activity"
@@ -222,7 +193,6 @@ export function impersonationAdminPageStateCreate(options: ImpersonationAdminPag
       validationMessage.set(undefined)
       const current = eligibility.get()
       if (current?.nested) {
-        // Refused locally as well, so a nested attempt never reaches the server.
         validationMessage.set(messageTranslate("admin.impersonation.nestedRejected"))
         return
       }
@@ -278,7 +248,6 @@ export function impersonationAdminPageStateCreate(options: ImpersonationAdminPag
     pendingId: pendingId.get,
     reason,
     reload: () => void load(),
-    /** Whole seconds left on the active impersonation, never negative. */
     remainingSeconds: () => {
       const session = active.get()
       if (session === null) return 0

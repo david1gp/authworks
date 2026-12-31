@@ -7,11 +7,6 @@ function searchParamIdleSchedule(work: () => void): void {
   else setTimeout(work, 0)
 }
 
-/**
- * Writes one URL query parameter with `history.replaceState` so typing never grows browser
- * history. Calls are debounced (~250 ms), scheduled on the idle frame, and preserve every other
- * parameter; an empty value removes the key.
- */
 export function authenticatedUrlSearchParamWrite(key: string, value: string): void {
   const pending = searchParamTimers.get(key)
   if (pending !== undefined) clearTimeout(pending)

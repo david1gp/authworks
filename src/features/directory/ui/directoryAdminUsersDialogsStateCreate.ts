@@ -3,7 +3,6 @@ import type { OrganizationRoleId } from "../../organizations/public/organization
 import type { DirectoryAdminUsersPageState } from "./directoryAdminUsersPageStateCreate.js"
 import type { DirectoryTeamsPageState } from "./directoryTeamsPageStateCreate.js"
 
-/** Local dialog and form state for the users page; URL params own dialog visibility. */
 export function directoryAdminUsersDialogsStateCreate(options: {
   readonly page: DirectoryAdminUsersPageState
   readonly teams?: DirectoryTeamsPageState
@@ -101,7 +100,6 @@ export function directoryAdminUsersDialogsStateCreate(options: {
       copyFailed.set(false)
       copied.set(true)
     } catch {
-      // A denied clipboard permission must not block the operator; the value stays selectable.
       copied.set(false)
       copyFailed.set(true)
     }

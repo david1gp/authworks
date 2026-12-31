@@ -61,7 +61,6 @@ function seedUserWithPasskey(database: StorageDatabase) {
   const verified = passwordEmailVerify({ context, database, input: { token: verificationToken }, realmId })
   if (!verified.success) throw new Error(verified.errorMessage)
   const userId = verified.data.user.id
-  // Sign in before the passkey exists: an enrolled passkey makes the default (optional) MFA policy challenge the login.
   const login = passwordLogin({
     context,
     database,
@@ -106,7 +105,6 @@ function challengeTokenCreate(
     primaryAuthenticationMethod: "password",
     purpose,
     realmId: fixture.realmId,
-    // A step-up challenge is only issued to a session holder.
     ...(purpose === "step_up" ? { sessionId: fixture.sessionId } : {}),
     userId: fixture.userId,
   })

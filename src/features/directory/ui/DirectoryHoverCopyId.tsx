@@ -1,10 +1,6 @@
 import { AuthenticatedCopyButton } from "../../../ui/authenticated/AuthenticatedCopyButton.js"
 import { authenticatedCopyableIdStateCreate } from "../../../ui/authenticated/authenticatedCopyableIdStateCreate.js"
 
-/**
- * Shortened monospace identifier whose copy button only appears on hover or keyboard focus, so a detail
- * page does not carry a copy icon next to every value. The full value stays in the title.
- */
 export function DirectoryHoverCopyId(props: { readonly label: string; readonly value: string }) {
   const state = authenticatedCopyableIdStateCreate(() => props.value)
   return (

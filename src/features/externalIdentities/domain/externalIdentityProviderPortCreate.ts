@@ -53,9 +53,6 @@ function externalIdentityProviderPortCreateFor(
         scope: configuration.scopes.join(" "),
         state: input.state,
       })
-      // Ask the provider for its account chooser so linking is not silently bound to
-      // whichever account happens to be signed in (GitHub, Google, and Microsoft all
-      // honor prompt=select_account).
       if (input.prompt !== undefined) query.set("prompt", input.prompt)
       if (type !== "github" && input.nonce !== undefined) query.set("nonce", input.nonce)
       return resultCreate(`${endpoint}?${query.toString()}`)
@@ -79,7 +76,6 @@ function externalIdentityProviderPortCreateFor(
   }
 }
 
-/** Google documents both forms of its issuer. */
 const googleIssuers: readonly string[] = ["https://accounts.google.com", "accounts.google.com"]
 
 type ProviderToken = { readonly accessToken: string; readonly idToken?: string }
@@ -90,9 +86,6 @@ async function providerTokenFetch(
   configuration: ExternalIdentityProviderPortConfiguration,
   input: ExternalIdentityProviderPortCallbackInput,
 ): Promise<ReturnType<typeof resultCreate<ProviderToken>> | ReturnType<typeof resultErrorCreate>> {
-  // GitHub documents only client_id, client_secret, code, redirect_uri, and code_verifier
-  // for the web authorization-code exchange (no grant_type); Google and Microsoft require
-  // grant_type=authorization_code.
   const body = new URLSearchParams({
     client_id: configuration.clientId,
     client_secret: configuration.clientSecret,
@@ -333,9 +326,6 @@ async function microsoftIdentityCreate(
 function externalIdentityApplePortCreate(fetcher: typeof fetch, timeoutMs: number): ExternalIdentityProviderPort {
   return {
     authorizationUrlCreate(configuration, input) {
-      // Apple supports neither the account-chooser prompt nor PKCE parameters, and
-      // requires response_mode=form_post when the name/email scopes are requested so
-      // the authorization code returns as a POST to the registered redirect URI.
       const query = new URLSearchParams({
         client_id: configuration.clientId,
         redirect_uri: configuration.redirectUri,
@@ -368,9 +358,6 @@ async function appleTokenFetch(
   configuration: ExternalIdentityProviderPortConfiguration,
   code: string,
 ): Promise<ReturnType<typeof resultCreate<{ readonly idToken: string }>> | ReturnType<typeof resultErrorCreate>> {
-  // Apple's token endpoint takes the documented parameters only: no PKCE verifier and
-  // no userinfo endpoint exist. The client_secret is an ES256 JWT freshly signed with
-  // the provider's .p8 private key (stored in clientSecret) on every exchange.
   if (
     configuration.appleTeamId === undefined ||
     configuration.appleKeyId === undefined ||
@@ -458,7 +445,6 @@ async function appleIdentityFetch(
   const audience = tokenClaims.data.aud
   const nonce = providerStringGet(tokenClaims.data, "nonce")
   const email = providerStringGet(tokenClaims.data, "email")
-  // Apple serializes booleans as "true"/"false" strings in some payloads; accept both.
   const emailVerified = appleBooleanGet(tokenClaims.data, "email_verified")
   const audienceMatches = typeof audience === "string" ? audience === clientId : false
   if (subject === null || issuer !== "https://appleid.apple.com" || !audienceMatches || nonce !== expectedNonce)
@@ -561,7 +547,6 @@ export async function providerJwtClaimsVerify(
     const key = await cache.keyGet({ keyId, timeoutMs, url: jwksEndpoint })
     if (!key.success) return key
     if (!signatureMatches(key.data)) {
-      // The provider may have published new material under the same key ID; the cache limits these refreshes.
       const renewed = await cache.keyGet({ keyId, rejectedKeys: key.data, timeoutMs, url: jwksEndpoint })
       if (!renewed.success) return renewed
       if (!signatureMatches(renewed.data)) throw new Error("invalid signature")
@@ -859,7 +844,6 @@ async function externalIdentityOidcTokenFetch(
   }
 }
 
-/** Userinfo is optional: a failed request yields an empty profile and the cause, never an error. */
 async function externalIdentityOidcUserinfoGet(
   fetcher: typeof fetch,
   timeoutMs: number,

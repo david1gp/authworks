@@ -181,7 +181,6 @@ test("e2e suite resume skips completed suites in registry order", () => {
 })
 
 test("e2e credentials resolve production members without touching the service user", () => {
-  // dotenv files on disk also feed the merge, so resolve from an empty directory for a hermetic assertion.
   e2eOrchestratorDotenvIsolated(() => {
     const resolved = e2eCredentialsResolve({
       environment: { AUTHWORKS_SSOTEST_PASSWORD: "secret", AUTHWORKS_SSOTEST_USERNAME: "tester" },

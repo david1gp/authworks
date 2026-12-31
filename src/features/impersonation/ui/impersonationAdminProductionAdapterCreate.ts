@@ -16,17 +16,10 @@ import { impersonationAdminUserLabel } from "./impersonationAdminUserLabel.js"
 
 const pageSize = 50
 
-/**
- * Production adapter. Every call is realm-scoped and cookie-authenticated, so permission,
- * assurance, nesting, and tenant boundaries are enforced by the server rather than the view.
- * The impersonation session credential returned by the start contract is deliberately
- * discarded here: it is never stored, logged, or handed to a view.
- */
 export function impersonationAdminProductionAdapterCreate(options: {
   readonly baseUrl: string
   readonly csrfToken?: () => string | undefined
   readonly fetch?: (input: string | URL | Request, init?: RequestInit) => Promise<Response>
-  /** The active organization. Org owners/admins list candidates from its directory. */
   readonly organizationId?: () => string
   readonly realmId: () => string
 }): ImpersonationAdminAdapter {
@@ -41,7 +34,6 @@ export function impersonationAdminProductionAdapterCreate(options: {
   const missingRealm = (op: string) =>
     resultErrorCodedCreate(op, "The administered realm could not be resolved.", "impersonation.invalid")
 
-  /** Resolves a fresh realm-scoped CSRF token per mutation so a rotated session never replays one. */
   const mutate = async <T>(run: (client: ReturnType<typeof apiCreate>) => Promise<Result<T>>): Promise<Result<T>> => {
     const provided = options.csrfToken?.()
     if (provided !== undefined) return run(apiCreate(provided))
@@ -54,7 +46,6 @@ export function impersonationAdminProductionAdapterCreate(options: {
     return run(apiCreate(csrf.data))
   }
 
-  /** The bootstrap session of this page load when it applies; otherwise the network read. */
   const sessionCurrentGet = async (realmId: string) => {
     const handed = productionBootstrapHandoff.take("session", { realmId })
     if (handed !== undefined) return resultCreate(handed)
@@ -107,7 +98,6 @@ export function impersonationAdminProductionAdapterCreate(options: {
         actorLabel,
         assurance: session.assurance,
         nested,
-        // The server re-checks the impersonate permission on every start; this is only a hint.
         permitted: !nested && (session.subjectType === "bootstrap_admin" || session.assurance === "multi_factor"),
       })
     },
@@ -123,7 +113,6 @@ export function impersonationAdminProductionAdapterCreate(options: {
       if (realmId.length === 0) return missingRealm("impersonationAdminStart")
       const result = await mutate((client) => client.impersonation.impersonationStart(realmId, input))
       if (!result.success) return result
-      // Only the session metadata crosses this boundary; the issued token is dropped here.
       return resultCreate(await sessionMap(result.data.session))
     },
     organizationList: async () => {
@@ -140,9 +129,6 @@ export function impersonationAdminProductionAdapterCreate(options: {
     userList: async () => {
       const realmId = realm()
       if (realmId.length === 0) return missingRealm("impersonationAdminUserList")
-      // The realm-wide user list is realm-admin only. Org owners/admins still impersonate
-      // members of the orgs they administer, so candidates come from the org-scoped
-      // directory of the active organization (bootstrap admins keep the realm scope).
       const organization = options.organizationId?.()
       if (organization !== undefined && organization.length > 0) {
         const directory = await api().directory.directoryOrganizationUserList(realmId, organization, {
@@ -159,10 +145,6 @@ export function impersonationAdminProductionAdapterCreate(options: {
   }
 }
 
-/**
- * Directory entries carry a slim user view; the impersonation form reads the same label
- * fields from the full user shape, so candidates are mapped back onto it.
- */
 function impersonationDirectoryUserMap(realmId: string, user: DirectoryUser): User {
   return {
     createdAt: user.createdAt,

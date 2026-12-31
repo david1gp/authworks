@@ -21,12 +21,6 @@ type OidcInteractionDetailsGetOptions = {
   readonly sessionToken: string
 }
 
-/**
- * Resolves a browser interaction handle into the display details the production
- * consent view needs. Missing sessions report unauthorized so the view can offer
- * sign-in; missing, invalid, expired, or consumed handles report an invalid
- * interaction so the view shows the expired-request panel instead.
- */
 export function oidcInteractionDetailsGet(options: OidcInteractionDetailsGetOptions): Result<OidcInteractionDetails> {
   const op = "oidcInteractionDetailsGet"
   const authenticated = sessionAuthenticate({

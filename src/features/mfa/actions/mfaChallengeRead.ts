@@ -17,10 +17,6 @@ type MfaChallengeReadOptions = {
   readonly token: string
 }
 
-/**
- * Reads what the holder of a challenge token can verify with right now. The token is only issued after the first
- * factor succeeded, so this reveals nothing to a caller who has not passed it. Changes nothing.
- */
 export function mfaChallengeRead(options: MfaChallengeReadOptions): Result<MfaChallengeResponse> {
   const op = "mfaChallengeRead"
   const now = options.database.runtime.now()

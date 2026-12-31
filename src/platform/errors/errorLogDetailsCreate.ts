@@ -9,7 +9,6 @@ const maxMessageLength = 500
 const maxStackLength = 4000
 const maxCauseDepth = 3
 
-/** Structured, length-capped description of a thrown value for server logs. Never used in response bodies. */
 export function errorLogDetailsCreate(error: unknown, depth = 0): ErrorLogDetails {
   if (!(error instanceof Error)) {
     return { errorName: typeof error, errorMessage: truncate(String(error), maxMessageLength) }

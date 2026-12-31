@@ -10,10 +10,8 @@ type MfaUserAuthenticationMethodsReadOptions = {
   readonly userId: string
 }
 
-/** Unconfirmed authenticator setups disappear from the account surface after one hour. */
 export const mfaPendingEnrollmentExpiryMs = 3_600_000
 
-/** Reads only non-secret TOTP enrollment and recovery-code metadata for a realm-local user. */
 export function mfaUserAuthenticationMethodsRead(options: MfaUserAuthenticationMethodsReadOptions): Result<{
   readonly enrollments: {
     readonly confirmedAt: number | null

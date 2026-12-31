@@ -3,10 +3,6 @@ import { Icon } from "#ui/static/icon/Icon.jsx"
 import { classMerge } from "#ui/utils/classMerge.js"
 import type { AuthenticatedSubNavItem } from "./authenticatedSubNavItem.js"
 
-/**
- * Section navigation for settings screens: vertical link rows on desktop, collapsing to a
- * horizontal scroll row on mobile.
- */
 export function AuthenticatedSubNav(props: {
   readonly active: string
   readonly class?: string

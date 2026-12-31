@@ -1,8 +1,3 @@
-/**
- * Selection is deferred until the popover has restored focus to its trigger. Running an item's
- * action synchronously lets it open a modal dialog first; the popover's late focus restore then
- * lands outside that dialog, whose focus trap treats it as an outside focus and closes it again.
- */
 export function authenticatedActionMenuStateCreate(options: { readonly onOpenChange: (open: boolean) => void }) {
   let pending: (() => void) | undefined
   let fallbackTimer: ReturnType<typeof setTimeout> | undefined
@@ -44,18 +39,13 @@ export function authenticatedActionMenuStateCreate(options: { readonly onOpenCha
       if (item.disabled) return
       options.onOpenChange(false)
       pending = item.onSelect
-      // Safety net in case the popover never reports its final focus (e.g. it was unmounted).
       if (fallbackTimer !== undefined) clearTimeout(fallbackTimer)
       fallbackTimer = setTimeout(pendingRun, 250)
     },
-    /** Runs the selected action right after the popover has moved focus back to its trigger. */
     finalFocus: () => {
       if (pending === undefined) return
       setTimeout(pendingRun, 0)
     },
-    // Arrow keys, Home, and End move between enabled items. Enter and Space are intentionally
-    // left to native button activation so the wrapping `Popover.Close` runs and dismisses the
-    // menu; Escape is handled natively by the corvu dismissible for the same reason.
     itemKeyDown:
       () =>
       (event: KeyboardEvent & { currentTarget: HTMLElement }): void => {

@@ -27,8 +27,6 @@ function codeFromRenderedText(text: string): string {
   return body.code
 }
 
-// Registers a password user with a verified email, sets MFA to required (no TOTP enrolled),
-// signs in with the password and returns the MFA login challenge token.
 async function signInToEmailOtpChallenge(
   app: { readonly request: (input: string | Request, init?: RequestInit) => Response | Promise<Response> },
   verificationTokenGet: () => string,

@@ -166,7 +166,6 @@ function projectRoutesRegister(app: Hono<ProjectServerEnv>, prefix: string, auth
     )
   })
 
-  // Registered before `/projects/:projectId` so `roles` is not captured as a project id.
   app.get(`${prefix}/projects/roles`, (context) => {
     const authenticated = authenticate(context, authorizationPermissionDefinitions.projectRoleRead)
     if (!authenticated.success) return projectErrorResponseCreate(context, authenticated)
@@ -697,9 +696,6 @@ function projectTenantAuthenticate(
   database: StorageDatabase,
   _permission: AuthorizationPermission,
 ) {
-  // The route gate only establishes an authenticated tenant context. The required
-  // permission is enforced per project by the action layer so organization members,
-  // granted organizations, and assigned users keep the read access they hold.
   const host = context.req.header("host") ?? new URL(context.req.url).hostname
   const tenant = realmTenantContextResolve({ database, host })
   if (!tenant.success) return tenant

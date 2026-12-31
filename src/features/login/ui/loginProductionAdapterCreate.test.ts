@@ -91,7 +91,6 @@ describe("loginProductionAdapterCreate login-MFA transports", () => {
     expect(resent?.success).toBe(true)
     const verified = await adapter.mfaEmailOtpVerify?.("mfa-email-1", "123456")
     expect(verified).toMatchObject({ data: { userId: "user-1" }, success: true })
-    // The factor is selected once; resend and verify must not re-select (that would discard the pending code).
     expect(calls.map((call) => [call.method, call.args[0]])).toEqual([
       ["mfaChallengeFactorSelect", realmId],
       ["mfaEmailOtpChallengeStart", realmId],
@@ -118,7 +117,6 @@ describe("loginProductionAdapterCreate login-MFA transports", () => {
 
     await adapter.passwordLogin("alex@acme.example", "correct-horse")
     expect((await adapter.mfaEmailOtpStart?.())?.success).toBe(true)
-    // Switching back to the authenticator app selects it again; repeating it does not.
     expect((await adapter.mfaComplete(token, "123456")).success).toBe(true)
     expect((await adapter.mfaComplete(token, "123456")).success).toBe(true)
     expect(calls.map((call) => call.method)).toEqual([
@@ -286,7 +284,6 @@ describe("loginProductionAdapterCreate forced MFA enrollment", () => {
       ["mfaChallengeTotpEnrollStart", realmId, token],
       ["mfaChallengeTotpEnrollConfirm", realmId, token, "enrollment-1", "123456"],
     ])
-    // The challenge is consumed by the confirmation: a later setup must not reuse its token.
     expect((await adapter.mfaEmailOtpStart?.())?.success).toBe(false)
   })
 
@@ -341,7 +338,6 @@ describe("loginProductionAdapterCreate discovery reads", () => {
 
     const discovered = adapter.discover()
     await settle()
-    // Both reads depend only on the discovered realm, so neither waits for the other to resolve.
     expect(calls.map((call) => call.method)).toEqual(["discover", "recentList", "whatsappOtpAvailabilityGet"])
     expect(releaseAvailability).toBeFunction()
 

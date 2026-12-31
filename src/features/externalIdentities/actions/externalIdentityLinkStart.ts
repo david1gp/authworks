@@ -58,9 +58,6 @@ export async function externalIdentityLinkStart(
     options.session.subjectId !== options.userId
   )
     return resultErrorCreate(op, "The session does not belong to this user.", "external-identities.forbidden")
-  // Linking is authorized by the authenticated session plus the provider round-trip and the
-  // explicit confirmation that follows it, like every other OAuth connect flow. No session
-  // freshness window: the confirmation itself is the user gesture.
   if (options.session.assurance === "none")
     return resultErrorCreate(op, "The session does not authorize linking.", "external-identities.unauthorized")
   const runtime = options.runtime ?? options.database.runtime

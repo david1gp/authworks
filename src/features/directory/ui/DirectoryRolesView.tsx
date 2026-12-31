@@ -29,7 +29,6 @@ import { directoryRoleIconGet } from "./directoryRoleIconGet.js"
 import type { DirectoryRolesProjectEntry } from "./directoryRolesAdapter.js"
 import type { DirectoryRolesViewState } from "./directoryRolesViewStateCreate.js"
 
-/** Shared stateless roles view: a dense organization roles table plus one compact role table per project. */
 export function DirectoryRolesView(props: { readonly state: DirectoryRolesViewState }) {
   const state = props.state
   const page = () => state.page

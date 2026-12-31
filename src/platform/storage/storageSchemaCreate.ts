@@ -780,10 +780,6 @@ export function storageSchemaCreate(database: StorageExecutor): Result<void> {
     } catch (error) {
       if (!storageSchemaDuplicateColumnIsExpected(error, "expires_at")) throw error
     }
-    // Keys created before expiry scheduling keep NULL until this backfill stamps
-    // created_at + 365 days (31_536_000_000 ms, the oidcSigningKeyValidityMs duration
-    // documented next to the key material; DDL states the literal because SQL cannot
-    // import it). The statement is idempotent: stamped rows are never rewritten.
     database.run("UPDATE oidc_signing_keys SET expires_at = created_at + 31536000000 WHERE expires_at IS NULL")
     database.run(
       "CREATE INDEX IF NOT EXISTS oidc_signing_keys_realm_status_idx ON oidc_signing_keys (realm_id, status)",
@@ -852,7 +848,6 @@ export function storageSchemaCreate(database: StorageExecutor): Result<void> {
     database.run(
       "CREATE INDEX IF NOT EXISTS events_aggregate_version_idx ON events (aggregate_type, aggregate_id, aggregate_version)",
     )
-    // Realm event lists filter by realm and page by (occurred_at, id) or id; these serve both orders.
     database.run("CREATE INDEX IF NOT EXISTS events_realm_occurred_at_id_idx ON events (realm_id, occurred_at, id)")
     database.run("CREATE INDEX IF NOT EXISTS events_realm_id_idx ON events (realm_id, id)")
     database.run("CREATE TABLE IF NOT EXISTS event_purges (aggregate_id TEXT PRIMARY KEY NOT NULL)")
@@ -869,10 +864,6 @@ export function storageSchemaCreate(database: StorageExecutor): Result<void> {
     database.run(
       "CREATE INDEX IF NOT EXISTS event_user_subjects_realm_user_position_idx ON event_user_subjects (realm_id, user_id, event_position)",
     )
-    // Legacy provider rows can predate the scope validation (missing required scopes or
-    // unsupported entries) and would fail every sign-in and link flow. Repair only invalid
-    // rows back to the type default; every other value is left untouched. The statement is
-    // idempotent and runs on every open.
     database.run(
       "UPDATE external_identity_providers SET scopes = '[\"read:user\",\"user:email\"]' WHERE type = 'github' AND (json_type(scopes) != 'array' OR (SELECT COUNT(*) FROM json_each(external_identity_providers.scopes)) != 2 OR (SELECT COUNT(*) FROM json_each(external_identity_providers.scopes) WHERE typeof(value) != 'text' OR length(value) = 0 OR length(value) > 128 OR value NOT IN ('read:user', 'user:email')) > 0 OR (SELECT COUNT(DISTINCT value) FROM json_each(external_identity_providers.scopes)) != 2)",
     )
@@ -885,17 +876,9 @@ export function storageSchemaCreate(database: StorageExecutor): Result<void> {
     database.run(
       "CREATE TABLE IF NOT EXISTS storage_data_migrations (name TEXT PRIMARY KEY NOT NULL, applied_at INTEGER NOT NULL CHECK (applied_at >= 0))",
     )
-    // Users created before last_sign_in_at existed keep NULL until their next sign-in.
-    // Backfill them from non-impersonation user sessions. The statement is idempotent:
-    // guarded rows are never rewritten, so it runs safely on every open.
     database.run(
       "UPDATE users SET last_sign_in_at = (SELECT MAX(s.created_at) FROM sessions s WHERE s.user_id = users.id AND s.realm_id = users.realm_id AND s.subject_type = 'user' AND s.authentication_method != 'impersonation' AND s.impersonator_id IS NULL) WHERE last_sign_in_at IS NULL AND EXISTS (SELECT 1 FROM sessions s WHERE s.user_id = users.id AND s.realm_id = users.realm_id AND s.subject_type = 'user' AND s.authentication_method != 'impersonation' AND s.impersonator_id IS NULL)",
     )
-    // Machine users created before organization scoping keep a NULL organization_id and
-    // are invisible to organization-scoped reads. Backfill from the user's single
-    // organization membership in the same realm; users with no or several memberships
-    // are left untouched rather than guessed. Credentials follow their machine user.
-    // The statements are idempotent and run on every open.
     database.run(
       "UPDATE machine_users SET organization_id = (SELECT om.organization_id FROM organization_memberships om WHERE om.user_id = machine_users.id AND om.realm_id = machine_users.realm_id) WHERE organization_id IS NULL AND (SELECT COUNT(*) FROM organization_memberships om WHERE om.user_id = machine_users.id AND om.realm_id = machine_users.realm_id) = 1",
     )

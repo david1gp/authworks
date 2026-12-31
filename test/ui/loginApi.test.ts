@@ -143,7 +143,6 @@ describe("hosted login browser API", () => {
   })
 
   test("later discovery calls are forced refreshes requested at runtime, not from a fixed realm identifier", async () => {
-    // Discovery is memoized per origin and domain for the whole process, so use an origin no other test primes.
     const discoveryBaseUrl = "https://discover-runtime.example"
     organizationDiscoveryMemoPrime({ baseUrl: discoveryBaseUrl, discovery: demoLoginBootstrap, domain: "acme.example" })
     const requests: RecordedRequest[] = []
@@ -155,7 +154,6 @@ describe("hosted login browser API", () => {
       },
     })
 
-    // The first lookup answers from the bootstrap-primed memo, so it makes no request.
     await api.discover("acme.example")
     expect(requests).toHaveLength(0)
 

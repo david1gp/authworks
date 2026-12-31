@@ -1,4 +1,3 @@
-/** Joins stored geo data into a display string, or null when nothing is known. */
 export function sessionDeviceLocationGet(device: {
   readonly countryCode?: string | undefined
   readonly region?: string | undefined

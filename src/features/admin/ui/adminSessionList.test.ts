@@ -141,7 +141,6 @@ describe("administrator session list", () => {
     await solidFlush()
     flush()
     expect(queries).toEqual([{ pageSize: 20, search: "ALEX" }])
-    // The server already filtered and sorted; the view renders the loaded page as-is.
     expect(page.sessions()).toEqual(reversed)
     expect(page.sessionSearch()).toBe("ALEX")
     dispose()

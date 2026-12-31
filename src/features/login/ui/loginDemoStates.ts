@@ -1,6 +1,5 @@
 import type { DemoFixtureState } from "../../demo/demoFixtureStateSchema.js"
 
-/** Fixture states exposed by the login demo selector and its scenario registry. */
 export const loginDemoStates: readonly DemoFixtureState[] = [
   "success",
   "error",

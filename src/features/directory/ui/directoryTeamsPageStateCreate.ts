@@ -19,7 +19,6 @@ type FailedResult = { readonly code?: string; readonly errorMessage: string; rea
 
 export type DirectoryTeamsStatus = "loading" | "ready" | "error" | "permission-denied" | "expired"
 
-/** Maps a coded teams API failure onto the status the Teams tab presents. */
 export function directoryTeamsFailureStatusSelect(failure: FailedResult): DirectoryTeamsStatus {
   if (directorySessionExpiredGet(failure)) return "expired"
   if (failure.code === "organizations.forbidden" || failure.code === "teams.forbidden" || failure.statusCode === 403)
@@ -31,16 +30,11 @@ export function directoryTeamsFailureStatusSelect(failure: FailedResult): Direct
 export type DirectoryTeamsPageStateCreateOptions = {
   readonly actorUserId: () => string | undefined
   readonly adapter: DirectoryTeamsAdapter
-  /** Renders in-app destructive confirmations; without one the remove/delete guard declines. */
   readonly canManageAll: () => boolean
-  /** Renders in-app destructive confirmations; without one destructive actions decline. */
   readonly confirm: (message: string) => boolean | Promise<boolean>
-  /** Called once when a leader-scoped actor has no team selected, so the view defaults the URL. */
   readonly leaderDefaultTeamSelect?: (slug: string) => void
-  /** Reactive tenant context; the list reloads when the active realm or organization changes. */
   readonly organizationId: () => string
   readonly realmId: () => string
-  /** Reactive key forcing a reload, such as the selected demo fixture state. */
   readonly reloadKey?: () => string
   readonly search: () => string
 }
@@ -54,12 +48,6 @@ const teamFailureMessage = (failure: FailedResult): string => {
   return failure.errorMessage
 }
 
-/**
- * Adapter-agnostic state for the Teams tab: the team list, the slug-selected
- * detail, member search, and every teams mutation the view offers. Views read
- * only from here, so production and demo render identically.
- */
-/** Last-good team list of one realm and organization; the team records only, never member lists. */
 type TeamsMemorySnapshot = { readonly teams: readonly Team[]; readonly unassignedCount: number }
 
 export function directoryTeamsPageStateCreate(options: DirectoryTeamsPageStateCreateOptions) {
@@ -68,9 +56,7 @@ export function directoryTeamsPageStateCreate(options: DirectoryTeamsPageStateCr
   const error = createSignalObject<string | undefined>(undefined)
   const notice = createSignalObject<string | undefined>(undefined)
   const validationMessage = createSignalObject<string | undefined>(undefined)
-  /** Refused inline action (delete, unassign, member assign): shown in the section, the page stays. */
   const actionRefusal = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
-  /** Refused submit of an open team dialog: shown inside the dialog, the dialog stays open. */
   const formRefusal = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
   const pendingId = createSignalObject<string | undefined>(undefined)
   const pageReload = productionPageReloadStateCreate()
@@ -86,7 +72,6 @@ export function directoryTeamsPageStateCreate(options: DirectoryTeamsPageStateCr
   const selectedSlug = (): string | undefined => query().team
   const activeTab = () => query().tab ?? "people"
 
-  /** Load failures only: this replaces the page state. */
   const fail = (result: FailedResult) => {
     error.set(result.errorMessage)
     status.set(directoryTeamsFailureStatusSelect(result))
@@ -94,9 +79,6 @@ export function directoryTeamsPageStateCreate(options: DirectoryTeamsPageStateCr
 
   const confirmed = async (message: string) => (await options.confirm(message)) === true
 
-  /**
-   * A refused mutation shows inline (`action`) or inside the open dialog (`form`). Only a lost session expires the page.
-   */
   const refusalShow = (failure: ResultErr, channel: "action" | "form", messageFor: (failure: ResultErr) => string) => {
     if (directorySessionExpiredGet(failure)) return fail(failure)
     const detail = { ...productionErrorDetailGet(failure), message: messageFor(failure) }
@@ -153,8 +135,6 @@ export function directoryTeamsPageStateCreate(options: DirectoryTeamsPageStateCr
   const requestCurrent = (requestId: number, realmId: string, organizationId: string): boolean =>
     requestId === requestSequence && realmId === options.realmId() && organizationId === options.organizationId()
 
-  // A reload of the same realm and organization keeps the last-good team list visible (dimmed); a revisit restores
-  // the list from the in-memory page store first, so it renders at once.
   const teamsLoad = async () => {
     const identity = `${options.realmId()}:${options.organizationId()}`
     if (!pageReload.shows(identity)) {
@@ -194,8 +174,6 @@ export function directoryTeamsPageStateCreate(options: DirectoryTeamsPageStateCr
       unassignedCount: listed.data.unassignedCount ?? 0,
     } satisfies TeamsMemorySnapshot)
     status.set("ready")
-    // A leader-scoped actor with no team selected defaults to their own team slug. This
-    // runs here (not only in the URL effect) because teams arrive after the first effect run.
     if (selectedSlug() === undefined && isLeaderScope() && options.leaderDefaultTeamSelect !== undefined) {
       const fallback = ledTeams()[0]?.slug
       const notifyKey = `${requestRealmId}:${requestOrganizationId}:${fallback ?? ""}`
@@ -263,13 +241,8 @@ export function directoryTeamsPageStateCreate(options: DirectoryTeamsPageStateCr
         return
       }
       if (activeTab() === "service-accounts") return
-      // Snapshot the slug: the default-selection callback rewrites the URL
-      // synchronously inside teamsLoad, so reading it live here would see the
-      // new slug and fire a stray membersLoad that invalidates the rerun's
-      // teamsLoad request guard, sticking the tab in loading.
       const slugAtEffectStart = selectedSlug()
       void teamsLoad().then(() => {
-        // The default-selection callback rewrites the URL, which reruns this effect.
         if (slugAtEffectStart === undefined && isLeaderScope()) return
         void membersLoad()
       })
@@ -301,8 +274,6 @@ export function directoryTeamsPageStateCreate(options: DirectoryTeamsPageStateCr
     pickerResults: pickerResults.get,
     memberCandidateSearch: async (search: string) => {
       const trimmed = search.trim()
-      // Leader-scoped actors may only add people who are currently unassigned,
-      // so their picker sources the unassigned list; admins keep full search.
       const leaderScoped = !options.canManageAll() && ledTeams().length > 0
       const found = await adapter.organizationUserList(
         leaderScoped

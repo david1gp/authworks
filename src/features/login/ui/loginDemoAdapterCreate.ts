@@ -10,10 +10,6 @@ import type { LoginAdapter } from "./loginAdapter.js"
 
 const fixtureNow = Date.UTC(2026, 7, 21, 9, 30)
 
-/**
- * Deterministic in-memory login adapter. Every response is produced locally so `/demo/login/**`
- * requires no backend, authentication, or network access.
- */
 export function loginDemoAdapterCreate(options: {
   readonly fixtureState: () => DemoFixtureState
   readonly onResume: () => void
@@ -40,8 +36,6 @@ export function loginDemoAdapterCreate(options: {
 
   return {
     discover: async () => {
-      // Discovery stays successful for the `error` state so submission failures render in-form
-      // rather than replacing the whole page; `/demo/login/unsupported` covers discovery failure.
       if (options.fixtureState() === "loading") return new Promise<never>(() => undefined)
       if (options.fixtureState() === "fatal")
         return fail("loginDemoDiscover", "The sign-in request could not be initialized.", "platform.internal")

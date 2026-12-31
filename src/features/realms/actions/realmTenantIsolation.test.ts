@@ -148,7 +148,6 @@ test("disabled realms reject password sign-in while system updates still apply",
     if (!disabled.success) return
     expect(disabled.data.realm.status).toBe("disabled")
 
-    // A disabled realm must not authenticate tenants, and a foreign tenant context is still rejected first.
     const blocked = passwordLogin({
       context: anonymous,
       database,

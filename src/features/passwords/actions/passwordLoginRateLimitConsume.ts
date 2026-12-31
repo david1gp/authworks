@@ -25,8 +25,6 @@ export function passwordLoginRateLimitConsume(
     return resultErrorCreate(op, "Password rate limiting requires a system secret.", "platform.configuration-invalid")
   const identifier = rateLimitConsume(database, {
     keyHash: rateLimitKeyHashCreate(secret, `${options.realmId}:${options.operation}:identifier:${options.identifier}`),
-    // Login attempts are consumed before verification, so legitimate repeated sign-ins count too;
-    // the lockout policy remains the hard stop for failed attempts against one account.
     limit: options.operation === "login" ? 20 : 5,
     now: options.now,
     scope: `password.${options.operation}.identifier`,
@@ -35,8 +33,6 @@ export function passwordLoginRateLimitConsume(
   if (!identifier.success) return identifier
   const ip = rateLimitConsume(database, {
     keyHash: rateLimitKeyHashCreate(secret, `${options.realmId}:${options.operation}:ip:${options.clientIp}`),
-    // Login shares one egress IP across many legitimate users (NAT/VPN), so the per-IP bucket only
-    // throttles credential stuffing; per-identifier limits and lockout policy stop account attacks.
     limit: options.operation === "login" ? 60 : 5,
     now: options.now,
     scope: `password.${options.operation}.ip`,

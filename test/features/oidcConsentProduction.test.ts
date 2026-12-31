@@ -66,7 +66,6 @@ function cookieJarCreate(request: (url: string, init?: RequestInit) => Response 
     const headers = new Headers(init.headers)
     const cookie = [...jar].map(([name, value]) => `${name}=${value}`).join("; ")
     if (cookie.length > 0) headers.set("cookie", cookie)
-    // Browsers attach an Origin header to same-origin POSTs; the harness reproduces it.
     if ((init.method ?? "GET").toUpperCase() !== "GET" && headers.get("origin") === null)
       headers.set("origin", new URL(url).origin)
     const response = await request(url, { ...init, headers })

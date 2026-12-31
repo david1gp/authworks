@@ -262,7 +262,6 @@ const teamFixtures: readonly DirectoryAdminDemoTeamFixture[] = [
   },
 ]
 
-/** The demo organization teams: leaders, members, and everyone else unassigned. */
 export const directoryAdminDemoTeams: readonly DirectoryAdminDemoTeamFixture[] = teamFixtures
 
 const demoTeamOfGet = (userId: string): { id: string; name: string; slug: string } | null => {
@@ -270,7 +269,6 @@ const demoTeamOfGet = (userId: string): { id: string; name: string; slug: string
   return team === undefined ? null : { id: team.id, name: team.name, slug: team.slug }
 }
 
-/** Deterministic people fixtures for the demo users page; states stay parseable as `DirectoryEntry`. */
 export const directoryAdminDemoPeople: DirectoryEntry[] = personFixtures.map((person, index) => {
   const createdAt = createdAtFor(index)
   return {

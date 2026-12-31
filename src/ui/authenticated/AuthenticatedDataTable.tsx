@@ -94,14 +94,8 @@ function AuthenticatedDataTableBodyRow<T>(props: {
   )
 }
 
-/**
- * Generic dense full-width table in a hairline frame: sortable headers with `aria-sort`, optional whole-row links that stay
- * keyboard reachable, skeleton rows while loading, and an `empty` slot. Scrolls horizontally
- * below the `sm` breakpoint instead of clipping columns.
- */
 export function AuthenticatedDataTable<T>(props: {
   readonly activeSort?: AuthenticatedDataTableSort
-  /** Drop the hairline frame when the table already sits inside a bordered panel. */
   readonly bare?: boolean
   readonly caption: string
   readonly class?: string

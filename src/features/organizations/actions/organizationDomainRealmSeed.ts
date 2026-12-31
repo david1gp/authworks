@@ -31,11 +31,6 @@ type OrganizationDomainRealmSeedOptions = {
   readonly correlationId?: string
 }
 
-/**
- * Seeds a realm domain as a verified organization domain without DNS proof.
- * System-only: a realm controller owns both the realm domain and the tenant organization,
- * so no external ownership proof is required (same ownership as the zitadel import path).
- */
 export function organizationDomainRealmSeed(
   options: OrganizationDomainRealmSeedOptions,
 ): Result<OrganizationDomainResponse> {

@@ -9,11 +9,6 @@ import { oidcAdminApiCreate } from "./oidcAdminApiCreate.js"
 const pageSize = 25
 const projectPageSize = 100
 
-/**
- * Production adapter. Every call is realm-scoped and cookie-authenticated, so tenant
- * boundaries, permissions, and assurance are enforced by the server, not the view.
- * Discovery and JWKS are read through the public well-known endpoints and never written.
- */
 export function oidcAdminProductionAdapterCreate(options: {
   readonly baseUrl: string
   readonly realmId: () => string
@@ -40,10 +35,6 @@ export function oidcAdminProductionAdapterCreate(options: {
     if (!result.success) return result
     return resultCreate(select(result.data))
   }
-  /**
-   * Resolves a fresh realm-scoped CSRF token before each mutation so a rotated session
-   * never replays a stale token, then unwraps the response envelope.
-   */
   const mutate = async <TResponse, TValue>(
     operation: (client: ReturnType<typeof apiCreate>) => Promise<Result<TResponse>>,
     select: (response: TResponse) => TValue,
@@ -76,7 +67,6 @@ export function oidcAdminProductionAdapterCreate(options: {
         }),
       ),
     clientGet: async (clientId) => {
-      // No conditional request header is sent, so a "current" response is always expected.
       const result = await api().oidc.oidcClientTenantGet(realm(), clientId)
       if (!result.success) return result
       if (result.status !== "current")

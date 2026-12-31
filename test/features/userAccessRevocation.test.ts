@@ -52,7 +52,6 @@ async function withScenario(
   }
 }
 
-/** A realm with a target user, a second user, and an OIDC client. */
 function scenarioCreate(database: StorageDatabase, testkit: ReturnType<typeof platformTestkitCreate>) {
   const system = realmSystemContextCreate("system")
   const realm = realmCreate({ context: system, database, input: { domain: "access.example.com", name: "Access" } })
@@ -157,7 +156,6 @@ function scenarioCreate(database: StorageDatabase, testkit: ReturnType<typeof pl
     return issued.data.refresh_token
   }
 
-  /** A second-factor challenge the user has started but not finished. */
   function challengeInsert(ownerId: string): string {
     const id = `challenge-${ownerId}`
     database.db
@@ -180,7 +178,6 @@ function scenarioCreate(database: StorageDatabase, testkit: ReturnType<typeof pl
     return id
   }
 
-  /** The target user, as a realm administrator, impersonates the other user. */
   function impersonationOpen() {
     const granted = realmAdministratorGrant({ context: system, database, realmId, userId })
     if (!granted.success) throw new Error(granted.errorMessage)
@@ -203,7 +200,6 @@ function scenarioCreate(database: StorageDatabase, testkit: ReturnType<typeof pl
     return { id: started.data.session.id, token: started.data.token }
   }
 
-  /** The runtime of one request, during which `interrupt` happens when the request first reads the time. */
   function runtimeInterrupted(interrupt: () => void) {
     let interrupted = false
     return {
@@ -221,7 +217,6 @@ function scenarioCreate(database: StorageDatabase, testkit: ReturnType<typeof pl
     }
   }
 
-  /** Requests an email code and returns the step that submits it. */
   function emailCodeStart() {
     let delivery: { challengeId: string; code: string } | undefined
     const started = emailOtpStart({
@@ -277,7 +272,6 @@ function scenarioCreate(database: StorageDatabase, testkit: ReturnType<typeof pl
     lockByFailures() {
       for (let attempt = 0; attempt < 5; attempt += 1) signIn("target-user", "Wrong Horse 12")
     },
-    /** Every row that still grants or can grant access for the user, including impersonation by the user. */
     liveAccess(ownerId = userId) {
       const sessions = database.db.select().from(sessionTable).all()
       const own = new Set(
@@ -312,7 +306,6 @@ function scenarioCreate(database: StorageDatabase, testkit: ReturnType<typeof pl
 
 const nothing = { accessTokens: 0, challenges: 0, codes: 0, refreshTokens: 0, sessions: 0 }
 
-/** A session, a token family, an unused code, an unfinished challenge, and an impersonation with its own tokens. */
 function accessOpen(scenario: ReturnType<typeof scenarioCreate>) {
   const session = scenario.sessionOpen("target-user")
   const refreshToken = scenario.refreshTokenCreate(session.token)

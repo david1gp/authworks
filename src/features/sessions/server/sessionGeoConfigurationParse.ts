@@ -6,12 +6,6 @@ type SessionGeoConfiguration = {
   readonly baseUrl: string
 }
 
-/**
- * Parses the session geo lookup configuration. Unset defaults to the public
- * ip-api.com endpoint (free, no account) so active sessions resolve a
- * location without extra setup; an explicitly empty value disables
- * enrichment. Note the free tier serves plain HTTP only.
- */
 export function sessionGeoConfigurationParse(
   input: Readonly<Record<string, string | undefined>>,
 ): Result<SessionGeoConfiguration | undefined> {

@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, mock, test } from "bun:test"
 
-/** A real storage implementation so acknowledgement is exercised through the browser API. */
 const sessionStorageCreate = (): Storage => {
   const entries = new Map<string, string>()
   return {
@@ -45,8 +44,6 @@ const [
   import("../../src/features/demo/demoAdminOidcClients.js"),
 ])
 
-// A real storage is injected rather than a global `window`, which would make unrelated
-// modules treat this process as a browser and change their locale resolution.
 oidcAdminSecretAcknowledgementStore.storageSet(sessionStorage)
 beforeEach(() => {
   sessionStorage.clear()
@@ -76,7 +73,6 @@ describe("exact redirect URI and scope entry", () => {
     expect(oidcAdminUriListParse("https://Portal.Acme.example/Callback?x=1")).toEqual([
       "https://Portal.Acme.example/Callback?x=1",
     ])
-    // A trailing slash is a different exact URI and must not be collapsed.
     expect(oidcAdminUriListParse("https://a.example/cb\nhttps://a.example/cb/")).toEqual([
       "https://a.example/cb",
       "https://a.example/cb/",
@@ -187,7 +183,6 @@ describe("acknowledged one-time secrets", () => {
     expect(marker).not.toContain("secret")
     expect(oidcAdminSecretAcknowledgementStore.acknowledged(marker)).toBe(false)
     oidcAdminSecretAcknowledgementStore.acknowledge(marker)
-    // A reload re-reads the same marker, so the panel does not reappear.
     expect(oidcAdminSecretAcknowledgementStore.acknowledged(marker)).toBe(true)
     expect(
       oidcAdminSecretAcknowledgementStore.acknowledged(
@@ -211,7 +206,6 @@ describe("acknowledged one-time secrets", () => {
       oidcAdminSecretAcknowledgementStore.markerBuild("client-reload", "rotated"),
     )
 
-    // A reload re-reads session storage rather than any in-memory state.
     expect(
       oidcAdminSecretAcknowledgementStore.acknowledged(
         oidcAdminSecretAcknowledgementStore.markerBuild("client-reload", "rotated"),
@@ -266,7 +260,6 @@ describe("read-only protocol document endpoints", () => {
     expect(oidcAdminDocumentOpenHrefSelect("https://auth.example/.well-known/jwks.json", "https://auth.example")).toBe(
       "https://auth.example/.well-known/jwks.json",
     )
-    // A stateless demo fixture points at an unreachable host, so no broken link is rendered.
     expect(
       oidcAdminDocumentOpenHrefSelect("https://auth.demo.example/.well-known/jwks.json", "https://localhost:5173"),
     ).toBeUndefined()

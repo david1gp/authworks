@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, mock, test } from "bun:test"
 
-/** A real storage implementation so acknowledgement is exercised through the browser API. */
 const sessionStorageCreate = (): Storage => {
   const entries = new Map<string, string>()
   return {
@@ -58,7 +57,6 @@ describe("organization invitation token acknowledgement store", () => {
     organizationAdminInvitationAcknowledgementStore.acknowledge(marker)
     expect(organizationAdminInvitationAcknowledgementStore.acknowledged(marker)).toBe(true)
 
-    // Other organization remains unacknowledged
     const otherMarker = organizationAdminInvitationAcknowledgementStore.markerBuild(
       "01900000-0000-7000-8000-000000000012",
       "one-time",
@@ -83,7 +81,6 @@ describe("organization invitation token acknowledgement store", () => {
 
     organizationAdminInvitationAcknowledgementStore.acknowledge(marker)
 
-    // Simulating reload: new store read from sessionStorage
     expect(organizationAdminInvitationAcknowledgementStore.acknowledged(marker)).toBe(true)
   })
 
@@ -159,14 +156,11 @@ describe("organization administration page state dismissal wiring", () => {
       screen: () => "organization-detail",
     })
 
-    // Initial mount: token is visible
     expect(page.invitationToken()).toBe("demo-invitation-token-0f9c31a7e5b24d68")
 
-    // Operator dismisses token
     page.invitationTokenDismiss()
     expect(page.invitationToken()).toBeUndefined()
 
-    // Simulating page reload in the same session with the same org
     const pageAfterReload = organizationAdminPageStateCreate({
       adapter,
       initialInvitationToken,
@@ -176,7 +170,6 @@ describe("organization administration page state dismissal wiring", () => {
     })
     expect(pageAfterReload.invitationToken()).toBeUndefined()
 
-    // Fixture identity genuinely changes (different organization) -> token re-seeds!
     currentOrgId = "01900000-0000-7000-8000-000000000012"
     const pageDifferentOrg = organizationAdminPageStateCreate({
       adapter,

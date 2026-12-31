@@ -1,6 +1,5 @@
 import { Icon } from "#ui/static/icon/Icon.jsx"
 
-/** A navigable overview card. */
 export function AuthenticatedLinkCard(props: {
   readonly description: string
   readonly href: string

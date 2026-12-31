@@ -25,7 +25,6 @@ import { ProjectAdminRefusalNotice } from "./ProjectAdminRefusalNotice.js"
 import type { projectAdminApplicationsTabStateCreate } from "./projectAdminApplicationsTabStateCreate.js"
 import { projectAdminStatusTone } from "./projectAdminStatusTone.js"
 
-/** Applications tab: project applications with create dialog and lifecycle actions. */
 export function ProjectDetailApplicationsTab(props: {
   readonly owned: boolean
   readonly state: ReturnType<typeof projectAdminApplicationsTabStateCreate>

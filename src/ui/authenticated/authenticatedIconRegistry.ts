@@ -20,12 +20,6 @@ import { mdiRobotOutline } from "@adaptive-ds/mdi/mdiRobotOutline.js"
 import { mdiShieldCrownOutline } from "@adaptive-ds/mdi/mdiShieldCrownOutline.js"
 import { mdiShieldOutline } from "@adaptive-ds/mdi/mdiShieldOutline.js"
 
-/**
- * Zentral MDI icon registry: single source of truth for shared icons.
- * Every button, tab, chip, and empty state imports its path from here
- * instead of `@adaptive-ds/mdi` directly, so People, Service accounts,
- * Pending invitations, and every role render the same icon everywhere.
- */
 export const authenticatedIconRegistry = {
   directoryClearFilters: mdiFilterRemoveOutline,
   directoryCreateServiceAccount: mdiRobotOutline,

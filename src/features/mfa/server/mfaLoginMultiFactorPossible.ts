@@ -15,10 +15,6 @@ type MfaLoginMultiFactorPossibleOptions = {
   readonly userId: string
 }
 
-/**
- * Whether a new sign-in of this user can end in a multi-factor session: MFA is required (with enrollment when no
- * factor exists yet), or MFA is optional and a permitted TOTP or passkey factor is enrolled.
- */
 export function mfaLoginMultiFactorPossible(options: MfaLoginMultiFactorPossibleOptions): Result<boolean> {
   const realmPolicy = mfaRepositoryCreate(options.executor).mfaPolicyGet(options.realmId)
   if (!realmPolicy.success) return realmPolicy

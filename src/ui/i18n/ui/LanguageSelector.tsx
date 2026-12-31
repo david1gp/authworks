@@ -8,7 +8,6 @@ type LanguageSelectorProps = {
   readonly class?: string
 }
 
-/** Compact, accessible locale selector shared by authenticated and demo layouts. */
 export function LanguageSelector(props: LanguageSelectorProps) {
   const state = languageSelectorStateCreate()
   return (

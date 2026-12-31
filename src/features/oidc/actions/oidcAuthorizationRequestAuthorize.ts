@@ -39,7 +39,6 @@ type OidcAuthorizationRequestAuthorizeOptions = {
   readonly encryptionSecret?: Secret | string
   readonly input: OidcAuthorizationRequest
   readonly realmId: string
-  /** Creation time of the interaction being resumed; see oidcAuthorizationAuthenticationCheck. */
   readonly requestedAt?: number
   readonly runtime?: Pick<ReturnType<typeof runtimeCreate>, "now" | "randomBytes">
   readonly sessionToken: string
@@ -133,11 +132,6 @@ export function oidcAuthorizationRequestAuthorize(
     const grantedScope = consent.data === null ? resultCreate<string[]>([]) : oidcStoredScopeParse(consent.data.scope)
     if (!grantedScope.success) return resultErrorCreate(op, "The stored OIDC consent is invalid.")
     const consentSatisfied = oidcScopeIncludes(grantedScope.data, scope.data)
-    // prompt=consent forces the consent screen even for trusted clients and
-    // prior grants.
-    // Consent precedence: the screen is skipped when trusted == true OR
-    // requireConsent == false (either suffices); it appears only for
-    // untrusted clients with requireConsent enabled (plus prompt=consent).
     const consentRequired =
       prompt.data.prompts.includes("consent") ||
       (client.data.requireConsent === 1 && client.data.trusted !== 1 && !consentSatisfied)

@@ -3,7 +3,6 @@ import type { Realm } from "../../realms/public/realmSchema.js"
 
 const fixtureNow = Date.UTC(2026, 7, 21, 9, 30)
 
-/** Creates deterministic English-source realm content translated by the reactive administration view. */
 export function adminDemoRealmFixtureCreate(): Realm {
   return {
     createdAt: fixtureNow - 31_536_000_000,

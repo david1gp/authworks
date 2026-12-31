@@ -25,7 +25,6 @@ import type { AccountAccessStatus } from "./accountAccessStatusSchema.js"
 
 type FailedResult = { readonly code?: string; readonly errorMessage: string; readonly statusCode?: number }
 
-/** Only a 401 carrying a session code means the session is gone; any other refusal is not expiry. */
 const sessionExpiredGet = (failure: FailedResult): boolean =>
   failure.statusCode === 401 &&
   (failure.code === "sessions.unauthorized" || failure.code === "sessions.authentication-required")
@@ -44,7 +43,6 @@ export function accountAccessProductionStateCreate(
   const error = createSignalObject<string | undefined>(undefined)
   const pendingId = createSignalObject<string | undefined>(undefined)
   const notice = createSignalObject<string | undefined>(undefined)
-  /** Refused action (consent revoke, invitation answer, organization switch): shown on the screen, the screen stays. */
   const actionRefusal = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
   const noticeOrganizationId = createSignalObject<string | undefined>(undefined)
   const organizations = createSignalObject<OrganizationMe[]>([])
@@ -88,7 +86,6 @@ export function accountAccessProductionStateCreate(
     if (next !== current) localViewedOrganizationId.set(next)
   }
 
-  /** Load failures only: this replaces the screen state. */
   const fail = (result: FailedResult, invitationOperation = false) => {
     error.set(result.errorMessage)
     if (result.statusCode === 401) return status.set("expired")
@@ -97,10 +94,6 @@ export function accountAccessProductionStateCreate(
     if (invitationOperation && result.code === "organizations.not-found") return status.set("replayed")
     status.set("error")
   }
-  /**
-   * A refused action shows inline. Only a lost session expires the screen; an invitation that is expired or already
-   * answered keeps its own invitation outcome, since that is the state of the invitation itself.
-   */
   const refusalShow = (result: ResultErr, invitationOperation: boolean) => {
     if (sessionExpiredGet(result)) return fail(result)
     if (invitationOperation && result.code === "organizations.expired") {

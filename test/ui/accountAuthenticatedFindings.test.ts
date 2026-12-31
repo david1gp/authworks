@@ -59,7 +59,6 @@ test("an unreachable picture URL degrades to the placeholder and recovers for a 
       flush()
       expect(picture.failed()).toBe(true)
 
-      // A replacement picture must be attempted again rather than inherit the previous failure.
       url = "https://assets.example.com/avery-updated.png"
       flush()
       expect(picture.failed()).toBe(false)
@@ -90,7 +89,6 @@ test("a closed select trigger keeps no aria-controls reference and restores it w
   expect(opened).toBe("listbox-1")
   expect(attributes.get("aria-controls")).toBe("listbox-1")
 
-  // Reopening must not overwrite the id the vendored trigger writes itself.
   attributes.set("aria-controls", "listbox-2")
   flush()
   expect(authenticatedSelectAriaControlsApply({ open: true, rememberedId: "listbox-1", trigger })).toBe("listbox-1")

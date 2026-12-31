@@ -18,7 +18,6 @@ export type OrganizationAdminProviderCreateInput = {
   readonly type: ExternalIdentityProviderType
 }
 
-/** Builds the provider create request from raw form input. Returns undefined when the input is invalid. */
 export function organizationAdminProviderCreateRequestBuild(
   input: OrganizationAdminProviderCreateInput,
 ): ExternalIdentityProviderCreateRequest | undefined {

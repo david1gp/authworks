@@ -1,7 +1,6 @@
 import { httpDiagnosticPathCreate } from "../../platform/http/httpDiagnosticPathCreate.js"
 import { productionErrorLogEntryCreate } from "./productionErrorLogEntryCreate.js"
 
-/** Logs uncaught errors and unhandled promise rejections as structured console entries. */
 export function productionWindowErrorLogInstall(target: Window): void {
   target.addEventListener("error", (event) => {
     console.error({

@@ -388,8 +388,6 @@ export function mfaServerAppCreate(options: MfaServerAppCreateOptions) {
     )
   })
 
-  // POST keeps the token out of URLs and access logs. It changes nothing: the token holder has passed the first factor
-  // and reads which second factors can complete this challenge (the redirect sign-ins only hand over the token).
   app.post("/realms/:realmId/mfa/challenge/read", async (context) => {
     const body = await mfaJsonRead(context)
     if (!body.success) return mfaErrorResponseCreate(context, body.errorMessage, "mfa.invalid")
@@ -437,8 +435,6 @@ export function mfaServerAppCreate(options: MfaServerAppCreateOptions) {
     )
   })
 
-  // Enrollment-scoped login challenges (required MFA, no enrolled factor): the challenge token alone authorises
-  // setting up a TOTP factor, and confirming it issues the session exactly like a completed login challenge.
   app.post("/realms/:realmId/mfa/challenge/totp/enroll", async (context) => {
     const body = await mfaJsonRead(context)
     if (!body.success) return mfaErrorResponseCreate(context, body.errorMessage, "mfa.invalid")

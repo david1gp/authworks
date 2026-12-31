@@ -5,7 +5,6 @@ import { resultErrorCodedCreate as resultErrorCreate } from "../../../platform/e
 import type { StorageExecutor } from "../../../platform/storage/storageSchema.js"
 import { mfaChallengeTable } from "../persistence/mfaChallengeTable.js"
 
-/** Consumes every unfinished MFA challenge of the user, whatever its purpose and factor. */
 export function mfaUserChallengesInvalidate(
   executor: StorageExecutor,
   input: { readonly now: number; readonly realmId: string; readonly userId: string },

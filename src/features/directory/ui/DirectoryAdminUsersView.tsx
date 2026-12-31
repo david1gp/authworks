@@ -72,7 +72,6 @@ const directoryTabsHref = (basePath: string, search: string, tab: DirectoryAdmin
   return `${basePath}/users${encoded.length === 0 ? "" : `?${encoded}`}`
 }
 
-/** The users page: header with counts, tabs, people table, service accounts, and invitations. */
 export function DirectoryAdminUsersView(props: { readonly state: DirectoryAdminUsersViewState }) {
   const state = props.state
   const page = () => state.page
@@ -175,10 +174,6 @@ export function DirectoryAdminUsersView(props: { readonly state: DirectoryAdminU
     showDeletedActive()
   const subtitleCount = () => {
     if (activeTab() === "people") {
-      // The header total must describe the filtered list: with an organization-scoped role
-      // filter the matching pill count is the exact total, not the unfiltered people total.
-      // The summary counts active members only; with deleted members shown the loaded
-      // page is the exact total instead.
       if (showDeletedActive()) return page().people().length
       const team = activeTeamFilter()
       if (team !== undefined)

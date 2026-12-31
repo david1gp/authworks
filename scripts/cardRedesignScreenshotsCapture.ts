@@ -2,8 +2,6 @@ import { mkdirSync } from "node:fs"
 import { join } from "node:path"
 import { chromium } from "@playwright/test"
 
-// Captures full-page screenshots of the card-redesign pilot demo pages.
-// Usage: CARD_SCREENSHOT_BASE_URL=http://localhost:5173 CARD_SCREENSHOT_PHASE=before bun run scripts/cardRedesignScreenshotsCapture.ts
 const baseUrl = (process.env.CARD_SCREENSHOT_BASE_URL ?? "http://localhost:5173").replace(/\/+$/, "")
 const phase = process.env.CARD_SCREENSHOT_PHASE ?? "before"
 const outputDir = join(import.meta.dirname, "..", "docs", "card-redesign-screenshots", phase)
@@ -33,8 +31,6 @@ const pages = [
     route: "/demo/admin/sessions",
     expectedTexts: {
       desktop: ["Firefox on Linux", "Safari on iPhone", "192.0.2.10"],
-      // Before state: the sessions table is not rendered visibly at 390px; the loaded
-      // count is visible and the rows are present in the DOM (checked below).
       mobile: isAfter
         ? ["Firefox on Linux", "Safari on iPhone", "2 sessions on this page"]
         : ["2 sessions on this page"],
@@ -64,8 +60,6 @@ try {
       await page.goto(`${baseUrl}${target.route}`, { waitUntil: "domcontentloaded", timeout: 60_000 })
       const visibleTexts = target.expectedTexts[label]
       for (const text of visibleTexts) {
-        // innerText excludes display:none subtrees, so this waits for a visibly rendered copy
-        // (responsive layouts keep a hidden desktop table in the DOM on mobile).
         await page.waitForFunction((expected) => document.body.innerText.includes(expected), text, {
           timeout: 15_000,
         })

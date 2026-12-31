@@ -3,10 +3,6 @@ import { machineAdminCredentialFormStateCreate } from "./machineAdminCredentialF
 import { machineAdminEditFormStateCreate } from "./machineAdminEditFormStateCreate.js"
 import type { MachineAdminPageState } from "./machineAdminPageStateCreate.js"
 
-/**
- * View state for a single machine user: lifecycle, the write-only client secret, and the
- * credentials it owns. No stored secret is ever read back; it can only be rotated or revoked.
- */
 export function machineAdminDetailViewStateCreate(options: {
   readonly editOpen: () => boolean
   readonly editOpenSet: (open: boolean) => void

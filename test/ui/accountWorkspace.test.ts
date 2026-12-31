@@ -3,9 +3,6 @@ import { createRoot, flush } from "solid-js"
 
 mock.module("@solidjs/router", () => ({
   useLocation: () => ({ hash: "", pathname: "/account", search: "" }),
-  // Bun keeps the first router mock of a test run, so this mock has to carry every export the
-  // account modules import. Without `useNavigate` the linked identities and recovery codes
-  // modules fail to link in the same process.
   useNavigate: () => () => undefined,
 }))
 
@@ -33,15 +30,12 @@ describe("account workspace", () => {
     const grid = await Bun.file(new URL("../../src/features/account/ui/AccountTileGrid.tsx", import.meta.url)).text()
 
     flush()
-    // Bare 32px accent line icon without a tinted box; the danger tile is red.
     expect(panel).not.toContain("bg-accent/10")
     expect(status).toContain('"text-danger" : "text-accent"')
     expect(status).toContain('class="size-8"')
-    // The status renders once, as a badge on the icon with screen reader text, never as a second badge.
     expect(panel.match(/<AccountPanelIcon/g)).toHaveLength(1)
     expect(panel).not.toContain("<AccountPanelStatus")
     expect(status).toContain('class="sr-only"')
-    // One action button: Manage toggles the area (tune icon, chevron, aria-expanded/controls), anything else is a direct action.
     expect(panel).toContain("mdiTune")
     expect(panel).toContain("mdiChevronUp")
     expect(panel).toContain("mdiChevronDown")
@@ -50,7 +44,6 @@ describe("account workspace", () => {
     expect(panel).toContain("hidden={!open.get()}")
     expect(panel).toContain("{props.tileAction}")
     expect(panel).toContain('class="contents"')
-    // The read-only facts line keeps every segment whole.
     expect(facts).toContain("whitespace-nowrap")
     expect(facts).toContain("data-account-facts")
     expect(grid).toContain("md:grid-cols-2")
@@ -89,8 +82,6 @@ describe("account workspace", () => {
 
     flush()
     expect(shell).not.toContain("AccountSectionNav")
-    // Only contextual shells render the suite frame (sidebar and mobile top bar); the account shell has no
-    // chrome, and the language/theme/sign-out toolbar lives in the compact account header.
     expect(shell).toContain("when={state.isContextual()}")
     expect(shell).not.toContain("data-account-toolbar")
 
@@ -122,8 +113,6 @@ describe("account workspace", () => {
     flush()
     expect(source).toContain("const state = accountWorkspaceProductionAdapterStateCreate(() => props.realmId)")
     expect(source).toContain("securityProgress={state.securityProgress}")
-    // The profile slot mounts one overview adapter. The email and phone cards live inside it, so
-    // a second adapter would duplicate them and mount a second confirmation dialog.
     expect(source.match(/<AccountProductionAdapter kind="overview"/g)).toHaveLength(1)
     expect(source).not.toContain('kind="email"')
     expect(source).not.toContain("renderConfirmation")
@@ -148,7 +137,6 @@ describe("account workspace", () => {
     flush()
     expect(screen).toContain("<AccountWorkspaceDemoAdapter />")
     expect(demoWorkspace).toContain("<AccountWorkspace")
-    // The demo workspace mounts one profile adapter; the contact tiles are part of it.
     expect(demoWorkspace.match(/kind="overview"/g)).toHaveLength(1)
     expect(demoWorkspace).not.toContain('kind="email"')
     expect(demoWorkspace).not.toContain("renderConfirmation")
@@ -159,7 +147,6 @@ describe("account workspace", () => {
     expect(demoWorkspace).not.toContain("ProductionAdapter")
     expect(productionWorkspace).toContain("<AccountWorkspace")
     expect(productionWorkspace).toContain('screen="devices"')
-    // Tiles of one section share one grid, so an opened area spans the whole row.
     for (const source of [demoWorkspace, productionWorkspace]) {
       expect(source).toContain('<AccountTileGrid layout="halves">')
       expect(source).toContain("<AccountExportCard")
@@ -235,7 +222,6 @@ describe("account workspace", () => {
     ).text()
 
     flush()
-    // Personal information is one summary tile whose Edit button opens the existing dialog.
     expect(source).toContain("facts={state.personalFacts()}")
     expect(source).toContain("<AccountTileAction")
     expect(source).toContain('label={messageTranslate("account.tile.edit")}')
@@ -245,7 +231,6 @@ describe("account workspace", () => {
     expect(source).not.toContain("<AuthenticatedFieldList")
     expect(source.indexOf("<AuthenticatedDialog")).toBeLessThan(source.indexOf("<form"))
     expect(source).toContain("onOpenChange={props.onProfileDialogOpenChange}")
-    // Personal information, email and phone share one tile grid under the profile card.
     expect(source).toContain("<AccountTileGrid>")
     expect(source.match(/<AccountEmailAddressView/g)).toHaveLength(1)
     expect(source.match(/<AccountProfilePhoneSection/g)).toHaveLength(1)
@@ -253,8 +238,6 @@ describe("account workspace", () => {
     expect(source).not.toContain("<AccountProfilePictureField")
     expect(source).not.toContain("nickNameHint")
 
-    // The profile card: identity left, bounded multi-factor block right behind a vertical divider
-    // that becomes a horizontal one below md.
     expect(overview).toContain("<AccountProfilePictureField")
     expect(overview).not.toContain("<AccountDisclosure")
     expect(overview).toContain("rounded-panel")
@@ -269,7 +252,6 @@ describe("account workspace", () => {
     expect(overview.indexOf("account.profile.displayName")).toBeLessThan(
       overview.indexOf("<AccountSecurityProgress state={props.securityProgress} />"),
     )
-    // Without a renderable picture (unset or failed to load) the placeholder icon stays; a loaded picture renders.
     const pictureField = await Bun.file(
       new URL("../../src/features/account/ui/AccountProfilePictureField.tsx", import.meta.url),
     ).text()
@@ -312,8 +294,6 @@ describe("account workspace", () => {
       new URL("../../src/features/account/ui/AccountProfilePictureField.tsx", import.meta.url),
     ).text()
 
-    // Exactly one native file input, visually hidden, removed from the tab order, and hidden from
-    // the accessibility tree so it is not exposed as a second "Choose a picture file" button.
     flush()
     expect(source.match(/type="file"/g)).toHaveLength(1)
     expect(source).toContain('class="sr-only"')
@@ -324,12 +304,10 @@ describe("account workspace", () => {
     expect(source).toContain("onOpenChange={state.openChange}")
     expect(source).toContain("onClick={state.save}")
     expect(source).toContain("state.previewUrl()")
-    // The dropzone is the single keyboard-operable picker trigger.
     expect(source.match(/role="button"/g)).toHaveLength(1)
     expect(source.match(/onClick=\{state\.openFilePicker\}/g)).toHaveLength(1)
     expect(source).toContain("onKeyDown={state.onKeyDown}")
     expect(source).toContain("tabindex={state.busy() ? -1 : 0}")
-    // Replacement and removal states remain available.
     expect(source).toContain('messageTranslate("account.profile.pictureChange")')
     expect(source).toContain('messageTranslate("account.profile.pictureRemove")')
   })
@@ -370,12 +348,9 @@ describe("account workspace", () => {
     expect(source).toContain("title={enrollment.label}")
     expect(source).toContain('enrollment.status === "active"')
     expect(source).toContain("state.renameRemove(enrollment.id)")
-    // Pending enrollments expose only removal: an unconfirmed setup is discarded without step-up, while the
-    // rename form stays exclusive to active authenticators.
     expect(source).toContain('when={enrollment.status === "active"}')
     expect(source).toContain("<Show when={props.state.totpSetup()}>")
     expect(source.match(/<AuthenticatedDialog/g)).toHaveLength(3)
-    // The add flow stays reachable regardless of how many enrollments already exist.
     expect(source.match(/label=\{messageTranslate\("account\.factors\.addTotp"\)\}/g)).toHaveLength(1)
     const catalog = await Bun.file(new URL("../../src/ui/i18n/model/englishCatalog.ts", import.meta.url)).text()
     flush()
@@ -419,7 +394,6 @@ describe("account workspace", () => {
     ).text()
     flush()
     expect(passkeys.match(/onClick=\{\(\) => void passkeyAdd\(\)\}/g)).toHaveLength(1)
-    // The add action lives in the opened area's header and is not rendered twice.
     expect(passkeys).not.toContain("AuthenticatedToolbar")
     expect(passkeys).toContain('messageTranslate("account.passkeys.empty")')
 
@@ -475,7 +449,6 @@ describe("account workspace", () => {
     ).text()
 
     flush()
-    // Email addresses first, then phone numbers, each rendered exactly once.
     expect(profile).toContain('<AccountTileGrid layout="halves">{contactCards()}</AccountTileGrid>')
     expect(profile.indexOf("<AccountEmailAddressView")).toBeLessThan(profile.indexOf("<AccountProfilePhoneSection"))
     expect(profile.match(/<AccountProfilePhoneSection/g)).toHaveLength(1)
@@ -489,11 +462,9 @@ describe("account workspace", () => {
       expect(source.match(/<AuthenticatedDialog/g)).toHaveLength(1)
       expect(source).toContain("onOpenChange={props.onAddDialogOpenChange}")
       expect(source).toContain("open={props.addDialogOpen}")
-      // No always-visible add form outside the dialog.
       expect(source.indexOf("<AuthenticatedDialog")).toBeLessThan(source.indexOf("<form"))
       expect(source).not.toContain("<ProductionStatePanel")
     }
-    // Only the email tile has a management list; the phone tile's one action opens its dialog directly.
     const email = await Bun.file(
       new URL("../../src/features/account/ui/AccountEmailAddressView.tsx", import.meta.url),
     ).text()
@@ -506,7 +477,6 @@ describe("account workspace", () => {
       new URL("../../src/features/account/ui/accountPageStateCreate.ts", import.meta.url),
     ).text()
 
-    // The overview row shows the email card, so its state loads the address list too.
     flush()
     expect(state).toContain('loadKind === "email" || loadKind === "overview"')
     expect(state).toContain("options.adapter.emailAddressList()")
@@ -532,10 +502,8 @@ describe("account workspace", () => {
     expect(source).toContain("if (!open) emailAddressAddCancel()")
     expect(source).toContain("const phoneAddDialogOpenSet = (open: boolean) => {")
     expect(source).toContain("phoneChangeCancel()")
-    // A successful verification closes its dialog so the refreshed list is visible.
     expect(source).toContain('emailStatus.set("success")\n    emailAddDialogOpen.set(false)')
     expect(source).toContain('phoneStatus.set("success")\n    phoneAddDialogOpen.set(false)')
-    // The emailed verification link reopens the dialog on its code step.
     expect(source).toContain("emailAddDialogOpen.set(true)")
   })
 
@@ -618,7 +586,6 @@ describe("account workspace", () => {
       expect(source).not.toContain("window.confirm")
     }
 
-    // Revocations and removals name their specific accept label; the rest use the generic confirmation text.
     expect(stateSources[0]).toContain('acceptLabel: messageTranslate("account.profile.pictureRemove")')
     expect(stateSources[0]).toContain('acceptLabel: messageTranslate("account.profile.emailRemove")')
     expect(stateSources[0]).toContain('confirmation.confirm(messageTranslate("account.profile.phoneChange"))')
@@ -673,7 +640,6 @@ describe("account workspace", () => {
       new URL("../../src/features/account/ui/AccountEffectiveAccessView.tsx", import.meta.url),
     ).text()
 
-    // Organizations use one fieldset-like outline; access sources are divided rows rather than nested cards.
     flush()
     expect(source).toContain('<fieldset class="min-w-0 rounded-panel border border-line')
     expect(source).toContain("<legend")
@@ -681,7 +647,6 @@ describe("account workspace", () => {
     expect(source).toContain("md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]")
     expect(source).not.toContain("AuthenticatedSection")
 
-    // Permissions live inside a disclosure whose summary names its access source.
     expect(source).toContain("<AccountDisclosure")
     expect(source).toContain('messageTranslate("account.access.permissionsToggle", {')
     expect(source).toContain("source: source(),")
@@ -691,8 +656,6 @@ describe("account workspace", () => {
       new URL("../../src/features/account/ui/AccountDisclosure.tsx", import.meta.url),
     ).text()
 
-    // A native details/summary pair is collapsed by default and keyboard-operable without script.
-    // Cards may opt into an initially expanded state through the controlled `open` prop.
     flush()
     expect(disclosure).toContain("<details")
     expect(disclosure).toContain("<summary")
@@ -725,7 +688,6 @@ describe("account workspace", () => {
     expect(source).toContain('id="account-delete-confirmation"')
     expect(source).toContain('messageTranslate("account.delete.submit")')
     expect(source).toContain('variant="filledRed"')
-    // The submit stays disabled until the typed text equals the email, the same rule the submit handler enforces.
     expect(source).toContain("disabled={props.pending || !state.confirmationMatches()}")
     expect(state).toContain("props.confirmation === props.email")
   })
@@ -755,8 +717,6 @@ describe("account workspace", () => {
       'label={messageTranslate(props.exportPending ? "account.export.downloading" : "account.export.download")}',
     )
 
-    // Direct actions: Download export, Generate new codes and Change password; the password action is the
-    // existing dialog trigger.
     const recovery = await Bun.file(
       new URL("../../src/features/account/ui/AccountRecoveryCodesSection.tsx", import.meta.url),
     ).text()

@@ -188,7 +188,6 @@ describe("production application contexts concurrency", () => {
 
     const running = productionApplicationContextsCreate()
     await flushUntil(() => arrived.size === paths.length)
-    // Sequential awaits would leave only one of the three reads in flight at a time.
     expect([...arrived].sort()).toEqual([...paths].sort())
     expect(requested).not.toContain(`/realms/${realmId}/organizations`)
     open()
@@ -254,7 +253,6 @@ describe("production application contexts concurrency", () => {
     await productionApplicationContextsCreate()
     expect(requested.filter((path) => path === `/realms/${realmId}`)).toHaveLength(1)
 
-    // Session and /me reads are handed off separately; lookup reads like the realm are reused by the fetch layer.
     const response = await productionApiFetch(`${origin}/realms/${realmId}`, {
       credentials: "include",
       headers: { accept: "application/json" },

@@ -26,7 +26,6 @@ import type { LoginPageState } from "./loginPageStateCreate.js"
 import { MethodChooser } from "./MethodChooser.js"
 import { WhatsAppOtpPanel } from "./WhatsAppOtpPanel.js"
 
-/** Renders any hosted login screen purely from the shared page state; no adapter knowledge here. */
 export function LoginScreenView(props: { readonly state: LoginPageState }) {
   const state = props.state
   const organizationName = () => state.discovery()?.organization.name ?? messageTranslate("app.name")
@@ -87,10 +86,6 @@ export function LoginScreenView(props: { readonly state: LoginPageState }) {
                   onRegister={() => state.go("register")}
                   onSelect={(method, providerId) => {
                     if (method === "external-identity" && providerId !== undefined) {
-                      // Start the provider redirect immediately and stay on the chooser while
-                      // the start request resolves: a success leaves the app via location
-                      // assignment, and only a failure falls back to the provider screen.
-                      // The provider screen also stays as the surface for direct visits.
                       state.providerSelect(providerId)
                       void state.providerStart(providerId)
                       return

@@ -13,13 +13,6 @@ import type { DirectoryAdminAdapter } from "./directoryAdminAdapter.js"
 
 type DirectoryAdminFetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>
 
-/**
- * Production adapter. Every call is realm-scoped and cookie-authenticated, so tenant
- * boundaries, permissions, and assurance are enforced by the server rather than the view.
- * Only the browser tenant surface is used; the operator-only `/system/**` surface is
- * never reached. Every mutation first exchanges a session CSRF token so cookie-mode
- * writes are accepted by the server.
- */
 export function directoryAdminProductionAdapterCreate(options: {
   readonly baseUrl: string
   readonly fetch?: DirectoryAdminFetch
@@ -57,8 +50,6 @@ export function directoryAdminProductionAdapterCreate(options: {
       users: userApiClientCreate({
         baseUrl: options.baseUrl,
         fetch: browserFetch,
-        // The users client exchanges its own CSRF inside `sessionBrowserRequest`; the
-        // shared token is injected through the browser fetch headers instead.
         token: undefined,
       }),
     })

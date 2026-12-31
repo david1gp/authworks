@@ -1,7 +1,5 @@
 import { describe, expect, mock, test } from "bun:test"
 
-// The Solid runtime is not resolvable under the test condition, so the two primitives the
-// page state uses are replaced with equivalent non-reactive behaviour.
 mock.module("solid-js", () => ({
   createEffect: (compute: () => unknown, apply: (next: unknown) => unknown, options?: { defer?: boolean }) => {
     const next = compute()

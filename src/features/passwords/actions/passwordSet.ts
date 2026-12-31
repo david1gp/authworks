@@ -21,11 +21,6 @@ type PasswordSetOptions = {
   readonly correlationId?: string
 }
 
-// Realm administrators (and bootstrap admins) set a user's password without
-// knowing the current one. Organization owners/admins are explicitly NOT
-// allowed: the first check enforces the targeted permission through the
-// realm-admin path semantics, then a dedicated realm-administrator check
-// gates the call.
 export function passwordSet(options: PasswordSetOptions): Result<{ changed: boolean }> {
   const op = "passwordSet"
   const authorized = realmAdministratorContextAuthorize({

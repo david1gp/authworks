@@ -33,7 +33,6 @@ type SessionProtectedMiddlewareOptions = {
   readonly fallback?: (context: Context<SessionMiddlewareEnv>, next: Next) => Promise<Response | void> | Response | void
   readonly minimumAssurance?: SessionAssurance
   readonly organizationId?: string
-  /** Administrative resource routes may address another organization without switching the session. */
   readonly realmAdministratorResourceAccess?: boolean
   readonly permission?: AuthorizationPermission
   readonly policies?: readonly AuthorizationPolicyRule[]
@@ -74,7 +73,6 @@ export function sessionProtectedMiddlewareCreate(
       return sessionMiddlewareErrorResponseCreate(context, authenticated.errorMessage, "unauthorized")
     }
     const requestedOrganizationId = options.organizationId ?? context.req.param("organizationId")
-    // Looked up at most once per request; both checks below use the same actor and realm.
     let administratorLookup: Result<boolean> | undefined
     const realmAdministratorLookup = (): Result<boolean> => {
       if (administratorLookup === undefined)
@@ -147,10 +145,6 @@ export function sessionProtectedMiddlewareCreate(
       organizationId,
       realmId,
     })
-    // Removed (or otherwise inactive) organizations have no login policy;
-    // fall back to the realm policy so realm-scoped routes that address such
-    // orgs by id (e.g. organization purge) stay reachable. Per-route
-    // authorization still applies.
     const effectivePolicy =
       policy.success === true
         ? policy

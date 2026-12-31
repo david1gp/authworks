@@ -1,18 +1,17 @@
 import { isProdEnv } from "#ui/env/isProdEnv.js"
 import { classMerge } from "#ui/utils/classMerge.js"
 
-/** Shows the active Tailwind breakpoint in development. */
 export function TailwindIndicator() {
   if (isProdEnv()) return null
 
   return (
     <div
       class={classMerge(
-        "fixed bottom-1 left-1 z-50", // position
-        "flex size-6 items-center justify-center", // size
-        "rounded-full p-3", // size
-        "font-mono font-bold text-sm", // font
-        "bg-zinc-100 dark:bg-zinc-900", // bg
+        "fixed bottom-1 left-1 z-50",
+        "flex size-6 items-center justify-center",
+        "rounded-full p-3",
+        "font-mono font-bold text-sm",
+        "bg-zinc-100 dark:bg-zinc-900",
         "select-none print:hidden",
       )}
     >

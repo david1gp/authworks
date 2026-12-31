@@ -26,11 +26,6 @@ type PasskeyCredentialAdministratorRevokeOptions = {
   readonly userId: string
 }
 
-/**
- * Revokes one passkey credential of a realm-local user after administrator authorization.
- * Unlike self-service revocation this path has no last-usable-method guard: administrators
- * reset authentication methods explicitly and own the resulting account-recovery risk.
- */
 export function passkeyCredentialAdministratorRevoke(
   options: PasskeyCredentialAdministratorRevokeOptions,
 ): Result<PasskeyCredentialRevokeResponse> {

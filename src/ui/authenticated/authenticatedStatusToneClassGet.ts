@@ -8,7 +8,6 @@ const toneClasses = {
   warning: "border-warning/35 bg-warning-soft text-warning",
 } as const satisfies Record<AuthenticatedStatusTone, string>
 
-/** Returns the token-based border, background, and text classes for a status tone. */
 export function authenticatedStatusToneClassGet(tone: AuthenticatedStatusTone): string {
   return toneClasses[tone]
 }

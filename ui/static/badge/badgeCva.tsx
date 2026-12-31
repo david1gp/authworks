@@ -4,12 +4,9 @@ import { classMerge } from "#ui/utils/classMerge.js"
 export type BadgeVariant = keyof typeof badgeVariant
 
 export const badgeVariant = {
-  // transparent bg
   subtle: "subtle",
   outline: "outline",
-  // colors 1
   contrast: "contrast",
-  // colors 2
   filledGreen: "filledGreen",
   filledYellow: "filledYellow",
   filledBlue: "filledBlue",
@@ -17,10 +14,10 @@ export const badgeVariant = {
 } as const
 
 const baseClasses = classArr(
-  "inline-flex items-center", // layout
-  "text-sm", // text
-  "px-2.5 py-0.5 border rounded-full", // padding
-  "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2", // focus ring
+  "inline-flex items-center",
+  "text-sm",
+  "px-2.5 py-0.5 border rounded-full",
+  "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
 )
 
 const variantClasses = {

@@ -25,7 +25,6 @@ import { ProjectFaviconImage } from "./ProjectFaviconImage.js"
 import type { projectAdminListViewStateCreate } from "./projectAdminListViewStateCreate.js"
 import { projectAdminStatusTone } from "./projectAdminStatusTone.js"
 
-/** Project directory: header with create dialog, one toolbar row (search + status), and a responsive card grid. */
 export function ProjectAdminListView(props: { readonly state: ReturnType<typeof projectAdminListViewStateCreate> }) {
   const state = props.state
 

@@ -5,7 +5,6 @@ import { sessionCsrfResponseSchema } from "../public/sessionCsrfResponseSchema.j
 
 type SessionCsrfFetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>
 
-/** Reads the realm-scoped browser CSRF token so cookie-mode mutations can be authorised. */
 export async function sessionCsrfTokenGet(options: {
   readonly baseUrl: string
   readonly fetch?: SessionCsrfFetch

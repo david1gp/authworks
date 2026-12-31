@@ -38,7 +38,6 @@ export interface SelectSingleProps
   texts?: SelectSingleTexts
 }
 
-/** Popover select choosing one value, with optional inline group headings. */
 export function SelectSingle(p: SelectSingleProps) {
   const texts = p.texts ?? selectSingleTextDefault
   const open = createSignalObject(p.buttonProps.open ?? false)

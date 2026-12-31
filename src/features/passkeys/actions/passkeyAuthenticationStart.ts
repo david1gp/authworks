@@ -55,7 +55,6 @@ export async function passkeyAuthenticationStart(
     return resultErrorCreate(op, "The passkey timestamp is invalid.", "passkeys.invalid-timestamp")
   let organizationId: string | undefined
   let mfaChallengeId: string | undefined
-  // Only a login-purpose challenge token authorizes the ceremony without a session; step-up always needs one.
   let sessionless = false
   let userId = options.userId
   if (options.purpose === "mfa" && options.mfaChallengeToken !== undefined) {
@@ -146,7 +145,6 @@ export async function passkeyAuthenticationStart(
     if (!found.success) return found
     if (found.data.every((credential) => credential.revokedAt !== null))
       return resultErrorCreate(op, "An active passkey credential is required.", "passkeys.unauthorized")
-    // A login-scoped MFA challenge token authorizes the ceremony without a session: the user has no session yet.
     if (!sessionless || options.sessionId !== undefined) {
       const session = options.database.db
         .select()

@@ -95,9 +95,7 @@ test("project list include=roles carries each caller's standalone role read and 
     expect(project.success).toBe(true)
     if (!project.success) throw new Error(project.errorMessage)
     const projectId = project.data.project.id
-    // More roles than one page, so the first page and its continuation token are both exercised.
     for (let index = 0; index < 101; index += 1) {
-      // The test runtime's ids vary by clock and random byte; advancing the clock keeps each event id unique.
       testkit.advance(1)
       const role = projectRoleCreate({
         context: system,
@@ -163,7 +161,6 @@ test("project list include=roles carries each caller's standalone role read and 
       const listed = includedBody.items.find((item) => item.id === projectId)
       const standalone = await get(`/projects/${projectId}/roles?pageSize=100`, userId)
       if (listed === undefined) {
-        // Not visible to this caller: the standalone read is denied too.
         expect([label, standalone.status]).toEqual([label, 403])
         continue
       }
@@ -177,12 +174,10 @@ test("project list include=roles carries each caller's standalone role read and 
         expect(listed.roles?.length).toBe(100)
         expect(typeof listed.rolesNextPageToken).toBe("string")
       } else {
-        // The roles endpoint denies this caller, so the project item carries no roles.
         expect([label, listed.roles]).toEqual([label, undefined])
       }
     }
 
-    // Inactive projects: the standalone roles endpoint answers not-found, so the item carries no roles.
     const inactiveItem = (await (
       await get(`/projects?organizationId=${organizationId}&status=inactive&include=roles`, ownerId)
     ).json()) as {

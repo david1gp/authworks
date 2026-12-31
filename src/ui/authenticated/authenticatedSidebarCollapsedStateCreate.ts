@@ -10,7 +10,6 @@ function initialRead(): boolean {
   }
 }
 
-/** Desktop icon-rail state, persisted in localStorage (storage may be unavailable). */
 export function authenticatedSidebarCollapsedStateCreate() {
   const collapsed = createSignalObject<boolean>(initialRead())
 
@@ -18,9 +17,7 @@ export function authenticatedSidebarCollapsedStateCreate() {
     collapsed.set(value)
     try {
       window.localStorage.setItem(authenticatedSidebarCollapsedStorageKey, value ? "1" : "0")
-    } catch {
-      // Optional preference storage; the signal already switched.
-    }
+    } catch {}
   }
 
   return { collapsed: collapsed.get, set, toggle: () => set(!collapsed.get()) }

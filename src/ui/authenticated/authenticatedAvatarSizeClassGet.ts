@@ -7,7 +7,6 @@ const sizeClasses: Record<AuthenticatedAvatarSize, string> = {
   xl: "size-16 text-lg",
 }
 
-/** Fixed square and type scale for one avatar size; the shell adds shape, ring, and tone. */
 export function authenticatedAvatarSizeClassGet(size: AuthenticatedAvatarSize): string {
   return sizeClasses[size]
 }

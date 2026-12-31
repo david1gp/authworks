@@ -5,11 +5,6 @@ type Window = { count: number; startedAt: number; suppressedCount: number }
 
 const windows = new WeakMap<object, Map<string, Window>>()
 
-/**
- * Bounds how many callback failure lines one server process logs per minute. Only log output is limited:
- * requests are never refused, so users who share an address are unaffected. The first line of a window
- * reports how many the previous one dropped.
- */
 export function externalIdentityCallbackFailureLogAllow(
   owner: object,
   options: { readonly bucket: "matched" | "unmatched"; readonly now: number },

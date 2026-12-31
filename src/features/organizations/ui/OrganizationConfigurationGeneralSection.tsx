@@ -24,11 +24,6 @@ type ConfigurationScreen = ReturnType<typeof organizationAdminScreenStateCreate>
 
 const metadataGridClass = "grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 px-4"
 
-/**
- * General section: name form, metadata table, and lifecycle actions in a two-column grid on wide screens.
- * Lifecycle changes are icon buttons; deactivate/reactivate confirm through the page state, removal asks for
- * the organization name first.
- */
 export function OrganizationConfigurationGeneralSection(props: {
   readonly canEdit: boolean
   readonly page: ConfigurationPage

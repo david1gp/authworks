@@ -14,7 +14,6 @@ import { adminActivityViewStateCreate } from "./adminActivityViewStateCreate.js"
 type ActivityState = ReturnType<typeof adminActivityViewStateCreate>
 type ActivityRow = ReturnType<ActivityState["rows"]>[number]
 
-/** Dense audit-activity table: time, event with an expandable redacted payload, subject, and actor. */
 export function AdminActivityView(props: Parameters<typeof adminActivityViewStateCreate>[0]) {
   const state = adminActivityViewStateCreate(props)
   const columns: readonly AuthenticatedDataTableColumn<ActivityRow>[] = [

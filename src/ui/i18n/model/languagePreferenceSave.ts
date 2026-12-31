@@ -4,7 +4,6 @@ import { resultErrorCreate } from "../../../platform/errors/resultErrorCreate.js
 import { languagePreferenceKey } from "./languagePreferenceKey.js"
 import type { Language } from "./languageSchema.js"
 
-/** Persists an explicit locale selection when browser storage is available. */
 export function languagePreferenceSave(storage: Storage, language: Language): Result<undefined> {
   const op = "languagePreferenceSave"
   try {

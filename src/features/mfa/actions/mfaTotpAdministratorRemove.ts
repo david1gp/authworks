@@ -24,7 +24,6 @@ type MfaTotpAdministratorRemoveOptions = {
   readonly correlationId?: string
 }
 
-/** Removes every TOTP enrollment of a realm-local user after administrator authorization. */
 export function mfaTotpAdministratorRemove(
   options: MfaTotpAdministratorRemoveOptions,
 ): Result<MfaTotpEnrollmentRemoveResponse> {

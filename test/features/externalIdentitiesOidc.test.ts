@@ -346,7 +346,6 @@ test("generic OIDC completes a full login and link flow", async () => {
     })
     expect(callback.success).toBe(true)
     if (!callback.success || callback.data.kind !== "authenticated") return
-    // userinfo supplies the email/name fallback over the id_token claims.
     expect(callback.data.identity.email).toBe("userinfo@example.com")
 
     const linker = await verifiedUserCreate(database, testkit, realm.id, "linker@example.com", "linker")
@@ -733,7 +732,6 @@ test("provider secrets are stored encrypted and plaintext rows migrate on update
       }).success,
     ).toBe(false)
 
-    // Login still works against the encrypted row.
     const ports = { google: autoLinkPortCreate("encrypted-login@example.com", "google") }
     const started = await externalIdentityStart({
       database,
@@ -759,7 +757,6 @@ test("provider secrets are stored encrypted and plaintext rows migrate on update
     })
     expect(callback.success).toBe(true)
 
-    // A legacy plaintext row keeps authenticating and is encrypted on next update.
     const legacy = externalIdentityRepositoryCreate(database.db).externalIdentityProviderCreate({
       allowAccountCreation: true,
       clientId: "legacy-id",

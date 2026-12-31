@@ -17,7 +17,6 @@ type UserAuthenticationMethodsReadOptions = {
   readonly userId: string
 }
 
-/** Reads only non-secret authentication-method metadata for a realm-local user. */
 export function userAuthenticationMethodsRead(
   options: UserAuthenticationMethodsReadOptions,
 ): Result<UserAuthenticationMethods> {

@@ -5,10 +5,6 @@ import { httpServerRequestIdGet } from "./httpServerRequestIdGet.js"
 
 const notFoundMessage = "The requested resource was not found."
 
-/**
- * Unmatched requests. API callers (non-read methods or `Accept: application/json`) get the catalog JSON error body;
- * browser document requests keep the plain 404 so the SPA fallback behaviour is unchanged.
- */
 export function httpServerNotFoundCreate(): NotFoundHandler {
   return (context) => {
     const requestId = httpServerRequestIdGet(context)

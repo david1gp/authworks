@@ -16,7 +16,6 @@ import { ProjectAdminDemoRoute } from "../features/projects/ui/ProjectAdminDemoR
 import { AuthenticatedUiKitDemo } from "./authenticated/demo/AuthenticatedUiKitDemo.js"
 import { demoHubLazy } from "./demoHubLazy.js"
 
-// Mounted as a lazy subtree under the "/demo" prefix in UiRouter, so every path here is relative to "/demo".
 export const demoRouteDefinitions = [
   { path: "", component: demoHubLazy },
   { path: "/login", component: LoginDemoApp },

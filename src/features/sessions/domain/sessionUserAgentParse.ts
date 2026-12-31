@@ -1,4 +1,3 @@
-/** Parses a User-Agent header into browser and operating system names without dependencies. */
 export function sessionUserAgentParse(userAgent: string): {
   readonly browser: string | null
   readonly os: string | null

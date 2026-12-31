@@ -2,7 +2,6 @@ import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { machineAdminCredentialFormStateCreate } from "./machineAdminCredentialFormStateCreate.js"
 import type { MachineAdminPageState } from "./machineAdminPageStateCreate.js"
 
-/** View state for the realm-wide credential overview: choosing a subject and issuing or revoking. */
 export function machineAdminCredentialsViewStateCreate(options: {
   readonly basePath: string | (() => string)
   readonly issueKind: () => "api_key" | "personal_access_token"

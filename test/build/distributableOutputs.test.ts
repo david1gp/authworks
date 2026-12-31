@@ -165,7 +165,6 @@ test("built library, server, and CLI outputs are executable", async () => {
   })
 
   try {
-    // Allow a cold Bun/SQLite start on a busy runner; bound each probe and never spin on a non-200.
     const readyDeadline = performance.now() + 15_000
     let readiness = "no response"
     while (performance.now() < readyDeadline && child.exitCode === null) {
@@ -205,7 +204,6 @@ test("built library, server, and CLI outputs are executable", async () => {
     expect(loginResponse.status).toBe(200)
     expect(await loginResponse.text()).toContain('<div id="app">')
 
-    // The entry chunk is the module script index.html loads; route chunks are lazy and their readdir order varies.
     const entryAssetPath = uiHtml.match(/<script type="module"[^>]*src="(\/assets\/[^"]+\.js)"/)?.[1]
     expect(entryAssetPath).toBeDefined()
     if (entryAssetPath === undefined) return

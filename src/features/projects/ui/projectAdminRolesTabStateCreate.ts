@@ -4,7 +4,6 @@ import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { projectRoleCreateRequestSchema } from "../public/projectRoleCreateRequestSchema.js"
 import type { ProjectAdminPageState } from "./projectAdminPageStateCreate.js"
 
-/** View state for the project roles tab: create dialog and lifecycle actions. */
 export function projectAdminRolesTabStateCreate(options: {
   readonly createOpen: () => boolean
   readonly createOpenSet: (open: boolean) => void

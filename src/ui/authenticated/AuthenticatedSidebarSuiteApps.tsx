@@ -4,7 +4,6 @@ import { AuthenticatedSidebarLink } from "./AuthenticatedSidebarLink.js"
 import { authenticatedSuiteApps } from "./authenticatedSuiteApps.js"
 import type { AuthenticatedSuiteAppUrls } from "./authenticatedSuiteAppUrls.js"
 
-/** Pinned "Apps" section linking the other suite apps (external links; the label is hidden in the rail). */
 export function AuthenticatedSidebarSuiteApps(props: {
   readonly collapsed: boolean
   readonly urls: AuthenticatedSuiteAppUrls

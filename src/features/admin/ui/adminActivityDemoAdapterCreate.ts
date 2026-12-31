@@ -2,7 +2,6 @@ import { createResult } from "#result"
 import type { Event } from "../../events/public/eventSchema.js"
 import type { AdminActivityAdapter } from "./adminActivityAdapter.js"
 
-/** Fixtures are explicitly scoped; organization activity must never reuse the realm feed. */
 export function adminActivityDemoAdapterCreate(options: {
   readonly realmEvents: readonly Event[]
   readonly organizationEvents: Readonly<Record<string, readonly Event[]>>

@@ -20,9 +20,6 @@ export function accountSecurityProgressStateCreate(options: {
     const backupCodeCount = methods.recoveryCodes.remaining
     const phoneNumber = user?.phoneNumber
     const verifiedPhone = user?.phoneNumberVerifiedAt !== undefined ? phoneNumber : undefined
-    // Same order as the security cards in AccountSecurityManagement so each overview
-    // row sits above the card it links to. Phone has no security card of its own;
-    // it links to the profile section where numbers are managed.
     return [
       {
         configured: passkeyCount > 0,

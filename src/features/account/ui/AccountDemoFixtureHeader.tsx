@@ -5,7 +5,6 @@ import { DemoFixtureStateSelector } from "../../demo/ui/DemoFixtureStateSelector
 
 type StateOption = { href: string; label: string; selected: boolean }
 
-/** Shared compact fixture header for the account and invitation demo destinations. */
 export function AccountDemoFixtureHeader(props: {
   readonly description: string
   readonly stateOptions: readonly StateOption[]

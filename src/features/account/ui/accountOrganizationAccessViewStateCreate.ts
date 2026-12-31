@@ -29,7 +29,6 @@ export function accountOrganizationAccessViewStateCreate(inputs: {
       { count: inputs.organizations().length },
     )
   }
-  /** `2 organizations · Acme Corp (active)`: the count and the active (or only) organization. */
   const organizationFacts = () => {
     const summary = organizationSummary()
     const organizations = inputs.organizations()

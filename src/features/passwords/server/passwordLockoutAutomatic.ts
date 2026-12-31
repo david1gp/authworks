@@ -10,11 +10,6 @@ import { userStateChangedEventPayloadSchema } from "../../users/events/userState
 
 const lockEventMetadataSchema = v.object({ source: v.picklist(["passwords", "email_otp", "whatsapp_otp"]) })
 
-/**
- * Whether the lock of a user in state `locked` came from failed sign-in attempts, running or expired.
- * An administrator can lock while old lockout rows remain, so the latest state event itself must prove
- * the automatic cause. Anything unclear counts as not automatic.
- */
 export function passwordLockoutAutomatic(
   executor: StorageExecutor,
   input: { readonly realmId: string; readonly userId: string },

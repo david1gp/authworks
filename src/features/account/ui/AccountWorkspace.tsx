@@ -6,10 +6,6 @@ import { accountWorkspaceSectionIds } from "./accountWorkspaceSectionIds.js"
 
 const sectionClass = "grid min-w-0 scroll-mt-14 gap-2 [&>*]:min-w-0"
 
-/**
- * Full-width account workspace: a compact sticky page header (title, user, language/theme/sign-out) and five
- * anchored sections, each a small heading over a responsive grid of summary tiles.
- */
 export function AccountWorkspace(props: {
   readonly access: JSX.Element
   readonly dangerZone: JSX.Element

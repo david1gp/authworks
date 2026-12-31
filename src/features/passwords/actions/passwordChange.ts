@@ -39,14 +39,6 @@ type PasswordChangeOptions = {
   readonly runtime?: Pick<ReturnType<typeof runtimeCreate>, "now" | "randomBytes">
   readonly correlationId?: string
   readonly allowInitialSet?: boolean
-  /**
-   * Guess protection for callers that are not authenticated by a session (the login UI's forced password change).
-   * When set, `currentPassword` verification behaves like password login: the shared login IP bucket is consumed
-   * before verification (skipped without a rate limit secret, as in login), wrong guesses count as failed attempts and
-   * can lock the user, and every refusal is the same indistinguishable `passwords.unauthorized` error.
-   * The session-authenticated `/me/password` path leaves this unset: the caller already proved possession of a
-   * session, so no IP limiter applies, and it keeps its existing semantics.
-   */
   readonly guessProtection?: {
     readonly clientIp: string
     readonly rateLimitSecret?: Secret | string
@@ -75,7 +67,6 @@ export function passwordChange(options: PasswordChangeOptions): Result<PasswordC
     const limited = storageTransactionRun(options.database, (transaction) =>
       passwordLoginRateLimitConsume(transaction, {
         clientIp: options.guessProtection?.clientIp ?? "unknown",
-        // Shares the login IP bucket (operation "login"); the identifier bucket is namespaced away from login names.
         identifier: `password-change:${options.userId}`,
         now: rateLimitNow,
         operation: "login",
@@ -127,7 +118,6 @@ export function passwordChange(options: PasswordChangeOptions): Result<PasswordC
         "invalid_credentials",
         options.organizationId,
       )
-      // Storage failures surface as-is; every credential refusal is the generic unauthorized error.
       if (!recorded.success && recorded.code !== "passwords.unauthorized") return recorded
       return resultErrorCreate(op, "The current password is invalid.", "passwords.unauthorized")
     }

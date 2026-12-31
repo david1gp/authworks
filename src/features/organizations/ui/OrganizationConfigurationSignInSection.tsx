@@ -56,7 +56,6 @@ const policyMfaLifetimeFields = [
   { key: "multiFactorCheckLifetimeSeconds", labelKey: "admin.organizations.policy.multiFactorLifetime" },
 ] as const satisfies readonly { key: PolicyMfaLifetimeKey; labelKey: MessageKey }[]
 
-/** Sign-in section: login policy as a compact toggle grid with lifetimes, plus the MFA and assurance panel. */
 export function OrganizationConfigurationSignInSection(props: {
   readonly canEdit: boolean
   readonly page: ConfigurationPage

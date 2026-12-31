@@ -42,12 +42,6 @@ type UserEmailVerificationResendCommit = {
   readonly response: UserEmailVerificationResendResponse
 }
 
-/**
- * Administrator-triggered verification challenge for an existing email row. It reuses the
- * same challenge table, token, rate-limit, event, and delivery machinery as the self-service
- * add-email flow, but the route authorizes `user.manage` instead of the subject, so an
- * administrator can resend without ever seeing the code: only the challenge id travels back.
- */
 export function userEmailVerificationResend(
   options: UserEmailVerificationResendOptions,
 ): Result<UserEmailVerificationResendResponse> {
@@ -224,7 +218,5 @@ function userEmailVerificationResendDeliveryInvoke(
   if (callback === undefined || delivery === undefined) return
   try {
     void Promise.resolve(callback(delivery)).catch(() => undefined)
-  } catch (_error) {
-    // Delivery callbacks must never fail the resend itself.
-  }
+  } catch (_error) {}
 }

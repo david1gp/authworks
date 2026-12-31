@@ -1,7 +1,6 @@
 import { languageApply } from "./languageApply.js"
 import { languageResolve } from "./languageResolve.js"
 
-/** Resolves and applies the initial locale before the Solid UI is mounted. */
 export async function languageInitialize(browserWindow: Window): Promise<void> {
   let storage: Storage | undefined
   try {

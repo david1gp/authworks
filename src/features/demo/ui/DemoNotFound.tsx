@@ -1,7 +1,6 @@
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { DemoPageFrame } from "./DemoPageFrame.js"
 
-/** Catch-all for unknown `/demo/*` paths, with a way back to the hub. */
 export function DemoNotFound() {
   return (
     <DemoPageFrame>

@@ -3,7 +3,6 @@ import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { OrganizationBranding } from "../public/organizationBrandingSchema.js"
 import type { OrganizationConfigurationThemeKey } from "./organizationConfigurationBrandingStateCreate.js"
 
-/** Mini sign-in card rendered from the current branding form values, not the saved values. */
 export function OrganizationConfigurationPreviewCard(props: {
   readonly branding: OrganizationBranding
   readonly organizationName: string

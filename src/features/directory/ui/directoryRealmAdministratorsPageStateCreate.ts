@@ -22,16 +22,10 @@ type FailedResult = { readonly code?: string; readonly errorMessage: string; rea
 
 const pageSize = 20
 
-/**
- * Adapter-agnostic state for the realm administrators page: the administrator list,
- * the server-guarded last-administrator case, and the grant-picker user search.
- * Views read only from here, so production and demo render identically.
- */
 export function directoryRealmAdministratorsPageStateCreate(options: {
   readonly adapter: DirectoryRealmAdministratorsAdapter
   readonly confirm: (request: ConfirmRequest) => boolean | Promise<boolean>
   readonly realmId: string
-  /** Reactive key forcing a reload, such as the selected demo fixture state. */
   readonly reloadKey?: () => string
   readonly search: () => string
 }) {
@@ -42,21 +36,17 @@ export function directoryRealmAdministratorsPageStateCreate(options: {
   const searchError = createSignalObject<string | undefined>(undefined)
   const notice = createSignalObject<string | undefined>(undefined)
   const danger = createSignalObject<string | undefined>(undefined)
-  /** Refused inline action (revoke): shown on the page, the page stays. */
   const actionRefusal = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
-  /** Refused grant in the open add-administrator dialog: shown inside the dialog, the dialog stays open. */
   const formRefusal = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
   const pendingId = createSignalObject<string | undefined>(undefined)
   const pageReload = productionPageReloadStateCreate()
   const administrators = createSignalObject<readonly RealmAdministrator[]>([])
   const candidates = createSignalObject<readonly DirectoryRealmAdministratorCandidate[]>([])
 
-  // The administrator list lives in the in-memory page store only (never on disk).
   const memoryIdentity = () => `realmAdministrators:${options.realmId}`
   const memoryWrite = (entries: readonly RealmAdministrator[]) =>
     productionPageMemory.set(memoryIdentity(), "", [...entries])
 
-  /** Load failures only: this replaces the page state. */
   const fail = (result: FailedResult) => {
     error.set(result.errorMessage)
     if (directorySessionExpiredGet(result)) return status.set("expired")
@@ -65,7 +55,6 @@ export function directoryRealmAdministratorsPageStateCreate(options: {
   }
   const confirmed = async (request: ConfirmRequest) => (await options.confirm(request)) === true
 
-  // A refetch for the same realm keeps the last-good administrators visible (dimmed); a revisit restores them first.
   const load = async () => {
     if (!pageReload.shows(memoryIdentity())) {
       const snapshot = productionPageMemory.get<RealmAdministrator[]>(memoryIdentity(), "")
@@ -128,10 +117,6 @@ export function directoryRealmAdministratorsPageStateCreate(options: {
     searchStatus.set(limited.length === 0 ? "empty" : "ready")
   }
 
-  /**
-   * A refused mutation is shown inline or inside the open dialog; the last administrator keeps its sticky hint.
-   * Only a lost session expires the page.
-   */
   const refusalShow = (failure: ResultErr, channel: "action" | "form") => {
     if (failure.code === "realms.administrator-last") {
       danger.set(messageTranslate("admin.realmAdministrators.lastAdminHint"))
@@ -178,8 +163,6 @@ export function directoryRealmAdministratorsPageStateCreate(options: {
       () => adapter.administratorRevoke(administrator.userId),
       "action",
     )
-    // The server guards the last administrator with `realms.administrator-last`, which the page surfaces as a
-    // sticky notice; any other refusal stays inline.
     if (removed === undefined) return
     administrators.set(administrators.get().filter((entry) => entry.userId !== removed.userId))
     notice.set(

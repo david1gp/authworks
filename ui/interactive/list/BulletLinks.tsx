@@ -13,7 +13,6 @@ export interface BulletLinksProps {
   internal?: boolean
 }
 
-/** Renders a list of links with blue bullet points. */
 export function BulletLinks(p: BulletLinksProps) {
   return (
     <>

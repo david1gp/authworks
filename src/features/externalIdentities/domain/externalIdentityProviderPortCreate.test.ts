@@ -63,12 +63,10 @@ test("Google accepts exactly its two documented issuers and fetches the signing 
 const signingProviders = {
   apple: { issuer: "https://appleid.apple.com", jwk: { alg: "RS256", use: "sig" } },
   google: { issuer: "https://accounts.google.com", jwk: { alg: "RS256", use: "sig" } },
-  // Microsoft publishes its signing keys without `alg`.
   microsoft: { issuer: "https://login.microsoftonline.com/tenant/v2.0", jwk: { use: "sig", x5t: "thumbprint" } },
   oidc: { issuer: "https://issuer.signing-keys.test", jwk: {} },
 } as const
 
-/** A sign-in against one provider; change `provider` to change what it signs and publishes. */
 function signingScenarioCreate(type: keyof typeof signingProviders) {
   const { issuer, jwk } = signingProviders[type]
   const pairCreate = () => generateKeyPairSync("rsa", { modulusLength: 2048 })

@@ -9,19 +9,15 @@ import { Icon } from "#ui/static/icon/Icon.jsx"
 import { classMerge } from "#ui/utils/classMerge.js"
 
 export interface ButtonIconProps extends ComponentProps<"button">, ButtonCvaProps {
-  // icon
   icon?: string
   iconRight?: string
   iconClass?: string
-  // loading
   isLoading?: boolean
-  // validating
   validationMessage?: string
   validationVariant?: ButtonVariant
   validationIcon?: string
 }
 
-/** Button with icon, loading, and validation states. */
 export const ButtonIcon: Component<ButtonIconProps> = (p) => {
   const rest = omit(
     p,

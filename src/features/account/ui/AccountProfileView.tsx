@@ -175,8 +175,6 @@ export function AccountProfileView(props: AccountProfileViewProps) {
                 value={props.nickName}
               />
             </div>
-            {/* The gender select is wrapped so its trigger never keeps a dangling
-              `aria-controls` reference while the vendored listbox is unmounted. */}
             <div class="grid min-w-0 gap-1" ref={state.genderSelect.containerSet}>
               <Label>{messageTranslate("account.profile.gender")}</Label>
               <SelectSingle
@@ -283,7 +281,6 @@ export function AccountProfileView(props: AccountProfileViewProps) {
       title={state.boundary().title}
     >
       <div class="grid min-w-0 gap-3 [&>*]:min-w-0">
-        {/* Standalone email page: email addresses and phone numbers as two tiles. */}
         <Show when={props.kind === "email"}>
           <AccountTileGrid layout="halves">{contactCards()}</AccountTileGrid>
         </Show>
@@ -304,7 +301,6 @@ export function AccountProfileView(props: AccountProfileViewProps) {
             userName={props.userName}
           />
 
-          {/* Personal information, email addresses and phone numbers: one summary tile each. */}
           <AccountTileGrid>
             {personalInformationCard()}
             {contactCards()}

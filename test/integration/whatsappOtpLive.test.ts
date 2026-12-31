@@ -22,12 +22,6 @@ import {
 } from "@adaptive-ds/waha-client"
 import * as v from "valibot"
 
-// The package script runs this destructive test only when both gates are explicit:
-// AUTHWORKS_WA_LIVE=1 AUTHWORKS_WA_CONFIRM=1. Set AUTHWORKS_WA_LOCAL=1 only for
-// local HTTP endpoints. WAHA_RECIPIENT is one separate JSON object with { baseUrl,
-// session, apiKey?, timeoutMs?, retries? }. Its session identity is read at runtime
-// through sessionMe. The Authworks realm and organization are resolved from AUTHWORKS_URL
-// through the published organizations and realms clients.
 const liveTestEnabled =
   liveTestOptInIsEnabled(process.env.AUTHWORKS_WA_LIVE) && liveTestOptInIsEnabled(process.env.AUTHWORKS_WA_CONFIRM)
 
@@ -907,9 +901,7 @@ async function liveWhatsappMessageObservationReady(
   try {
     const ready = await observation.observer.ready
     if (ready.success) return { data: undefined, success: true }
-  } catch {
-    // Return the redacted phase error below.
-  }
+  } catch {}
   observation.observer.close()
   return { errorMessage: "The WAHA recipient observer failed before becoming ready.", success: false }
 }
@@ -920,9 +912,7 @@ async function liveWhatsappMessageObservationEventAwait(
   try {
     const result = await observation.observer.event
     if (result.success) return result
-  } catch {
-    // Return the redacted phase error below.
-  }
+  } catch {}
   return { errorMessage: "WAHA recipient message observation failed.", success: false }
 }
 

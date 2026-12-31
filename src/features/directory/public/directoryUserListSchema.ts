@@ -8,7 +8,6 @@ import { directoryOrganizationUserSummarySchema } from "./directoryOrganizationU
 
 const directorySortBySchema = v.picklist(["createdAt", "lastSignInAt", "userName"])
 
-/** Companion data the organization users list can add to its page: `summary` is the `/users/summary` payload. */
 export const directoryUserListIncludeSchema = v.picklist(["summary"])
 
 export const directoryUserListQuerySchema = v.strictObject({
@@ -24,7 +23,6 @@ export const directoryUserListQuerySchema = v.strictObject({
 
 export const directoryUserListResponseSchema = listResponseSchemaCreate(directoryEntrySchema)
 
-/** Organization list response; `summary` is present only when the request asked `include=summary`. */
 export const directoryOrganizationUserListResponseSchema = v.strictObject({
   ...directoryUserListResponseSchema.entries,
   summary: v.optional(directoryOrganizationUserSummarySchema),

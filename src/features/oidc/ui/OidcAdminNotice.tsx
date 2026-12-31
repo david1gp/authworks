@@ -15,7 +15,6 @@ const noticeKeys = {
   "signing-key-rotated": "admin.oidc.keys.rotated",
 } as const satisfies Readonly<Record<string, MessageKey>>
 
-/** Announces the outcome of the most recent OIDC administration mutation. */
 export function OidcAdminNotice(props: { readonly notice?: string }) {
   const key = () => noticeKeys[props.notice as keyof typeof noticeKeys]
   return <Show when={key()}>{(messageKey) => <AuthenticatedNotice message={messageTranslate(messageKey())} />}</Show>

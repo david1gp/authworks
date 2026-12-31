@@ -18,7 +18,6 @@ export type AdminEventFilters = v.InferOutput<typeof adminEventFiltersSchema>
 
 export type AdminEventFilterKey = keyof AdminEventFilters
 
-/** Validated URL state for the audit-event filters; unknown or absent params fall back to empty. */
 export function adminEventFiltersParse(search: string): AdminEventFilters {
   const params = new URLSearchParams(search)
   const parsed = v.safeParse(adminEventFiltersSchema, {
@@ -34,7 +33,6 @@ export function adminEventFiltersParse(search: string): AdminEventFilters {
   return parsed.output
 }
 
-/** Serializes URL-held filters into the server event list query. Invalid dates are dropped. */
 export function adminEventFiltersToQuery(filters: AdminEventFilters): EventListQuery {
   const query: {
     actorId?: string
@@ -55,7 +53,6 @@ export function adminEventFiltersToQuery(filters: AdminEventFilters): EventListQ
     if (!Number.isNaN(from)) query.occurredFrom = from
   }
   if (filters.occurredTo !== undefined) {
-    // The server bound is inclusive, so the selected day counts in full.
     const start = Date.parse(`${filters.occurredTo}T00:00:00.000Z`)
     if (!Number.isNaN(start)) query.occurredTo = start + 86_400_000 - 1
   }

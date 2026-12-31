@@ -49,17 +49,11 @@ type LoginFetch = (input: string | URL | Request, init?: RequestInit) => Promise
 
 const realmPath = (realmId: string) => `/realms/${encodeURIComponent(realmId)}`
 
-/**
- * Browser API surface for the hosted login. Primary authentication runs unauthenticated in cookie
- * mode; anything performed with an established session cookie goes through the CSRF exchange.
- */
 export function loginApiCreate(options: { readonly baseUrl: string; readonly fetch?: LoginFetch }) {
   const browserFetch: LoginFetch = (input, init) => (options.fetch ?? fetch)(input, { ...init, credentials: "include" })
   const organizations = organizationApiClientCreate({ baseUrl: options.baseUrl, fetch: browserFetch })
   const sessions = sessionApiClientCreate({ baseUrl: options.baseUrl, fetch: browserFetch })
   const whatsappOtp = whatsappOtpApiClientCreate({ baseUrl: options.baseUrl, fetch: browserFetch })
-  // The first discovery reuses the answer the shell bootstrap already fetched for this host. Later calls are
-  // forced refreshes (method chooser, WhatsApp retry), which must see current login policy.
   let initialDiscoveryPending = true
 
   const post = <T>(path: string, body: unknown, schema: v.GenericSchema<T>): Promise<Result<T>> =>
@@ -136,14 +130,10 @@ export function loginApiCreate(options: { readonly baseUrl: string; readonly fet
       guarded(realmId, `${realmPath(realmId)}/sessions/logout`, {}, sessionRevocationResponseSchema),
     mfaChallengeComplete: (realmId: string, token: string, code: string) =>
       post(`${realmPath(realmId)}/mfa/challenge/complete`, { code, token }, mfaLoginResponseSchema),
-    // Unauthenticated: the challenge token alone authorises reading which second factors can complete it.
     mfaChallengeRead: (realmId: string, token: string) =>
       post(`${realmPath(realmId)}/mfa/challenge/read`, { token }, mfaChallengeResponseSchema),
-    // Unauthenticated: the challenge token alone authorises picking which second factor the challenge uses.
     mfaChallengeFactorSelect: (realmId: string, token: string, factor: MfaFactor) =>
       post(`${realmPath(realmId)}/mfa/challenge/factor`, { factor, token }, mfaChallengeResponseSchema),
-    // Enrollment-scoped challenge (required MFA, no enrolled factor): the token alone authorises TOTP setup, and
-    // confirming it issues the session cookie the primary sign-in withheld.
     mfaChallengeTotpEnrollConfirm: (realmId: string, token: string, enrollmentId: string, code: string) =>
       post(`${realmPath(realmId)}/mfa/challenge/totp/confirm`, { code, enrollmentId, token }, mfaLoginResponseSchema),
     mfaChallengeTotpEnrollStart: (realmId: string, token: string) =>
@@ -187,7 +177,6 @@ export function loginApiCreate(options: { readonly baseUrl: string; readonly fet
         { currentPassword, newPassword },
         passwordChangeResponseSchema,
       ),
-    // Anonymous on purpose: the public policy read must not depend on a session cookie being present.
     passwordPolicyGet: (realmId: string): Promise<Result<PasswordPolicyResponse>> =>
       httpApiClientRequest({
         baseUrl: options.baseUrl,

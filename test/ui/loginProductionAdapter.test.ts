@@ -57,7 +57,6 @@ describe("production login adapter", () => {
     expect(adapter.mfaEmailOtpResend).toBeDefined()
     expect(adapter.mfaEmailOtpVerify).toBeDefined()
     expect(adapter.mfaPasskeyAuthenticate).toBeDefined()
-    // Without a tracked login challenge token the bound transports fail closed without posting.
     expect((await adapter.mfaEmailOtpStart?.())?.success).toBe(false)
     expect((await adapter.mfaEmailOtpResend?.("challenge-1"))?.success).toBe(false)
     expect((await adapter.mfaEmailOtpVerify?.("challenge-1", "123456"))?.success).toBe(false)
@@ -70,7 +69,6 @@ describe("production login adapter", () => {
         })
       )?.success,
     ).toBe(false)
-    // Undiscovered: no ceremony is attempted, so no passkey status is reported either.
     expect(statuses).toEqual([])
     expect(adapter.whatsappOtpAvailable?.()).toBe(false)
     expect(calls).toEqual([])

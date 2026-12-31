@@ -1,12 +1,6 @@
 import type { ProductionRouteGuardRequirement } from "./productionRouteGuardRequirement.js"
 import type { ProductionShellAccess } from "./productionShellAccessResolve.js"
 
-/**
- * Realm administrators pass every access gate; organization-admin also passes for org
- * owners/admins; organization-member passes for anyone holding an organization role, so
- * team leaders (plain members) reach the users surface while the view and the server
- * keep them scoped to their own team.
- */
 export function productionShellAccessPermits(
   requirement: ProductionRouteGuardRequirement["access"],
   access: ProductionShellAccess,

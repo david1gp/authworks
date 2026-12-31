@@ -1,4 +1,3 @@
-/** Serializable summary of a thrown value for console diagnostics. Never includes request or response bodies. */
 export function productionErrorLogEntryCreate(error: unknown): {
   readonly message: string
   readonly name: string

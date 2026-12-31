@@ -41,7 +41,6 @@ test("required MFA without a factor yields an enrollment challenge that enrolls 
       body: JSON.stringify({ mode: "required", lockoutDurationMs: 900_000, maxAttempts: 5, totpWindow: 1 }),
     })
     expect(policy.status).toBe(200)
-    // A verified email would make email OTP an available factor; only TOTP is allowed here, so it must be enrolled.
     const loginPolicy = await fetch(`${baseUrl}/system/realms/${realm.data.realm.id}/login-policy`, {
       method: "PATCH",
       headers: { authorization: `Bearer ${systemSecret}`, "content-type": "application/json" },
@@ -68,7 +67,6 @@ test("required MFA without a factor yields an enrollment challenge that enrolls 
     ).toBe(200)
     expect((await post("/password/verify-email", { token: verificationToken })).status).toBe(200)
 
-    // Required MFA with no factor: no session, no refusal, an enrollment-scoped challenge instead.
     const first = await login()
     expect(first.status).toBe(200)
     expect(first.headers.get("set-cookie")).toBeNull()
@@ -79,7 +77,6 @@ test("required MFA without a factor yields an enrollment challenge that enrolls 
     expect(enrollChallenge.challenge).toMatchObject({ availableFactors: ["totp"], factor: "totp", purpose: "enroll" })
     const token = enrollChallenge.token
 
-    // An enrollment challenge is not a login challenge: nothing but TOTP enrollment may use it.
     const asLogin = await post("/mfa/challenge/complete", { token, code: "000000" })
     expect(asLogin.status).toBe(400)
     expect((await asLogin.json()).error.code).toBe("mfa.invalid")
@@ -118,7 +115,6 @@ test("required MFA without a factor yields an enrollment challenge that enrolls 
     const csrf = await fetch(`${prefix}/sessions/csrf`, { headers: { cookie } })
     expect(csrf.status).toBe(200)
 
-    // The challenge is single-use.
     const replay = await post("/mfa/challenge/totp/confirm", {
       code: code(),
       enrollmentId: enrollment.enrollment.id,
@@ -127,7 +123,6 @@ test("required MFA without a factor yields an enrollment challenge that enrolls 
     expect(replay.status).toBe(400)
     expect((await post("/mfa/challenge/totp/enroll", { token })).status).toBe(400)
 
-    // With a factor enrolled, login yields a normal challenge, which must not allow enrollment.
     const second = await login()
     expect(second.status).toBe(200)
     const normal = (await second.json()).challenge as { challenge: { purpose: string }; token: string }

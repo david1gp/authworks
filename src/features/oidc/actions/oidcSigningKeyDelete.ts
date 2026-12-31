@@ -32,8 +32,6 @@ export function oidcSigningKeyDelete(options: OidcSigningKeyDeleteOptions): Resu
     const current = repository.signingKeyGet(options.realmId, options.signingKeyId)
     if (!current.success) return current
     if (current.data === null) return resultErrorCodedCreate(op, "The signing key was not found.", "oidc.not-found")
-    // Only retired keys are deletable: deleting the active key would leave
-    // the realm unable to mint tokens.
     if (current.data.status !== "retired")
       return resultErrorCodedCreate(op, "Only retired signing keys can be deleted.", "oidc.conflict")
     const deleted = repository.signingKeyDelete(options.realmId, options.signingKeyId)

@@ -30,7 +30,6 @@ const colorFields = [
 
 type ThemeMode = "dark" | "light" | "system"
 
-/** Branding section: compact multi-column forms beside a sticky live preview, with a sticky save bar. */
 export function OrganizationConfigurationBrandingSection(props: {
   readonly branding: OrganizationConfigurationBrandingState
   readonly canEdit: boolean

@@ -6,10 +6,6 @@ import { impersonationApiClientCreate } from "../client/impersonationApiClientCr
 
 type ImpersonationAdminFetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>
 
-/**
- * Binds the completed impersonation, session, user, and organization browser clients to
- * same-origin cookie credentials. No bearer token is ever supplied from the browser.
- */
 export function impersonationAdminApiCreate(options: {
   readonly baseUrl: string
   readonly csrfToken?: string

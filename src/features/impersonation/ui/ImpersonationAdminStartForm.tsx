@@ -11,11 +11,6 @@ import { ImpersonationAdminSelectField } from "./ImpersonationAdminSelectField.j
 import { impersonationAdminDurationOptions } from "./impersonationAdminDurationOptions.js"
 import type { ImpersonationAdminPageState } from "./impersonationAdminPageStateCreate.js"
 
-/**
- * The guarded start form. A target, a mandatory reason, and a bounded duration are always
- * required, and the destructive start is confirmed before any request is sent. Fields sit in one
- * responsive grid so the form stays a compact band on wide screens.
- */
 export function ImpersonationAdminStartForm(props: { readonly state: ImpersonationAdminPageState }) {
   const state = props.state
   return (

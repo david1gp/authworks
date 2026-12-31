@@ -186,7 +186,6 @@ export function accountSecurityApiCreate(options: { readonly baseUrl: string; re
         mfaTotpEnrollmentStartResponseSchema,
       ),
     userGet: users.userMeGet,
-    // Keep completed feature clients in this adapter even where mutations require a freshly fetched CSRF token.
     featureClients: { identities, mfa, oidc, passkeys, sessions, users },
   }
 }

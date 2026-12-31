@@ -197,7 +197,6 @@ test("user purge removes rows, sessions, memberships and that user's events", as
     )
     expect(purgedResponse.status).toBe(200)
     expect(await purgedResponse.json()).toEqual({ purged: true })
-    // browser client exists for e2e cleanup (session flow covered by org/user route tests)
     const client = userApiClientCreate({
       baseUrl: "https://userpurge2.example.com",
       fetch: async (input, init) => app.request(input.toString(), init),
@@ -214,7 +213,6 @@ test("user purge removes rows, sessions, memberships and that user's events", as
         .all(),
     ).toHaveLength(0)
     expect(eventsOf(database, target.id)).toHaveLength(0)
-    // Other users' events are untouched.
     expect(eventsOf(database, other.id).length).toBeGreaterThan(0)
     expect(
       database.db
@@ -229,8 +227,6 @@ test("user purge removes rows, sessions, memberships and that user's events", as
 test("append-only trigger still blocks deleting non-purged events", async () => {
   await withDatabase(async (database) => {
     const system = realmSystemContextCreate("system")
-    // Other features' tests run first in isolation but share nothing here;
-    // the append-only guard must hold on a fresh database.
     const realm = realmCreate({ context: system, database, input: { domain: "guarded.example.com", name: "GE" } })
     expect(realm.success).toBe(true)
     if (!realm.success) return

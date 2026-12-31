@@ -72,7 +72,6 @@ export function projectUserAssignmentUpdate(
     if (!authorized.success) return authorized
     const currentRoleKeys = projectRoleKeysDecode(current.data.roleKeys)
     if (!currentRoleKeys.success) return currentRoleKeys
-    // Compared inside the transaction, so that no change can slip in between this check and the write.
     if (
       expectedRoleKeys !== undefined &&
       JSON.stringify([...expectedRoleKeys].sort()) !== JSON.stringify([...currentRoleKeys.data].sort())

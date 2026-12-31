@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test"
 import { accountRecoveryCodeAcknowledgementStore } from "../../src/features/account/ui/accountRecoveryCodeAcknowledgementStore.js"
 
-/** A real storage implementation so acknowledgement is exercised through the browser API. */
 const sessionStorageCreate = (): Storage => {
   const entries = new Map<string, string>()
   return {
@@ -19,8 +18,6 @@ const sessionStorageCreate = (): Storage => {
 const sessionStorage = sessionStorageCreate()
 const storageKey = "authworks.account.acknowledged-recovery-codes"
 
-// A real storage is injected rather than a global `window`, which would make unrelated
-// modules treat this process as a browser and change their locale resolution.
 accountRecoveryCodeAcknowledgementStore.storageSet(sessionStorage)
 beforeEach(() => {
   sessionStorage.clear()
@@ -40,9 +37,7 @@ describe("acknowledged one-time recovery codes", () => {
 
     expect(accountRecoveryCodeAcknowledgementStore.acknowledged(marker)).toBe(false)
     accountRecoveryCodeAcknowledgementStore.acknowledge(marker)
-    // A reload re-reads the same marker, so the panel does not reappear.
     expect(accountRecoveryCodeAcknowledgementStore.acknowledged(marker)).toBe(true)
-    // A regenerated issuance is a different marker and is shown again.
     expect(
       accountRecoveryCodeAcknowledgementStore.acknowledged(
         accountRecoveryCodeAcknowledgementStore.markerBuild("user-1", 1_700_000_999_000),
@@ -83,7 +78,6 @@ describe("acknowledged one-time recovery codes", () => {
       accountRecoveryCodeAcknowledgementStore.markerBuild("user-reload", 1_700_000_000_000),
     )
 
-    // A reload re-reads session storage rather than any in-memory state.
     accountRecoveryCodeAcknowledgementStore.storageSet(sessionStorage)
 
     expect(

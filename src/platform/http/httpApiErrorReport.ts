@@ -3,7 +3,6 @@ import { resultErrorDetailsParse } from "../errors/resultErrorDetailsParse.js"
 import { httpApiErrorSink } from "./httpApiErrorSink.js"
 import { httpDiagnosticPathCreate } from "./httpDiagnosticPathCreate.js"
 
-/** Reports a failed API Result to the installed sink, at most once per call site. */
 export function httpApiErrorReport(
   result: ResultErr,
   request: { readonly method: string; readonly path: string },

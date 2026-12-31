@@ -2,10 +2,6 @@ import { type JSX } from "@solidjs/web"
 import { Show } from "solid-js"
 import { classMerge } from "#ui/utils/classMerge.js"
 
-/**
- * One titled group of settings inside an AuthenticatedSettingsGrid. Fields stack inside the card; `wide`
- * lets a long group span two columns once the grid container has at least three.
- */
 export function AuthenticatedSettingsCard(props: {
   readonly children: JSX.Element
   readonly class?: string

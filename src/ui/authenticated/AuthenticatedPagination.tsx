@@ -4,10 +4,6 @@ import { Show } from "solid-js"
 import { messageTranslate } from "../i18n/model/messageTranslate.js"
 import { AuthenticatedButton } from "./AuthenticatedButton.js"
 
-/**
- * Cursor pagination shared by every authenticated collection. It renders nothing when a single page
- * covers the collection, so short lists keep their vertical space.
- */
 export function AuthenticatedPagination(props: {
   readonly nextAvailable: boolean
   readonly onNext: () => void

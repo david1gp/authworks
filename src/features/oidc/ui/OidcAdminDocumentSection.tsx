@@ -4,10 +4,6 @@ import { Show } from "solid-js"
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 
-/**
- * One read-only protocol document: a summary body plus the raw JSON behind a disclosure. It offers
- * copying and, when the endpoint is reachable from this origin, opening — never editing.
- */
 export function OidcAdminDocumentSection(props: {
   readonly children: JSX.Element
   readonly copied: boolean

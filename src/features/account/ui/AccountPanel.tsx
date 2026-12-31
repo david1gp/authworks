@@ -11,19 +11,6 @@ import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { AccountPanelFacts } from "./AccountPanelFacts.js"
 import { AccountPanelIcon } from "./AccountPanelIcon.js"
 
-/**
- * One account area as a compact summary tile: a bare large accent icon carrying the one status badge, the title,
- * a single read-only facts line, and the tile's one action button. Changes live behind that button:
- *
- * - `manageLabel` makes it toggle the management area (`children`, with the optional `description` and
- *   header `actions`) as a full-width area directly under the tile's grid row (`manageIcon` defaults to the
- *   tune icon).
- * - `tileAction` places an existing dialog trigger or direct action in the tile instead.
- *
- * The area stays mounted while collapsed so URL-driven dialogs keep working. `preview` is extra read-only
- * content shown in the tile only while the area is collapsed. The root is `display: contents` (see
- * `AccountTileGrid`), so the tile and its area are separate grid items inside one labelled region.
- */
 export function AccountPanel(props: {
   readonly actions?: JSX.Element
   readonly children?: JSX.Element

@@ -12,10 +12,6 @@ const pageSize = 100
 
 type DirectoryRolesFetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>
 
-/**
- * Production adapter. Every call is realm-scoped and cookie-authenticated, so
- * tenant boundaries and permissions are enforced by the server, not the view.
- */
 export function directoryRolesProductionAdapterCreate(options: {
   readonly baseUrl: string
   readonly fetch?: DirectoryRolesFetch
@@ -34,10 +30,6 @@ export function directoryRolesProductionAdapterCreate(options: {
   const csrfClients = (csrfToken: string) => ({
     projects: projectApiClientCreate({ baseUrl: options.baseUrl, csrfToken, fetch: browserFetch }),
   })
-  /**
-   * Resolves a fresh realm-scoped CSRF token before each mutation so a rotated
-   * session never replays a stale token.
-   */
   const mutate = async <T>(
     operation: (client: ReturnType<typeof csrfClients>) => Promise<Result<T>>,
     op: string,

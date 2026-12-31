@@ -25,10 +25,6 @@ const dialogSchema = v.picklist([
   "assign-user",
 ])
 
-/**
- * Wires the adapter-agnostic page state to URL-held view state so dialogs,
- * search, and the selected tab survive reloads and deep links.
- */
 export function projectAdminScreenStateCreate(options: {
   readonly adapter: ProjectAdminAdapter
   readonly basePath: string | (() => string)
@@ -38,7 +34,6 @@ export function projectAdminScreenStateCreate(options: {
   readonly screen: () => ProjectAdminScreen
   readonly withActor: (href: string) => string
 }) {
-  // Destructive prompts are rendered in-app, so they are translated and always cancelable.
   const confirmState = confirmStateCreate()
   const basePath = () => (typeof options.basePath === "function" ? options.basePath() : options.basePath)
   const location = useLocation()
@@ -57,8 +52,6 @@ export function projectAdminScreenStateCreate(options: {
   }
   const search = () => new URLSearchParams(location.search).get("q") ?? ""
 
-  // Search and status live in the URL so the server-filtered directory survives reloads
-  // and deep links. Writes are debounced, so every keystroke never becomes a request.
   const searchSet = (value: string) => authenticatedUrlSearchParamWrite("q", value)
   const statusFilter = (): NonNullable<ProjectListQuery["status"]> => {
     const raw = new URLSearchParams(location.search).get("status")

@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs"
 import { englishCatalog } from "../../src/ui/i18n/model/englishCatalog.js"
 import { translationPlaceholdersApply } from "../../src/ui/i18n/model/translationPlaceholdersApply.js"
 
-/** Administration state creators whose destructive guards must speak the catalog language. */
 const guardedStateCreators = [
   "src/features/admin/ui/adminPageStateCreate.ts",
   "src/features/impersonation/ui/impersonationAdminPageStateCreate.ts",
@@ -39,7 +38,6 @@ const guardedKeys = [
   "admin.projects.roles.deleteConfirm",
 ]
 
-/** Locale catalogs that must carry the directly affected user-administration wording. */
 const localeCatalogs = ["public/i18n/de.csv", "public/i18n/ar.csv"]
 
 const translatedKeys = [
@@ -63,8 +61,6 @@ describe("localized destructive confirmations in administration state creators",
   test("every confirm guard argument flows through messageTranslate instead of a literal", () => {
     for (const file of guardedStateCreators) {
       const source = readFileSync(file, "utf8")
-      // Literal or template arguments would bypass the catalog and stay English in every locale.
-      // Variable arguments are fine when they hold a translated catalog string.
       const withoutTranslations = source.replaceAll(/messageTranslate\([^)]*\)/g, "")
       expect(/confirm\(\s*["`]/.test(withoutTranslations), `${file} non-catalog confirm argument`).toBe(false)
     }
@@ -93,7 +89,6 @@ describe("localized destructive confirmations in administration state creators",
   })
 
   test("timestamp labels carry no unresolved placeholder", () => {
-    // This key is rendered as a detail label beside a separately formatted value.
     expect(englishCatalog["admin.users.createdAt"]).not.toContain("{")
   })
 

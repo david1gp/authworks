@@ -22,7 +22,6 @@ export type ToastTexts = {
 
 export interface ToastPropsInternal extends AddToastProps {
   id: string
-  // variant: ToastVariant
 }
 
 export type ToastProps = {

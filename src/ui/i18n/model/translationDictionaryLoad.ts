@@ -6,7 +6,6 @@ import { translationCsvParse } from "./translationCsvParse.js"
 
 type TranslationFetch = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
 
-/** Fetches and parses `/i18n/{locale}.csv`; English uses the built-in catalog fallback. */
 export async function translationDictionaryLoad(
   language: Language,
   fetcher: TranslationFetch = globalThis.fetch,

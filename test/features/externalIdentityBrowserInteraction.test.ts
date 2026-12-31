@@ -66,7 +66,6 @@ function providerPort(providerType: "github" | "google" = "google"): ExternalIde
   }
 }
 
-/** A stored, still pending OIDC request with a known handle. */
 function pendingInteractionSeed(database: StorageDatabase, realmId: string, handle: string) {
   const created = oidcRepositoryCreate(database.db).interactionCreate({
     authorizationRequestId: null,
@@ -618,8 +617,6 @@ test("direct browser callbacks thread an org-forced MFA challenge through the lo
     ).toBe(true)
     const email = "mfa-direct-user@example.com"
     const enrolled = await createActiveUserWithTotp(database, testkit, realm.data.realm.id, email, "mfa-direct")
-    // The enrollment confirmation consumed the current TOTP step, so move to the next step before
-    // completing the login challenge. Without this the same code would be rejected as a replay.
     testkit.advance(30_000)
     const provider = externalIdentityProviderCreate({
       allowDevelopmentFallback: true,
@@ -707,8 +704,6 @@ test("interaction browser callbacks keep the MFA challenge alongside the OIDC re
     ).toBe(true)
     const email = "mfa-interaction-user@example.com"
     const enrolled = await createActiveUserWithTotp(database, testkit, realm.data.realm.id, email, "mfa-interaction")
-    // The enrollment confirmation consumed the current TOTP step, so move to the next step before
-    // completing the login challenge. Without this the same code would be rejected as a replay.
     testkit.advance(30_000)
     const provider = externalIdentityProviderCreate({
       allowDevelopmentFallback: true,
@@ -785,7 +780,6 @@ test("interaction browser callbacks keep the MFA challenge alongside the OIDC re
     expect(completed.data.authentication.userId).toBe(enrolled.userId)
     expect(failureCount()).toBe(0)
 
-    // The same sign-in by a user an administrator has locked in the meantime gets no second factor page.
     expect(
       userLifecycleSet({
         context: realmSystemContextCreate(),
@@ -904,7 +898,6 @@ test("link callbacks report exchange failures and provider denials to the opener
       return { messageNonce: body.messageNonce ?? "", state }
     }
 
-    // A failed provider exchange closes the popup with a failure message for the opener.
     const exchange = await startLink()
     const failed = await app.request(
       `https://external-link-failure.example.com/realms/${realm.data.realm.id}/external-identity/${provider.data.provider.id}/callback?code=provider-code&state=${encodeURIComponent(exchange.state)}`,
@@ -919,7 +912,6 @@ test("link callbacks report exchange failures and provider denials to the opener
     expect(failedBody).not.toContain("confirmationToken")
     expect(failedBody).toContain("window.close()")
 
-    // A provider-side denial (user cancelled at GitHub) reports the denial instead of hanging.
     const denied = await startLink()
     const denial = await app.request(
       `https://external-link-failure.example.com/realms/${realm.data.realm.id}/external-identity/${provider.data.provider.id}/callback?error=access_denied&state=${encodeURIComponent(denied.state)}`,
@@ -931,7 +923,6 @@ test("link callbacks report exchange failures and provider denials to the opener
     expect(denialBody).toContain(denied.messageNonce)
     expect(denialBody).toContain("denied")
 
-    // Login flows keep the existing login-failure redirect when the provider denies.
     const loginDenied = await app.request(
       `https://external-link-failure.example.com/realms/${realm.data.realm.id}/external-identity/${provider.data.provider.id}/callback?error=access_denied&state=${encodeURIComponent("unknown-state")}`,
       { headers: { accept: "text/html" } },

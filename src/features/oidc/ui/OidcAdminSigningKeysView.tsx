@@ -21,12 +21,10 @@ import { OidcAdminStateBoundary } from "./OidcAdminStateBoundary.js"
 import type { OidcAdminPageState } from "./oidcAdminPageStateCreate.js"
 import { oidcAdminSigningKeyStatusTone } from "./oidcAdminSigningKeyStatusTone.js"
 
-/** Signing keys as a dense table: public key metadata only, with a guarded retire icon per active key. */
 export function OidcAdminSigningKeysView(props: { readonly state: OidcAdminPageState }) {
   const state = props.state
   const columns = (): AuthenticatedDataTableColumn<OidcSigningKey>[] => [
     {
-      // Key identifiers are long UUIDs, so the cell truncates and keeps the full value in its title.
       cell: (key) => (
         <AuthenticatedCopyReveal>
           <AuthenticatedCopyableId full label={messageTranslate("admin.oidc.keys.keyId")} value={key.publicJwk.kid} />

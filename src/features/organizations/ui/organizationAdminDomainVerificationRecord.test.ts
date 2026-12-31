@@ -5,8 +5,6 @@ import type { OrganizationAdminAdapter } from "./organizationAdminAdapter.js"
 import { organizationAdminDemoAdapterCreate } from "./organizationAdminDemoAdapterCreate.js"
 import { organizationAdminPageStateCreate } from "./organizationAdminPageStateCreate.js"
 
-// The real API returns the DNS verification record only in the claim response; the list omits it (the server keeps
-// just the token hash). The page must keep the record it was given when it reloads the list after a claim.
 function fixtureCreate() {
   const demo = organizationAdminDemoAdapterCreate(() => "success")
   const adapter: OrganizationAdminAdapter = {
@@ -51,7 +49,6 @@ test("a claimed domain keeps its verification record across the reload, and lose
     expect(claimed?.verification?.recordName).toBe("_authworks-challenge.claimed.example.com")
     expect(claimed?.verification?.recordValue).toBe("authworks-domain-verification=demo0000fixture00")
 
-    // A later reload while the domain is still unverified keeps the record too.
     page.reload()
     await Promise.resolve()
     flush()

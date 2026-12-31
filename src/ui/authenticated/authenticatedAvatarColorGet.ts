@@ -1,8 +1,3 @@
-/**
- * Deterministic avatar background/text classes derived from a seed string (usually the display
- * name). The palette only uses the shared soft status tokens plus the muted surface, so every
- * combination stays legible in light and dark mode.
- */
 const avatarColorClasses = [
   "bg-accent-soft text-accent",
   "bg-danger-soft text-danger",

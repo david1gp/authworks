@@ -15,11 +15,6 @@ type UserMetadataAuthorizeOptions = {
   readonly userId: string
 }
 
-/**
- * Authorizes user metadata access. Reads allow self-read of the caller's own
- * metadata; writes never do (user metadata is admin-managed, like Zitadel).
- * Machine credentials inherit their scopes via authorizationEnforce.
- */
 export function userMetadataAuthorize(options: UserMetadataAuthorizeOptions): Result<void> {
   if (options.context.kind === "system") return resultCreate(undefined)
   if (options.allowSelfRead && options.context.actor.kind === "user" && options.context.actorId === options.userId)

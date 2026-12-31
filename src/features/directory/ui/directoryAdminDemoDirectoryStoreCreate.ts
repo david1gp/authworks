@@ -22,11 +22,6 @@ export type DirectoryAdminDemoDirectoryStore = {
   readonly teams: DirectoryAdminDemoTeamRecord[]
 }
 
-/**
- * One shared in-memory copy of the demo directory fixtures. The users and
- * teams demo adapters receive the same store so team assignments stay visible
- * on both the People and Teams tabs.
- */
 export function directoryAdminDemoDirectoryStoreCreate(): DirectoryAdminDemoDirectoryStore {
   return {
     invitations: directoryAdminDemoInvitations.map((invitation) => ({

@@ -12,11 +12,6 @@ import { directoryUserProfileDialogSelect, directoryUserProfileTabSelect } from 
 
 const availableStates = ["success", "empty", "loading", "error", "permission-denied", "expired"] as const
 
-/**
- * Binds the user profile screen to deterministic fixtures, honouring `?as=`, `?state=`,
- * `?tab=`, and `?dialog=`. Unknown users fall back to the first fixture user so dialogs
- * and tabs stay exercisable under every actor.
- */
 export function directoryUserProfileDemoStateCreate() {
   const location = useLocation()
   const navigate = useNavigate()

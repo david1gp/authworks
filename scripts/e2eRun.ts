@@ -48,8 +48,6 @@ async function e2eRunScriptMain(): Promise<number> {
     return 2
   }
   const baseUrl = resolved.data.baseUrl
-  // The run lock is claimed before the shared checkpoint is read, cleared or rewritten (--fresh included): a
-  // concurrent invocation must never touch the checkpoint of the run that holds the lock.
   const lockPath = `${stateDir.data.replace(/\/+$/, "")}/${target}/run.lock`
   const lock = e2eRunLockAcquire(lockPath)
   if (!lock.success) {
@@ -75,8 +73,6 @@ type E2eRunLockedInput = {
 
 async function e2eRunLocked(input: E2eRunLockedInput): Promise<number> {
   const { baseUrl, fresh, only, rebuildUi, stateDir, target } = input
-  // Production service credentials live in .env/.env.production, not the shell. Merge them once so the
-  // in-process cleanup (stale-run purge and the finally hook) authenticates the same way spawned suites do.
   const runEnvironment = target === "production" ? e2eProductionEnvironmentMerged(process.env, target) : process.env
   const checkpointPath = e2eCheckpointPathGet(stateDir, target)
   const read = e2eCheckpointRead(checkpointPath)
@@ -96,7 +92,6 @@ async function e2eRunLocked(input: E2eRunLockedInput): Promise<number> {
     )
   } else {
     if (existing !== undefined && (decision === "stale" || fresh)) {
-      // Purged below, once the target is reachable (the dev server is only ensured after this block).
       discarded = existing
       process.stdout.write(
         decision === "stale" && !fresh
@@ -147,9 +142,6 @@ async function e2eRunLocked(input: E2eRunLockedInput): Promise<number> {
       if (ensured.data.started) devStop = ensured.data.stop
     }
     if (discarded !== undefined) {
-      // A discarded checkpoint (--fresh or stale) is never resumed, so its entities are purged like a finished run
-      // ("success" selects the run's own users/organizations/projects, not only the >24h stale ones). The run lock
-      // is held, so no other invocation can still be using them.
       const purge = await e2eCleanupRun({
         baseUrl,
         checkpoint: discarded,

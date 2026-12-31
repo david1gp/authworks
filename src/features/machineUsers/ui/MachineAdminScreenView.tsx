@@ -5,7 +5,6 @@ import { MachineAdminDetailView } from "./MachineAdminDetailView.js"
 import { MachineAdminListView } from "./MachineAdminListView.js"
 import type { machineAdminScreenStateCreate } from "./machineAdminScreenStateCreate.js"
 
-/** The single stateless view shared by the production and demo machine-user adapters. */
 export function MachineAdminScreenView(props: { readonly state: ReturnType<typeof machineAdminScreenStateCreate> }) {
   const state = props.state
   return (

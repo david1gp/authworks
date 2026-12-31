@@ -27,7 +27,6 @@ const subjectNameGet = (session: Session): string =>
 const locationGet = (session: Session): string =>
   [session.device.region, session.device.countryCode].filter(Boolean).join(", ") || "—"
 
-/** Realm sessions as one dense table: person and device, network, activity, and a guarded revoke per row. */
 export function AdminSessionListView(props: { readonly state: ReturnType<typeof adminPageStateCreate> }) {
   const columns = (): AuthenticatedDataTableColumn<Session>[] => [
     {

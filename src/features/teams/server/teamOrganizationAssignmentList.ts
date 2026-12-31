@@ -21,7 +21,6 @@ type TeamOrganizationAssignment = {
   readonly memberships: readonly { readonly teamId: string; readonly userId: string }[]
 }
 
-/** Cross-feature read surface: team assignments scoped to one organization. Callers authorize. */
 export function teamOrganizationAssignmentList(
   options: TeamOrganizationAssignmentListOptions,
 ): Result<TeamOrganizationAssignment> {

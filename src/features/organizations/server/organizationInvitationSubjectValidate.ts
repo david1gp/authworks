@@ -12,10 +12,6 @@ type OrganizationInvitationSubjectValidateOptions = {
   readonly userId: string
 }
 
-/**
- * Only an active user of the invitation's realm whose verified primary email is the invited one may answer an
- * invitation. Holding the token is not enough: administrators see the invitation link too.
- */
 export function organizationInvitationSubjectValidate(
   options: OrganizationInvitationSubjectValidateOptions,
 ): Result<true> {

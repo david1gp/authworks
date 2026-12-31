@@ -9,7 +9,6 @@ import { directoryTeamsDialogsStateCreate } from "./directoryTeamsDialogsStateCr
 import { directoryTeamsPageStateCreate } from "./directoryTeamsPageStateCreate.js"
 import { directoryTeamsProductionAdapterCreate } from "./directoryTeamsProductionAdapterCreate.js"
 
-/** Binds the users page to realm-scoped browser clients and URL-held filter state. */
 export function directoryAdminUsersProductionStateCreate() {
   const session = productionSessionContextGet()
   const location = useLocation()
@@ -27,8 +26,6 @@ export function directoryAdminUsersProductionStateCreate() {
     const access = session.guard.access
     return access !== "loading" && access.realmAdministrator
   }
-  // Organization owners/admins (and realm administrators) manage every team; a plain
-  // member who leads a team is scoped to the Teams tab of their own team instead.
   const canManageAll = () => {
     const access = session.guard.access
     if (access === "loading") return true

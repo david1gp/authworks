@@ -5,11 +5,6 @@ import type { StorageExecutor } from "../../../platform/storage/storageSchema.js
 import { passwordRepositoryCreate } from "../persistence/passwordRepositoryCreate.js"
 import { passwordLockoutAutomatic } from "./passwordLockoutAutomatic.js"
 
-/**
- * The one rule for every sign-in method: whether a user in state `locked` was locked automatically
- * by failed sign-in attempts (see `passwordLockoutAutomatic`) and no such lockout is still running.
- * Anything unclear counts as still locked.
- */
 export function passwordLockoutExpired(
   executor: StorageExecutor,
   input: { readonly now: number; readonly realmId: string; readonly userId: string },

@@ -15,7 +15,6 @@ type SessionAdministratorListOptions = {
   readonly userId: string
 }
 
-/** Lists only user sessions in the actor's administered realm; the actor is never the target. */
 export function sessionAdministratorList(options: SessionAdministratorListOptions): Result<SessionListResponse> {
   const authorized = realmAdministratorContextAuthorize({
     actor: options.actor,

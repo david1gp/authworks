@@ -7,11 +7,6 @@ import type { OrganizationMe } from "../../organizations/public/organizationMeSc
 import { AccountOrganizationBrandMark } from "./AccountOrganizationBrandMark.js"
 import { accountOrganizationSelectorStateCreate } from "./accountOrganizationSelectorStateCreate.js"
 
-/**
- * Organization picker for the account Access section. Small membership sets render as an ARIA tab
- * list with roving focus and arrow-key navigation; more than eight memberships fall back to a
- * native select, which stays usable on a phone.
- */
 export function AccountOrganizationSelector(props: {
   readonly activeOrganizationId?: string
   readonly onSelect: (organizationId: string) => void
@@ -40,7 +35,6 @@ export function AccountOrganizationSelector(props: {
         </label>
       }
     >
-      {/* Underline tabs scroll sideways on a narrow viewport instead of wrapping the row. */}
       <div
         aria-label={messageTranslate("account.access.organizationSelector")}
         class="flex min-w-0 gap-1 overflow-x-auto border-b border-border-subtle px-3 [scrollbar-width:none]"

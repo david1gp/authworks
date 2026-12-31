@@ -56,8 +56,6 @@ export function directoryUserAccess(options: DirectoryUserAccessOptions): Result
             })
             .map((membership) => membership.organizationId),
         )
-  // Team leaders without administration rights may read members of the teams
-  // they lead. This grants no mutation rights; profile edits keep their guards.
   const leaderScopedOrganizationIds = new Set<string>()
   if (!isAdministrator.data && actorIsUser && administeredOrganizationIds !== undefined) {
     const scope = directoryLeaderScopeResolve({

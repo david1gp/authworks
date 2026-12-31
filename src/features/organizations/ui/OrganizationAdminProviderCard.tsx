@@ -27,7 +27,6 @@ function FactRow(props: { readonly label: string; readonly mono?: boolean; reado
   )
 }
 
-/** Card for one identity provider: identity, status, key facts and the card's actions. */
 export function OrganizationAdminProviderCard(props: {
   readonly edit: OrganizationAdminProviderEditDraft | undefined
   readonly onDisable: (providerId: string, displayName: string) => void
@@ -41,7 +40,6 @@ export function OrganizationAdminProviderCard(props: {
   readonly pending: boolean
   readonly provider: ExternalIdentityProvider
   readonly secret: string
-  /** A refused save of the edit dialog, shown inside it. */
   readonly refusal?: ProductionErrorDetailValue
   readonly validationMessage?: string
 }) {

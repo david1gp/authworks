@@ -115,9 +115,6 @@ test("backfill promotes the oldest active organization owners exactly once", asy
     expect(realmAdministratorIsValue(realmAdministratorIs({ database, realmId, userId: first.data.user.id }))).toBe(
       false,
     )
-    // Simulate the upgrade path: the marker was written at open, so clear it
-    // (and any relic rows) before re-running the schema, like an old database
-    // would the first time it sees the new DDL.
     database.db.delete(realmAdministratorTable).run()
     database.db.delete(storageDataMigrationTable).where(eq(storageDataMigrationTable.name, MARKER)).run()
     storageDatabaseOpenReapply(database)
@@ -130,7 +127,6 @@ test("backfill promotes the oldest active organization owners exactly once", asy
       true,
     )
 
-    // Revoking the only administrator is protected; grant the second owner first.
     const grantedExtra = realmAdministratorGrant({ context: system, database, realmId, userId: second.data.user.id })
     expect(grantedExtra.success).toBe(true)
 
@@ -146,8 +142,6 @@ test("backfill promotes the oldest active organization owners exactly once", asy
     )
 
     storageDatabaseOpenReapply(database)
-    // The second administrator keeps its row; the revoked first row must not
-    // come back because the marker was already written before the revoke.
     expect(realmAdministratorIsValue(realmAdministratorIs({ database, realmId, userId: first.data.user.id }))).toBe(
       false,
     )

@@ -19,10 +19,6 @@ const httpsUrlSchema = v.pipe(
   v.check((value) => new URL(value).protocol === "https:"),
 )
 
-/**
- * Owns the unsaved branding draft for the configuration shell: edits the in-memory form with a
- * debounced localStorage mirror until save, and reports dirtiness against the saved value.
- */
 export function organizationConfigurationBrandingStateCreate(options: {
   readonly form: ConfigurationForm
   readonly organizationId: () => string
@@ -145,9 +141,7 @@ function configurationPreviewThemeStorageSet(theme: "dark" | "light"): void {
   if (typeof window === "undefined" || typeof window.localStorage === "undefined") return
   try {
     window.localStorage.setItem("authworks.admin.configuration.preview-theme", theme)
-  } catch {
-    // Browsers may block storage; the preview simply falls back to light.
-  }
+  } catch {}
 }
 
 function configurationFontFamilyStorageGet(): string {
@@ -164,7 +158,5 @@ function configurationFontFamilyStorageSet(value: string): void {
   try {
     if (value.length === 0) window.localStorage.removeItem("authworks.admin.configuration.font-family")
     else window.localStorage.setItem("authworks.admin.configuration.font-family", value)
-  } catch {
-    // Browsers may block storage; the family simply falls back to empty.
-  }
+  } catch {}
 }

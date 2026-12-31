@@ -11,7 +11,6 @@ const oidcConsentScopeLabels: Readonly<Record<string, MessageKey>> = {
   "urn:zitadel:iam:user:resourceowner": "oidc.consent.resourceOwner",
 }
 
-/** Maps a requested scope to its plain-language catalog key. Unknown scopes stay raw. */
 export function oidcConsentScopeLabelSelect(scope: string): MessageKey | undefined {
   return oidcConsentScopeLabels[scope]
 }

@@ -1,7 +1,5 @@
 import { describe, expect, mock, test } from "bun:test"
 
-// The Solid runtime is not resolvable under the test condition, so the effect is
-// captured and re-run manually to simulate screen and subject changes.
 let capturedEffect: (() => void) | undefined
 mock.module("solid-js", () => ({
   createEffect: (compute: () => unknown, apply: (next: unknown) => unknown, options?: { defer?: boolean }) => {
@@ -72,8 +70,6 @@ describe("machine admin page subject and screen changes", () => {
     await flush()
     expect(directoryCalls).toEqual([undefined])
 
-    // Page the directory, then open another service account: its credentials must
-    // start from the first page instead of reusing the directory cursor.
     page.pageNext()
     expect(page.hasPreviousPage()).toBe(true)
     currentScreen = "machine-user-detail"
@@ -84,7 +80,6 @@ describe("machine admin page subject and screen changes", () => {
     await rerunEffect()
     expect(credentialCalls).toEqual([{ machineUserId: "mu-b", pageToken: undefined }])
 
-    // Paging within the same subject keeps its own cursor.
     page.pageNext()
     await rerunEffect()
     expect(credentialCalls).toEqual([

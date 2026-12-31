@@ -94,9 +94,7 @@ test("an assignment update with expected role keys is applied only when they mat
         code: "projects.conflict",
       })
     expect((await update({ expectedRoleKeys: ["a", "b", "c"] })).status).toBe(400)
-    // Unknown fields are refused, which is what a server without `expectedRoleKeys` does with that field.
     expect((await update({ roleKeys: ["a"], unknownField: true })).status).toBeGreaterThanOrEqual(400)
-    // Without the field the request behaves as before and replaces the list.
     expect(await update({ roleKeys: ["c"] })).toMatchObject({ status: 200, roleKeys: ["c"] })
   } finally {
     app.stop()

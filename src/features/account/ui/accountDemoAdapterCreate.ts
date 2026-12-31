@@ -226,7 +226,6 @@ export function accountDemoAdapterCreate(fixtureState: () => DemoFixtureState) {
     },
     profilePictureUpload: async (file: Blob) => {
       if (fixtureState() === "error") return error()
-      // The fixture mirrors the immutable hosted key shape without performing any network call.
       fixtureUser = {
         ...fixtureUser,
         profile: {

@@ -19,7 +19,6 @@ export interface FeatureGridSectionProps extends ComponentProps<"section"> {
   cardClass?: string
 }
 
-/** Section displaying features in a responsive icon grid. */
 export function FeatureGridSection(p: FeatureGridSectionProps) {
   const rest = omit(
     p,

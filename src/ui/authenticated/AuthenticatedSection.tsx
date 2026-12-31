@@ -3,10 +3,6 @@ import { children, Show } from "solid-js"
 import { Icon } from "#ui/static/icon/Icon.jsx"
 import { classMerge } from "#ui/utils/classMerge.js"
 
-/**
- * Hairline authenticated panel with an optional dense title bar. Content is unpadded by default so
- * tables and lists can bleed to the panel edge; pass `padded` for prose and form content.
- */
 export function AuthenticatedSection(props: {
   readonly actions?: JSX.Element
   readonly children: JSX.Element
@@ -24,8 +20,6 @@ export function AuthenticatedSection(props: {
       aria-label={props.label ?? props.title}
       class={classMerge("overflow-hidden rounded-panel border border-line bg-background shadow-panel", props.class)}
     >
-      {/* The bar also carries description-only and action-only panels, so a section whose name is
-          already spoken by the page heading can drop its title without losing its controls. */}
       <Show when={props.title !== undefined || props.description !== undefined || actions.toArray().length > 0}>
         <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line-subtle px-4 py-3 compact:py-2">
           <div class="min-w-0">

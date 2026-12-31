@@ -12,7 +12,6 @@ type OrganizationActivityAuthorizeOptions = {
   readonly organizationId: string
 }
 
-/** Authorize administrative activity access without exposing organization persistence rows. */
 export function organizationActivityAuthorize(options: OrganizationActivityAuthorizeOptions): Result<void> {
   const op = "organizationActivityAuthorize"
   if (options.context.realmId !== options.realmId)

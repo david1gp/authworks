@@ -175,7 +175,6 @@ export function impersonationStart(options: ImpersonationStartOptions): Result<S
       if (targetMembership === undefined)
         return resultErrorCreate(op, "The target is not a member of this organization.", "impersonation.not-found")
     }
-    // A locked out administrator keeps existing sessions but may not start new ones for other users.
     if (options.actor.kind === "user") {
       const actorUser = userSessionContextValidate({
         executor: transaction,

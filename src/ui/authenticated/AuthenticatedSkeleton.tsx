@@ -1,6 +1,5 @@
 import { classMerge } from "#ui/utils/classMerge.js"
 
-/** Shimmer placeholder block for loading content; size it with layout classes from the caller. */
 export function AuthenticatedSkeleton(props: { readonly class?: string; readonly index?: number }) {
   return (
     <span

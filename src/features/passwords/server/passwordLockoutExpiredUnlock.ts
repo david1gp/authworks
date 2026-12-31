@@ -24,10 +24,6 @@ type PasswordLockoutExpiredUnlockInput = {
   readonly userId: string
 }
 
-/**
- * Reactivates a user and resets the lockout, with the same events as password sign-in.
- * Call only after `passwordLockoutExpired` returned true, in the transaction of the sign-in.
- */
 export function passwordLockoutExpiredUnlock(
   transaction: StorageTransaction,
   input: PasswordLockoutExpiredUnlockInput,

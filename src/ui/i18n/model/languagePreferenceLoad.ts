@@ -6,7 +6,6 @@ import { resultErrorCreate } from "../../../platform/errors/resultErrorCreate.js
 import { languagePreferenceKey } from "./languagePreferenceKey.js"
 import { type Language, languageSchema } from "./languageSchema.js"
 
-/** Reads and validates the explicit locale override from browser storage. */
 export function languagePreferenceLoad(storage: Storage): Result<Language | undefined> {
   const op = "languagePreferenceLoad"
   let stored: string | null

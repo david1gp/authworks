@@ -129,9 +129,7 @@ function themePreferenceSave(value: "dark" | "light" | "os"): void {
   if (storage === undefined) return
   try {
     storage.setItem(themeLocalStorageKey, value)
-  } catch {
-    // Browser storage is an optional enhancement to the sign-in flow.
-  }
+  } catch {}
 }
 
 function themePreferenceStorageGet(): Storage | undefined {

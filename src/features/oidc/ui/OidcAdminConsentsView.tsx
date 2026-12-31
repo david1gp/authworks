@@ -19,7 +19,6 @@ import { OidcAdminScopeList } from "./OidcAdminScopeList.js"
 import { OidcAdminStateBoundary } from "./OidcAdminStateBoundary.js"
 import type { oidcAdminConsentsViewStateCreate } from "./oidcAdminConsentsViewStateCreate.js"
 
-/** Approved applications of one person as a dense table with a guarded revoke icon per consent. */
 export function OidcAdminConsentsView(props: { readonly state: ReturnType<typeof oidcAdminConsentsViewStateCreate> }) {
   const state = props.state
   const columns = (): AuthenticatedDataTableColumn<OidcConsent>[] => [

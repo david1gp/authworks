@@ -19,7 +19,6 @@ export function httpServerDiagnosticsMiddlewareCreate(
 ): MiddlewareHandler {
   const log = options.log ?? httpServerDiagnosticConsoleLog
   return async (context, next) => {
-    // The request id is always assigned and echoed, even when diagnostics logging is disabled.
     const requestId = httpIncomingRequestIdGet(context.req.header("x-request-id")) ?? crypto.randomUUID()
     context.set("httpRequestId", requestId)
     context.header("x-request-id", requestId)

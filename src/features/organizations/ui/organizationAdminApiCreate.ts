@@ -11,10 +11,6 @@ import type { OrganizationAdminAdapter } from "./organizationAdminAdapter.js"
 
 type OrganizationAdminFetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>
 
-/**
- * Binds the organization administration adapter to realm-scoped browser clients. Every mutation
- * first exchanges a session CSRF token so cookie-mode writes are accepted by the server.
- */
 export function organizationAdminApiCreate(options: {
   readonly baseUrl: string
   readonly fetch?: OrganizationAdminFetch

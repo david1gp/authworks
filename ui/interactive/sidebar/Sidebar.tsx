@@ -10,9 +10,6 @@ export interface SidebarProps extends MayHaveClass {
   defaultWidth?: number
   debounceMs?: number
 
-  //
-  // props for mobile dialog
-  //
   title: string
   description?: string
   titleClass?: string
@@ -22,7 +19,6 @@ export interface SidebarProps extends MayHaveClass {
   mobileChildren: JSXElement
 }
 
-/** Responsive sidebar switching between desktop and mobile drawer. */
 export function Sidebar(p: SidebarProps) {
   const rest = omit(p, "state", "defaultWidth", "debounceMs", "class", "desktopChildren", "mobileChildren")
 

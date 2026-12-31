@@ -110,7 +110,6 @@ describe("impersonation administration demo adapter", () => {
     expect(started.success && started.data.subjectId).toBe(alexId)
     expect(started.success && started.data.expiresAt).toBe(demoAdminImpersonationNow + 300_000)
     expect(started.success && started.data.reason).toBe("Ticket NW-1: reproduce the failure.")
-    // No credential of any kind crosses the adapter boundary.
     const keys = started.success ? Object.keys(started.data) : []
     expect(keys).not.toContain("token")
     expect(keys).not.toContain("secret")

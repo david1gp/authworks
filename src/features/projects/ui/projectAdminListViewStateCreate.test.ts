@@ -40,8 +40,6 @@ function optionsCreate(activeOrganizationId: () => string | undefined) {
 
 describe("project administration list ownership", () => {
   test("badges ownership against the active organization, not the first visible one", () => {
-    // A realm administrator sees several organizations with another org listed first;
-    // the Owned/Shared badge must follow the active organization either way.
     const state = projectAdminListViewStateCreate(optionsCreate(() => orgB))
 
     expect(state.activeOrganizationId()).toBe(orgB)

@@ -1,8 +1,6 @@
 import { afterAll, expect, mock, test } from "bun:test"
 import * as v from "valibot"
 
-// The Solid runtime is not resolvable under the test condition. The mock provides the same
-// primitive surface every other UI test relies on so module mocking stays order independent.
 mock.module("solid-js", () => ({
   createEffect: (compute: () => unknown, apply: (next: unknown) => unknown, options?: { defer?: boolean }) => {
     const next = compute()
@@ -56,7 +54,6 @@ const [
   import("../../src/ui/i18n/model/ttc.js"),
 ])
 
-// The i18n store is global module state; restore the English default so file order never leaks.
 afterAll(() => {
   i18nStore.language.set("en")
   i18nStore.dictionary.set({})
@@ -227,7 +224,6 @@ test("Arabic account-session labels, guard, and navigation text render translate
   i18nStore.language.set("ar")
   i18nStore.dictionary.set(parsed.data)
 
-  // Account session labels
   expect(messageTranslate("account.sessionExpired")).toBe("انتهت صلاحية جلستك")
   expect(messageTranslate("account.sessions.current")).toBe("الجلسة الحالية")
   expect(messageTranslate("account.sessions.description")).toBe(
@@ -242,7 +238,6 @@ test("Arabic account-session labels, guard, and navigation text render translate
   expect(messageTranslate("account.status.notConfigured")).toBe("غير مهيأ")
   expect(messageTranslate("account.status.unavailable")).toBe("غير متاح")
 
-  // Guard text by typed key
   expect(messageTranslate("shell.guard.signInRequired")).toBe("تسجيل الدخول مطلوب")
   expect(messageTranslate("shell.guard.signInRequiredDetail")).toBe("سجل الدخول للمتابعة إلى هذه الوجهة.")
   expect(messageTranslate("shell.guard.contextRequired")).toBe("السياق مطلوب")
@@ -254,7 +249,6 @@ test("Arabic account-session labels, guard, and navigation text render translate
   expect(messageTranslate("shell.guard.pageNotFound")).toBe("الصفحة غير موجودة")
   expect(messageTranslate("shell.guard.accessUnavailable")).toBe("الوصول غير متاح")
 
-  // Navigation text by typed key
   expect(messageTranslate("shell.nav.security")).toBe("الأمان")
   expect(messageTranslate("shell.nav.access")).toBe("الوصول")
   expect(messageTranslate("shell.nav.applications")).toBe("التطبيقات")
@@ -276,7 +270,6 @@ test("duplicate English catalog values resolve by the intended key rather than a
   i18nStore.language.set("de")
   i18nStore.dictionary.set(parsed.data)
 
-  // Each pair shares one English source value but must translate through its own key.
   const duplicates = [
     ["shell.nav.password", "login.password.label"],
     ["shell.nav.passkeys", "account.factors.passkeys"],
@@ -289,16 +282,12 @@ test("duplicate English catalog values resolve by the intended key rather than a
     expect(messageTranslate(shellKey)).not.toBe(englishCatalog[shellKey])
   }
 
-  // "Impersonation" previously fell back to English through the reverse map.
   expect(messageTranslate("shell.nav.impersonation")).toBe("Identitätsübernahme")
 
   i18nStore.language.set("en")
   i18nStore.dictionary.set({})
 })
 
-// Locale/key pairs whose correct translation is spelled exactly like the English word.
-// Task 5 translators kept these identical deliberately: each is a valid cognate,
-// standard tech loanword, acronym, or proper noun in that language.
 const identicalWordTranslations = new Set([
   ...languagesSupported.filter((entry) => entry.code !== "en").map((entry) => `${entry.code}/shell.nav.oidcGroup`),
   ...languagesSupported.filter((entry) => entry.code !== "en").map((entry) => `${entry.code}/shell.nav.whatsapp`),
@@ -317,7 +306,6 @@ const identicalWordTranslations = new Set([
   "pl/demo.nav.label",
   "pt/demo.nav.label",
   "tr/demo.nav.label",
-  // "Authenticator" is also the natural German term for this credential.
   "de/account.factors.authenticator",
   "de/account.factors.passkeys",
   "de/account.securityHistory.category.passkeys",
@@ -333,7 +321,6 @@ const identicalWordTranslations = new Set([
   "de/admin.oidc.documents.jwksTitle",
   "de/admin.oidc.status",
   "de/admin.organizations.detail.realm",
-  // "Team" is the natural German word for team; the invitation row reuses it.
   "de/admin.organizations.invitations.team",
   "de/admin.organizations.policy.factor.passkey",
   "de/admin.organizations.policy.passkey",
@@ -342,7 +329,6 @@ const identicalWordTranslations = new Set([
   "de/admin.projects.status",
   "de/admin.realm.domains",
   "de/admin.realm.status",
-  // "Team"/"Teams"/"Slug" are the natural German terms for these admin concepts.
   "de/admin.teams.selectTeam",
   "de/admin.teams.slug",
   "de/admin.teams.title",
@@ -368,7 +354,6 @@ const identicalWordTranslations = new Set([
   "es/admin.organizations.memberships.roles",
   "es/admin.projects.detail.rolesTab",
   "es/admin.redesign.tokens",
-  // "Slug" is the standard untranslated technical term in Spanish web UIs.
   "es/admin.teams.slug",
   "es/admin.userProfile.membershipRoles",
   "es/admin.whatsapp.endpoint",
@@ -388,7 +373,6 @@ const identicalWordTranslations = new Set([
   "fr/admin.projects.detail.applicationsTab",
   "fr/admin.redesign.actions",
   "fr/admin.redesign.documents",
-  // "Slug" is the standard untranslated technical term in French web UIs.
   "fr/admin.teams.slug",
   "fr/admin.users.directorySubtitleInvitations",
   "fr/admin.users.directorySubtitleInvitationsOne",
@@ -406,7 +390,6 @@ const identicalWordTranslations = new Set([
   "hu/admin.oidc.documents.jwksUri",
   "hu/admin.organizations.policy.factor.passkey",
   "hu/admin.organizations.policy.passkey",
-  // "Slug" is the standard untranslated technical term in Hungarian web UIs.
   "hu/admin.teams.slug",
   "hu/ui.authenticated.demo.avatarTitle",
   "hu/ui.authenticated.demo.profileName",
@@ -415,12 +398,10 @@ const identicalWordTranslations = new Set([
   "it/account.securityOverview.password",
   "it/admin.events.payload",
   "it/admin.organizations.detail.realm",
-  // "Team" is the standard Italian term in software UIs; the invitation row reuses it.
   "it/admin.organizations.invitations.team",
   "it/admin.organizations.policy.factor.passkey",
   "it/admin.organizations.policy.password",
   "it/admin.organizations.providers.type",
-  // "Team leader"/"Leader"/"Team"/"Slug" are standard tech loanwords in Italian admin UIs.
   "it/admin.teams.leader",
   "it/admin.teams.leaderBadge",
   "it/admin.teams.selectTeam",
@@ -454,7 +435,6 @@ const identicalWordTranslations = new Set([
   "nl/admin.oidc.documents.jwksTitle",
   "nl/admin.oidc.status",
   "nl/admin.organizations.detail.realm",
-  // "Team" is the natural Dutch word for team; the invitation row reuses it.
   "nl/admin.organizations.invitations.team",
   "nl/admin.organizations.policy.factor.passkey",
   "nl/admin.organizations.policy.passkey",
@@ -464,7 +444,6 @@ const identicalWordTranslations = new Set([
   "nl/admin.projects.status",
   "nl/admin.realm.status",
   "nl/admin.redesign.tokens",
-  // "Team"/"Teams"/"Slug" are the natural Dutch terms for these admin concepts.
   "nl/admin.teams.selectTeam",
   "nl/admin.teams.slug",
   "nl/admin.teams.title",
@@ -488,7 +467,6 @@ const identicalWordTranslations = new Set([
   "pl/admin.events.systemActor",
   "pl/admin.impersonation.actor",
   "pl/admin.organizations.detail.realm",
-  // "Slug" is the standard untranslated technical term in Polish web UIs.
   "pl/admin.teams.slug",
   "pl/admin.users.sessions.region",
   "pl/admin.whatsapp.status",
@@ -504,7 +482,6 @@ const identicalWordTranslations = new Set([
   "pt/admin.organizations.policy.factor.passkey",
   "pt/admin.organizations.policy.passkey",
   "pt/admin.redesign.tokens",
-  // "Slug" is the standard untranslated technical term in Portuguese web UIs.
   "pt/admin.teams.slug",
   "pt/admin.whatsapp.endpoint",
   "pt/demo.account.scenario.passkeys.title",
@@ -512,17 +489,14 @@ const identicalWordTranslations = new Set([
   "pt/ui.authenticated.demo.avatarTitle",
   "pt/ui.authenticated.demo.profileName",
   "ru/admin.organizations.detail.realm",
-  // "Slug" is the standard untranslated technical term in Turkish web UIs.
   "tr/admin.teams.slug",
   "tr/ui.authenticated.demo.avatarTitle",
   "tr/ui.authenticated.demo.profileName",
   "uk/admin.organizations.detail.realm",
   "zh/admin.oidc.documents.jwksUri",
-  // "Slug" stays untranslated as the standard technical term in Chinese admin UIs.
   "zh/admin.teams.slug",
 ])
 
-// Keys introduced with the production shell, guard, confirmation, and fixture-state work.
 const shellAndProductionKeys = [
   ...Object.keys(englishCatalog).filter(
     (key) =>
@@ -546,7 +520,6 @@ const shellAndProductionKeys = [
 ]
 
 test("every production shell, guard, confirmation and fixture catalog key is translated in all non-English locales", async () => {
-  // "app.name" is a brand name and stays untranslated; the tagline is visible shell chrome.
   expect(shellAndProductionKeys.length).toBeGreaterThan(0)
   for (const key of shellAndProductionKeys) expect(Object.hasOwn(englishCatalog, key), key).toBe(true)
 
@@ -571,7 +544,6 @@ test("every production shell, guard, confirmation and fixture catalog key is tra
   }
 })
 
-// Validation and fixture-error keys introduced with the administration UI state migration.
 const stateValidationKeys = [
   "admin.machine.credentials.expiryInvalid",
   "admin.machine.credentials.expiryPast",
@@ -704,7 +676,6 @@ test("compact account redesign messages are localized without falling back to En
       expect(translationPlaceholdersGet(translated ?? ""), `${option.code}/${key}`).toEqual(
         translationPlaceholdersGet(englishCatalog[key]),
       )
-      // "Authenticator" is also the natural German term for this credential.
       if (option.code === "de" && key === "account.factors.authenticator") continue
       expect(translated, `${option.code}/${key} must not be an English copy`).not.toBe(englishCatalog[key])
     }
@@ -770,42 +741,23 @@ test("login and demo catalogs do not leak new English source literals", async ()
   }
 })
 
-// Catalog keys whose value is legitimately identical to English in every locale.
-// Source: /tmp/i18n-todo/allowlist.json from the Task 4 inventory; each entry keeps its reason.
 const identicalAllowlist: readonly string[] = [
-  // Brand/product name, never translated.
   "app.name",
-  // Pan-locale acronym for identifier.
   "admin.redesign.id",
-  // Pan-locale acronym for Internet Protocol.
   "admin.redesign.ip",
-  // OpenID Connect acronym, identical in all 14 locales.
   "shell.nav.oidcGroup",
-  // Official protocol/standard name (proper noun).
   "demo.admin.group.oidc.title",
-  // Placeholder-only string, no translatable text.
   "account.sessions.deviceLabelBrowser",
-  // Placeholder-only string, no translatable text.
   "account.sessions.deviceLabelOs",
-  // Placeholder-only template (`{action}: {title}`) for the accessible name of an account tile button.
   "account.tile.actionFor",
-  // Pure time-format string, no words.
   "admin.impersonation.remainingValue",
-  // SI unit symbol for seconds (input suffix next to seconds-lifetime fields); identical by standard.
   "admin.redesign.s",
-  // Universal at-sign sigil for the username row; identical by symbol in every locale.
   "admin.redesign.atSign",
-  // E.164 example phone number, not prose.
   "account.profile.phonePlaceholder",
-  // RFC 2606 example domain used as an input placeholder.
   "admin.organizations.domains.placeholder",
-  // URL scheme prefix, not prose.
   "common.urlPlaceholder",
-  // Em-dash placeholder for a missing sender, not prose; identical in every locale.
   "admin.whatsapp.noSender",
-  // Placeholder-only quota-bar template with no translatable words.
   "admin.whatsapp.quotaBarLabel",
-  // Reserved URL slug value, not prose; identical in every locale.
   "admin.teams.unassignedSlug",
 ]
 

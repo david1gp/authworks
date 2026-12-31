@@ -68,7 +68,6 @@ describe("impersonation administration production adapter", () => {
     expect(eligibility.success && eligibility.data.nested).toBe(false)
     expect(eligibility.success && eligibility.data.permitted).toBe(true)
     expect(new URL(requests[0]?.url ?? "").pathname).toBe(`/realms/${realmId}/sessions/current`)
-    // The browser must never reach the operator-only system surface.
     expect(requests.every((request) => !request.url.includes("/system/"))).toBe(true)
   })
 
@@ -121,7 +120,6 @@ describe("impersonation administration production adapter", () => {
     expect(new Headers(requests[0]?.init?.headers).get("x-csrf-token")).toBe("csrf-fixture")
     expect(requests[0]?.init?.credentials).toBe("same-origin")
     expect(started.success && started.data.subjectLabel).toBe("Alex Morgan")
-    // The issued session token is discarded at this boundary and never surfaces to a view.
     expect(started.success && JSON.stringify(started.data)).not.toContain("must-never-surface")
   })
 

@@ -6,7 +6,6 @@ import { accountPasswordSectionStateCreate } from "./accountPasswordSectionState
 import { accountSecuritySectionIds } from "./accountSecuritySectionIds.js"
 import type { AccountSecurityViewState } from "./accountSecurityViewState.js"
 
-/** Password tile; `action` is the existing change-password dialog trigger rendered as the tile's one action. */
 export function AccountPasswordSection(props: {
   readonly action?: JSX.Element
   readonly state: AccountSecurityViewState

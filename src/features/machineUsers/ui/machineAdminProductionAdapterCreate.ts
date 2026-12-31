@@ -6,11 +6,6 @@ import { machineAdminApiCreate } from "./machineAdminApiCreate.js"
 
 const pageSize = 25
 
-/**
- * Production adapter. Every call is realm-scoped and cookie-authenticated, so tenant
- * boundaries, permissions, and assurance are enforced by the server, not the view. Only the
- * browser tenant surface is used; the operator-only `/system/**` surface is never reached.
- */
 export function machineAdminProductionAdapterCreate(options: {
   readonly baseUrl: string
   readonly organizationId: () => string
@@ -36,10 +31,6 @@ export function machineAdminProductionAdapterCreate(options: {
     if (!result.success) return result
     return resultCreate(select(result.data))
   }
-  /**
-   * Resolves a fresh realm-scoped CSRF token before each mutation so a rotated session
-   * never replays a stale token, then unwraps the response envelope.
-   */
   const mutate = async <TResponse, TValue>(
     operation: (client: ReturnType<typeof apiCreate>) => Promise<Result<TResponse>>,
     select: (response: TResponse) => TValue,

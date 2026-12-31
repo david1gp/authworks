@@ -20,16 +20,9 @@ import { oidcAdminDemoUserFixtures } from "./oidcAdminDemoUserFixtures.js"
 
 const neverResolves = <T>(): Promise<Result<T>> => new Promise<Result<T>>(() => undefined)
 
-/** A deterministic, clearly fake secret so no demo screen ever suggests a usable credential. */
 const demoSecretGenerate = () => `demo-secret-${demoResourceIdGenerate().replaceAll("-", "")}`
 const demoClientsStorageKey = "authworks.demo.oidc.clients"
 
-/**
- * Fixture-backed adapter. It performs no network access and derives every success, empty,
- * loading, error, denied, assurance, one-time, redacted, and cross-tenant response from the
- * URL-selected fixture state so each demo destination is deterministic. Successful client
- * mutations are also retained in browser storage so a detail reload reflects the saved values.
- */
 export function oidcAdminDemoAdapterCreate(fixtureState: () => DemoFixtureState): OidcAdminAdapter {
   const clients = demoAdminOidcClients.map((client) => ({ ...client }))
   const storedClients = demoClientsStorageRead()
@@ -106,7 +99,6 @@ export function oidcAdminDemoAdapterCreate(fixtureState: () => DemoFixtureState)
         }
         clients.push(client)
         demoClientsStorageWrite(clients)
-        // A public client is never issued a secret, matching the production contract.
         if (client.clientType === "public") return resultCreate({ client })
         return resultCreate({ client, clientSecret: demoSecretGenerate() })
       }),
@@ -231,7 +223,6 @@ export function oidcAdminDemoAdapterCreate(fixtureState: () => DemoFixtureState)
       }),
     signingKeyRotate: () =>
       gate(() => {
-        // Rotation retires every active key and publishes exactly one replacement.
         for (const [index, key] of signingKeys.entries()) {
           if (key.status === "active") signingKeys[index] = { ...key, retiredAt: timestamp, status: "retired" }
         }
@@ -295,8 +286,6 @@ export function oidcAdminDemoAdapterCreate(fixtureState: () => DemoFixtureState)
     try {
       if (typeof window === "undefined") return
       window.localStorage.setItem(demoClientsStorageKey, JSON.stringify(value))
-    } catch {
-      // Demo mutations remain in memory when browser storage is unavailable.
-    }
+    } catch {}
   }
 }

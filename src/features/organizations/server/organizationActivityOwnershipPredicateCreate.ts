@@ -5,7 +5,6 @@ import { organizationEventTypes } from "../events/organizationEventTypes.js"
 import { organizationInvitationTable } from "../persistence/organizationInvitationTable.js"
 import { organizationMembershipTable } from "../persistence/organizationMembershipTable.js"
 
-/** Deleted ownership records and reassignable domain aggregates cannot prove historical ownership. */
 export function organizationActivityOwnershipPredicateCreate(realmId: string, organizationId: string) {
   const event = storageEventTable
   return or(

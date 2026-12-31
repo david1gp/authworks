@@ -179,8 +179,6 @@ describe("whatsapp usage page state", () => {
     await flushLoads()
     expect(page.status()).toBe(expectedStatus)
     if (fixtureState === "success") {
-      // The adapter rebases fixture timestamps onto now and the default 24h window keeps the
-      // five recent rows; totals, tiles, and sender cards stay fixture constants.
       expect(page.whatsappWindow()).toBe("24h")
       expect(page.whatsappUsage()).toMatchObject({
         attempts: adminDemoWhatsappUsageFixture.attempts,
@@ -198,12 +196,10 @@ describe("whatsapp usage page state", () => {
         "+491700000004",
         "+491700000005",
       ])
-      // Rebased rows land inside the default window, anchored with the newest row at now.
       for (const row of recent) {
         expect(row.createdAt).toBeLessThanOrEqual(Date.now())
         expect(row.createdAt).toBeGreaterThan(Date.now() - 24 * 3_600_000)
       }
-      // Rebasing preserves the fixture's relative spacing between rows.
       expect((recent[0]?.createdAt ?? 0) - (recent[1]?.createdAt ?? 0)).toBe(
         (adminDemoWhatsappUsageFixture.recent[0]?.createdAt ?? 0) -
           (adminDemoWhatsappUsageFixture.recent[1]?.createdAt ?? 0),
@@ -306,7 +302,6 @@ describe("whatsapp usage window", () => {
       flush()
       expect(page.whatsappWindow()).toBe("7d")
       expect(page.whatsappUsage()?.recent).toHaveLength(7)
-      // The debounced URL write lands after the refetch; the param survives reloads.
       await new Promise((resolve) => setTimeout(resolve, 350))
       flush()
       expect(replaced.at(-1)).toContain("window=7d")

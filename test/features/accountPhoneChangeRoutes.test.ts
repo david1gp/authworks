@@ -173,7 +173,6 @@ test("account phone-change browser client sends typed mutations and maps HTTP er
   ).toBe(true)
 
   const mutations = requests.filter((request) => !request.url.endsWith("/sessions/csrf"))
-  // The browser session caches one CSRF token per realm, so the three mutations share a single token fetch.
   expect(requests.filter((request) => request.url.endsWith("/sessions/csrf"))).toHaveLength(1)
   expect(mutations.map((request) => request.url)).toEqual([
     "https://account-client.example.com/realms/realm%2Fclient/me/phone-change/start",

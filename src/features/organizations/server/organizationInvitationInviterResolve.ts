@@ -4,7 +4,6 @@ import type { StorageDatabase } from "../../../platform/storage/storageDatabaseO
 import { userSessionDisplayList } from "../../users/server/userSessionDisplayList.js"
 import type { OrganizationInvitationInviter } from "../public/organizationInvitationInviterSchema.js"
 
-/** System and purged inviter actors resolve to null; unknown users resolve to null. */
 const organizationInvitationSystemActorIds = new Set(["", "system"])
 
 type OrganizationInvitationInviterResolveOptions = {

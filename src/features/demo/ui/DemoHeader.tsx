@@ -13,7 +13,6 @@ const demoHeaderLinks = [
   { href: "/demo/emails", label: () => messageTranslate("demo.nav.emails") },
 ] as const
 
-/** Compact top bar of the demo pages that have no application shell: brand, section links, preferences. */
 export function DemoHeader() {
   return (
     <header class="sticky top-0 z-10 border-b border-border-subtle bg-background">

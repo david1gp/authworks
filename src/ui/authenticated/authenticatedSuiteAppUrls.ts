@@ -6,7 +6,6 @@ export type AuthenticatedSuiteAppUrls = {
   readonly archive: string
 }
 
-/** Resolves the suite app URLs: `contentoren.de` hosts use production, every other host the wonder1.de preview. */
 export function authenticatedSuiteAppUrls(hostname: string): AuthenticatedSuiteAppUrls {
   const production = hostname === "contentoren.de" || hostname.endsWith(".contentoren.de")
   return production

@@ -28,7 +28,6 @@ const [
   import("../../src/features/oidc/ui/oidcAdminClientListViewStateCreate.js"),
 ])
 
-// The i18n store is global module state; restore the English default so file order never leaks.
 afterAll(() => {
   i18nStore.language.set("en")
   i18nStore.dictionary.set({})

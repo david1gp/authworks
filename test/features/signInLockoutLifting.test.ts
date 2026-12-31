@@ -43,7 +43,6 @@ async function withScenario(operation: (scenario: ReturnType<typeof scenarioCrea
   }
 }
 
-/** One user with a verified email and phone number who can use all three methods. */
 function scenarioCreate(database: StorageDatabase, testkit: ReturnType<typeof platformTestkitCreate>) {
   const realm = realmCreate({
     context: realmSystemContextCreate("system"),
@@ -77,7 +76,6 @@ function scenarioCreate(database: StorageDatabase, testkit: ReturnType<typeof pl
   const passwordSignIn = (value: string) =>
     passwordLogin({ context, database, input: { identifier: email, password: value }, realmId, runtime })
 
-  /** Requests a fresh code and returns a function that submits it, or a wrong one. */
   function codeStart(method: Exclude<Method, "password">) {
     testkit.advance(61 * 1_000)
     let delivery: { challengeId: string; code: string } | undefined
@@ -136,7 +134,6 @@ function scenarioCreate(database: StorageDatabase, testkit: ReturnType<typeof pl
       })
       expect(changed.success).toBe(true)
     },
-    /** The data of a user who registered before registration verification was tracked, then the upgrade. */
     registrationBackfillRun() {
       database.db
         .update(userTable)
@@ -166,7 +163,6 @@ function scenarioCreate(database: StorageDatabase, testkit: ReturnType<typeof pl
       const input = { newPassword: "Battery Staple 34", token }
       return () => passwordRecoveryComplete({ context, database, input, realmId, runtime })
     },
-    /** Writes the state directly, so that the state alone has to refuse: nothing is revoked or consumed. */
     stateWrite: (value: "deleted" | "inactive" | "initial" | "suspended") =>
       database.db
         .update(userTable)

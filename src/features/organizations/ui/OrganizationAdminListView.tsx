@@ -35,9 +35,7 @@ export function OrganizationAdminListView(props: {
   readonly error?: string
   readonly nextPageAvailable: boolean
   readonly notice?: string
-  /** A refused action on this screen, shown inline. */
   readonly refusal?: ProductionErrorDetailValue
-  /** A refused submit of the create dialog, shown inside it. */
   readonly dialogRefusal?: ProductionErrorDetailValue
   readonly onCreateNameInput: (value: string) => void
   readonly onCreateOpenChange: (open: boolean) => void

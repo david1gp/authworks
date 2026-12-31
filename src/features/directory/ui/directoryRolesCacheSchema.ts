@@ -3,7 +3,6 @@ import type { ProjectListItem } from "../../projects/public/projectListItemSchem
 import type { ProjectRole } from "../../projects/public/projectRoleSchema.js"
 import type { DirectoryOrganizationUserSummary } from "../public/directoryOrganizationUserSummarySchema.js"
 
-/** Last successful roles response, kept in the in-memory page store so revisits render at once. Never persisted. */
 export type DirectoryRolesCache = {
   readonly entries: readonly {
     readonly owned: boolean

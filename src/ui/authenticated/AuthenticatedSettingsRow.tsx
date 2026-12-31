@@ -1,10 +1,6 @@
 import { type JSX } from "@solidjs/web"
 import { Show } from "solid-js"
 
-/**
- * Settings field for use within an AuthenticatedSettingsList: label above the control with help text under the
- * label. `inline` puts a checkbox-style control before its label and help text instead.
- */
 export function AuthenticatedSettingsRow(props: {
   readonly badge?: JSX.Element
   readonly children: JSX.Element

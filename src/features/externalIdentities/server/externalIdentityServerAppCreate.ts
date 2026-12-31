@@ -90,8 +90,6 @@ export function externalIdentityServerAppCreate(options: ExternalIdentityServerA
     const browserMode =
       sessionBrowserModeRequested(context, options.browserMode) ||
       (options.browserMode === true && context.req.header("accept")?.includes("text/html") === true)
-    // A provider-side denial (user cancelled, invalid request) carries no code. Model it as
-    // a failed callback so login flows keep their existing redirects below.
     const providerError = input.error !== undefined && input.error.length > 0 ? input.error : undefined
     if (providerError !== undefined)
       externalIdentityCallbackFailureRecord({
@@ -131,8 +129,6 @@ export function externalIdentityServerAppCreate(options: ExternalIdentityServerA
       if (!targetOrigin.success) return externalIdentityErrorResponseCreate(context, targetOrigin)
       return externalIdentityLinkBrowserResponseCreate({ callback: callback.data, targetOrigin: targetOrigin.data })
     }
-    // Link popups have no login page to fall back to: report the failure to the opener so
-    // the dialog shows the error instead of hanging on "connecting" forever.
     if (browserMode && input.linkContext !== undefined && !callback.success) {
       const targetOrigin = externalIdentityBrowserOriginResolve(options.accountUiOrigin)
       if (targetOrigin.success)
@@ -167,16 +163,11 @@ export function externalIdentityServerAppCreate(options: ExternalIdentityServerA
       )
     }
     if (browserMode) {
-      // Top-level browser navigation without an OIDC interaction (direct hosted-login sign-in).
-      // Never render raw JSON: the session cookie is set and the browser is redirected into the UI.
       if (callback.success && callback.data.kind === "authenticated" && callback.data.session !== undefined) {
         const browser = sessionBrowserCredentialResponseCreate(context, callback)
         if (!browser.success) return externalIdentityErrorResponseCreate(context, browser)
         return context.redirect("/account", 302)
       }
-      // An organization or realm policy can force MFA, so a direct IdP sign-in can yield a
-      // challenge without a session. Thread the challenge token through the login redirect so
-      // the hosted login can complete verification instead of dropping the sign-in.
       const challengeToken = externalIdentityChallengeTokenGet(callback)
       if (challengeToken !== undefined)
         return context.redirect(
@@ -485,10 +476,6 @@ export function externalIdentityServerAppCreate(options: ExternalIdentityServerA
     )
   })
 
-  // Apple server-to-server notifications arrive as an unauthenticated
-  // application/x-www-form-urlencoded POST with a `payload` field holding the Apple-signed
-  // JWT; the signature (verified against Apple's JWKS) is the authentication. The tenant
-  // check keeps the notification scoped to the realm served at this host.
   const appleNotificationHandle = async (context: ExternalIdentityRouteContext, realmId: string) => {
     const tenant = externalIdentityTenantContextResolve(
       options.database,
@@ -560,11 +547,6 @@ export function externalIdentityServerAppCreate(options: ExternalIdentityServerA
     )
   })
 
-  // Apple requires response_mode=form_post when the name/email scopes are requested, so its
-  // authorization code arrives as an application/x-www-form-urlencoded POST (including the
-  // first-login `user` field) rather than a GET. The OAuth transaction store is server-side,
-  // so no SameSite cookie handling is needed for the cross-site POST; the opaque state value
-  // in the body is the CSRF protection in both modes.
   const realmCallbackHandle = (
     context: ExternalIdentityRouteContext,
     realmId: string,
@@ -882,10 +864,6 @@ export function externalIdentityServerAppCreate(options: ExternalIdentityServerA
   return app
 }
 
-/**
- * Authorizes an organization-scoped provider listing: an active owner/admin of the given organization
- * may read the external identity providers available to it. Realm-wide listings stay realm-admin only.
- */
 function externalIdentityOrganizationProviderListAuthorize(options: {
   readonly actor: AuthorizationActorContext
   readonly database: StorageDatabase
@@ -1104,7 +1082,6 @@ type ExternalIdentityCallbackParams = {
   readonly state: string
 }
 
-/** Reads an Apple S2S notification body (`payload` holds the Apple-signed JWT). */
 async function externalIdentityAppleNotificationPayloadRead(
   context: ExternalIdentityRouteContext,
 ): Promise<string | null> {
@@ -1117,7 +1094,6 @@ async function externalIdentityAppleNotificationPayloadRead(
   }
 }
 
-/** Reads Apple's form_post callback body (`code`, `state`, optional `error`/`user`). */
 async function externalIdentityFormCallbackParamsRead(
   context: ExternalIdentityRouteContext,
 ): Promise<ExternalIdentityCallbackParams | null> {
@@ -1169,7 +1145,6 @@ function externalIdentityChallengeTokenGet(callback: Result<ExternalIdentityCall
   return externalIdentityChallengeTokenPattern.test(challenge.token) ? challenge.token : undefined
 }
 
-/** Enrollment-scoped challenges (required MFA, no enrolled factor) continue on the forced-enrollment screen. */
 function externalIdentityChallengeMfaPathGet(callback: Result<ExternalIdentityCallbackResponse>): string {
   const purpose =
     callback.success && callback.data.kind === "authenticated" ? callback.data.challenge?.challenge.purpose : undefined

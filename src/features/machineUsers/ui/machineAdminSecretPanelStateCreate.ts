@@ -1,9 +1,5 @@
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 
-/**
- * Local view state for the one-time credential panel. The secret is only ever read from the
- * accessor it is given; it is never copied into storage, a URL, or a log.
- */
 export function machineAdminSecretPanelStateCreate(options: {
   readonly onAcknowledge: () => void
   readonly secret: () => string | undefined
@@ -21,7 +17,6 @@ export function machineAdminSecretPanelStateCreate(options: {
       copyFailed.set(false)
       copied.set(true)
     } catch {
-      // A denied clipboard permission must not block the operator; the value stays selectable.
       copyFailed.set(true)
     }
   }

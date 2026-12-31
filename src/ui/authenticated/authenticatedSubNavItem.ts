@@ -1,4 +1,3 @@
-/** One vertical settings destination rendered by the section sub-navigation. */
 export type AuthenticatedSubNavItem = {
   readonly value: string
   readonly label: string

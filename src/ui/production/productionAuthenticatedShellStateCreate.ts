@@ -15,7 +15,6 @@ import { productionShellNavigationLinkVisible } from "./productionShellNavigatio
 
 const realmDefaultHref = "/realm"
 
-/** The shell scope follows the URL prefix; realm administrators see realm links under `/realm`. */
 function adminScopeSelect(pathname: string): "organization" | "realm" {
   return pathname === "/realm" || pathname.startsWith("/realm/") ? "realm" : "organization"
 }
@@ -39,7 +38,6 @@ export function productionAuthenticatedShellStateCreate(
   const activeOrganization = () =>
     session.organizations.find((item) => item.id === organizationId()) ?? session.organizations[0]
 
-  /** URL slug first (source of truth), then the guard-selected org, then the first membership. */
   const organizationSlug = () => {
     const segments = location.pathname.split("/").filter((segment) => segment.length > 0)
     if (segments[0] === "orgs" && segments[1] !== undefined && segments[1].length > 0) return segments[1]
@@ -114,8 +112,6 @@ export function productionAuthenticatedShellStateCreate(
     const visible: ProductionNavigationGroup[] = candidates
       .map((group) => ({ ...group, items: groupItemsVisible(group) }))
       .filter((group) => group.items.length > 0)
-    // Members without admin access only see the member-open destinations (the users
-    // surface, scoped by the view and the server).
     if (kind() === "admin" && session.guard.access !== "loading") {
       const anyVisible = visible.some((group) => group.items.length > 0)
       if (!anyVisible) return []
@@ -129,7 +125,6 @@ export function productionAuthenticatedShellStateCreate(
       location.pathname,
     )
 
-  /** Sidebar sections: visible groups with their active row resolved from the URL. */
   const sections = (): readonly AuthenticatedSidebarSection[] =>
     groups().map((group, index) => ({
       items: group.items.map((item) => ({
@@ -142,7 +137,6 @@ export function productionAuthenticatedShellStateCreate(
       label: group.label === null ? undefined : messageTranslate(group.label),
     }))
 
-  /** Suite apps are shown to realm and organization administrators only. */
   const suiteAppsVisible = () =>
     kind() === "admin" &&
     session.guard.access !== "loading" &&
@@ -159,7 +153,6 @@ export function productionAuthenticatedShellStateCreate(
       if (organizationSlug().length > 0) return organizationHomeHref()
       return canAccessRealm() ? realmDefaultHref : "/account"
     },
-    /** Only the most specific grouped destination is highlighted. */
     isItemActive: (href: string) => activeHref() === href,
     isContextual: () => kind() !== "account",
     organizationSelect: (nextOrganizationId: string) => {
@@ -182,7 +175,6 @@ export function productionAuthenticatedShellStateCreate(
     },
     activeOrganization,
     organizationId,
-    /** Organization base path for callers that cannot read the route param directly. */
     organizationBasePath: () =>
       productionOrganizationBasePathGet({
         organizationId: organizationId() === "" ? undefined : organizationId(),

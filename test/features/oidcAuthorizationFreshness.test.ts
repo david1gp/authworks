@@ -102,7 +102,6 @@ async function setupCreate(
       sessionCreate: sessionPasswordCreate(),
     })
 
-  /** A real sign-in as the hosted login performs it, including the second factor once enrolled. */
   const signIn = (): string => {
     testkit.advance(60_000)
     const login = passwordAttempt()
@@ -110,7 +109,6 @@ async function setupCreate(
     userId = login.data.authentication.userId
     if (login.data.session !== undefined) return login.data.session.token
     if (login.data.challenge === undefined || totpSecret === undefined) throw new Error("No session and no challenge.")
-    // The second-factor page reads its choices with the challenge token before it asks for a code.
     const read = mfaChallengeRead({ database, realmId, token: login.data.challenge.token })
     expect(read.success && read.data.challenge.availableFactors).toEqual(["totp", "email_otp"])
     const code = mfaTotpCodeCreate(totpSecret, Math.floor(testkit.runtime.now() / 30_000))
@@ -231,7 +229,6 @@ describe("authorization requests that need a fresh sign-in", () => {
         setup.testkit.advance(60_000)
         const interaction = interactionRead(await setup.authorize(params, old))
 
-        // Going back or replaying with the old session leads to the login page again, never to a code.
         for (let attempt = 0; attempt < 2; attempt += 1)
           expect(interactionRead(await setup.resume(interaction, old)).handle).toBe(interaction.handle)
 
@@ -263,7 +260,6 @@ describe("authorization requests that need a fresh sign-in", () => {
   test("a session signed in before the request never satisfies the interaction", async () => {
     await withSetup(async (setup) => {
       const interaction = interactionRead(await setup.authorize({ prompt: "login" }))
-      // Same instant as the request: not after it.
       const login = passwordSessionAt(setup)
       expect(interactionRead(await setup.resume(interaction, login)).handle).toBe(interaction.handle)
     })

@@ -18,7 +18,6 @@ type MfaEnrollmentChallengeTotpStartOptions = {
   readonly runtime?: Pick<ReturnType<typeof runtimeCreate>, "now" | "randomBytes">
 }
 
-/** Starts TOTP enrollment for the user an enrollment-scoped login challenge was issued to. */
 export function mfaEnrollmentChallengeTotpStart(
   options: MfaEnrollmentChallengeTotpStartOptions,
 ): Result<MfaTotpEnrollmentStartResponse> {

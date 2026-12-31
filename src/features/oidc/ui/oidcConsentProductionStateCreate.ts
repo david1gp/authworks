@@ -24,12 +24,6 @@ export type OidcConsentProductionStatus = "invalid" | "loading" | "missing" | "r
 
 export type OidcConsentProductionState = ReturnType<typeof oidcConsentProductionStateCreate>
 
-/**
- * Production consent view state. Reads the interaction handle from the URL, loads the
- * authorization request through the browser client, and follows the server-provided
- * redirect after an approve or deny decision. Errors never surface raw codes; the view
- * renders catalog messages for each status.
- */
 export function oidcConsentProductionStateCreate(options: OidcConsentProductionStateCreateOptions = {}) {
   const search = options.search ?? (() => window.location.search)
   const assign = options.assign ?? ((url: string) => window.location.assign(url))

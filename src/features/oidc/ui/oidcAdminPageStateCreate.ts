@@ -25,15 +25,10 @@ import type { OidcAdminStatus } from "./oidcAdminStatusSchema.js"
 type DirectoryUser = { readonly id: string; readonly label: string }
 type FailedResult = { readonly code?: string; readonly errorMessage: string; readonly statusCode?: number }
 
-/** Only a 401 carrying a session code ends the session; every other refusal stays with the action that failed. */
 const sessionExpiredGet = (failure: FailedResult): boolean =>
   failure.statusCode === 401 &&
   (failure.code === "sessions.unauthorized" || failure.code === "sessions.authentication-required")
 
-/**
- * Last-good list and document data of one OIDC screen. The one-time client secret and any freshly generated
- * credential are never part of a snapshot: they live only in the issued-secret state, which is not stored.
- */
 type OidcAdminMemorySnapshot = {
   readonly client?: OidcClient
   readonly clients?: readonly OidcClient[]
@@ -54,24 +49,11 @@ type OidcAdminPageStateCreateOptions = {
   readonly consentUserId: () => string | undefined
   readonly consentUserSearch?: () => string | undefined
   readonly consentUserSearchSet?: (value: string) => void
-  /**
-   * Renders an already-issued one-time secret without a mutation. Only the demo adapter
-   * supplies this, so the one-time state is reachable directly from a URL.
-   */
   readonly issuedSecretSeed?: () => OidcAdminIssuedSecret | undefined
-  /**
-   * Records that a seeded one-time secret was acknowledged so it does not reappear after a
-   * reload. It receives only the client identity and kind, never the secret value.
-   */
   readonly onIssuedSecretAcknowledge?: (issued: OidcAdminIssuedSecret) => void
   readonly screen: () => OidcAdminScreen
 }
 
-/**
- * Shared, adapter-agnostic state for every OIDC administration screen. Views read only
- * from here, so production and demo render identically. Issued secrets never leave this
- * factory's memory: they are not persisted, logged, or re-fetchable.
- */
 export function oidcAdminPageStateCreate(options: OidcAdminPageStateCreateOptions) {
   const adapter = options.adapter
   const status = createSignalObject<OidcAdminStatus>("loading")
@@ -91,16 +73,12 @@ export function oidcAdminPageStateCreate(options: OidcAdminPageStateCreateOption
   const pageTokens = createSignalObject<readonly string[]>([])
   const userNextPageToken = createSignalObject<string | undefined>(undefined)
   const userPageTokens = createSignalObject<readonly string[]>([])
-  /** Inline notice for a refused action on the page (menu items, confirmations, inline forms). */
   const actionError = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
-  /** Refused submit of an open dialog: shown inside the dialog, which stays open for a retry. */
   const dialogError = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
 
-  /** Every destructive action awaits an explicit confirmation that the operator can cancel. */
   const confirmed = async (key: Parameters<typeof messageTranslate>[0]) =>
     (await options.confirm(messageTranslate(key))) === true
 
-  /** Load failures and session expiry only: this replaces the page state. */
   const fail = (result: FailedResult) => {
     error.set(result.errorMessage)
     if (sessionExpiredGet(result)) return status.set("expired")
@@ -111,7 +89,6 @@ export function oidcAdminPageStateCreate(options: OidcAdminPageStateCreateOption
 
   const pageReload = productionPageReloadStateCreate()
   const identityGet = () => `${options.screen()}:${options.clientId() ?? ""}:${options.consentUserId() ?? ""}`
-  // The page query a snapshot is keyed by: the cursors and the directory search of the consent user list.
   const memoryQueryGet = () =>
     JSON.stringify({
       page: pageToken() ?? "",
@@ -161,8 +138,6 @@ export function oidcAdminPageStateCreate(options: OidcAdminPageStateCreateOption
     status.set(snapshot.status)
   }
 
-  // A refetch of the same subject keeps the last-good content visible (dimmed); a revisit restores the stored
-  // content at once and refetches behind it; another subject shows loading.
   const load = async () => {
     const screen = options.screen()
     const identity = identityGet()
@@ -262,7 +237,6 @@ export function oidcAdminPageStateCreate(options: OidcAdminPageStateCreateOption
     status.set("ready")
   }
 
-  /** A refused action with no dialog open: an inline notice; a lost session or a step-up request uses the page state. */
   const refusalShow = (result: ResultErr) => {
     if (sessionExpiredGet(result) || productionStepUpRefusalIs(result)) return fail(result)
     actionError.set(productionErrorDetailGet(result))
@@ -280,7 +254,6 @@ export function oidcAdminPageStateCreate(options: OidcAdminPageStateCreateOption
     return result.data
   }
 
-  /** `mutate` for the submit of an open dialog: the refusal is shown in the dialog and the dialog stays open. */
   const dialogMutate = async <T>(id: string, operation: () => Promise<Result<T>>): Promise<T | undefined> => {
     pendingId.set(id)
     dialogError.set(undefined)
@@ -294,8 +267,6 @@ export function oidcAdminPageStateCreate(options: OidcAdminPageStateCreateOption
     return result.data
   }
 
-  // A page cursor belongs to its screen and subject: switching either restarts from the
-  // first page, otherwise the new list starts mid-page and can come back empty.
   const subjectSignature = () =>
     `${options.screen()}:${options.clientId() ?? ""}:${options.consentUserId() ?? ""}:${options.consentUserSearch?.() ?? ""}:${userPageTokens.get().length}`
   const appliedSubjectSignature = createSignalObject<string | undefined>(undefined)
@@ -398,13 +369,11 @@ export function oidcAdminPageStateCreate(options: OidcAdminPageStateCreateOption
     error: error.get,
     hasNextPage: () => nextPageToken.get() !== undefined,
     hasPreviousPage: () => pageTokens.get().length > 0,
-    /** The one-time secret, hidden as soon as it has been acknowledged. */
     issuedSecret: () => {
       if (secretAcknowledged.get()) return undefined
       return issuedSecret.get() ?? issuedSecretSeed()
     },
     issuedSecretAcknowledge: () => {
-      // An acknowledged seeded secret must stay hidden across reloads in this browser session.
       const seeded = issuedSecret.get() === undefined ? issuedSecretSeed() : undefined
       if (seeded !== undefined) options.onIssuedSecretAcknowledge?.(seeded)
       secretAcknowledged.set(true)
@@ -458,7 +427,6 @@ export function oidcAdminPageStateCreate(options: OidcAdminPageStateCreateOption
     userPagePrevious: () => userPageTokens.set(userPageTokens.get().slice(0, -1)),
     userSearch: () => options.consentUserSearch?.() ?? "",
     userSearchSet: (value: string) => {
-      // A new search always restarts from the first directory page.
       userPageTokens.set([])
       options.consentUserSearchSet?.(value)
     },

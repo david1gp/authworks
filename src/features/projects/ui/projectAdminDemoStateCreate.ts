@@ -8,10 +8,6 @@ import { projectAdminScreenStateCreate } from "./projectAdminScreenStateCreate.j
 
 const demoAvailableStates = ["success", "empty", "loading", "error", "permission-denied"] as const
 
-/**
- * Demo mount for the project directory and detail screens: fixture adapter
- * honouring `?as=` plus the shared view, wrapped in the fixture switcher.
- */
 export function projectAdminDemoStateCreate(options: {
   readonly projectId: () => string | undefined
   readonly screen: () => ProjectAdminScreen

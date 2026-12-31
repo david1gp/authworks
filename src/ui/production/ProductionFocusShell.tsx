@@ -6,7 +6,6 @@ import { messageTranslate } from "../i18n/model/messageTranslate.js"
 import { LanguageSelector } from "../i18n/ui/LanguageSelector.js"
 import { productionFocusShellStateCreate } from "./productionFocusShellStateCreate.js"
 
-/** Centered card on the hosted-login backdrop (consent, invitations, guards); preferences sit below the card. */
 export function ProductionFocusShell(props: { readonly children: JSX.Element; readonly title: string }) {
   const state = productionFocusShellStateCreate()
   return (

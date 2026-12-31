@@ -29,9 +29,7 @@ export function userProfilePictureCleanupRetryLifecycleCreate(
   const logFailure = (message: string): void => {
     try {
       log(message)
-    } catch (_error) {
-      // Cleanup logging must not turn a retained cleanup item into an unhandled rejection.
-    }
+    } catch (_error) {}
   }
   let drainInFlight: Promise<Result<void>> | undefined
   let started = false

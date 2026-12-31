@@ -16,7 +16,6 @@ import { oidcAdminResponseTypesSupported } from "./oidcAdminResponseTypesSupport
 import { oidcAdminScopesSupported } from "./oidcAdminScopesSupported.js"
 import { oidcAdminUriListParse } from "./oidcAdminUriListParse.js"
 
-/** View state for the OIDC client directory: search, the create dialog, and navigation. */
 export function oidcAdminClientListViewStateCreate(options: {
   readonly applicationList?: (projectId: string) => Promise<Result<readonly ProjectApplication[]>>
   readonly createOpen: () => boolean
@@ -29,7 +28,6 @@ export function oidcAdminClientListViewStateCreate(options: {
   readonly searchSet: (value: string) => void
 }) {
   const name = createSignalObject("")
-  // The native select binds a plain string signal; the value is validated on submit.
   const clientType = createSignalObject("confidential")
   const redirectUris = createSignalObject("")
   const postLogoutRedirectUris = createSignalObject("")

@@ -42,8 +42,6 @@ describe("production route contracts", () => {
       expect(route.path.startsWith("/")).toBe(true)
       expect(route.screens.length).toBeGreaterThan(0)
       for (const screen of route.screens) {
-        // The administration route spans two URL prefixes plus the legacy sign-in exception;
-        // every other route keeps a single prefix.
         if (route.path === "/orgs/:orgSlug") {
           const adminPrefixes = ["/orgs/", "/realm"]
           expect(
@@ -220,7 +218,6 @@ describe("production route contracts", () => {
     expect(adminUsers?.href).toBe("/orgs/acme/users")
     expect(adminUsers?.label).toBe("shell.nav.users")
 
-    // "Application consents" is also the English value of admin.oidc.consents.title.
     const realmGroup = productionShellNavigationGroupsCreate("acme").admin.find(
       (group) => group.label === "shell.nav.oidcGroup",
     )
@@ -228,7 +225,6 @@ describe("production route contracts", () => {
     expect(adminConsents?.label).toBe("shell.nav.applicationConsents")
     expect(englishCatalog["shell.nav.applicationConsents"]).toBe(englishCatalog["admin.oidc.consents.title"])
 
-    // "Password" duplicates the login feature catalog value.
     expect(englishCatalog["shell.nav.password"]).toBe(englishCatalog["login.password.label"])
 
     const accountScreen = productionRouteContractMap.account.screens[0]
@@ -354,8 +350,6 @@ describe("production route guard state", () => {
     const administrators = productionRouteContractMap.admin.screens.find(
       (screen) => screen.key === "realm-administrators",
     )
-    // The users surface admits organization members so team leaders reach their
-    // team scope; the view and the server keep them out of admin-only data.
     expect(users?.guard?.access).toBe("organization-member")
     expect(administrators?.guard?.access).toBe("realm-admin")
 
@@ -473,7 +467,6 @@ describe("production shell state", () => {
     expect(productionRouteParamGet(configuration?.path ?? "", "/orgs/acme/configuration/branding", "section")).toBe(
       "branding",
     )
-    // Unknown sections fall back to general in the configuration screen state.
     expect(organizationConfigurationSectionSelect("unknown")).toBe("general")
   })
 

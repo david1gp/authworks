@@ -331,7 +331,6 @@ test("a failed membership write leaves no account, identity link or audit event 
     expect(response.status).not.toBe(200)
     expect(fixture.count("users")).toBe(0)
     expect(fixture.count("external_identities")).toBe(0)
-    // Only the failure record written outside the rolled-back sign-in remains.
     expect(fixture.count("events")).toBe(eventsBefore + 1)
   })
 })

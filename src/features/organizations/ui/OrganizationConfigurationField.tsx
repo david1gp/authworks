@@ -3,7 +3,6 @@ import { Show } from "solid-js"
 import { Label } from "#ui/input/label/Label.jsx"
 import { classMerge } from "#ui/utils/classMerge.js"
 
-/** Label-above form field for the compact multi-column configuration forms. */
 export function OrganizationConfigurationField(props: {
   readonly children: JSX.Element
   readonly class?: string

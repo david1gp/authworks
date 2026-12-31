@@ -52,7 +52,6 @@ type AccountPageAdapter = {
   readonly emailAddressRemove: (emailId: string) => Promise<Result<UserEmailAddressRemoveResponse>>
   readonly exportData?: () => Promise<Result<UserExportResponse>>
   readonly loadUser: () => Promise<Result<UserResponse>>
-  /** The realm password policy; without it the dialog checks against the built-in defaults. */
   readonly passwordPolicy?: () => Promise<Result<PasswordPolicy>>
   readonly phoneChangeResend: (input: {
     challengeId: string
@@ -74,7 +73,6 @@ type AccountPageAdapter = {
   readonly updateProfile: (input: UserProfileUpdateRequest) => Promise<Result<UserResponse>>
 }
 
-/** Last-good account content of one page kind: the profile and, on the pages that show it, the address list. */
 type AccountMemorySnapshot = {
   readonly emailAddresses?: readonly UserEmailAddress[]
   readonly user: User
@@ -145,10 +143,6 @@ export function accountPageStateCreate(options: {
   const confirmation = confirmStateCreate()
   let loadGeneration = 0
 
-  /**
-   * Only a 401 with a session code ends the session. A wrong current password is also a 401 (`passwords.unauthorized`)
-   * and must stay a refusal the user can correct.
-   */
   const resultIsExpired = (result: {
     readonly code?: string
     readonly errorMessage: string
@@ -156,12 +150,10 @@ export function accountPageStateCreate(options: {
   }) =>
     result.statusCode === 401 &&
     (result.code === "sessions.unauthorized" || result.code === "sessions.authentication-required")
-  /** Load failures and session expiry: these replace the page state. */
   const resultFail = (result: ResultErr) => {
     errorDetail.set(productionErrorDetailGet(result))
     status.set(resultIsExpired(result) ? "expired" : "error")
   }
-  /** A refusal of an open dialog stays in that dialog; only a lost session moves the page to its expired state. */
   const dialogResultFail = (result: ResultErr) => {
     if (resultIsExpired(result)) return resultFail(result)
     errorDetail.set(productionErrorDetailGet(result))
@@ -187,7 +179,6 @@ export function accountPageStateCreate(options: {
     errorDetail.set(undefined)
     profileDialogOpen.set(open)
   }
-  /** Mirrors the server validator so an unusable file never reaches the upload route. */
   const pictureFileValidate = (file: File) => {
     if (!(userPictureConstraints.contentTypes as readonly string[]).includes(file.type))
       return messageTranslate("account.profile.pictureTypeInvalid")
@@ -252,10 +243,6 @@ export function accountPageStateCreate(options: {
     }
     accountExportFileDownload(result.data)
   }
-  // A refetch of the same page kind (for example after saving a profile field) keeps the shown content in place
-  // instead of swapping it for the loading panel; the first load of a page kind still shows loading. A revisit
-  // restores the stored account content at once and refetches behind it. Every account write is a non-GET request,
-  // which drops the stored snapshots, so a restored profile or address list never predates a change.
   const load = async (force = false) => {
     if (options.initialStatus === "loading" && !force) return
     const loadKind = kind()
@@ -287,8 +274,6 @@ export function accountPageStateCreate(options: {
     if (loadGenerationSnapshot !== loadGeneration) return
     if (!userResult.success) return resultFail(userResult)
     userApply(userResult.data.user)
-    // The email card is part of the standalone email page and of the workspace overview, so both
-    // page kinds load the address list; the standalone profile page never shows it.
     if (loadKind === "email" || loadKind === "overview") {
       const addressResult = await options.adapter.emailAddressList()
       if (loadGenerationSnapshot !== loadGeneration) return
@@ -315,7 +300,6 @@ export function accountPageStateCreate(options: {
     emailActionId.set(undefined)
     if (loadKind === "delete") deletionDialogOpenSet(false)
     status.set("ready")
-    // Only the profile and the address list the page shows; recovery codes, MFA enrollment, and tokens never load here.
     if (loadedUser !== undefined)
       productionPageMemory.set(loadKind, "", {
         emailAddresses: storesAddresses ? emailAddresses.get() : undefined,
@@ -329,7 +313,6 @@ export function accountPageStateCreate(options: {
       validationMessage.set(messageTranslate("account.profile.displayNameRequired"))
       return
     }
-    // The picture is owned by the dedicated upload and removal endpoints, so it never travels with this patch.
     const profileInput = {
       displayName: displayName.get().trim(),
       firstName: firstName.get().trim() || null,
@@ -352,8 +335,6 @@ export function accountPageStateCreate(options: {
     status.set("success")
   }
   let passwordPolicyLoading: Promise<void> | undefined
-  // One fetch per page state; a failed fetch is retried on the next open or submit and meanwhile the
-  // defaults apply (the server stays authoritative).
   const passwordPolicyEnsure = () => {
     passwordPolicyLoading ??= (async () => {
       const result = await options.adapter.passwordPolicy?.()
@@ -382,8 +363,6 @@ export function accountPageStateCreate(options: {
       newPassword: newPassword.get(),
     })
     if (!result.success) {
-      // The server only says that a rule was broken, not which; the client check above names the rule
-      // whenever the policy it fetched is current.
       if (result.code === "passwords.invalid")
         return dialogResultFail({ ...result, errorMessage: messageTranslate("login.recovery.policyRejected") })
       return dialogResultFail(result)
@@ -428,7 +407,6 @@ export function accountPageStateCreate(options: {
       deletionPendingSet(false)
       return
     }
-    // The dialog stays mounted while the request runs; a refusal is shown in it.
     const result = await options.adapter.deleteAccount()
     deletionPendingSet(false)
     if (!result.success) return dialogResultFail(result)
@@ -441,12 +419,6 @@ export function accountPageStateCreate(options: {
     phoneErrorDetail.set(undefined)
     phoneValidationMessage.set(undefined)
   }
-  /**
-   * The OTP channel is unavailable when no WhatsApp sender is configured or healthy.
-   * The typed number is then stored unverified instead of being discarded, unless it
-   * already matches the verified number, so the input survives and verification can
-   * be retried once delivery recovers.
-   */
   const phoneUnavailableNumberSave = async (unavailable: ResultErr) => {
     const current = user.get()
     const candidate = phoneCandidate.get()
@@ -539,10 +511,6 @@ export function accountPageStateCreate(options: {
     phoneOperationPrepare()
     phoneStatus.set("idle")
   }
-  /**
-   * Closing the dialog abandons any in-flight challenge but keeps the typed candidate
-   * so the input is never lost; reopening restores the saved unverified number.
-   */
   const phoneAddDialogOpenSet = (open: boolean) => {
     if (!open) {
       phoneChangeCancel()
@@ -631,7 +599,6 @@ export function accountPageStateCreate(options: {
     emailOperationPrepare()
     emailStatus.set("idle")
   }
-  /** Closing the dialog abandons any in-flight challenge so a reopened dialog starts clean. */
   const emailAddDialogOpenSet = (open: boolean) => {
     if (!open) emailAddressAddCancel()
     emailAddDialogOpen.set(open)
@@ -694,11 +661,6 @@ export function accountPageStateCreate(options: {
     emailStatus.set("success")
   }
 
-  /**
-   * Reopens the add-email dialog on its code step from a verification link (`?challengeId=…&token=…`) and removes the
-   * parameters. The workspace mounts one page state per tile (password, delete, …); only a state that shows the
-   * dialog may consume the link, otherwise the first tile to settle strips the query and the dialog never opens.
-   */
   const emailVerificationLinkConsume = () => {
     if (typeof window === "undefined") return
     if (kind() !== "overview" && kind() !== "email") return
@@ -711,7 +673,6 @@ export function accountPageStateCreate(options: {
     emailChallengeId.set(parsed.output.challengeId)
     emailToken.set(parsed.output.token)
     emailStatus.set("code")
-    // The verification link lands on the account page, so the add dialog reopens on its code step.
     emailAddDialogOpen.set(true)
     query.delete("challengeId")
     query.delete("token")

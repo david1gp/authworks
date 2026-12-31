@@ -7,7 +7,6 @@ import { DirectoryUserProfileProductionAdapter } from "./DirectoryUserProfilePro
 import type { DirectoryAdminScreen } from "./directoryAdminScreenSchema.js"
 import { directoryRolesProductionStateCreate } from "./directoryRolesProductionStateCreate.js"
 
-/** Production dispatch for directory screens; the roles screen renders the roles page. */
 export function DirectoryAdminProductionAdapter(props: {
   readonly screen: DirectoryAdminScreen
   readonly userId?: string
@@ -30,10 +29,6 @@ export function DirectoryAdminProductionAdapter(props: {
   )
 }
 
-/**
- * Owns the roles page state, so its requests run only on the roles screen. Creating it in the
- * dispatcher would also load roles and the organization summary on every other directory screen.
- */
 function DirectoryRolesProductionScreen() {
   const roles = directoryRolesProductionStateCreate()
   return (

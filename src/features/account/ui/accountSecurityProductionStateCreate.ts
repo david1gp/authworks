@@ -91,7 +91,6 @@ export function accountSecurityProductionStateCreate(options: {
     status.set("error")
   }
   const load = async (loadOptions: { readonly silent?: boolean } = {}) => {
-    // A silent refresh keeps the rendered tiles (and any open dialog, such as a password change's success notice).
     if (loadOptions.silent !== true) status.set("loading")
     error.set(undefined)
     const realmId = options.realmId()
@@ -178,7 +177,6 @@ export function accountSecurityProductionStateCreate(options: {
       error.set(result.errorMessage)
       return false
     }
-    // A silent refresh keeps the opened tile area in place; a loading swap would collapse it after every action.
     await load({ silent: true })
     return true
   }
@@ -196,9 +194,6 @@ export function accountSecurityProductionStateCreate(options: {
     identityLinkMessageNonce.set(undefined)
     identityLinkCallbackOrigin.set(undefined)
   }
-  // The provider window closes itself after posting its result. When it closes without a
-  // result (user closed it, provider error page, blocked navigation), surface an error
-  // instead of hanging on "connecting" forever.
   const identityLinkPollStart = (popup: Window, expiresAt: number) => {
     identityLinkPollStop()
     identityLinkPoll = setInterval(() => {
@@ -378,7 +373,6 @@ export function accountSecurityProductionStateCreate(options: {
       return true
     }
     pendingId.set(undefined)
-    // No MFA factor available (or step-up denied): fall back to full re-authentication.
     identityRecentAuthRequired.set(true)
     error.set(messageTranslate("account.identities.recentAuthRequired"))
     return false
@@ -479,7 +473,6 @@ export function accountSecurityProductionStateCreate(options: {
       identityStepUpError.set(result.errorMessage)
       return false
     }
-    // Step-up refreshes the session authentication time server-side; retry the pending link action.
     identityStepUpChallenge.set(undefined)
     identityStepUpCode.set("")
     pendingId.set(undefined)

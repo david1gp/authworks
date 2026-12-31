@@ -3,7 +3,6 @@ import { authenticatedControlClasses } from "../../../ui/authenticated/authentic
 import type { OrganizationRoleId } from "../public/organizationRoleIdSchema.js"
 import type { OrganizationRole } from "../public/organizationRoleSchema.js"
 
-/** Assigns the fixed Authworks organization roles; the role set itself is read-only. */
 export function OrganizationAdminRoleChooser(props: {
   readonly disabled?: boolean
   readonly idPrefix: string

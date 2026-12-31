@@ -746,8 +746,6 @@ describe("loginPageStateCreate lifecycle focus", () => {
 
 type SignInResult = Awaited<ReturnType<LoginAdapter["passwordLogin"]>>
 
-// Each call returns the next scripted outcome; the last one repeats. Models a forced rotation that is
-// followed by a normal sign-in with the new password.
 const signInSequence = (...results: readonly SignInResult[]): LoginAdapter["passwordLogin"] => {
   let call = 0
   return async () => {
@@ -1123,7 +1121,6 @@ describe("loginPageStateCreate item-26 polish", () => {
     expect(navigated).toEqual(["/demo/login/mfa/enroll"])
     expect(resumed).toEqual([])
     expect(state.mfaEnrollmentForced()).toBe(true)
-    // Passkey setup has no challenge-token transport and recovery codes are not a setup method.
     expect(state.mfaFactors()).toEqual(["totp"])
   })
 

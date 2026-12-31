@@ -9,27 +9,17 @@ import type { MachineUserListResponse } from "../public/machineUserListResponseS
 import type { MachineUser } from "../public/machineUserSchema.js"
 import type { MachineUserUpdateRequest } from "../public/machineUserUpdateRequestSchema.js"
 
-/**
- * A newly issued machine credential. The secret is returned exactly once by the server and
- * is never recoverable afterwards, so it only ever travels through this value.
- */
 export type MachineAdminCredentialIssue = {
   readonly credential: MachineCredential
   readonly secret: string
 }
 
-/** A newly issued or rotated client-credentials pair, shown exactly once. */
 export type MachineAdminClientSecretIssue = {
   readonly clientId: string
   readonly clientSecret: string
   readonly machineUser: MachineUser
 }
 
-/**
- * The single boundary separating the shared stateless machine-user administration views
- * from their production (network) and demo (fixture) data sources. There is deliberately
- * no operation that reads an existing secret: stored values are write-only.
- */
 export type MachineAdminAdapter = {
   readonly apiKeyCreate: (
     machineUserId: string,

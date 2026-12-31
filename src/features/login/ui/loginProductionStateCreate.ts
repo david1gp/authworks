@@ -14,7 +14,6 @@ import { loginProductionReturnPathResolve } from "./loginProductionReturnPathRes
 
 const loginBasePath = "/login"
 
-/** Wires the hosted login to real browser APIs, runtime realm discovery, and interaction resume. */
 export function loginProductionStateCreate() {
   const location = useLocation()
   const navigate = useNavigate()
@@ -25,8 +24,6 @@ export function loginProductionStateCreate() {
   const mfaChallengeToken = () => loginChallengeTokenSelect(search().get("mfa_challenge"))
   const explicitReturn = () => search().get("return_to")
   const returnPathAsync = async () => {
-    // Resolve once after authentication. A slow lookup must not block navigation, and
-    // a later attempt must not be held behind a request that never finishes.
     return loginProductionReturnPathResolve({
       returnTo: explicitReturn(),
       destinationResolve: () => {
@@ -79,21 +76,16 @@ export function loginProductionStateCreate() {
   const initialSearch = new URLSearchParams(window.location.search)
   const seededChallengeToken = loginChallengeTokenSelect(initialSearch.get("mfa_challenge"))
   if (seededChallengeToken !== undefined)
-    // The forced-enrollment screen is only linked to with an enrollment challenge (external identity sign-in).
     adapter.mfaChallengeTokenSet?.(
       seededChallengeToken,
       loginPathResolve(location.pathname, loginBasePath)?.screen === "mfa-enroll" ? "enroll" : undefined,
     )
   if (initialSearch.has("challenge_id")) {
-    // The emailed code step seeds its challenge id into page state above; drop it from the URL so it is not
-    // carried into history or later navigations.
     const next = new URL(window.location.href)
     next.searchParams.delete("challenge_id")
     window.history.replaceState(window.history.state, "", `${next.pathname}${next.search}${next.hash}`)
   }
   if (initialSearch.has("mfa_challenge")) {
-    // The challenge token is seeded into page state above, so drop it from the URL immediately.
-    // Keeping a bearer MFA token in history, logs, or later navigations would only widen exposure.
     const next = new URL(window.location.href)
     next.searchParams.delete("mfa_challenge")
     window.history.replaceState(window.history.state, "", `${next.pathname}${next.search}${next.hash}`)

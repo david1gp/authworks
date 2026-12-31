@@ -8,10 +8,6 @@ import type { AuthenticatedActionMenuItem } from "./authenticatedActionMenuItem.
 import { authenticatedActionMenuStateCreate } from "./authenticatedActionMenuStateCreate.js"
 import { authenticatedButtonClassGet } from "./authenticatedButtonClassGet.js"
 
-/**
- * Overflow ("...") menu for row and card actions. The corvu popover closes on selection; menu
- * items stay keyboard navigable with arrow keys, Home/End, and Escape.
- */
 export function AuthenticatedActionMenu(props: {
   readonly class?: string
   readonly icon?: string

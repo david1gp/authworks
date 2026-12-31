@@ -27,7 +27,6 @@ import { organizationConfigurationDomainsSectionStateCreate } from "./organizati
 type ConfigurationPage = ReturnType<typeof organizationAdminPageStateCreate>
 type ConfigurationScreen = ReturnType<typeof organizationAdminScreenStateCreate>
 
-/** Domains section: dense table with the verification TXT record (copy on hover), icon verify/remove, and a claim dialog. */
 export function OrganizationConfigurationDomainsSection(props: {
   readonly canEdit: boolean
   readonly page: ConfigurationPage

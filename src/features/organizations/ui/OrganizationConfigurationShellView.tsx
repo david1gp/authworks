@@ -25,7 +25,6 @@ type ConfigurationPage = ReturnType<typeof organizationAdminPageStateCreate>
 type ConfigurationScreen = ReturnType<typeof organizationAdminScreenStateCreate>
 type ConfigurationBranding = ReturnType<typeof organizationConfigurationBrandingStateCreate>
 
-/** Configuration shell: single header with organization facts, top tabs, read-only notice, and the active section. */
 export function OrganizationConfigurationShellView(props: {
   readonly branding: ConfigurationBranding
   readonly canEdit: boolean

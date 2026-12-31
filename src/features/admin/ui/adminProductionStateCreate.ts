@@ -27,7 +27,6 @@ export function adminProductionStateCreate(screen: () => AdminScreen) {
     }).then(realmId.set)
   })
 
-  // Production shows the same localized dialog as the demo rather than a native prompt.
   const confirmState = confirmStateCreate()
   const page = adminPageStateCreate({
     adapter: adminProductionAdapterCreate({
@@ -42,8 +41,6 @@ export function adminProductionStateCreate(screen: () => AdminScreen) {
     screen,
   })
 
-  // The realm overview links into the selected organization's users page, which moved
-  // under `/orgs/{slug}`; without a selected org the tile falls back to the realm root.
   const usersHref = () => {
     const organization = session.guard.organization
     const organizationId = typeof organization === "object" ? organization.organizationId : undefined

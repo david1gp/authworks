@@ -1075,7 +1075,6 @@ for (const [name, block, allowed] of [
           expect(changed.success).toBe(true)
         },
       })
-      // The upgrade backfill must not change who may sign in.
       database.db
         .update(userTable)
         .set({ registrationVerificationMethod: null, registrationVerifiedAt: null, emailVerifiedAt: 1 })
@@ -1118,7 +1117,6 @@ function authenticationResponseCreate(
   )
 }
 
-/** A user with a registered passkey; `signInStart` returns the step that completes a passwordless sign-in. */
 async function passkeyUserCreate(database: StorageDatabase, testkit: ReturnType<typeof platformTestkitCreate>) {
   const fixture = await createUser(database, "passkey-state.example.com")
   const keys = generateKeyPairSync("ec", { namedCurve: "prime256v1" })
@@ -1196,7 +1194,6 @@ for (const state of ["locked", "suspended", "inactive"] as const) {
     await withDatabase(async (database, testkit) => {
       const user = await passkeyUserCreate(database, testkit)
       const complete = await user.signInStart()
-      // Runs up to the signature verification, after the user state was read for the first time.
       const completing = complete()
       user.stateSet(state)
       expect((await completing).success).toBe(false)
@@ -1212,7 +1209,6 @@ for (const state of ["suspended", "inactive", "initial", "deleted"] as const) {
     await withDatabase(async (database, testkit) => {
       const user = await passkeyUserCreate(database, testkit)
       const complete = await user.signInStart()
-      // Written directly, so that the state alone has to refuse: nothing is revoked or consumed.
       database.db
         .update(userTable)
         .set({ state, deletedAt: state === "deleted" ? testkit.runtime.now() : null })
@@ -1224,7 +1220,6 @@ for (const state of ["suspended", "inactive", "initial", "deleted"] as const) {
   })
 }
 
-/** Imports the registered user from Zitadel as `locked`, as a migration of the same person would. */
 async function userLockImport(database: StorageDatabase, userId: string) {
   const user = database.db.select().from(userTable).where(eq(userTable.id, userId)).get()
   if (user === undefined) throw new Error("missing user")

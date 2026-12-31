@@ -15,12 +15,6 @@ import { mdiTuneVariant } from "@adaptive-ds/mdi/mdiTuneVariant.js"
 import { mdiWhatsapp } from "@adaptive-ds/mdi/mdiWhatsapp.js"
 import type { ProductionNavigationGroup } from "./productionNavigationGroup.js"
 
-/**
- * Production administration navigation: the sidebar shows one context at a time.
- * Realm administrators see both organization and realm groups when an organization
- * is available; other users see permitted organization items only. All groups are
- * always expanded. Organization hrefs carry the current slug; realm hrefs are slug-free.
- */
 export function productionShellNavigationGroupsCreate(organizationSlug: string): Readonly<{
   readonly account: readonly ProductionNavigationGroup[]
   readonly admin: readonly ProductionNavigationGroup[]

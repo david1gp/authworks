@@ -139,7 +139,6 @@ describe("production application contexts", () => {
     ])
     expect(contexts.session.guard.organization).toEqual({ organizationId, status: "available" })
     expect(contexts.session.guard.authentication).toEqual({ status: "authenticated", userId })
-    // Signed-in users pass the coarse permission gate; per-screen `access` (realm admin / org admin) decides.
     expect(contexts.session.guard.permission).toBe("granted")
 
     const firstMeResponse = responses[mePath]
@@ -175,7 +174,6 @@ describe("production application contexts", () => {
       capabilities: { realmAdministrator: true, realmRead: true },
     }
     responses[`/realms/${realmId}/me/organizations`] = { items: [] }
-    // Shared GET reuse would otherwise return the previous `/me/organizations` body within its window.
     productionApiFetchReset()
     const failedList = await productionApplicationContextsCreate()
     expect(failedList.session.guard.organization).toBe("missing")
@@ -820,8 +818,6 @@ describe("production application contexts", () => {
 
     const contexts = await productionApplicationContextsCreate()
 
-    // Bootstrap sessions carry no memberships, so slugs must come from the tenant list;
-    // otherwise the slug URL resolves to a missing organization and every org page breaks.
     expect(contexts.session.organizations).toEqual([
       { id: organizationId, imageUrl: undefined, label: "Owner organization", slug: "owner-organization" },
     ])

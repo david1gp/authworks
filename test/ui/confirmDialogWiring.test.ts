@@ -1,8 +1,5 @@
 import { describe, expect, test } from "bun:test"
 
-// The adapters cannot be rendered under the test condition, so their composition is asserted
-// from source: both the production and the demo mount must reach the same shared dialog and
-// no confirmation may fall back to a native prompt or a silent auto-accept.
 const sourceRead = async (path: string) => await Bun.file(new URL(path, import.meta.url)).text()
 
 const adapters = [
@@ -48,13 +45,10 @@ describe("confirmation wiring", () => {
     const wrapper = await sourceRead("../../src/ui/confirm/ConfirmDialog.tsx")
     const confirmation = await sourceRead("../../src/ui/authenticated/AuthenticatedConfirmDialog.tsx")
     const underlying = await sourceRead("../../src/ui/authenticated/AuthenticatedDialog.tsx")
-    // The promise-based dialog renders through the shared authenticated confirmation dialog.
     expect(wrapper).toContain("<AuthenticatedConfirmDialog")
     expect(confirmation).toContain('role="alertdialog"')
     expect(confirmation).toContain("<Dialog.Content")
     expect(confirmation).toContain("confirmDialogStack.enter()")
-    // Solid 2 releases the layer through the effect's returned cleanup; an owner-less `onCleanup` inside the
-    // effect callback never runs and would leave every later dialog without focus trap and Escape.
     expect(confirmation).toContain("return confirmDialogStack.enter()")
     expect(confirmation).not.toContain("onCleanup(")
     expect(confirmation).not.toContain("onKeyDown=")

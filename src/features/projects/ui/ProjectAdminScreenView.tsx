@@ -4,7 +4,6 @@ import { ProjectAdminListView } from "./ProjectAdminListView.js"
 import { ProjectDetailView } from "./ProjectDetailView.js"
 import type { projectAdminScreenStateCreate } from "./projectAdminScreenStateCreate.js"
 
-/** The single stateless view shared by the production and demo project adapters. */
 export function ProjectAdminScreenView(props: { readonly state: ReturnType<typeof projectAdminScreenStateCreate> }) {
   const state = props.state
   return (

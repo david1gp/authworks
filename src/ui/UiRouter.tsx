@@ -22,8 +22,6 @@ function productionRouteComponentCreate(routeKey: ProductionRouteKey) {
 const Router = createRouter({
   history: uiRouterHistoryCreate(),
   routes: [
-    // The demo tree is a lazy subtree under "/demo" so its fixtures load only for demo URLs. A lazy subtree
-    // placeholder catches every path beneath its prefix, which is why it cannot sit at the root.
     { path: "/", component: demoHubLazy },
     {
       path: "/demo",

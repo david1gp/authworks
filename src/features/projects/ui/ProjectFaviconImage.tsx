@@ -1,7 +1,6 @@
 import { Show } from "solid-js"
 import { projectFaviconImageStateCreate } from "./projectFaviconImageStateCreate.js"
 
-/** Project mark: callback-origin favicon while it loads, otherwise the neutral project initial. */
 export function ProjectFaviconImage(props: {
   readonly faviconHref: (projectId: string) => string | undefined
   readonly name: string

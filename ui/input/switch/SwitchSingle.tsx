@@ -9,9 +9,6 @@ import type { MayHaveClass } from "#ui/utils/MayHaveClass.js"
 import type { MayHaveDisabled } from "#ui/utils/MayHaveDisabled.js"
 import type { MayHaveId } from "#ui/utils/MayHaveId.js"
 
-/**
- * https://github.com/radix-ui/primitives/blob/main/packages/react/radio-group/src/Radio.tsx
- */
 export interface SwitchSingleProps
   extends HasValueSignalString, HasGetOptions, MayHaveValueText, MayHaveId, MayHaveDisabled, MayHaveClass {
   texts?: SwitchSingleTexts
@@ -21,7 +18,6 @@ export type SwitchSingleTexts = {
   noEntries: string
 }
 
-/** Segmented radio-group switch selecting one value. */
 export function SwitchSingle(p: SwitchSingleProps) {
   const filled = true
   const texts =
@@ -37,9 +33,8 @@ export function SwitchSingle(p: SwitchSingleProps) {
       data-disabled={p.disabled}
       class={classArr(
         "flex flex-wrap gap-2",
-        // "grid gap-2 rounded-md p-2",
-        filled && "bg-white dark:bg-black", // bg
-        filled && "border border-slate-200 dark:border-slate-700", // border
+        filled && "bg-white dark:bg-black",
+        filled && "border border-slate-200 dark:border-slate-700",
         p.class,
       )}
     >
@@ -89,7 +84,7 @@ function Option(p: Option2Props) {
         "cursor-pointer select-none",
         "rounded-sm",
         "px-3 py-2 text-center",
-        isChecked(p) ? "bg-blue-500 text-white" : "hover:bg-slate-50 dark:hover:bg-slate-900", // bg hover
+        isChecked(p) ? "bg-blue-500 text-white" : "hover:bg-slate-50 dark:hover:bg-slate-900",
         "flex gap-2",
         p.class,
       )}

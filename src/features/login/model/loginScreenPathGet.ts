@@ -40,7 +40,6 @@ const loginScreenPaths: Readonly<Record<LoginScreen, string>> = {
   "whatsapp-otp-code": "/whatsapp-otp/code",
 }
 
-/** Builds the absolute href for a login screen under the active production or demo base path. */
 export function loginScreenPathGet(screen: LoginScreen, basePath: string): string {
   return `${basePath}${loginScreenPaths[screen]}`
 }

@@ -1,6 +1,5 @@
 import type { Event as TenantEvent } from "../../events/public/eventSchema.js"
 
-/** Downloads the exported audit events as JSON through a temporary object URL. */
 export function adminEventExportDownload(items: readonly TenantEvent[]): void {
   const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), items }, null, 2)], {
     type: "application/json",

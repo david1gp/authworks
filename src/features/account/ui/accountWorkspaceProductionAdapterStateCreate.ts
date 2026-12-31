@@ -9,7 +9,6 @@ import { accountWorkspaceAdministrationHrefGet } from "./accountWorkspaceAdminis
 
 export function accountWorkspaceProductionAdapterStateCreate(realmId: () => string) {
   const session = productionSessionContextGet()
-  // Profile and security mount together and both read `/me`; one pending read serves both.
   const userMeGet = accountUserMeGetShareCreate(
     accountUserMeHandoffCreate(userApiClientCreate({ baseUrl: window.location.origin }).userMeGet, session),
   )

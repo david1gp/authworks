@@ -64,7 +64,6 @@ export type DirectoryUserProfileViewState = {
   readonly withActor: (href: string) => string
 }
 
-/** The user profile page: sticky header with status and icon actions, a facts strip, tabs, and dense tab tables. */
 export function DirectoryUserProfileView(props: { readonly state: DirectoryUserProfileViewState }) {
   const state = props.state
   const page = () => state.page
@@ -95,7 +94,6 @@ export function DirectoryUserProfileView(props: { readonly state: DirectoryUserP
   ]
   const backHref = () => state.withActor(`${state.basePath}/users`)
 
-  /** Non-destructive actions live in the overflow menu; destructive ones are icon buttons in the header. */
   const actionItems = (): AuthenticatedActionMenuItem[] => {
     const current = user()
     if (current === undefined) return []
@@ -395,7 +393,6 @@ export function DirectoryUserProfileView(props: { readonly state: DirectoryUserP
   )
 }
 
-/** Seeds the edit draft from the loaded user, then opens the edit-profile dialog. */
 function editProfileOpen(state: DirectoryUserProfileViewState) {
   const current = state.page.profileGet()?.user
   if (current === undefined) return

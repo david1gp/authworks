@@ -50,7 +50,6 @@ export function userLifecycleSet(options: UserLifecycleSetOptions): Result<{ use
     if (!current.success) return current
     if (current.data === null || current.data.state === "deleted")
       return resultErrorCreate(op, "The user was not found.", "users.not-found")
-    // Locking an automatically locked user again turns it into an administrator's lock, which does not expire.
     let lockTakeover = false
     if (current.data.state === "locked" && parsed.output.state === "locked") {
       const automatic = passwordLockoutAutomatic(transaction, { realmId: options.realmId, userId: options.userId })

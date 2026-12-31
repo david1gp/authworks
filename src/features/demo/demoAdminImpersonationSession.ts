@@ -1,7 +1,6 @@
 import type { ImpersonationAdminSession } from "../impersonation/ui/impersonationAdminAdapter.js"
 import { demoAdminImpersonationNow } from "./demoAdminImpersonationNow.js"
 
-/** An active impersonation, used by the active, expiring, banner, and ended demo states. */
 export const demoAdminImpersonationSession: ImpersonationAdminSession = {
   actorId: "01900000-0000-7000-8000-0000000000b1",
   actorLabel: "Robin Vale",

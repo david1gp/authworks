@@ -155,8 +155,6 @@ export function passwordRecoveryComplete(
     }
     let userVersion = user.data.version
     let userUnlocked = false
-    // Recovery proves ownership, so it lifts automatic lockouts, even running ones. Other locks stay, and the
-    // response stays the same so that it does not reveal the account state.
     let lockoutAutomatic = false
     if (user.data.state === "locked") {
       const automatic = passwordLockoutAutomatic(transaction, { realmId: options.realmId, userId: user.data.id })

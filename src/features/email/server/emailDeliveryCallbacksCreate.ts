@@ -94,7 +94,6 @@ export function emailDeliveryCallbacksCreate(options: EmailDeliveryCallbacksCrea
       )
     },
     onMfaEmailOtpDelivery(delivery: MfaEmailOtpDelivery): void {
-      // Same template as passwordless email OTP. The MFA challenge token is a login credential, so the mail links only to the login page.
       emailDeliverySend(
         delivery.email,
         renderer.emailOtpRender({

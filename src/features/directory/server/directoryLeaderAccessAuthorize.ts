@@ -10,12 +10,6 @@ type DirectoryLeaderAccessAuthorizeOptions = {
   readonly targetUserId: string
 }
 
-/**
- * Shared read gate: whether an actor may read another user through team
- * leadership — the target belongs to a team the actor leads. Realm
- * administrators are never readable through this path. Callers authorize;
- * `false` means the caller keeps the denial non-privileged callers get.
- */
 export function directoryLeaderAccessAuthorize(options: DirectoryLeaderAccessAuthorizeOptions): Result<boolean> {
   if (options.actorId.length === 0 || options.targetUserId.length === 0) return { data: false, success: true }
   const targetAdministrator = realmAdministratorIs({

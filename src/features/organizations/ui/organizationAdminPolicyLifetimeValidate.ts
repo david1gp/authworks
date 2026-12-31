@@ -10,7 +10,6 @@ type OrganizationAdminPolicyLifetimeDraft = Pick<
   | "multiFactorCheckLifetimeSeconds"
 >
 
-/** Validates every lifetime field on a login policy draft. Returns a message key when invalid. */
 export function organizationAdminPolicyLifetimeValidate(
   draft: OrganizationAdminPolicyLifetimeDraft,
 ): "admin.organizations.policy.validation.lifetime" | undefined {

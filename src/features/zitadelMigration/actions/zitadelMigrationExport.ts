@@ -13,7 +13,6 @@ import {
   zitadelMigrationSnapshotSchema,
 } from "../public/zitadelMigrationSnapshotSchema.js"
 
-// Values mirror the generated v2 enum contracts; serialized names are handled below.
 const OrganizationState = { ACTIVE: 1, INACTIVE: 2, REMOVED: 3 } as const
 const ProjectState = { ACTIVE: 1, INACTIVE: 2 } as const
 const GrantedProjectState = { ACTIVE: 1, INACTIVE: 2 } as const
@@ -320,8 +319,6 @@ export async function zitadelMigrationExport(
         name: providerName,
         provider: "oidc" as const,
         authworksType,
-        // A policy reference is an active source reference even when the
-        // provider administration endpoint could not be read.
         enabled: true,
         clientId: undefined,
         createdAt: sourceMetadataGet(raw, "identity-provider", sourceId),
@@ -348,9 +345,6 @@ export async function zitadelMigrationExport(
   for (const provider of identityProviders) identityProviderById.set(provider.sourceId, provider)
   identityProviders.splice(0, identityProviders.length, ...identityProviderById.values())
 
-  // Projects are paged globally. Filtering the request by every owner would make
-  // the v2 API AND those filters and, more importantly, make pagination depend on
-  // the locally selected organizations.
   const organizationIdSet = new Set(organizationIds)
   const projectsResult = await options.api.projectsList(organizationIds)
   if (!projectsResult.success) {
@@ -1076,8 +1070,6 @@ function loginPolicyMap(
 ): ZitadelMigrationSnapshot["loginPolicies"][number] | undefined {
   const allowUsernamePassword = raw.allowUsernamePassword
   const allowExternalIdp = raw.allowExternalIdp
-  // Proto JSON omits false booleans.  Only apply that rule to an object that
-  // is recognizably a login policy; an empty response is still malformed.
   const policyFields = [
     "allowUsernamePassword",
     "allowExternalIdp",

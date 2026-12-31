@@ -4,10 +4,6 @@ import { classMerge } from "#ui/utils/classMerge.js"
 import { ProductionErrorDetail } from "./ProductionErrorDetail.js"
 import type { ProductionErrorDetailValue } from "./productionErrorDetailValueSchema.js"
 
-/**
- * Inline danger notice for a refused action inside a dialog or beside a page: the message, the error code and the
- * copyable request id. Same frame as `AuthenticatedNotice` with the danger tone.
- */
 export function ProductionErrorNotice(props: { readonly class?: string; readonly detail: ProductionErrorDetailValue }) {
   return (
     <div

@@ -21,10 +21,6 @@ export type EventListFilters = {
   readonly userSubjectId?: string
 }
 
-/**
- * Reads one page of events in SQL: filters, cursor, ordering and LIMIT pageSize + 1 (the extra row signals a next page).
- * Ordering and cursor semantics are shared by every paged event list.
- */
 function eventPageRead(
   database: StorageExecutor,
   op: string,
@@ -74,11 +70,9 @@ function eventPageRead(
           or(compare(event.occurredAt, key), and(eq(event.occurredAt, key), compare(event.id, cursor.data.id)))!,
         )
       } else {
-        // Non-numeric cursors cannot arise from this sort; preserve cursor validation without widening scope.
         return resultCreate([])
       }
     }
-    // For id ordering the id is the whole key; a repeated id term would force a temp B-tree.
     const order = sortBy.data === "id" ? [sort(event.id)] : [sort(event.occurredAt), sort(event.id)]
     return resultCreate(
       database

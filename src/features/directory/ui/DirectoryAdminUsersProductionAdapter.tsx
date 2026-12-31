@@ -3,7 +3,6 @@ import { DirectoryAdminUsersView } from "./DirectoryAdminUsersView.js"
 import { directoryAdminUsersDialogsStateCreate } from "./directoryAdminUsersDialogsStateCreate.js"
 import { directoryAdminUsersProductionStateCreate } from "./directoryAdminUsersProductionStateCreate.js"
 
-/** Production mount for the users screen: session-bound adapter, dialogs, and shared view. */
 export function DirectoryAdminUsersProductionAdapter() {
   const screen = directoryAdminUsersProductionStateCreate()
   const dialogs = directoryAdminUsersDialogsStateCreate({ page: screen.page, teams: screen.teams })

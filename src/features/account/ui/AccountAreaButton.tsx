@@ -1,6 +1,5 @@
 import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButton.js"
 
-/** Labelled add/link/revoke-all action in the header of an opened tile area (`AccountPanel` `actions`). */
 export function AccountAreaButton(props: {
   readonly disabled?: boolean
   readonly icon: string

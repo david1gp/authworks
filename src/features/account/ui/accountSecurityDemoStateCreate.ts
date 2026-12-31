@@ -269,7 +269,6 @@ export function accountSecurityDemoStateCreate(screen: () => AccountSecurityScre
   const securityHistory = createSignalObject([...securityHistoryFirstPage])
   const securityHistoryNextPageToken = createSignalObject<string | undefined>("demo-security-history-page-2")
   const demoRecoveryCodes = ["AX7K-2QPL", "B9MN-4TRS", "C3VW-8XYZ", "D6EF-1GHJ"]
-  // The marker identifies the deterministic issuance, never any code material.
   const acknowledgementMarker = () =>
     accountRecoveryCodeAcknowledgementStore.markerBuild(
       accountDemoUserFixture.id,
@@ -307,8 +306,6 @@ export function accountSecurityDemoStateCreate(screen: () => AccountSecurityScre
   const selected = () =>
     demoFixtureStateSelect(location.search, ["success", "empty", "loading", "error", "assurance-required", "one-time"])
   const visible = <T>(values: readonly T[]) => (selected() === "empty" ? [] : [...values])
-  // The one-time state is reachable straight from a URL, so it seeds already-issued codes. Once
-  // dismissed they must not reappear on reload, so acknowledgement is remembered for this session.
   const oneTimeCodes = createSignalObject<string[]>(
     untrack(() =>
       selected() === "one-time" && !accountRecoveryCodeAcknowledgementStore.acknowledged(acknowledgementMarker())
@@ -477,7 +474,6 @@ export function accountSecurityDemoStateCreate(screen: () => AccountSecurityScre
       identityError.set(undefined)
       identityLinkProvider.set(providerId)
       pendingId.set(`identity:link:${providerId}`)
-      // The demo callback is deterministic but still requires the same explicit confirmation step.
       identityLinkConfirmation.set({
         confirmationToken: `demo-${providerId}-confirmation-token`,
         expiresAt: now + 600_000,
@@ -520,7 +516,6 @@ export function accountSecurityDemoStateCreate(screen: () => AccountSecurityScre
       oneTimeCodes.set([])
     },
     passkeyAdd: () => {
-      // Each demo registration adds one more fixture passkey, alternating synced and device-bound ones.
       const createdAt = Date.now()
       passkeys.set([
         ...passkeys.get(),
@@ -550,7 +545,6 @@ export function accountSecurityDemoStateCreate(screen: () => AccountSecurityScre
     passkeys: () => visible(passkeys.get()),
     pendingId: pendingId.get,
     recoveryCodesGenerate: () => {
-      // A regeneration is a new issuance, so it gets its own marker and is shown again.
       methods.set({ ...methods.get(), recoveryCodes: { available: true, generatedAt: now, remaining: 8 } })
       oneTimeCodes.set([...demoRecoveryCodes])
     },

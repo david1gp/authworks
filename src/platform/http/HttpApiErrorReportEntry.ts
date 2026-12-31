@@ -1,4 +1,3 @@
-/** One failed API Result, without bodies, tokens, or query strings. */
 export type HttpApiErrorReportEntry = {
   readonly code?: string
   readonly method: string

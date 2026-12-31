@@ -119,8 +119,6 @@ export function sessionAuthenticate(options: SessionAuthenticateOptions): Result
     if (!impersonatorRetained.success || !impersonatorRetained.data)
       return resultErrorCreate(op, "Session authorization is invalid.", "sessions.invalid")
   }
-  // lastUsedAt is only used for listing order and display, never for expiry, so a
-  // write per request is unnecessary; refresh it at most once per interval.
   const used = sessionLastUsedWriteIsDue(found.data.lastUsedAt, now)
     ? repository.sessionLastUsedUpdate(options.realmId, found.data.id, sessionCredentialHashCreate(options.token), now)
     : resultCreate(found.data)
@@ -143,7 +141,6 @@ export function sessionAuthenticate(options: SessionAuthenticateOptions): Result
 }
 
 function sessionLastUsedWriteIsDue(lastUsedAt: number, now: number): boolean {
-  // A timestamp in the future (clock moved backwards) is treated as stale.
   return now < lastUsedAt || now - lastUsedAt >= sessionLastUsedWriteIntervalMilliseconds
 }
 

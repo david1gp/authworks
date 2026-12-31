@@ -3,7 +3,6 @@ import { accountUserMeGetShareCreate } from "./accountUserMeGetShareCreate.js"
 
 type UserMeGet = Parameters<typeof accountUserMeGetShareCreate>[0]
 
-/** A `/me` reader whose responses are resolved by the test, so in-flight timing is explicit. */
 function pendingUserMeGet() {
   const calls: { readonly options: unknown; readonly realmId: string }[] = []
   const resolvers: ((value: unknown) => void)[] = []

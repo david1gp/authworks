@@ -40,11 +40,9 @@ type PolicyMfaLifetimeKey =
 type ThemeKey = "dark" | "light"
 type ThemeColorKey = "backgroundColor" | "fontColor" | "primaryColor" | "warnColor"
 
-/** Glues the adapter-driven page state to local form input, URL state, and route links. */
 export function organizationAdminScreenStateCreate(options: {
   readonly basePath: string | (() => string)
   readonly confirmState: ConfirmState
-  /** Overrides the production `/orgs/{slug}` detail link (the demo keeps list rows inside `/demo/admin`). */
   readonly detailHrefBuild?: (organizationId: string) => string
   readonly page: ReturnType<typeof organizationAdminPageStateCreate>
 }) {
@@ -81,8 +79,6 @@ export function organizationAdminScreenStateCreate(options: {
     navigate(`${location.pathname}${search ? `?${search}` : ""}`, { replace: true })
     form.validationMessage.set(undefined)
   }
-  // Search and status live in the URL so the server-filtered directory survives reloads
-  // and deep links. Writes are debounced, so every keystroke never becomes a request.
   const search = () => organizationAdminListSearchSelect(location.search)
   const searchSet = (value: string) => authenticatedUrlSearchParamWrite("q", value)
   const statusFilter = () => organizationAdminListStatusSelect(location.search)
@@ -415,7 +411,6 @@ export function organizationAdminScreenStateCreate(options: {
       void (async () => {
         const updated = await options.page.organizationSlugSet(slug)
         if (updated === undefined) return
-        // The slug is part of the URL, so follow the renamed organization to its new path.
         navigate(location.pathname.replace(/^\/orgs\/[^/]+/, `/orgs/${updated.slug}`))
       })()
     },

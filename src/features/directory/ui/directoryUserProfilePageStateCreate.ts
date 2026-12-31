@@ -29,7 +29,6 @@ type DirectoryUserProfilePageStateCreateOptions = {
   readonly actorOrganizationRoles: () => readonly OrganizationRoleId[]
   readonly actorRealmAdministrator: () => boolean
   readonly actorUserId: () => string | undefined
-  /** Renders in-app destructive confirmations; without one destructive actions decline. */
   readonly confirm: (request: ConfirmRequest) => boolean | Promise<boolean>
   readonly organizationId: () => string
   readonly realmId: () => string
@@ -37,10 +36,6 @@ type DirectoryUserProfilePageStateCreateOptions = {
   readonly userId: () => string | undefined
 }
 
-/**
- * Last-good profile content of one user in one organization: the profile, authentication method summary, active
- * sessions, and team. Form drafts, passwords, confirmations, and the picker data are never part of a snapshot.
- */
 type DirectoryUserProfileMemorySnapshot = {
   readonly methods?: UserAuthenticationMethods
   readonly methodsStatus: "empty" | "ready"
@@ -52,9 +47,6 @@ type DirectoryUserProfileMemorySnapshot = {
   readonly userTeam?: DirectoryEntryTeam | null
 }
 
-/**
- * Only a 401 carrying a session code means the session is gone. A wrong password or any other refusal is not expiry.
- */
 const sessionExpiredGet = (failure: FailedResult): boolean =>
   failure.statusCode === 401 &&
   (failure.code === "sessions.unauthorized" || failure.code === "sessions.authentication-required")
@@ -65,18 +57,12 @@ const failureStatusSelect = (failure: FailedResult): DirectoryUserProfileStatus 
   return "error"
 }
 
-/**
- * Adapter-agnostic state for the user profile page: the profile payload, authentication
- * methods, sessions, project roles for the assign dialog, plus every mutation the view
- * offers. Views read only from here, so production and demo render identically.
- */
 export function directoryUserProfilePageStateCreate(
   adapter: DirectoryUserProfileAdapter,
   options: DirectoryUserProfilePageStateCreateOptions,
 ) {
   const status = createSignalObject<DirectoryUserProfileStatus>("loading")
   const error = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
-  /** Inline notice for a refused action with no dialog open (menu items, confirmations). */
   const actionError = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
   const notice = createSignalObject<string | undefined>(undefined)
   const pendingId = createSignalObject<string | undefined>(undefined)
@@ -104,7 +90,6 @@ export function directoryUserProfilePageStateCreate(
   const purgeConfirm = createSignalObject("")
 
   const pageReload = productionPageReloadStateCreate()
-  /** Load failures and session expiry only: this replaces the page state. */
   const fail = (failure: FailedResult) => {
     error.set(productionErrorDetailGet(failure))
     status.set(failureStatusSelect(failure))
@@ -141,10 +126,7 @@ export function directoryUserProfilePageStateCreate(
       error.set({ message: messageTranslate("admin.userProfile.missingId") })
       return status.set("error")
     }
-    // The same user in the same organization is the identity of the content; the realm and subject scope the store.
     const identity = `${options.organizationId()}:${userId}`
-    // A revisit restores the stored profile at once and refetches behind it; a refetch of the same user keeps the
-    // last-good profile visible (dimmed); another user shows loading.
     if (!pageReload.shows(identity)) {
       const snapshot = productionPageMemory.get<DirectoryUserProfileMemorySnapshot>(identity, "")
       if (snapshot !== undefined) {
@@ -172,7 +154,6 @@ export function directoryUserProfilePageStateCreate(
       await loadContent(userId, attempt)
     } finally {
       attempt.finish(status.get() === "ready" || status.get() === "empty")
-      // A load with a failed side list is not stored: its error must come from a fresh load, not a snapshot.
       const settled = status.get()
       if (
         attempt.isCurrent() &&
@@ -217,7 +198,6 @@ export function directoryUserProfilePageStateCreate(
     status.set(userResult.data.user === undefined ? "empty" : "ready")
   }
 
-  /** Runs one mutation with its pending id; the caller decides how a refusal is shown. */
   const mutateResult = async <T>(id: string, operation: () => Promise<Result<T>>): Promise<Result<T>> => {
     pendingId.set(id)
     const result = await operation()
@@ -225,17 +205,12 @@ export function directoryUserProfilePageStateCreate(
     return result
   }
 
-  /** A refused mutation with no dialog open: an inline notice near the page; a lost session still expires the page. */
   const refusalShow = (failure: FailedResult) => {
     if (sessionExpiredGet(failure)) return fail(failure)
     notice.set(undefined)
     actionError.set(productionErrorDetailGet(failure))
   }
 
-  /**
-   * A refused mutation of an open dialog (or an inline form): shown through the form error and keeps the profile and
-   * the dialog on screen. A lost session still takes the page to its expired state, since no dialog can retry that.
-   */
   const dialogRefusalShow = (failure: FailedResult) => {
     if (sessionExpiredGet(failure)) return fail(failure)
     formError.set(productionErrorDetailGet(failure))
@@ -249,7 +224,6 @@ export function directoryUserProfilePageStateCreate(
     return undefined
   }
 
-  /** `mutate` for the submit of an open dialog. */
   const dialogMutate = async <T>(id: string, operation: () => Promise<Result<T>>): Promise<T | undefined> => {
     const result = await mutateResult(id, operation)
     if (result.success) return result.data
@@ -257,7 +231,6 @@ export function directoryUserProfilePageStateCreate(
     return undefined
   }
 
-  /** `dialogMutate` for `Result<void>` mutations, whose successful data is `undefined`. */
   const dialogMutateVoid = async (id: string, operation: () => Promise<Result<void>>): Promise<boolean> => {
     const result = await mutateResult(id, operation)
     if (result.success) return true
@@ -265,10 +238,6 @@ export function directoryUserProfilePageStateCreate(
     return false
   }
 
-  /**
-   * Success check for `Result<void>` mutations, whose successful data is `undefined` and must
-   * not read as failure (user deletion, realm-admin changes, session revocation). A refusal is an inline notice.
-   */
   const mutateVoid = async (id: string, operation: () => Promise<Result<void>>): Promise<boolean> => {
     actionError.set(undefined)
     const result = await mutateResult(id, operation)
@@ -623,8 +592,6 @@ export function directoryUserProfilePageStateCreate(
       const userId = options.userId()
       if (userId === undefined) return false
       formError.set(undefined)
-      // Fields the admin did not touch (e.g. the dialog was opened from a `?dialog=` URL) keep
-      // their stored value instead of being cleared.
       const stored = profile.get()?.user?.profile
       const draft = {
         displayName: profileDraft.get().displayName ?? stored?.displayName ?? "",

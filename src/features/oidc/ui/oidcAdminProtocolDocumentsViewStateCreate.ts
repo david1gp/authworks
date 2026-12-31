@@ -3,7 +3,6 @@ import { oidcAdminDocumentCopyStateCreate } from "./oidcAdminDocumentCopyStateCr
 import { oidcAdminDocumentOpenHrefSelect } from "./oidcAdminDocumentOpenHrefSelect.js"
 import type { OidcAdminPageState } from "./oidcAdminPageStateCreate.js"
 
-/** View state for the read-only protocol documents: derived JSON, endpoint rows, and copy feedback. */
 export function oidcAdminProtocolDocumentsViewStateCreate(options: { readonly page: OidcAdminPageState }) {
   const copyState = oidcAdminDocumentCopyStateCreate({})
   const origin = () => (typeof window === "undefined" ? undefined : window.location.origin)
@@ -13,7 +12,6 @@ export function oidcAdminProtocolDocumentsViewStateCreate(options: { readonly pa
   return {
     copied: copyState.copied,
     discoveryCopy: () => copyState.copy("discovery", discoveryJson()),
-    /** The endpoints a client library reads, in the order it discovers them. */
     discoveryEndpoints: () => {
       const discovery = options.page.discovery()
       if (discovery === undefined) return []

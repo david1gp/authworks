@@ -27,10 +27,6 @@ const stateKeys = {
   revoked: "admin.machine.credentials.stateRevoked",
 } as const
 
-/**
- * Dense credential table (metadata only; a stored secret value is never rendered here). The revoke action is an
- * icon button at the row end that opens the shared confirmation.
- */
 export function MachineAdminCredentialTable(props: { readonly state: MachineAdminPageState }) {
   const state = props.state
   const credentialName = (credential: MachineCredential) =>
@@ -51,7 +47,6 @@ export function MachineAdminCredentialTable(props: { readonly state: MachineAdmi
       key: "kind",
     },
     {
-      // Scopes are matched exactly, so they wrap in full rather than truncating.
       cell: (credential) => <MachineAdminScopeList scopes={credential.scopes} />,
       class: "max-w-[20rem]",
       get header() {
@@ -94,7 +89,6 @@ export function MachineAdminCredentialTable(props: { readonly state: MachineAdmi
     },
     {
       align: "end",
-      // A revoked credential offers no further action; revocation is final.
       cell: (credential) => (
         <Show when={state.credentialState(credential) !== "revoked"}>
           <AuthenticatedIconButton

@@ -2,7 +2,6 @@ import { expect, test } from "bun:test"
 import { e2eMailSinkBlockFind } from "../../e2e/harness/e2eMailSinkBlockFind.js"
 import { e2eMailSinkLinkExtract } from "../../e2e/harness/e2eMailSinkLinkExtract.js"
 
-// Shape written by `console.info("mail delivery disabled (dev)", { recipient, subject, text })` on Bun.
 function mailBlockCreate(recipient: string, link: string): string {
   const text = JSON.stringify({ code: "token", url: link })
   return [

@@ -23,8 +23,6 @@ export function machineAdminDemoStateCreate(options: {
   const scenario = () =>
     demoFixtureScenarioSelect(location.pathname, demoAdminScenarioGroups) ??
     demoAdminScenarioGroups.flatMap((group) => group.scenarios).find((item) => item.key === options.screen())
-  // Keep URL-only changes (dialogs, search, and selections) from looking like a fixture change.
-  // The page state must retain a newly issued secret until it is acknowledged.
   const fixtureState = createMemo(() => demoFixtureStateSelect(location.search, scenario()?.states ?? ["success"]))
 
   const selectedMachineUserId = () =>
@@ -32,9 +30,6 @@ export function machineAdminDemoStateCreate(options: {
       ? (new URLSearchParams(location.search).get("machineUserId") ?? options.machineUserId())
       : options.machineUserId()
 
-  // The one-time state is reachable straight from a URL, so it seeds an already-issued
-  // secret instead of requiring the operator to run a mutation first. Once acknowledged it
-  // must not reappear on reload, so the acknowledgement is remembered for this session.
   const issuedSecretSeed = () => {
     if (fixtureState() !== "one-time") return undefined
     const seeded = machineAdminDemoIssuedSecretSeedSelect({
@@ -61,7 +56,6 @@ export function machineAdminDemoStateCreate(options: {
     screen: options.screen,
   })
 
-  // The demo header is translated through the scenario catalog rather than the fixture group metadata.
   const scenarioMessage = (kind: "description" | "title") => {
     const key = scenario()?.key
     return key === undefined ? undefined : demoAdminScenarioMessageKeyGet(key, kind)

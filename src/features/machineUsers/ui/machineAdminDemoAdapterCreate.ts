@@ -12,17 +12,9 @@ import { machineAdminDemoRecordStore } from "./machineAdminDemoRecordStore.js"
 
 const neverResolves = <T>(): Promise<Result<T>> => new Promise<Result<T>>(() => undefined)
 
-/** A deterministic, clearly fake secret so no demo screen ever suggests a usable credential. */
 const demoSecretGenerate = () => `demo-secret-${demoResourceIdGenerate().replaceAll("-", "")}0000000000`
 
-/**
- * Fixture-backed adapter. It performs no network access and derives every success, empty,
- * loading, error, denied, assurance, one-time, redacted, expired, and cross-tenant response
- * from the URL-selected fixture state so each demo destination is deterministic.
- */
 export function machineAdminDemoAdapterCreate(fixtureState: () => DemoFixtureState): MachineAdminAdapter {
-  // Shared across adapter instances so a machine user created in the directory is still resolvable
-  // on its generated detail route, which mounts a new adapter.
   const machineUsers = machineAdminDemoRecordStore.machineUsers
   const credentials = machineAdminDemoRecordStore.credentials
   const timestamp = 1_755_782_400_000

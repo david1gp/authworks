@@ -3,11 +3,6 @@ import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { MachineAdminPageState } from "./machineAdminPageStateCreate.js"
 import { machineAdminScopeListParse } from "./machineAdminScopeListParse.js"
 
-/**
- * Component-local edit state for one machine user: the display-name and scope drafts, the
- * dialog-local failure, and the submit that saves through the page state. The page keeps
- * the persisted machine user; this factory only holds the form drafts.
- */
 export function machineAdminEditFormStateCreate(options: {
   readonly machineUserId: () => string | undefined
   readonly onSaved: () => void

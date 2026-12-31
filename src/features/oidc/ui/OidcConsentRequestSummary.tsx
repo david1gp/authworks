@@ -1,6 +1,5 @@
 import { For } from "solid-js"
 
-/** Scopes and client details of an application-consent request, shared by the demo and production views. */
 export function OidcConsentRequestSummary(props: {
   readonly clientId: string
   readonly clientIdLabel: string

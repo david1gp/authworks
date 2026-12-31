@@ -3,7 +3,6 @@ import { mdiContentCopy } from "@adaptive-ds/mdi/mdiContentCopy.js"
 import { AuthenticatedButton } from "./AuthenticatedButton.js"
 import { authenticatedCopyableIdStateCreate } from "./authenticatedCopyableIdStateCreate.js"
 
-/** A readable identifier with a copy action and the complete value in its title. */
 export function AuthenticatedCopyableId(props: {
   readonly full?: boolean
   readonly label: string

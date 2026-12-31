@@ -5,26 +5,15 @@ import { classMerge } from "#ui/utils/classMerge.js"
 const classesTextFillBlack = "text-black fill-black"
 const classesTextFillWhite = "text-white fill-white"
 
-const classesBlackWhite = classArr(
-  classesTextFillBlack,
-  "dark:text-white", // dark text
-  "dark:fill-white", // dark fill
-)
+const classesBlackWhite = classArr(classesTextFillBlack, "dark:text-white", "dark:fill-white")
 
-const classesWhiteWhite = classArr(
-  classesTextFillWhite,
-  "dark:text-white", // dark text
-  "dark:fill-white", // dark fill
-)
+const classesWhiteWhite = classArr(classesTextFillWhite, "dark:text-white", "dark:fill-white")
 
 const variants = {
-  // filled grayscale
   filled: classesBlackWhite,
   subtle: classesBlackWhite,
   default: classArr(classesTextFillWhite, "dark:text-black dark:fill-black"),
-  // filled colors
   primary: classArr(classesTextFillWhite, "dark:text-indigo-100 dark:fill-indigo-100"),
-  // filled colors status
   success: classesWhiteWhite,
   info: classesWhiteWhite,
   warning: classesWhiteWhite,

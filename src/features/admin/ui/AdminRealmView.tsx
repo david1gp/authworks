@@ -49,7 +49,6 @@ const dialogQuerySet = (
   navigate(`${pathname}${encoded.length === 0 ? "" : `?${encoded}`}`, { replace: true })
 }
 
-/** Merged realm overview and settings: identity header, editable settings, and explore links. */
 export function AdminRealmView(props: {
   readonly administratorsHref: string
   readonly basePath: string

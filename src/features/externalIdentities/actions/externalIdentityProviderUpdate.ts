@@ -184,8 +184,6 @@ function externalIdentityProviderStoredSecretMigrate(
   encryptionSecret: Secret | string | undefined,
   allowDevelopmentFallback: boolean,
 ): Result<string | null> {
-  // Rows written before secret encryption keep working untouched when no key is
-  // configured; encrypt-on-next-update only rewrites when it can do so safely.
   if (storedSecret.startsWith("v1.")) return resultCreate(null)
   const protectedSecret = externalIdentityClientSecretProtect(
     "encrypt",

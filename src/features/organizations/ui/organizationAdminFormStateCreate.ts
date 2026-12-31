@@ -24,7 +24,6 @@ import {
 
 const emailSchema = v.pipe(v.string(), v.email())
 
-/** Owns the local form input and client-side validation shared by both administration adapters. */
 export function organizationAdminFormStateCreate() {
   const createName = createSignalObject("")
   const detailName = createSignalObject("")
@@ -82,9 +81,7 @@ export function organizationAdminFormStateCreate() {
     if (typeof window === "undefined" || typeof window.localStorage === "undefined") return
     try {
       window.localStorage.setItem(`authworks.admin.branding.${organizationId}`, JSON.stringify(value))
-    } catch {
-      // Browsers may block storage; the form simply stays memory-only.
-    }
+    } catch {}
   }
   const brandingLocalWrite = (organizationId: string, value: OrganizationBranding) => {
     const pending = brandingTimers.get(organizationId)
@@ -132,9 +129,7 @@ export function organizationAdminFormStateCreate() {
     if (typeof window === "undefined" || typeof window.localStorage === "undefined") return
     try {
       window.localStorage.removeItem(`authworks.admin.branding.${organizationId}`)
-    } catch {
-      // Browsers may block storage; the draft simply stays until overwritten.
-    }
+    } catch {}
   }
 
   return {

@@ -83,13 +83,11 @@ describe("directory admin users page reload", () => {
     flushSync()
     expect(calls.list).toBe(1)
 
-    // Opening the invite dialog only adds `?dialog=`; the list must stay put.
     setSearch("?dialog=invite")
     await flush()
     flushSync()
     expect(calls.list).toBe(1)
 
-    // Same for the create-user dialog and for closing the dialog again.
     setSearch("?dialog=create-user")
     await flush()
     flushSync()
@@ -274,7 +272,6 @@ describe("directory admin users organization context", () => {
       }
     })
     await flush()
-    // Creation starts a reload whose summary remains pending; the token is already visible.
     flushSync()
     void page.invitationCreateSubmit({ email: "a@example.com", roles: ["member"] })
     await flush()
@@ -374,7 +371,6 @@ describe("directory admin users organization context", () => {
     expect(seenOrgs).toEqual(["organization-a"])
     expect(page.status()).toBe("loading")
 
-    // The operator switches organizations while the first list is still in flight.
     activeOrg = "organization-b"
     flushSync()
     organizationSet("organization-b")
@@ -385,7 +381,6 @@ describe("directory admin users organization context", () => {
     expect(page.people().map((entry) => entry.user.userName)).toEqual(["beya.asante"])
     expect(page.previousPageAvailable()).toBe(false)
 
-    // The delayed organization A response arrives last and must not repaint organization B.
     resolveOrgA?.(resultCreate({ items: [{ ...orgEntry("organization-a", "ada.osei") }] }))
     await flush()
     flushSync()
@@ -476,7 +471,6 @@ describe("directory admin users organization context", () => {
     expect(page.error()).toBe("You do not manage this organization.")
     expect(page.invitations()).toHaveLength(0)
 
-    // Retry after the outage recovers: the tab shows the empty state instead of the error.
     searchSet("?tab=service-accounts")
     await flush()
     flushSync()

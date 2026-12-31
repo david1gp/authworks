@@ -33,7 +33,6 @@ type AssignmentRow = ReturnType<DirectoryUserProfileViewState["page"]["assignmen
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f-]{27}$/i
 
-/** Opens the assign-roles dialog data: loads the projects and the roles of the first project. */
 async function dialogAssignOpen(state: DirectoryUserProfileViewState) {
   await state.page.projectsEnsure()
   const projects = state.page.projectsGet()
@@ -56,7 +55,6 @@ function RoleChips(props: { readonly roles: readonly OrganizationRoleId[] }) {
   )
 }
 
-/** Access tab: one flat panel for the organization role, team, and inviter, then dense membership and project role tables. */
 export function DirectoryUserProfileAccessTab(props: { readonly state: DirectoryUserProfileViewState }) {
   const page = () => props.state.page
   const can = () => page().permissionsGet()

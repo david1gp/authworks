@@ -9,12 +9,7 @@ import type { TeamResponse } from "../../teams/public/teamResponseSchema.js"
 import type { TeamUpdateRequest } from "../../teams/public/teamUpdateRequestSchema.js"
 import type { DirectoryUserListQuery, DirectoryUserListResponse } from "../public/directoryUserListSchema.js"
 
-/**
- * The single boundary separating the shared stateless teams UI from its
- * production (network) and demo (fixture) data sources.
- */
 export type DirectoryTeamsAdapter = {
-  /** Lists organization members; used for team detail lists and the add-member picker. */
   readonly organizationUserList: (query?: DirectoryUserListQuery) => Promise<Result<DirectoryUserListResponse>>
   readonly teamCreate: (input: TeamCreateRequest) => Promise<Result<TeamResponse>>
   readonly teamDelete: (teamRef: string) => Promise<Result<TeamDeleteResponse>>

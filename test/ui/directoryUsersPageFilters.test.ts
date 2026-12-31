@@ -1,7 +1,5 @@
 import { describe, expect, mock, test } from "bun:test"
 
-// The Solid runtime is not resolvable under the test condition, so the effect is
-// captured and re-run manually to simulate URL and pagination changes.
 let capturedEffect: (() => void) | undefined
 mock.module("solid-js", () => ({
   createEffect: (compute: () => unknown, apply: (next: unknown) => unknown, options?: { defer?: boolean }) => {
@@ -69,14 +67,12 @@ describe("users page people filter and pagination", () => {
     expect(seenQueries).toHaveLength(1)
     expect(seenQueries[0]?.pageToken).toBeUndefined()
 
-    // Move to the second page, then re-run with the same filter: the cursor is kept.
     page.pageNext()
     expect(page.previousPageAvailable()).toBe(true)
     await rerunEffect()
     expect(seenQueries).toHaveLength(2)
     expect(seenQueries[1]).toMatchObject({ pageToken: "cursor-1" })
 
-    // Change the role filter: the stale cursor must be dropped before the next load.
     currentSearch = "?role=admin"
     await rerunEffect()
     expect(page.previousPageAvailable()).toBe(false)
@@ -98,7 +94,6 @@ describe("directory demo adapter role filter", () => {
     const admins = await adapter.organizationUserList({ role: "admin" })
     expect(admins.success).toBe(true)
     if (!admins.success) return
-    // Bruno Feld and Hana Sato administer Acme; Lena Fischer administers Globex only.
     expect(new Set(admins.data.items.map((item) => item.user.id))).toEqual(
       new Set(["01900000-0000-7000-8000-000000000102", "01900000-0000-7000-8000-000000000108"]),
     )

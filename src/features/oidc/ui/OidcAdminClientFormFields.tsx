@@ -12,7 +12,6 @@ import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { ProjectApplication } from "../../projects/public/projectApplicationSchema.js"
 import type { ProjectListItem } from "../../projects/public/projectListItemSchema.js"
 
-/** One lifetime input with a trailing seconds unit; empty means the server default. */
 function OidcAdminLifetimeField(props: {
   readonly id: string
   readonly label: JSX.Element
@@ -37,7 +36,6 @@ function OidcAdminLifetimeField(props: {
   )
 }
 
-/** A checkbox row with its label and help text; the hint is linked to the input for assistive technology. */
 function OidcAdminToggleRow(props: {
   readonly checked: boolean
   readonly hint?: string
@@ -65,7 +63,6 @@ function OidcAdminToggleRow(props: {
   )
 }
 
-/** Wrapping group of labelled checkbox chips for a fixed set of supported values. */
 function OidcAdminChoiceGroup(props: {
   readonly isChecked: (value: string) => boolean
   readonly onToggle: (value: string) => void
@@ -90,11 +87,6 @@ function OidcAdminChoiceGroup(props: {
   )
 }
 
-/**
- * The client fields shared by registration and settings. Registration also chooses a client type,
- * which is immutable afterwards, so that control is only rendered when a type signal is supplied.
- * Project and application are clearable: the empty option submits null on edit and is omitted on create.
- */
 export function OidcAdminClientFormFields(props: {
   readonly accessTokenLifetimeSeconds: SignalObject<string>
   readonly accessTokenRoleAssertion: SignalObject<boolean>

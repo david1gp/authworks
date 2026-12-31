@@ -4,7 +4,6 @@ import { buttonIconCva } from "#ui/interactive/button/buttonIconCva.js"
 import type { ButtonAnchorProps } from "#ui/interactive/link/LinkButtonProps.jsx"
 import { Icon } from "#ui/static/icon/Icon.jsx"
 
-/** Shared styled button-anchor; base for both link variants. */
 function ButtonAnchor(p: ButtonAnchorProps) {
   const rest = omit(
     p,
@@ -22,11 +21,7 @@ function ButtonAnchor(p: ButtonAnchorProps) {
   return (
     <a
       class={[
-        buttonCva2(
-          p.variant,
-          "break-all", // line breaks for long links
-          typeof p.class === "string" ? p.class : undefined,
-        ),
+        buttonCva2(p.variant, "break-all", typeof p.class === "string" ? p.class : undefined),
         typeof p.class === "string" ? undefined : p.class,
       ]}
       target={p.newTab ? "_blank" : p.target}
@@ -40,12 +35,10 @@ function ButtonAnchor(p: ButtonAnchorProps) {
   )
 }
 
-/** Internal button link — typed `to`, client-side nav + preload. Needs a RouterProvider. */
 export function LinkButtonInternal(props: ButtonAnchorProps & { to: string }) {
   return <ButtonAnchor {...omit(props, "to")} href={props.to} />
 }
 
-/** External button link — plain `<a>` for external/runtime URLs. */
 export function LinkButtonExternal(p: ButtonAnchorProps & { href: string }) {
   return <ButtonAnchor {...p} />
 }

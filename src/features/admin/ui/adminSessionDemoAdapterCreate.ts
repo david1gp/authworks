@@ -7,18 +7,11 @@ import type { AdminAdapter } from "./adminAdapter.js"
 import { adminDemoSessionFixture } from "./adminDemoSessionFixture.js"
 import { adminDemoUserSessionsFixture } from "./adminDemoUserSessionsFixture.js"
 
-/**
- * Deterministic administrator sign-in and session behavior for `/demo/admin/**`. No network,
- * backend, or stored credential is involved in any fixture state.
- */
 export function adminSessionDemoAdapterCreate(options: {
   readonly fixtureState: () => DemoFixtureState
-  /** Realm screens assume an established session; the sign-in screen deliberately starts without one. */
   readonly signedInInitially?: boolean
 }): Pick<AdminAdapter, "adminSignIn" | "adminSignOut" | "sessionCurrent" | "sessionList" | "sessionRevoke"> {
   const state = options.fixtureState
-  // The demo starts without an administrator session so the sign-in form is reachable, exactly as
-  // it is in production before the bootstrap exchange runs.
   let signedIn = false
   let listed: Session[] = structuredClone([...adminDemoUserSessionsFixture])
   const pending = <T>() => new Promise<T>(() => undefined)

@@ -24,12 +24,6 @@ type OrganizationPurgeOptions = {
   readonly organizationId: string
 }
 
-// Org purge: org must already be `removed`. Deletes owned projects first via
-// the projects server surface path (projectDelete over a tenant context so
-// project child rows and project.deleted events are handled by the projects
-// feature), then purges org events plus all cascaded aggregate events, then
-// deletes the org row (FK cascades remove remaining children). Appends NO
-// new event: purge removes the org's audit trail.
 export function organizationPurge(
   options: OrganizationPurgeOptions,
 ): Result<{ projectsDeleted: number; purged: boolean }> {
@@ -47,8 +41,6 @@ export function organizationPurge(
     return resultErrorCreate(op, "Only realm administrators can purge organizations.", "organizations.forbidden")
   const context = authorized.data
 
-  // Check removed-status BEFORE deleting anything: a premature 409 must not
-  // have side effects.
   const current = organizationRepositoryCreate(options.database.db).organizationGet(options.organizationId)
   if (!current.success) return current
   if (current.data === null || current.data.realmId !== options.realmId)
@@ -80,9 +72,6 @@ export function organizationPurge(
     if (refreshed.data.status !== "removed")
       return resultErrorCreate(op, "Only removed organizations can be purged.", "organizations.purge-not-removed")
     const aggregates = preAggregates
-    // projectDelete already purged owned-project aggregates via the
-    // projects surface; delete leftover rows first so no FK-compliant event
-    // rows reference aggregates we are about to purge.
     const events = storageEventsPurge(transaction, aggregates.data)
     if (!events.success) return events
     const deleted = repository.organizationDelete(options.realmId, options.organizationId)
@@ -172,8 +161,3 @@ function organizationPurgeAggregateIdsRead(
     )
   }
 }
-
-// Machine users/credentials and projects are handled through the feature
-// surfaces above (projectDelete over tenant context; row deletes below rely
-// on FK cascades). Their aggregates are collected here so their events are
-// purged even when the rows are already gone.

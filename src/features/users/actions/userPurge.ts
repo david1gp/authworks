@@ -25,12 +25,6 @@ type UserPurgeOptions = {
   readonly profilePictureStorage?: R2ObjectStorage
 }
 
-// GDPR/test-data purge. Appends NO new event about the purged user: the
-// point of purge is removing the user's audit trail. The user row must
-// already be soft-deleted; hard-delete then cascades to credentials,
-// sessions, tokens, consents, project assignments, membership rows are
-// removed explicitly (no FK to users), invitations keep their history but
-// their invited_by pointer is nulled when it names the purged user.
 export function userPurge(options: UserPurgeOptions): Promise<Result<{ purged: boolean }>> {
   const op = "userPurge"
   const authorization = realmAdministratorContextAuthorize({
@@ -96,8 +90,6 @@ function userPurgePictureKeyGet(
 
 function userPurgeInvitedByClear(transaction: StorageTransaction, realmId: string, userId: string): Result<void> {
   try {
-    // invited_by is TEXT NOT NULL with no FK; detach rather than delete the
-    // invitation rows so the org's invitation history survives.
     transaction
       .update(organizationInvitationTable)
       .set({ invitedBy: "" })

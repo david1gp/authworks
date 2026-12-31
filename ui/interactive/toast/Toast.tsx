@@ -10,7 +10,6 @@ import { toastIconCva } from "#ui/interactive/toast/toastIconCva.js"
 import { Icon } from "#ui/static/icon/Icon.jsx"
 import { classMerge } from "#ui/utils/classMerge.js"
 
-/** Dismissible toast notification with icon and message. */
 export function Toast(p: ToastPropsInternal) {
   const texts =
     p.texts ??

@@ -37,7 +37,6 @@ const flush = async () => {
   await Promise.resolve()
 }
 
-/** A refused request as the HTTP client reports it: the error code plus the response status. */
 const refusalCreate = (op: string, message: string, code: string, statusCode: number) => {
   const failure = resultErrorCodedCreate(op, message, code, { requestId: "req-directory-refusal" })
   failure.statusCode = statusCode

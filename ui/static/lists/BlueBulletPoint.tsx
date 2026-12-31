@@ -5,17 +5,11 @@ import { classMerge } from "#ui/utils/classMerge.js"
 
 export interface BlueBulletPointProps extends ComponentProps<"span"> {}
 
-/** A single blue link-colored bullet dot marker. */
 export function BlueBulletPoint(p: BlueBulletPointProps) {
   const rest = omit(p, "class")
   return (
     <span
-      class={classMerge(
-        "inline-block size-1 shrink-0 rounded-full bg-current", // dot
-        "mr-1 mt-2", // spacing
-        classesTextLink,
-        p.class,
-      )}
+      class={classMerge("inline-block size-1 shrink-0 rounded-full bg-current", "mr-1 mt-2", classesTextLink, p.class)}
       aria-hidden="true"
       {...rest}
     />

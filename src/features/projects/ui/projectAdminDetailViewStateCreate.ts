@@ -3,7 +3,6 @@ import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { projectAdminDeactivateStateCreate } from "./projectAdminDeactivateStateCreate.js"
 import type { ProjectAdminPageState } from "./projectAdminPageStateCreate.js"
 
-/** View state for the project detail header: back link, lifecycle menu, and typed confirms. */
 export function projectAdminDetailViewStateCreate(options: {
   readonly basePath: string | (() => string)
   readonly canManage: () => boolean
@@ -22,7 +21,6 @@ export function projectAdminDetailViewStateCreate(options: {
   const removeName = createSignalObject("")
   const removeError = createSignalObject<string | undefined>(undefined)
 
-  // Opening rename pre-fills the current name; closing either dialog clears its form state.
   const renameOpenSet = (open: boolean) => {
     if (open) {
       renameError.set(undefined)

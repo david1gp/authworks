@@ -15,7 +15,6 @@ export async function generateDemoList(
   outputFileRelative: string,
   importPrefix = "#src",
 ) {
-  // const found = findDemoFilesRecursive("src")
   const demoPageList: DemoPageListType = {}
   const baseDir = process.cwd()
   const demoSearchDirAbsolute = join(baseDir, demoSearchDirRelative)
@@ -23,14 +22,11 @@ export async function generateDemoList(
     withFileTypes: true,
   })
   for (const category of categories) {
-    // console.log("category", category.name)
     if (!category.isDirectory()) {
-      // console.log("not a dir -> skipping")
       continue
     }
     const searchDir = join(baseDir, demoSearchDirRelative, category.name)
     const found = await findDemoFilesRecursive(searchDir)
-    // console.log("found", found)
     if (found.length <= 0) continue
     demoPageList[category.name] = found
   }
@@ -41,15 +37,11 @@ import { type DemoListType } from "#ui/generate_demo_list/DemoListType.js"\n\n`
 
   for (const category of objectKeys(demoPageList)) {
     const importPathComponents = demoPageList[category]
-    // console.log(category, importPathComponents)
     if (!importPathComponents) continue
     for (const importPathComponent of importPathComponents) {
-      // console.log(importPathComponent)
       output += serializeDemoComponentImport(importPathComponent, baseDir, importPrefix)
     }
   }
-
-  // console.log(output)
 
   const record = transformDemoListToRecord(demoPageList)
   const sorted = sortDemoObjectKeys(record)

@@ -1253,7 +1253,6 @@ test("realm session search filters server-side across the whole realm before pag
       })
       expect(registered.success).toBe(true)
       if (!registered.success) throw new Error(registered.errorMessage)
-      // Only active users can get a session.
       database.db.update(userTable).set({ state: "active" }).where(eq(userTable.id, userId)).run()
       return userId
     }
@@ -1273,7 +1272,6 @@ test("realm session search filters server-side across the whole realm before pag
       if (!issued.success) throw new Error(issued.errorMessage)
       return issued.data
     }
-    // Bob's session is the newest, so paginating first and filtering the page would hide Alice.
     const aliceFirst = issue(aliceId, "192.0.2.11")
     const aliceSecond = issue(aliceId, "192.0.2.12")
     const bob = issue(bobId, "198.51.100.7")

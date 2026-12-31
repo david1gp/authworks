@@ -76,7 +76,6 @@ describe("account profile picture field state", () => {
       expect(state.hasPicture()).toBe(true)
       expect(state.pictureFailed()).toBe(false)
 
-      // When image fails to load, pictureFailed becomes true while hasPicture remains true
       return () => {
         flush()
         state.onPictureError()
@@ -84,7 +83,6 @@ describe("account profile picture field state", () => {
         expect(state.hasPicture()).toBe(true)
         expect(state.pictureFailed()).toBe(true)
 
-        // When URL changes, preview state recovers
         url = "https://assets.example.com/avatar-new.png"
         flush()
         expect(state.hasPicture()).toBe(true)
@@ -117,14 +115,12 @@ describe("account profile picture field state", () => {
         flush()
         state.openChange(true)
 
-        // Simulate image failing to load
         flush()
         state.onPictureError()
         flush()
         expect(state.hasPicture()).toBe(true)
         expect(state.pictureFailed()).toBe(true)
 
-        // File picker can still be opened via method and keyboard
         state.openFilePicker()
         flush()
         expect(clicked).toBe(true)
@@ -138,7 +134,6 @@ describe("account profile picture field state", () => {
         flush()
         expect(clicked).toBe(true)
 
-        // Dropping a replacement file works even when picture load failed
         const file = new File(["new avatar content"], "replacement.png", { type: "image/png" })
         const dropEvent = {
           dataTransfer: { files: [file] },
@@ -193,7 +188,6 @@ describe("account profile picture field state", () => {
         flush()
         expect(state.isDragging()).toBe(true)
 
-        // Drag leave with relatedTarget inside currentTarget should not clear dragging
         const child = { id: "child" } as unknown as Node
         const parent = {
           contains: (target: Node | null) => target === child,
@@ -209,7 +203,6 @@ describe("account profile picture field state", () => {
         flush()
         expect(state.isDragging()).toBe(true)
 
-        // Drag leave outside should clear dragging
         const outside = { id: "outside" } as unknown as Node
         flush()
         state.onDragLeave({

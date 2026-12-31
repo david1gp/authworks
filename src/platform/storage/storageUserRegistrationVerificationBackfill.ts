@@ -5,10 +5,6 @@ import type { StorageExecutor } from "./storageSchema.js"
 
 const migrationName = "users_registration_verification_backfill_v1"
 
-/**
- * Runs once: users verified by email before registration verification was tracked get it from their
- * email verification. Rows with an unverified email or with either registration field set stay as they are.
- */
 export function storageUserRegistrationVerificationBackfill(database: StorageExecutor): void {
   database.transaction(
     (transaction) => {

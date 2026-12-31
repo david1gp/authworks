@@ -1,6 +1,5 @@
 import { For } from "solid-js"
 
-/** Granted scopes as compact monospace chips, so a long scope set wraps instead of widening a row. */
 export function OidcAdminScopeList(props: { readonly scopes: readonly string[] }) {
   return (
     <span class="flex min-w-0 flex-wrap gap-1">

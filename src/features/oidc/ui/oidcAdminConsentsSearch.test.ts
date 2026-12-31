@@ -66,7 +66,6 @@ describe("administrator consent user search", () => {
 
     page.userSearchSet("sam")
     await flushEffects()
-    // A new search restarts from the first directory page.
     expect(queries.at(-1)).toEqual({ search: "sam" })
     expect(page.userSearch()).toBe("sam")
     expect(page.users().map((user) => user.id)).toEqual(["user-sam"])

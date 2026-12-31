@@ -1,10 +1,6 @@
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { AccountAccessStatus } from "./accountAccessStatusSchema.js"
 
-/**
- * Maps an invitation acceptance status onto the shared boundary state. Expiry, replay, and denial are
- * inaccessible rather than error states because retrying the same token can never succeed.
- */
 export function accountInvitationBoundaryStateGet(
   status: AccountAccessStatus,
   error?: string,

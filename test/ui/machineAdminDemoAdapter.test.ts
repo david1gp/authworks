@@ -169,7 +169,6 @@ describe("machine-user administration demo adapter", () => {
 
     expect(created.success && created.data.clientId).toBe("demo-service")
     expect(created.success && created.data.clientSecret.length).toBeGreaterThanOrEqual(43)
-    // A read of the machine user never returns the secret, so it is not recoverable.
     const read = created.success ? await adapter.machineUserGet(created.data.machineUser.id) : undefined
     expect(read?.success && Object.keys(read.data)).not.toContain("clientSecret")
   })
@@ -204,7 +203,6 @@ describe("machine-user administration demo adapter", () => {
     expect(token.success && token.data.secret.length).toBeGreaterThanOrEqual(43)
     expect(apiKey.success && apiKey.data.credential.kind).toBe("api_key")
     expect(apiKey.success && apiKey.data.credential.expiresAt).toBe(demoNow + 86_400_000)
-    // An issued credential's value is never part of the listed metadata.
     const listed = await adapter.credentialList(billingSyncId)
     expect(listed.success && listed.data.items.every((item) => !("secret" in item))).toBe(true)
   })
@@ -291,13 +289,11 @@ describe("machine administration page state token/secret seeding and dismissal",
     page.issuedSecretAcknowledge()
     expect(page.issuedSecret()).toBeUndefined()
 
-    // Transitioning to success leaves the secret cleared
     setFixtureState("success")
     await Promise.resolve()
     await Promise.resolve()
     expect(page.issuedSecret()).toBeUndefined()
 
-    // Transitioning back to one-time re-seeds the secret
     setFixtureState("one-time")
     await Promise.resolve()
     await Promise.resolve()

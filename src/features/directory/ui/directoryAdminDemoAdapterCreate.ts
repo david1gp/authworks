@@ -44,11 +44,6 @@ const pageTokenDecode = (pageToken: string | undefined, length: number): number 
   return offset
 }
 
-/**
- * Fixture-backed adapter. It performs no network access and honours every URL parameter
- * the production adapter sends to the server (search, role, sort, pagination), so the
- * demo page exercises the same state machine as production.
- */
 export function directoryAdminDemoAdapterCreate(
   fixtureState: () => DemoFixtureState,
   demoAccess: () => "owner" | "admin" | "realm-admin",
@@ -79,8 +74,6 @@ export function directoryAdminDemoAdapterCreate(
       ? { roles: { admin: 0, guest: 0, member: 0, owner: 0 }, total: 0 }
       : { ...directoryAdminDemoSummary, roles: { ...directoryAdminDemoSummary.roles } }
 
-  // The `?as=` role gates writes the same way the server would: admins never create users,
-  // and nobody but a realm administrator may invite with the `owner` role.
   const inviteRolesValidate = (input: OrganizationInvitationCreateRequest): boolean => {
     if (demoAccess() === "realm-admin") return true
     if (input.roles.includes("owner")) return false
@@ -173,7 +166,6 @@ export function directoryAdminDemoAdapterCreate(
           userName: parsed.output.userName,
           verificationState: "unverified",
         }
-        // A new user starts with no organization membership, as on the server; membershipCreate adds it.
         people.push({
           memberships: [],
           team: null,

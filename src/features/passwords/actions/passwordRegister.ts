@@ -134,7 +134,6 @@ export function passwordRegister(options: PasswordRegisterOptions): Result<Passw
   if (!loginPolicy.success)
     return resultErrorCreate(op, "Password registration is disabled for this organization.", "passwords.forbidden")
   if (parsed.output.organizationId !== undefined) {
-    // Registration into an organization also grants its base membership, so the policy must allow it.
     const organizationPolicy = organizationLoginPolicyResolve({
       database: options.database,
       organizationId: parsed.output.organizationId,

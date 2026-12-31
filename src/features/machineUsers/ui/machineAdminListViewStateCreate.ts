@@ -5,7 +5,6 @@ import { machineUserCreateRequestSchema } from "../public/machineUserCreateReque
 import type { MachineAdminPageState } from "./machineAdminPageStateCreate.js"
 import { machineAdminScopeListParse } from "./machineAdminScopeListParse.js"
 
-/** View state for the machine-user directory: searching, creating, and opening a service identity. */
 export function machineAdminListViewStateCreate(options: {
   readonly createOpen: () => boolean
   readonly createOpenSet: (open: boolean) => void

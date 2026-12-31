@@ -6,8 +6,6 @@ import { pathToFileURL } from "node:url"
 import solid from "@solidjs/vite-plugin"
 import { Window } from "happy-dom"
 
-// The panel and its detail are compiled with the Solid transform into the production folder so their relative
-// imports keep resolving. Only the authenticated button primitives are replaced by plain DOM stubs.
 const productionDir = new URL("../../src/ui/production/", import.meta.url)
 const run = randomUUID()
 const generated: string[] = []

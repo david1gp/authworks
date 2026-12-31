@@ -7,7 +7,6 @@ import { OidcAdminProtocolDocumentsView } from "./OidcAdminProtocolDocumentsView
 import { OidcAdminSigningKeysView } from "./OidcAdminSigningKeysView.js"
 import type { oidcAdminScreenStateCreate } from "./oidcAdminScreenStateCreate.js"
 
-/** The single stateless view shared by the production and demo OIDC adapters. */
 export function OidcAdminScreenView(props: { readonly state: ReturnType<typeof oidcAdminScreenStateCreate> }) {
   const state = props.state
   return (

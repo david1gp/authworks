@@ -38,7 +38,6 @@ export function accountFactorsSectionStateCreate(state: () => AccountSecurityVie
       if (enrollmentId === undefined || label.length === 0) return
       if (await state().totpRename(enrollmentId, label)) renameEnrollmentId.set(undefined)
     },
-    /** `1 authenticator · Authenticator app`: the count and the names of the enrolled authenticators. */
     summaryFacts: () => {
       const items = state().methods().totp.enrollments
       if (items.length === 0) return [messageTranslate("account.facts.authenticatorNone")]

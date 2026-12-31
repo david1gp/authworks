@@ -30,12 +30,6 @@ const pageTokenDecode = (pageToken: string | undefined, length: number): number 
   return offset
 }
 
-/**
- * Fixture-backed teams adapter sharing the demo directory store with the users
- * adapter, so assignments made here appear on the People tab and vice versa.
- * Conflict semantics mirror the server: unique name/slug per organization,
- * `unassigned` reserved, and a leader of one team can never join another.
- */
 export function directoryTeamsDemoAdapterCreate(
   store: DirectoryAdminDemoDirectoryStore,
   fixtureState: () => DemoFixtureState,

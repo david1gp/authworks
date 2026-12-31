@@ -3,10 +3,6 @@ import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { MachineAdminPageState } from "./machineAdminPageStateCreate.js"
 import { machineAdminScopeListParse } from "./machineAdminScopeListParse.js"
 
-/**
- * Shared issue form for personal access tokens and API keys. An empty expiry means the
- * credential does not expire, which is stated explicitly in the view rather than implied.
- */
 export function machineAdminCredentialFormStateCreate(options: {
   readonly kind: () => "api_key" | "personal_access_token"
   readonly machineUserId: () => string | undefined

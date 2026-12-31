@@ -19,7 +19,6 @@ export function DemoDirectoryScenarioCard(props: { scenario: DemoFixtureScenario
           }
           tone={props.scenario.availability === "available" ? "success" : "neutral"}
         />
-        {/* A flex item defaults to `min-width: auto`, so the un-wrapping path would widen the whole page. */}
         <span
           class="min-w-0 truncate font-mono text-sm text-muted-foreground"
           title={props.scenario.path.replace(/^\/demo\//, "/")}

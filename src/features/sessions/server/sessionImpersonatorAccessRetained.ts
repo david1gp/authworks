@@ -11,10 +11,6 @@ type SessionImpersonatorAccessRetainedInput = {
   readonly realmId: string
 }
 
-/**
- * Whether the administrator behind an impersonation session may still use it. Sessions without an
- * impersonator pass, and so does the bootstrap administrator, who has no user account.
- */
 export function sessionImpersonatorAccessRetained(
   executor: StorageExecutor,
   input: SessionImpersonatorAccessRetainedInput,

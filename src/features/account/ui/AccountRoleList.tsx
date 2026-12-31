@@ -1,6 +1,5 @@
 import { For, Show } from "solid-js"
 
-/** Dense inline chips for membership roles, scopes, and transports on the account pages. */
 export function AccountRoleList(props: { readonly empty?: string; readonly values: readonly string[] }) {
   return (
     <Show

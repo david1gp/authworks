@@ -15,7 +15,6 @@ export type OrganizationAdminProviderEditDraft = {
   readonly scopesText: string
 }
 
-/** Snapshots editable provider fields into a fresh edit draft. The client secret is never snapshotted. */
 export function organizationAdminProviderEditDraftCreate(
   provider: ExternalIdentityProvider,
 ): OrganizationAdminProviderEditDraft {
@@ -37,11 +36,6 @@ function organizationAdminProviderScopesTextParse(scopesText: string): string[] 
     .filter((scope) => scope.length > 0)
 }
 
-/**
- * Builds the provider update request from an edit draft. Returns undefined when the draft is
- * invalid: blank display name, client ID, or redirect URI, a blank issuer on generic OIDC
- * rows, or a blank team/key ID on Apple rows.
- */
 export function organizationAdminProviderEditRequestBuild(
   provider: ExternalIdentityProvider,
   edit: OrganizationAdminProviderEditDraft,

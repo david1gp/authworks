@@ -50,7 +50,6 @@ const [{ machineAdminDemoAdapterCreate }, { machineAdminDemoRecordStore }, { mac
 const billingSyncId = "01900000-0000-7000-8000-000000000071"
 const demoNow = 1_755_782_400_000
 
-/** A tracked signal, so a change actually re-runs the page state's reload effect. */
 function reactiveSignalCreate<T>(initial: T) {
   let value = initial
   const subscribers = new Set<() => void>()
@@ -65,7 +64,6 @@ function reactiveSignalCreate<T>(initial: T) {
   return [get, set] as const
 }
 
-// Every case starts from the authored fixtures so the shared demo records stay deterministic.
 beforeEach(() => machineAdminDemoRecordStore.reset())
 
 describe("demo machine-user records across adapter instances", () => {
@@ -78,8 +76,6 @@ describe("demo machine-user records across adapter instances", () => {
     })
     if (!created.success) throw new Error("the demo fixture failed to create a machine user")
 
-    // Navigating to the generated detail route builds a fresh adapter, which previously reset
-    // to the static fixtures and failed the lookup with the generic error state.
     const detailAdapter = machineAdminDemoAdapterCreate(() => "success")
     const read = await detailAdapter.machineUserGet(created.data.machineUser.id)
 
@@ -124,9 +120,6 @@ describe("one-time secret retention across URL-only changes", () => {
       confirm: () => true,
       machineUserId: () => billingSyncId,
       now: () => demoNow,
-      // The demo reload key is the fixture state, which a dialog or search edit leaves unchanged.
-      // Reading the location anyway reproduces the real dependency: the effect re-runs on any URL
-      // change even though every value it keys on is identical.
       reloadKey: () => {
         search()
         return "success"
@@ -140,7 +133,6 @@ describe("one-time secret retention across URL-only changes", () => {
     expect(issued).toBe(true)
     expect(page.issuedSecret()?.secret).toBeString()
 
-    // Closing the dialog only rewrites the URL; the one-time value must survive it.
     searchSet("")
     await new Promise((resolve) => setTimeout(resolve, 10))
 
@@ -180,7 +172,6 @@ describe("one-time secret retention across URL-only changes", () => {
     await page.apiKeyCreate(billingSyncId, { name: "Subject Bound" })
     expect(page.issuedSecret()).toBeDefined()
 
-    // A different subject is a real reload, so the previous subject's value must not linger.
     machineUserIdSet("01900000-0000-7000-8000-000000000072")
     await new Promise((resolve) => setTimeout(resolve, 10))
 

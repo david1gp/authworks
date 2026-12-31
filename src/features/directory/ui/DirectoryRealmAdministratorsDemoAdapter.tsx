@@ -1,7 +1,6 @@
 import { DirectoryRealmAdministratorsView } from "./DirectoryRealmAdministratorsView.js"
 import { directoryRealmAdministratorsDemoStateCreate } from "./directoryRealmAdministratorsDemoStateCreate.js"
 
-/** Demo mount for the realm administrators screen: fixture adapter plus shared view. */
 export function DirectoryRealmAdministratorsDemoAdapter() {
   const screen = directoryRealmAdministratorsDemoStateCreate()
   return (

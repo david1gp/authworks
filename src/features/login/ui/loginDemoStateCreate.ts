@@ -11,10 +11,6 @@ import { loginPageStateCreate } from "./loginPageStateCreate.js"
 
 export const loginDemoBasePath = "/demo/login"
 
-/**
- * Fixture-backed login state. The fixture outcome comes from `?state=`, and legacy demo paths that
- * encoded an outcome in the URL still resolve to the same state without a query parameter.
- */
 export function loginDemoStateCreate() {
   const location = useLocation()
   const navigate = useNavigate()

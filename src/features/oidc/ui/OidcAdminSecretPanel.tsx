@@ -5,10 +5,6 @@ import { AuthenticatedButton } from "../../../ui/authenticated/AuthenticatedButt
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { oidcAdminSecretPanelStateCreate } from "./oidcAdminSecretPanelStateCreate.js"
 
-/**
- * Displays a newly issued client secret exactly once. The value is not recoverable after
- * acknowledgement, so the copy control and the warning are always shown together.
- */
 export function OidcAdminSecretPanel(props: {
   readonly clientName: string
   readonly kind: "created" | "rotated"
@@ -32,10 +28,8 @@ export function OidcAdminSecretPanel(props: {
             ? messageTranslate("admin.oidc.secret.createdTitle")
             : messageTranslate("admin.oidc.secret.rotatedTitle")}
         </h2>
-        {/* Muted grey fails contrast on the warning tint, so panel prose uses the warning token. */}
         <p class="text-xs text-warning">{messageTranslate("admin.oidc.secret.once", { client: props.clientName })}</p>
       </div>
-      {/* The secret wraps rather than widening the page, so it stays fully readable on a phone. */}
       <code
         class="block max-w-full break-all rounded-control border border-line bg-surface px-2 py-1.5 font-mono text-xs leading-5"
         data-secret-value
@@ -46,7 +40,6 @@ export function OidcAdminSecretPanel(props: {
         <AuthenticatedButton icon={mdiContentCopy} onClick={state.copy} variant="outline">
           {messageTranslate("admin.oidc.secret.copy")}
         </AuthenticatedButton>
-        {/* Acknowledgement stays reachable when the clipboard is denied, so the value is never trapped. */}
         <AuthenticatedButton
           disabled={!state.copied() && !state.copyFailed()}
           icon={mdiCheck}

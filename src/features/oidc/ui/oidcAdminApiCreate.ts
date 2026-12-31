@@ -3,10 +3,6 @@ import { oidcApiClientCreate } from "../client/oidcApiClientCreate.js"
 
 type OidcAdminFetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>
 
-/**
- * Binds the browser OIDC and user clients to same-origin cookie credentials.
- * The CSRF token is resolved per mutation so a rotated session never sends a stale token.
- */
 export function oidcAdminApiCreate(options: {
   readonly baseUrl: string
   readonly csrfToken?: string
@@ -21,7 +17,6 @@ export function oidcAdminApiCreate(options: {
       ...(options.csrfToken === undefined ? {} : { csrfToken: options.csrfToken }),
       fetch: browserFetch,
     }),
-    // Consent administration only reads the user directory, so no CSRF token is needed here.
     users: userApiClientCreate({ baseUrl: options.baseUrl, fetch: browserFetch }),
   }
 }

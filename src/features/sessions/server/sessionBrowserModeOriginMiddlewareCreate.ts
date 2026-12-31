@@ -9,13 +9,6 @@ type SessionBrowserModeOriginMiddlewareOptions = {
   readonly publicOrigin: string
 }
 
-/**
- * Defense in depth for cookie-mode (browser) requests that are not covered by the authenticated session middleware
- * (password login, registration, MFA challenge, passkey login, email OTP, ...): an unsafe request in browser mode that
- * carries an `Origin` header must match the configured public origin, exactly as the CSRF origin check of
- * `sessionProtectedMiddlewareCreate` requires. Requests without an `Origin` header (CLI, API, bearer clients) and
- * requests that did not opt into browser mode are unaffected.
- */
 export function sessionBrowserModeOriginMiddlewareCreate(
   options: SessionBrowserModeOriginMiddlewareOptions,
 ): MiddlewareHandler {

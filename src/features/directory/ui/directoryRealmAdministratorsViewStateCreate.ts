@@ -7,10 +7,6 @@ const dialogQuerySchema = v.strictObject({ dialog: v.optional(v.picklist(["add-a
 
 type DirectoryRealmAdministratorsNavigate = (href: string, options: { readonly replace: boolean }) => void
 
-/**
- * View state for the realm administrators page: the `?dialog=add-admin` grant
- * picker plus the debounced `?q=` user search, both held in the URL.
- */
 export function directoryRealmAdministratorsViewStateCreate(options: {
   readonly navigate: DirectoryRealmAdministratorsNavigate
   readonly page: DirectoryRealmAdministratorsPageState

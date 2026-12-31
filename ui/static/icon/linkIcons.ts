@@ -18,7 +18,7 @@ export const linkIcons = {
   login: mdiLogin,
   logout: mdiLogout,
   enter: mdiLoginVariant,
-  exit: mdiLogoutVariant, // mdiLaunch, mdiExitToApp, mdiExport
+  exit: mdiLogoutVariant,
   confirm: mdiSubdirectoryArrowRight,
   internalLink: mdiArrowRight,
   externalLink: mdiArrowTopRight,

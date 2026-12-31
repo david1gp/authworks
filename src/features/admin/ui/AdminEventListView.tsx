@@ -149,7 +149,6 @@ export function AdminEventListView(props: { readonly state: ReturnType<typeof ad
       >
         <ProductionReloadRegion reloading={props.state.reloading()}>
           <AuthenticatedSection>
-            {/* A search with no matches shows the empty state instead of a header-only table. */}
             <Show
               fallback={
                 <AuthenticatedEmptyState

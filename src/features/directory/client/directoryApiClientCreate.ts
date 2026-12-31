@@ -90,7 +90,6 @@ export function directoryApiClientCreate(options: DirectoryApiClientCreateOption
   }
 
   return {
-    /** `query.include: "summary"` adds the `/users/summary` payload to the response. */
     directoryOrganizationUserList(
       realmId: string,
       organizationId: string,

@@ -20,10 +20,6 @@ type UserRegistrationVerificationEmailSetOptions = {
   readonly userId: string
 }
 
-/**
- * Records email registration verification for a user whose primary email was proven after registration.
- * Returns null and changes nothing if the email is unverified or either registration field is set.
- */
 export function userRegistrationVerificationEmailSet(
   options: UserRegistrationVerificationEmailSetOptions,
 ): Result<UserRecord | null> {

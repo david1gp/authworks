@@ -116,7 +116,6 @@ describe("OIDC administration demo adapter", () => {
     const client = await adapter.clientGet(confidentialClientId)
 
     expect(first.success && second.success && first.data.clientSecret !== second.data.clientSecret).toBe(true)
-    // A read of the client never returns the secret, so it is not recoverable.
     expect(client.success && Object.keys(client.data)).not.toContain("clientSecret")
   })
 

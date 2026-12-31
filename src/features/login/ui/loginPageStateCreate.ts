@@ -45,10 +45,6 @@ type LoginPageStateOptions = {
   readonly initialProviderId?: () => string | undefined
   readonly initialProviderSubroute?: () => ExternalIdentityLoginSubroute | undefined
   readonly initialStatus?: () => LoginViewStatus | undefined
-  /**
-   * Set where second-factor screens only work with a challenge token, so that a screen without one (reload) offers
-   * a restart. The demo pages open these screens directly and leave it unset.
-   */
   readonly mfaChallengeRequired?: () => boolean
   readonly navigate: (path: string, navigateOptions?: { readonly replace: boolean }) => void
   readonly passwordChangeExpired?: () => boolean
@@ -60,10 +56,6 @@ type LoginPageStateOptions = {
   readonly verificationToken?: () => string
 }
 
-/**
- * Shared hosted-login behaviour. Every production and demo page binds this factory to an adapter,
- * so screen transitions, validation, and error wording stay identical across both.
- */
 export function loginPageStateCreate(options: LoginPageStateOptions) {
   const initialDiscovery = untrack(() => options.initialDiscovery?.())
   const initialStatus = untrack(() => options.initialStatus?.())
@@ -84,8 +76,6 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
   const newPassword = createSignalObject("")
   const confirmPassword = createSignalObject("")
   const passwordPolicy = createSignalObject<PasswordPolicy>(passwordPolicyDefaults)
-  // Identifier and user of the primary sign-in that required a rotation. The rotation endpoint is
-  // unauthenticated, so it needs the outcome's user, and the re-login needs the same identifier.
   const forcedPasswordChange = createSignalObject<{ readonly identifier: string; readonly userId: string } | undefined>(
     undefined,
   )
@@ -96,8 +86,6 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
   const userName = createSignalObject("")
   const challengeId = createSignalObject(untrack(() => options.initialEmailOtpChallengeId?.() ?? ""))
   const challengeToken = createSignalObject(untrack(() => options.initialMfaChallengeToken?.() ?? ""))
-  // Factors the user may set up from the active enrollment challenge (required MFA, no enrolled factor). Defined
-  // only while such a challenge is active: the enroll screen then lists just these, and setup runs token-scoped.
   const enrollmentFactors = createSignalObject<readonly MfaFactor[] | undefined>(
     untrack(() =>
       (options.initialMfaChallengeToken?.() ?? "").length > 0 && selectedScreen === "mfa-enroll"
@@ -105,7 +93,6 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
         : undefined,
     ),
   )
-  // Second factors the server reports for the active challenge; `state` tracks the read of them.
   const challengeFactors = createSignalObject<{
     readonly factors: readonly MfaFactor[]
     readonly state: "loading" | "ready" | "expired" | "unavailable"
@@ -312,8 +299,6 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     whatsappOtpVerifyRetryCountdownUpdate(nextRetryAt)
   }
 
-  // Values of one sign-in must not reach the next one, which may belong to another account. "/login/*" is one
-  // page, so they are dropped when the sign-in is left: for the account choice or out of its later steps.
   const signInForget = (previous: LoginScreen, next: LoginScreen) => {
     const accountChoice = next === "chooser" || next === "recent-accounts"
     if (!accountChoice && !(signInStepScreens.has(previous) && !signInStepScreens.has(next))) return
@@ -371,12 +356,8 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     passwordPolicy.set(policy.success ? policy.data : passwordPolicyDefaults)
   }
   const passwordPolicyMessage = (password: string) => passwordPolicyViolationMessageGet(password, passwordPolicy.get())
-  // `passwords.invalid` is also returned for verification-token and registration request errors, so
-  // it is only read as a policy rejection inside the password-setting submits that use this.
   const passwordSetFailureMessage = (result: ResultErr) =>
     result.code === "passwords.invalid" ? messageTranslate("login.recovery.policyRejected") : undefined
-  // `email-otp.invalid` is ambiguous on the start request, but on code verification it is always a wrong,
-  // expired, or already used code.
   const emailOtpVerifyFailureMessage = (result: ResultErr) =>
     result.code === "email-otp.invalid" ? messageTranslate("login.error.codeInvalid") : undefined
   const run = async <T>(
@@ -416,8 +397,6 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
   }
 
   const authenticationApply = (outcome: LoginAuthenticationOutcome, identifier?: string) => {
-    // A forced rotation outranks second-factor selection: the password must change before the
-    // interaction can resume, and any pending challenge token is kept for the MFA step after it.
     if (outcome.challenge !== undefined) challengeToken.set(outcome.challenge.token)
     if (outcome.passwordChangeRequired === true) {
       if (identifier !== undefined) forcedPasswordChange.set({ identifier, userId: outcome.userId })
@@ -426,7 +405,6 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     }
     if (outcome.challenge !== undefined) {
       if (outcome.challenge.challenge.purpose === "enroll") {
-        // Required MFA without an enrolled factor: no session exists yet, so set a factor up first.
         enrollmentFactors.set(enrollmentFactorsSupported(outcome.challenge.challenge.availableFactors))
         go("mfa-enroll")
         return
@@ -471,8 +449,6 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     await recentAccountsLoad()
   }
   let recentAccountsRequest = 0
-  // A remembered account resumes its session, which cannot complete a request that needs a new sign-in. So they
-  // are offered only once the server has said that it does not; a later load outdates an open answer.
   const recentAccountsLoad = async () => {
     const request = ++recentAccountsRequest
     const recent = await options.adapter.recentAccounts()
@@ -529,7 +505,6 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     const submittedPassword = password.get()
     preferenceSchedule()
     const outcome = await run(() => options.adapter.passwordLogin(normalizedIdentifier, submittedPassword))
-    // The password stays in the field after a failed attempt so the user can correct it.
     if (outcome === undefined) {
       queueMicrotask(() => passwordInput?.focus())
       return
@@ -541,7 +516,6 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     event.preventDefault()
     const forced = forcedPasswordChange.get()
     if (forced === undefined) {
-      // Reached without a primary sign-in in this page (reload or direct link): sign in again first.
       go("password")
       return
     }
@@ -560,8 +534,6 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     password.set("")
     newPassword.set("")
     confirmPassword.set("")
-    // The rotation starts no session. Signing in again with the new password runs the normal session
-    // and second-factor branching, so the pending interaction continues from that outcome.
     const outcome = await run(() => options.adapter.passwordLogin(forced.identifier, submittedNewPassword))
     forcedPasswordChange.set(undefined)
     if (outcome === undefined) {
@@ -595,7 +567,6 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     if (token.length === 0) return invalid(messageTranslate("login.error.tokenMissing"))
     const verified = await run(
       () => options.adapter.verifyEmail(token),
-      // The server's raw "token is invalid" text is not localized; a bad or old link gets the catalog message.
       (result) => (result.code === "passwords.invalid" ? messageTranslate("login.verify.invalidLink") : undefined),
     )
     if (verified !== undefined) {
@@ -614,9 +585,6 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
       email.set(normalizedEmail)
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail))
         return invalid(messageTranslate("login.error.emailRequired"))
-      // The reference persists a changed remembered email before starting the request. Keep this
-      // organization-scoped write at the same interaction point so a fast demo transition cannot
-      // outrun the debounced preference enhancement.
       preferenceSaveNow()
       const started = await run(() => options.adapter.emailOtpStart(normalizedEmail))
       if (started === undefined) {
@@ -631,7 +599,6 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
       return
     }
     if (challengeId.get().length === 0) {
-      // The code step was opened directly, so no challenge exists for this browser yet.
       go("email-otp")
       return
     }
@@ -667,7 +634,6 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     emailOtpNotice.set(messageTranslate("login.emailOtp.resent"))
     queueMicrotask(() => emailOtpCodeInput?.focus())
   }
-  // A challenge opened from the emailed link has no email typed in this browser, so resend stays off until one is known.
   const emailOtpResendAllowed = () =>
     challengeId.get().length > 0 && email.get().length > 0 && resendCountdown.get() === 0 && !pending.get()
   const whatsappOtpPhoneNumberValid = () => v.safeParse(userPhoneNumberSchema, phoneNumber.get().trim()).success
@@ -882,7 +848,6 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
       return "passkey-unsupported" as const
     return "none" as const
   }
-  // The token lives in memory only (never in storage or the URL), so a reload loses it.
   const mfaChallengeLost = () =>
     options.mfaChallengeRequired?.() === true &&
     challengeToken.get().length === 0 &&
@@ -903,7 +868,6 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     const availability = mfaFactorAvailability()
     const usable = result.data.filter((factor) => availability[factor] !== false)
     const only = usable.length === 1 ? usable[0] : undefined
-    // Replace the history entry: going back to a one-item list would only send the user forward again.
     if (only !== undefined && activeScreen.get() === "mfa") go(mfaFactorScreenGet(only), true, true)
   }
   const mfaRestart = () => {
@@ -912,10 +876,6 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     go("chooser")
   }
   const mfaSingleFactor = () => enrollmentFactors.get() === undefined && mfaFactors().length === 1
-  // The roster and its order come from the resolved login policy the discovery response
-  // carries: the server already intersects preferred order, allowed factors, and runtime
-  // availability. Recovery codes stay appended as the per-user emergency fallback — the server
-  // verifies them on the challenge even when no policy factor is selected for it.
   const mfaFactors = (): readonly MfaFactor[] => {
     const forced = enrollmentFactors.get()
     if (forced !== undefined) return forced
@@ -964,9 +924,6 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     providerStatus.set("pending")
     const started = await run(() => options.adapter.providerStart(providerId))
     if (started === undefined) {
-      // The chooser starts the redirect without leaving it, so a failure has no visible
-      // surface yet. Fall back to the provider screen to show the error with its retry
-      // action. go() clears the failure state, so capture it and restore it afterwards.
       const message = errorMessage.get()
       if (activeScreen.get() !== "provider") go("provider")
       errorMessage.set(message)
@@ -1071,7 +1028,6 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
     }
     if (routeScreen === synchronizedRouteScreen) return
     const previousRouteScreen = synchronizedRouteScreen
-    // Back and forward leave a sign-in too.
     if (!routeWasRequested) untrack(() => signInForget(previousRouteScreen, routeScreen))
     synchronizedRouteScreen = routeScreen
     selectedScreen = routeScreen
@@ -1096,8 +1052,6 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
       }
     },
     (availability) => {
-      // The route synchronization effect starts a fresh probe on history navigation.
-      // A pending probe must win over the policy calculated before this commit.
       if (availability?.unavailable && !whatsappAvailabilityRefreshing && requestedScreen !== "chooser")
         untrack(() => go("chooser", false))
     },
@@ -1115,7 +1069,6 @@ export function loginPageStateCreate(options: LoginPageStateOptions) {
       if (currentScreen === "recovery-complete") recoveryResetStep.set("complete")
     },
   )
-  // Reads the choices whenever the factor list is shown: after any primary sign-in and after an external redirect.
   createEffect(
     () =>
       activeScreen.get() === "mfa" && status.get() === "ready" && discovery.get() !== undefined
@@ -1338,7 +1291,6 @@ const mfaChallengeScreens: ReadonlySet<LoginScreen> = new Set([
   "mfa-totp-enroll",
 ])
 
-/** Screens that continue a sign-in after its first step. */
 const signInStepScreens: ReadonlySet<LoginScreen> = new Set([...mfaChallengeScreens, "password-change-required"])
 
 function mfaFactorScreenGet(factor: MfaFactor): LoginScreen {
@@ -1348,10 +1300,6 @@ function mfaFactorScreenGet(factor: MfaFactor): LoginScreen {
   return "mfa-recovery-code"
 }
 
-/**
- * Factors an enrollment challenge can set up before any session exists. The challenge may list more, but only
- * authenticator-app setup has a challenge-token transport, so nothing else is offered on the forced screen.
- */
 function enrollmentFactorsSupported(factors: readonly MfaFactor[] | undefined): readonly MfaFactor[] {
   return (factors ?? ["totp"]).filter((factor) => factor === "totp")
 }

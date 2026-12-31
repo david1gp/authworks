@@ -1,10 +1,6 @@
 import { type JSX } from "@solidjs/web"
 import { children, Show } from "solid-js"
 
-/**
- * Dense filter/action bar. Search and filters sit at the start, a live result summary and actions at
- * the end, so a collection page keeps a single 40px control row above its data.
- */
 export function AuthenticatedToolbar(props: {
   readonly actions?: JSX.Element
   readonly children?: JSX.Element

@@ -7,7 +7,6 @@ import type { AuthenticatedDataTableSort } from "../../../ui/authenticated/authe
 import { authenticatedTableClasses } from "../../../ui/authenticated/authenticatedTableClasses.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 
-/** A table header cell that toggles server-side sorting on `sortKey` and exposes `aria-sort`. */
 export function DirectorySortHeader(props: {
   readonly label: string
   readonly onSortChange: (sort: AuthenticatedDataTableSort) => void

@@ -5,7 +5,6 @@ import type { ConsentChoices, ConsentPreferences } from "./consentTypes.js"
 import { initConsentMode } from "./initConsentMode.js"
 import { updateConsentMode } from "./updateConsentMode.js"
 
-/** Persist the user's choices, dispatch the change event, and sync Google Consent Mode. */
 export function saveConsent(choices: ConsentChoices, config: ConsentConfig = defaultConsentConfig): ConsentPreferences {
   initConsentMode()
 
@@ -14,9 +13,7 @@ export function saveConsent(choices: ConsentChoices, config: ConsentConfig = def
   if (typeof window !== "undefined") {
     try {
       window.localStorage.setItem(config.storageKey, JSON.stringify(preferences))
-    } catch {
-      // storage unavailable (private mode / quota) — consent simply won't persist
-    }
+    } catch {}
     window.dispatchEvent(new CustomEvent(config.changeEvent, { detail: preferences }))
   }
 

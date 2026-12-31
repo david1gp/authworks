@@ -15,7 +15,6 @@ import { accountSecurityHistoryMessageKeyGet } from "./accountSecurityHistoryMes
 import { accountSecurityHistorySectionStateCreate } from "./accountSecurityHistorySectionStateCreate.js"
 import type { AccountSecurityViewState } from "./accountSecurityViewState.js"
 
-/** Recent security activity as a dense full-width event log: event, category, network and time per row. */
 export function AccountSecurityHistorySection(props: { readonly state: AccountSecurityViewState }) {
   const state = accountSecurityHistorySectionStateCreate(() => props.state.securityHistory())
   return (

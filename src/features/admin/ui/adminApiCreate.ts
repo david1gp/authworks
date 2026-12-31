@@ -10,7 +10,6 @@ import { whatsappOtpApiClientCreate } from "../../whatsappOtp/client/whatsappOtp
 
 type AdminFetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>
 
-/** Builds the cookie-and-CSRF administration surface from completed feature clients. */
 export function adminApiCreate(options: { readonly baseUrl: string; readonly fetch?: AdminFetch }) {
   const browserFetch: AdminFetch = (input, init) => (options.fetch ?? fetch)(input, { ...init, credentials: "include" })
   const users = userApiClientCreate({ baseUrl: options.baseUrl, fetch: options.fetch })
@@ -20,8 +19,6 @@ export function adminApiCreate(options: { readonly baseUrl: string; readonly fet
   const whatsapp = whatsappOtpApiClientCreate({ baseUrl: options.baseUrl, fetch: browserFetch })
 
   return {
-    // Sign-in runs before any session cookie exists, so it cannot use the CSRF exchange. The
-    // credential is only ever passed through as a request body and is never persisted here.
     adminSignIn: (realmId: string, secret: string) =>
       httpApiClientRequest({
         baseUrl: options.baseUrl,
@@ -83,7 +80,6 @@ export function adminApiCreate(options: { readonly baseUrl: string; readonly fet
     userProfileUpdate: users.userTenantProfileUpdate,
     userLifecycleSet: users.userTenantLifecycleSet,
     userVerificationSet: users.userTenantVerificationSet,
-    // Keep the completed feature clients reachable for later administration increments.
     featureClients: { events, realms, sessions, users },
   }
 }

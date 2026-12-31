@@ -23,7 +23,6 @@ type ExternalIdentityCallbackFailureRecordOptions = {
   readonly state?: string
 }
 
-/** These describe a request that does not fit a pending transaction, so they never become events. */
 const logOnlyReasons: readonly ExternalIdentityCallbackFailure["reason"][] = [
   "tenant_mismatch",
   "transaction_consumed",
@@ -31,13 +30,6 @@ const logOnlyReasons: readonly ExternalIdentityCallbackFailure["reason"][] = [
   "transaction_mismatch",
 ]
 
-/**
- * Writes the cause of a failed callback to the server log and, for the first failure of a pending stored
- * OAuth transaction, to the event store. Request values are only recorded once they match stored rows, so
- * unauthenticated callers cannot inject text, and neither made-up states nor repeats can grow the event
- * table. Log lines without a new event are rate limited. Call outside any sign-in transaction.
- * Recording never fails the request.
- */
 export function externalIdentityCallbackFailureRecord(options: ExternalIdentityCallbackFailureRecordOptions): void {
   try {
     const repository = externalIdentityRepositoryCreate(options.database.db)
@@ -102,7 +94,6 @@ export function externalIdentityCallbackFailureRecord(options: ExternalIdentityC
       if (appended.success) recorded = appended.data
       else console.error("The external identity failure event could not be recorded.")
     }
-    // A recorded event is bounded by the number of started sign-ins; everything else is caller controlled.
     const allowance = recorded
       ? { allowed: true, suppressedCount: 0 }
       : externalIdentityCallbackFailureLogAllow(options.database, {

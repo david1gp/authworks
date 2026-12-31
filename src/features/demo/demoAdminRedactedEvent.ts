@@ -1,7 +1,6 @@
 import type { Event } from "../events/public/eventSchema.js"
 import { demoRealmId } from "./demoRealmId.js"
 
-/** A fixture event whose payload proves secret values are never rendered in administration. */
 export const demoAdminRedactedEvent: Event = {
   actorId: "01900000-0000-7000-8000-000000000021",
   aggregateId: "01900000-0000-7000-8000-000000000041",

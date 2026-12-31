@@ -1,7 +1,6 @@
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { sessionUserAgentParse } from "../domain/sessionUserAgentParse.js"
 
-/** Resolves the display label for a session device, preferring an explicit description. */
 export function sessionDeviceLabelGet(device: {
   readonly description?: string | undefined
   readonly userAgent?: string | undefined

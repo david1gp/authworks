@@ -101,7 +101,6 @@ function fixtureCreate() {
   previousGlobals.set("document", globalValues.document)
   flush()
   previousGlobals.set("window", globalValues.window)
-  // Bun exposes the browser globals as read-only accessors, so they have to be redefined.
   Object.defineProperty(globalThis, "document", { configurable: true, value: browserWindow.document })
   Object.defineProperty(globalThis, "window", { configurable: true, value: browserWindow })
 
@@ -199,7 +198,6 @@ describe("workspace identity picture refresh", () => {
     flush()
     expect(fixture.security.identityLinkConfirmation()).toBeDefined()
 
-    // The backend imports the GitHub picture while completing the link.
     fixture.backendUserSet(profileUserCreate(true))
     await fixture.security.identityLinkConfirm()
     flush()
@@ -229,7 +227,6 @@ describe("workspace identity picture refresh", () => {
     expect(fixture.profileLoads()).toBe(loadsBeforeLink)
     expect(fixture.profile.pictureUrl.get()).toBe("")
 
-    // A cancelled link clears the pending confirmation without touching the profile.
     fixture.security.identityLinkCancel()
     flush()
     expect(fixture.security.identityLinkConfirmation()).toBeUndefined()

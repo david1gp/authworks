@@ -15,12 +15,7 @@ const noticeKeys = {
   "personal-access-token-created": "admin.machine.credentials.tokenCreated",
 } as const satisfies Readonly<Record<string, MessageKey>>
 
-/** Announces the outcome of the most recent machine-user administration mutation. */
-export function MachineAdminNotice(props: {
-  readonly notice?: string
-  /** A refused action on the same screen, with its message, code, and request id. */
-  readonly refusal?: ProductionErrorDetailValue
-}) {
+export function MachineAdminNotice(props: { readonly notice?: string; readonly refusal?: ProductionErrorDetailValue }) {
   const key = () => noticeKeys[props.notice as keyof typeof noticeKeys]
   return (
     <>

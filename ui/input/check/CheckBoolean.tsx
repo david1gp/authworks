@@ -17,7 +17,6 @@ export interface CheckBooleanProps
   optionClass?: string
 }
 
-/** Two-button boolean selector showing both options side by side. */
 export function CheckBoolean(p: CheckBooleanProps) {
   const currentValue = () => p.valueSignal.get()
 
@@ -30,7 +29,7 @@ export function CheckBoolean(p: CheckBooleanProps) {
         "ring-offset-background",
         "rounded-md",
         "focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
-        "flex flex-col justify-center gap-1", // layout
+        "flex flex-col justify-center gap-1",
         p.class,
       )}
     >

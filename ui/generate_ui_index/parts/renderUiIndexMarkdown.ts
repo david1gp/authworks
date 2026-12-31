@@ -4,7 +4,6 @@ export interface ComponentIndexEntry {
   importPath: string
 }
 
-// Optional one-line note shown under a category heading.
 const categoryDescriptions: Record<string, string> = {
   input: "Form-item controls (inputs, selects, checkboxes, switches, fieldsets).",
 }

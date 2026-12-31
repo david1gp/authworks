@@ -14,10 +14,6 @@ import { ProductionErrorDetail } from "../../../ui/production/ProductionErrorDet
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
 import type { adminPageStateCreate } from "./adminPageStateCreate.js"
 
-/**
- * Administrator sign-in and the realm session it produces. The bootstrap credential is only
- * submitted; the view never renders, echoes, or otherwise persists it.
- */
 export function AdminSignInView(props: { readonly state: ReturnType<typeof adminPageStateCreate> }) {
   return (
     <AuthenticatedPageBody class="mx-auto w-full max-w-md">
@@ -76,8 +72,6 @@ export function AdminSignInView(props: { readonly state: ReturnType<typeof admin
           props.state.status() === "signed-out"
         }
       >
-        {/* The page heading already reads "Administrator sign-in", so the panel keeps only its
-            description instead of repeating that title as a second visible heading. */}
         <AuthenticatedSection
           class="in-[[data-shell=focus]]:rounded-none in-[[data-shell=focus]]:border-0 in-[[data-shell=focus]]:bg-transparent in-[[data-shell=focus]]:shadow-none in-[[data-shell=focus]]:[&>div:first-child]:border-0 in-[[data-shell=focus]]:[&>div:first-child]:px-0 in-[[data-shell=focus]]:[&>div:first-child]:pt-0 in-[[data-shell=focus]]:[&_form]:px-0 in-[[data-shell=focus]]:[&_form]:pb-0"
           description={messageTranslate("admin.signIn.description")}

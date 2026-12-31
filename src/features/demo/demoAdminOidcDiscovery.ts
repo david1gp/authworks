@@ -2,7 +2,6 @@ import type { OidcDiscovery } from "../oidc/public/oidcDiscoverySchema.js"
 
 const issuer = "https://auth.demo.example"
 
-/** Read-only protocol metadata. Authworks derives it from the realm; it is never edited here. */
 export const demoAdminOidcDiscovery: OidcDiscovery = {
   authorization_endpoint: `${issuer}/oauth/v2/authorize`,
   claims_supported: ["sub", "iss", "aud", "exp", "iat", "email", "email_verified", "name", "preferred_username"],

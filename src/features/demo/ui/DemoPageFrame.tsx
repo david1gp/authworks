@@ -1,7 +1,6 @@
 import { type JSX } from "@solidjs/web"
 import { DemoHeader } from "./DemoHeader.js"
 
-/** Full-width demo page: compact header bar over a surface canvas with a padded main region. */
 export function DemoPageFrame(props: { readonly children: JSX.Element; readonly title?: string }) {
   return (
     <div class="min-h-dvh bg-surface text-foreground">

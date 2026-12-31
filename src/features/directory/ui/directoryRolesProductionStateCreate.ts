@@ -7,7 +7,6 @@ import { directoryRolesPageStateCreate } from "./directoryRolesPageStateCreate.j
 import { directoryRolesProductionAdapterCreate } from "./directoryRolesProductionAdapterCreate.js"
 import { directoryRolesViewStateCreate } from "./directoryRolesViewStateCreate.js"
 
-/** Binds the roles screen to realm-scoped browser clients and the active session context. */
 export function directoryRolesProductionStateCreate() {
   const session = productionSessionContextGet()
   const location = useLocation()

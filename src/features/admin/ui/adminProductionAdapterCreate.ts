@@ -3,7 +3,6 @@ import type { AdminAdapter } from "./adminAdapter.js"
 import type { adminApiCreate } from "./adminApiCreate.js"
 import { adminSessionProductionAdapterCreate } from "./adminSessionProductionAdapterCreate.js"
 
-/** Binds core administration to real cookie/CSRF browser APIs for the authenticated realm. */
 export function adminProductionAdapterCreate(options: {
   readonly api: ReturnType<typeof adminApiCreate>
   readonly realmId: () => string

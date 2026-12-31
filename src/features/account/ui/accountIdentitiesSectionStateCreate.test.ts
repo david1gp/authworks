@@ -328,7 +328,6 @@ test("linked identities are one security tile; Manage reveals the rows and every
   expect(opening).toContain("status={state.summaryStatus()}")
   expect(opening).toContain("statusTone={state.summaryTone()}")
   expect(opening).toContain('description={messageTranslate("account.identities.description")}')
-  // Linking runs through one dialog opened from the area header; unlinking goes through the shared confirmation.
   expect(source).toContain("onClick={() => state.linkDialogOpenChange(true)}")
   expect(source).toContain("onClick={() => props.state.identityUnlink(identity.providerId, identity.externalSubject)}")
   expect(source).toContain("onClick={() => props.state.identityLinkStart(provider.id)}")

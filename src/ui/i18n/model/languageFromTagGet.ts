@@ -2,7 +2,6 @@ import * as v from "valibot"
 
 import { type Language, languageSchema } from "./languageSchema.js"
 
-/** Maps a browser BCP 47 tag such as `de-CH` to a supported locale. */
 export function languageFromTagGet(tag: string): Language | undefined {
   const primary = tag.trim().toLowerCase().split("-")[0]
   if (!primary) return undefined

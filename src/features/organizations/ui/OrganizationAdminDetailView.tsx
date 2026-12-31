@@ -44,7 +44,6 @@ export function OrganizationAdminDetailView(props: {
   readonly membershipsHref: string
   readonly name: string
   readonly notice?: string
-  /** A refused action on this screen, shown inline. */
   readonly refusal?: ProductionErrorDetailValue
   readonly onLifecycleSet: (status: "active" | "inactive" | "removed") => void
   readonly onNameInput: (value: string) => void

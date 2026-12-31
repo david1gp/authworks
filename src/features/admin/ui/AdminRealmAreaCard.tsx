@@ -1,6 +1,5 @@
 import { Icon } from "#ui/static/icon/Icon.jsx"
 
-/** One realm settings area as a compact link card: icon, title, one-line purpose. */
 export function AdminRealmAreaCard(props: {
   readonly description: string
   readonly href: string

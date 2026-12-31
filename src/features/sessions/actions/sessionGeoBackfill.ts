@@ -25,10 +25,6 @@ export type SessionGeoBackfillReport = {
   readonly skipped: number
 }
 
-/**
- * Fills country and region for sessions with an IP address. Network lookups run outside
- * transactions and state writes land in one transaction, so request handling never waits.
- */
 export async function sessionGeoBackfill(
   options: SessionGeoBackfillOptions,
 ): Promise<Result<SessionGeoBackfillReport>> {

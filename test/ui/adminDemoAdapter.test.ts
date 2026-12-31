@@ -163,14 +163,11 @@ describe("admin demo scenario reactivity and locale translation", () => {
       mockLocation = { pathname: page.pathname, search: "" }
       mockParams = page.params
 
-      // Create state once (simulating mounted component)
       const state = adminDemoStateCreate(() => page.screen)
 
-      // 1. Initial English state
       expect(state.scenarioTitle()).toBe(page.expectedEnTitle)
       expect(state.scenarioDescription()).toBe(page.expectedEnDesc)
 
-      // 2. Switch to German (de) without remounting state
       i18nStore.dictionary.set(deDictionary)
       i18nStore.language.set("de")
 
@@ -182,11 +179,9 @@ describe("admin demo scenario reactivity and locale translation", () => {
         throw new Error("German translation is missing")
       expect(state.scenarioTitle()).toBe(expectedDeTitle)
       expect(state.scenarioDescription()).toBe(expectedDeDesc)
-      // Ensure no raw English remains in German sample
       expect(state.scenarioTitle()).not.toBe(page.expectedEnTitle)
       expect(state.scenarioDescription()).not.toBe(page.expectedEnDesc)
 
-      // 3. Switch to Arabic (ar) without remounting state
       i18nStore.dictionary.set(arDictionary)
       i18nStore.language.set("ar")
 
@@ -198,11 +193,9 @@ describe("admin demo scenario reactivity and locale translation", () => {
         throw new Error("Arabic translation is missing")
       expect(state.scenarioTitle()).toBe(expectedArTitle)
       expect(state.scenarioDescription()).toBe(expectedArDesc)
-      // Ensure no raw English remains in Arabic sample
       expect(state.scenarioTitle()).not.toBe(page.expectedEnTitle)
       expect(state.scenarioDescription()).not.toBe(page.expectedEnDesc)
 
-      // 4. Switch back to English
       i18nStore.dictionary.set({})
       i18nStore.language.set("en")
 

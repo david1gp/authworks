@@ -12,11 +12,6 @@ type OidcJwksGetOptions = {
   readonly runtime?: Pick<ReturnType<typeof runtimeCreate>, "now" | "randomBytes">
 }
 
-// Retired keys stay published for a fixed 24h grace window so in-flight
-// tokens still verify, then drop out of the JWKS even before the deletable
-// retired row is removed. The grace is fixed rather than derived from
-// per-client token lifetimes: a single JWKS serves every client in the
-// realm, and 24h covers the maximum 86400s access/id lifetime plus skew.
 const oidcJwksRetiredGraceMs = 24 * 60 * 60 * 1_000
 
 export function oidcJwksGet(options: OidcJwksGetOptions): Result<OidcJwks> {

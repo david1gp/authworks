@@ -4,15 +4,12 @@ import type { OrganizationRoleId } from "../../organizations/public/organization
 import type { UserState } from "../../users/public/userStateSchema.js"
 
 export type DirectoryUserProfileActor = {
-  /** Organization roles of the actor in the active organization. */
   readonly organizationRoles: readonly OrganizationRoleId[]
   readonly realmAdministrator: boolean
 }
 
 export type DirectoryUserProfileTarget = {
-  /** Whether the target is a realm administrator. */
   readonly realmAdministrator: boolean
-  /** Primary org roles of the target in the active organization, or undefined when not a member. */
   readonly roles: readonly OrganizationRoleId[] | undefined
 }
 
@@ -25,12 +22,10 @@ const lifecycleChipTones: Record<UserState, AuthenticatedChipTone> = {
   suspended: "warning",
 }
 
-/** Maps a user lifecycle state to the compact chip tone shown in the profile header. Never throws. */
 export function directoryUserProfileStateTone(state: UserState): AuthenticatedChipTone {
   return (lifecycleChipTones as Record<string, AuthenticatedChipTone>)[state] ?? "neutral"
 }
 
-/** Maps a user lifecycle state to the status pill tone shown in the profile header. Never throws. */
 export function directoryUserProfileStatusTone(state: UserState): AuthenticatedStatusTone {
   return (lifecycleChipTones as Record<string, AuthenticatedStatusTone>)[state] ?? "neutral"
 }
@@ -40,12 +35,6 @@ const actorManagesOwners = (actor: DirectoryUserProfileActor): boolean =>
 
 const targetHasOwnerRole = (target: DirectoryUserProfileTarget): boolean => target.roles?.includes("owner") ?? false
 
-/**
- * Resolves which profile actions the actor may perform on the target. Realm administrators may
- * act on anyone. Organization owners and admins manage members of the organization they
- * administer — admins never touch owners, owners additionally manage owners. Nobody but a
- * realm administrator may act on a realm administrator.
- */
 export function directoryUserProfilePermissionsResolve(
   actor: DirectoryUserProfileActor,
   target: DirectoryUserProfileTarget,

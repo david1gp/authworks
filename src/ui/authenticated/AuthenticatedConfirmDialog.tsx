@@ -8,12 +8,6 @@ import { AuthenticatedButton } from "./AuthenticatedButton.js"
 import { AuthenticatedNotice } from "./AuthenticatedNotice.js"
 import { authenticatedDialogClasses } from "./authenticatedDialogClasses.js"
 
-/**
- * Controlled confirmation dialog for destructive (or otherwise irreversible) actions, replacing
- * `window.confirm`. It stays open while `pending` (cancel and dismissal are blocked) and shows a failed
- * action through `errorMessage`. Pair it with `AuthenticatedIconButton tone="danger"`. For the promise-based
- * flow used by existing adapters see `ConfirmDialog`.
- */
 export function AuthenticatedConfirmDialog(props: {
   readonly cancelLabel?: string
   readonly confirmLabel: string
@@ -26,9 +20,6 @@ export function AuthenticatedConfirmDialog(props: {
   readonly pending?: boolean
   readonly title: string
 }) {
-  // While open this is the active modal layer, so an underlying dialog suspends its focus trap. Solid 2 runs
-  // the returned function when the effect re-runs or is disposed; `onCleanup` inside the effect callback has no
-  // owner and would leave the stack active forever, disabling focus trap and Escape on every later dialog.
   createEffect(
     () => props.open,
     (open) => {

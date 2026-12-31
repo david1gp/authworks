@@ -7,7 +7,6 @@ import { DirectoryUserProfileDemoAdapter } from "./DirectoryUserProfileDemoAdapt
 import type { DirectoryAdminScreen } from "./directoryAdminScreenSchema.js"
 import { directoryRolesDemoStateCreate } from "./directoryRolesDemoStateCreate.js"
 
-/** Demo dispatch for directory screens; the roles screen renders fixture-backed roles. */
 export function DirectoryAdminDemoAdapter(props: { readonly screen: DirectoryAdminScreen }) {
   return (
     <Switch>
@@ -27,7 +26,6 @@ export function DirectoryAdminDemoAdapter(props: { readonly screen: DirectoryAdm
   )
 }
 
-/** Owns the demo roles page state so fixture roles load only on the roles screen. */
 function DirectoryRolesDemoScreen() {
   const roles = directoryRolesDemoStateCreate()
   return (

@@ -44,7 +44,6 @@ export function externalIdentityLinkComplete(
     options.session.subjectId !== options.userId
   )
     return resultErrorCreate(op, "The session does not belong to this user.", "external-identities.forbidden")
-  // The explicit confirmation after the provider round-trip is the authorizing gesture.
   if (options.session.assurance === "none")
     return resultErrorCreate(op, "The session does not authorize linking.", "external-identities.unauthorized")
   const runtime = options.runtime ?? options.database.runtime

@@ -58,7 +58,6 @@ const displayMessageKeyByCode = {
   "session.rotated": "account.securityHistory.event.sessionRotated",
 } as const satisfies Readonly<Record<AccountSecurityHistoryItem["displayCode"], MessageKey>>
 
-/** Returns the catalog keys describing a security-history item's category and its safe display text. */
 export function accountSecurityHistoryMessageKeyGet(item: AccountSecurityHistoryItem): {
   readonly category: MessageKey
   readonly display: MessageKey

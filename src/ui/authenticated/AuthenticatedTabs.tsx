@@ -4,11 +4,6 @@ import { classMerge } from "#ui/utils/classMerge.js"
 import type { AuthenticatedTabItem } from "./authenticatedTabItem.js"
 import { authenticatedTabsStateCreate } from "./authenticatedTabsStateCreate.js"
 
-/**
- * Underline section navigation whose selection follows the `active` value; every item is a
- * router link to its own URL. The active tab carries a 2px accent underline. Horizontal scroll on narrow
- * viewports. Links keep native link keyboard behavior; the current link is exposed with `aria-current="page"`.
- */
 export function AuthenticatedTabs(props: {
   readonly active: string
   readonly class?: string

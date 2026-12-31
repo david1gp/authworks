@@ -3,10 +3,6 @@ import { children, For, Show } from "solid-js"
 import { classMerge } from "#ui/utils/classMerge.js"
 import type { AuthenticatedProfileHeaderMeta } from "./authenticatedProfileHeaderMeta.js"
 
-/**
- * Profile header card: avatar slot, title, subtitle, chips row, label/value meta row, and an
- * actions slot. Stacks vertically on narrow viewports.
- */
 export function AuthenticatedProfileHeader(props: {
   readonly actions?: JSX.Element
   readonly avatar?: JSX.Element

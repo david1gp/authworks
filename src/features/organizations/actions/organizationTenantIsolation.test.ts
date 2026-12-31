@@ -206,7 +206,6 @@ test("organization admins cannot manage memberships in other organizations", asy
     if (!memberBAdded.success) return
     const memberBId = memberBAdded.data.membership.id
 
-    // An owner of A cannot touch memberships in B, and a plain member cannot manage memberships at all.
     expect(
       organizationMembershipUpdate({
         context: tenant(ownerA),
@@ -227,7 +226,6 @@ test("organization admins cannot manage memberships in other organizations", asy
       }).success,
     ).toBe(false)
 
-    // Owners manage their own organization.
     expect(
       organizationMembershipUpdate({
         context: tenant(ownerA),

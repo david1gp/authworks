@@ -13,17 +13,10 @@ import type { MayHaveClass } from "#ui/utils/MayHaveClass.js"
 
 export interface DetailsDialogProps extends MayHaveClass {
   title: string
-  /** Custom summary face; falls back to the title as an `<h3>`. Thunk so each render branch gets its own nodes. */
   summaryEl?: () => JSXElement
   summaryClass?: string
-  /** Extra classes for the modal content panel. */
   innerClass?: string
   texts?: CorcuDialogTexts
-  /**
-   * Disclosure body. Rendered in the `<details>` fallback (for SSR / crawlers /
-   * no-JS) and again in the modal, so it must be a thunk that returns a fresh
-   * subtree per call.
-   */
   content: () => JSXElement
 }
 
@@ -36,15 +29,6 @@ const detailsClasses = [
 ]
 const summaryClasses = ["flex items-center justify-between gap-4", "p-6", "cursor-pointer", "text-left", "w-full"]
 
-/**
- * SEO-friendly disclosure that upgrades to a modal.
- *
- * The body is server-rendered inside a native `<details>`, so it is in the static
- * HTML for crawlers and expands inline for users without JS — unlike a Corvu/Portal
- * dialog, whose content never reaches the server HTML (`solid-js/web`'s server
- * `Portal` renders nothing). Once JS mounts, the `<details>` is swapped for a Corvu
- * modal (focus trap, scroll lock, escape) opened by an equivalent trigger button.
- */
 export function DetailsDialog(p: DetailsDialogProps) {
   const texts = p.texts ?? corvuDialogTextDefault
   const [enhanced, setEnhanced] = createSignal(false)

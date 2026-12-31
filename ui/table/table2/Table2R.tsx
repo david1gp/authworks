@@ -13,7 +13,6 @@ export interface Table2RProps<T> extends Table2Signals<T> {
   mobileClasses?: MobileTableClassNames
 }
 
-/** Responsive sortable table2 switching desktop and mobile by breakpoint. */
 export function Table2R<T>(p: Table2RProps<T>) {
   const desktopP = omit(p, "breakpoint", "mobileClasses")
   const mobileP = omit(p, "breakpoint", "desktopClasses")

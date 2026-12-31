@@ -8,12 +8,6 @@ type SessionUserAccessRetainedInput = {
   readonly user: { readonly deletedAt: number | null; readonly id: string; readonly state: string } | null | undefined
 }
 
-/**
- * The one rule for sessions and tokens that already exist: whether their user may keep using them.
- * A lockout from failed sign-in attempts, running or expired, blocks only new sign-ins, because anyone
- * who knows a login name can cause it. Administrator and unclear locks and every other state block both.
- * Never use this to start a sign-in or to accept a password or second factor.
- */
 export function sessionUserAccessRetained(
   executor: StorageExecutor,
   input: SessionUserAccessRetainedInput,

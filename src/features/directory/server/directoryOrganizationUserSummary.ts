@@ -23,8 +23,6 @@ export function directoryOrganizationUserSummary(
   const memberships = repository.organizationMembershipList(options.organizationId)
   if (!memberships.success) return memberships
   const active = memberships.data.filter((row) => row.realmId === options.realmId)
-  // Membership rows carry no foreign key to users, so a membership can outlive its user.
-  // The people list only shows memberships with a user row; the counts must agree with it.
   const users = userBulkRead({
     database: options.database,
     realmId: options.realmId,

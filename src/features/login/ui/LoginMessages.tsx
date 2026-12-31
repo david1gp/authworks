@@ -1,6 +1,5 @@
 import { Show } from "solid-js"
 
-/** Renders the validation and request-level messages shared by every login form. */
 export function LoginMessages(props: { readonly errorMessage?: string; readonly validationMessage?: string }) {
   return (
     <>

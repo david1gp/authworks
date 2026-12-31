@@ -1,6 +1,5 @@
 import { createEffect } from "solid-js"
 
-/** Keeps the current tab visible when navigation changes on a narrow screen. */
 export function authenticatedTabsStateCreate(active: () => string) {
   let nav: HTMLElement | undefined
   createEffect(active, () => {

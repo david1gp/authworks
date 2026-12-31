@@ -17,12 +17,6 @@ type OrganizationInvitationAcceptedResolveOutcome = {
   readonly invitedBy: string
 } | null
 
-/**
- * Join source for invited-by display: the latest accepted invitation matching
- * the organization and the user's current email. Membership-created events
- * record the joining user as actor, not the inviter, so the invitation row is
- * the reliable join.
- */
 export function organizationInvitationAcceptedResolve(
   options: OrganizationInvitationAcceptedResolveOptions,
 ): Result<OrganizationInvitationAcceptedResolveOutcome> {

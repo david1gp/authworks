@@ -24,9 +24,7 @@ import type { DirectoryEntry } from "../public/directoryEntrySchema.js"
 import type { DirectoryEntryTeam } from "../public/directoryEntryTeamSchema.js"
 import type { DirectoryProjectAssignment, DirectoryUserAccess } from "../public/directoryUserAccessSchema.js"
 
-/** One user profile with the access payload the security and roles tabs need. */
 export type DirectoryUserProfile = {
-  /** Full user record when the admin surface may read it, otherwise the directory projection. */
   readonly access: DirectoryUserAccess | undefined
   readonly entry: DirectoryEntry | undefined
   readonly user: User | undefined
@@ -34,10 +32,6 @@ export type DirectoryUserProfile = {
 
 export type DirectoryUserProfilePasswordResult = { readonly changed: boolean }
 
-/**
- * The single boundary separating the shared stateless user-profile views from their
- * production (network) and demo (fixture) data sources.
- */
 export type DirectoryUserProfileAdapter = {
   readonly assignmentCreate: (
     projectId: string,

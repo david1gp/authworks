@@ -4,18 +4,14 @@ export interface ConsentCategoryCardProps {
   title: string
   description: string
   tools: string
-  /** Prefix shown before the list of tools (e.g. "Dienste:"). */
   servicesLabel: string
-  /** aria-label suffix for the toggle when the category is enabled. */
   enabledSuffix: string
-  /** aria-label suffix for the toggle when the category is disabled. */
   disabledSuffix: string
   checked: boolean
   disabled?: boolean
   onToggle?: () => void
 }
 
-/** Cookie consent category card with toggle switch. */
 export function ConsentCategoryCard(p: ConsentCategoryCardProps) {
   return (
     <section class="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/50">

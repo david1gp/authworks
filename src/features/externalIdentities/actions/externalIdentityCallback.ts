@@ -72,7 +72,6 @@ export async function externalIdentityCallback(
   options: ExternalIdentityCallbackOptions,
 ): Promise<Result<ExternalIdentityCallbackResponse>> {
   const trace: ExternalIdentityCallbackTrace = { failure: { reason: "callback_invalid", step: "request" } }
-  // Outside the sign-in transaction, so a rollback cannot discard the record.
   const record = (failure: ExternalIdentityCallbackFailure) =>
     externalIdentityCallbackFailureRecord({
       correlationId: options.correlationId,
@@ -88,7 +87,6 @@ export async function externalIdentityCallback(
     if (!result.success) record(trace.failure)
     return result
   } catch (error) {
-    // The thrown value may contain provider text, so only the stage it interrupted is recorded.
     record({ reason: "unexpected_error", step: trace.failure.step })
     throw error
   }
@@ -379,8 +377,6 @@ function externalIdentitySignInCommit(
     return resultErrorCreate(op, externalIdentityTransactionExpiryMessage, "external-identities.invalid")
   }
   const organizationId = loginContext.data.organizationId
-  // The token exchange was asynchronous: the provider, the login policy and the OIDC request may have changed
-  // since they were checked, so they are read again in the transaction that grants access.
   const currentProvider = externalIdentityCallbackProviderRead(options.database, options.transaction)
   if (!currentProvider.success) return currentProvider
   if ("refusal" in currentProvider.data) {
@@ -401,7 +397,6 @@ function externalIdentitySignInCommit(
     return resultErrorCreate(op, externalIdentityTransactionExpiryMessage, "external-identities.invalid")
   }
   if (options.transaction.interactionHandle !== null) {
-    // Reads through the same SQLite connection, so it sees the state of this transaction.
     const interaction = oidcInteractionOrganizationContextValidate({
       database: options.policyDatabase,
       handle: options.transaction.interactionHandle,
@@ -462,7 +457,6 @@ function externalIdentitySignInCommit(
           )
         : userEmailNormalize(options.identity.email)
     if (!email.success || !options.identity.emailVerified) {
-      // A failed secondary request that left the email unverified is the real cause.
       options.trace.failure = options.identity.emailFailure ?? { reason: "email_not_verified", step: "claims" }
       return resultErrorCreate(
         op,
@@ -599,8 +593,6 @@ function externalIdentitySignInCommit(
         options.runtime,
       )
       if (!userEvent.success) return userEvent
-      // A new account joins the organization of this flow (stored at start) only while that
-      // organization allows registration. Existing and linked accounts never gain a membership here.
       if (organizationId !== undefined) {
         const policy = organizationLoginPolicyResolve({
           database: options.policyDatabase,
@@ -792,7 +784,6 @@ function externalIdentitySignInCommit(
   })
 }
 
-/** The provider of a flow as it is now, or why it can no longer complete that flow. */
 function externalIdentityCallbackProviderRead(
   executor: Parameters<typeof externalIdentityRepositoryCreate>[0],
   transaction: ExternalIdentityOAuthTransactionRow,

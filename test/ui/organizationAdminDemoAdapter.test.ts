@@ -202,13 +202,11 @@ describe("organization administration page state token seeding and dismissal", (
     page.invitationTokenDismiss()
     expect(page.invitationToken()).toBeUndefined()
 
-    // Switch to success state: token remains cleared
     setFixtureState("success")
     await Promise.resolve()
     await Promise.resolve()
     expect(page.invitationToken()).toBeUndefined()
 
-    // Switch back to one-time state: token is re-seeded
     setFixtureState("one-time")
     await Promise.resolve()
     await Promise.resolve()

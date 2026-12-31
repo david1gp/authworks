@@ -13,7 +13,6 @@ const noticeIcons = {
   success: mdiCheckCircleOutline,
 } as const
 
-/** Terminal login outcome such as recovery sent, reset complete, signed out, or unavailable. */
 export function LoginNoticePanel(props: {
   readonly actionLabel?: string
   readonly description: string

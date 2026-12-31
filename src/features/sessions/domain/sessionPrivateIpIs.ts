@@ -1,4 +1,3 @@
-/** Detects loopback, private, link-local, and documentation addresses that need no lookup. */
 export function sessionPrivateIpIs(ip: string): boolean {
   const normalized = ip.trim()
   if (normalized.length === 0) return true

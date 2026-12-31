@@ -22,12 +22,9 @@ export function accountRecoveryCodesSectionStateCreate(security: Accessor<Accoun
     navigate(`${location.pathname}${search ? `?${search}` : ""}${location.hash}`, { replace: true, scroll: false })
   }
   const dialogOpenChange = (open: boolean) => {
-    // Issued codes are only returned once. Do not let backdrop, Escape or a pending request
-    // hide them before the user explicitly acknowledges saving them.
     if (!open && (codesVisible() || security().pendingId() === "recovery:generate")) return
     dialogUrlSet(open)
   }
-  // The acknowledgement clears the codes in the same batch, so it closes the dialog without re-reading them.
   const codesDismiss = () => {
     security().oneTimeCodesDismiss()
     dialogUrlSet(false)

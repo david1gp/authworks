@@ -6,10 +6,6 @@ import { AccountWorkspaceDemoAdapter } from "./AccountWorkspaceDemoAdapter.js"
 import { AccountWorkspaceToolbar } from "./AccountWorkspaceToolbar.js"
 import type { accountDemoAppStateCreate } from "./accountDemoAppStateCreate.js"
 
-/**
- * Stateless demo frame for the account workspace and the invitation screens. The workspace brings its
- * own page header; the invitation screens get the same compact header above their content.
- */
 export function AccountDemoScreen(props: { state: ReturnType<typeof accountDemoAppStateCreate> }) {
   return (
     <div class="authenticated-canvas min-h-dvh bg-background text-foreground">

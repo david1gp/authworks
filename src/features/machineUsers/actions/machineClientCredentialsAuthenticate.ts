@@ -31,9 +31,6 @@ export function machineClientCredentialsAuthenticate(
   const repository = machineRepositoryCreate(options.database.db)
   const candidates = repository.userListByNameForRealm(options.realmId, parsed.output.clientId.trim().toLowerCase())
   if (!candidates.success) return candidates
-  // client_id is unique per organization, so the same name may exist in several
-  // organizations of one realm. Authenticate only when the name resolves to a
-  // single machine user and fail closed on ambiguity.
   if (candidates.data.length !== 1)
     return resultErrorCreate(
       "machineClientCredentialsInvalidClient",

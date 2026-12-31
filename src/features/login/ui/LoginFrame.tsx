@@ -75,7 +75,6 @@ export function LoginFrame(props: LoginFrameProps) {
   )
 }
 
-/** Legal links stay underlined so they are distinguishable without relying on colour alone. */
 function LegalLink(props: { readonly href: string; readonly label: string }) {
   return (
     <LinkTextExternal

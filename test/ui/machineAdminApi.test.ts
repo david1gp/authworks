@@ -56,7 +56,6 @@ describe("machine-user administration production adapter", () => {
       `/realms/${realmId}/machine-users/${machineUserId}/credentials`,
     ])
     for (const request of requests) expect(request.init?.credentials).toBe("same-origin")
-    // The browser must never reach the operator-only system surface.
     expect(requests.every((request) => !request.url.includes("/system/"))).toBe(true)
   })
 
@@ -191,7 +190,6 @@ describe("machine scope list parsing", () => {
       "billing.read",
       "billing.write",
     ])
-    // Case is preserved exactly, because scopes are matched exactly by the server.
     expect(machineAdminScopeListParse("Billing.Read")).toEqual(["Billing.Read"])
     expect(machineAdminScopeListParse("   ")).toEqual([])
   })

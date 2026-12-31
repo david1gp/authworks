@@ -21,10 +21,6 @@ type OidcUserInfoGetOptions = {
   readonly token: string
 }
 
-// UserInfo role claims follow the access-token assertion, not the ID-token
-// one: the access token authorizes UserInfo, so the roles visible there match
-// the access token's claim exactly. Roles resolve at request time (never from
-// stored token claims) so revocations and grants take effect immediately.
 export function oidcUserInfoGet(options: OidcUserInfoGetOptions): Result<OidcUserInfo> {
   const context = oidcAccessTokenContextResolve({
     database: options.database,

@@ -4,31 +4,22 @@ import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import type { ExternalIdentityCallbackFailure } from "./externalIdentityCallbackFailureSchema.js"
 import { externalIdentityProviderFailureCreate } from "./externalIdentityProviderFailureCreate.js"
 
-/** Lifetime of fetched keys when the provider sends no `max-age`. */
 const lifetimeDefaultMs = 60 * 60 * 1_000
 const lifetimeMinimumMs = 5 * 60 * 1_000
 const lifetimeMaximumMs = 24 * 60 * 60 * 1_000
-/** How long expired keys stay usable while they cannot be refreshed. */
 const staleMaximumMs = 6 * 60 * 60 * 1_000
-/** Least time between refreshes while usable keys exist, so unknown key IDs cannot flood the provider. */
 const refreshIntervalMs = 30 * 1_000
-/** Least time before retrying a failed fetch while there are no usable keys. */
-/** Least time before retrying after a failed refresh, or for a key that arrived unusable. */
 const retryIntervalMs = 5 * 1_000
-/** Shortest RSA modulus accepted for RS256, the only supported signature algorithm. */
 const modulusMinimumBits = 1_024
-/** Accepted RSA public exponents are odd and in this range; 65537 is the usual one. */
 const exponentMinimum = 3n
 const exponentLimit = 2n ** 32n
 
 export type ExternalIdentityJwksCache = {
   readonly keyGet: (input: {
     readonly keyId: string
-    /** Keys from this cache that did not verify a signature; only different material is returned. */
     readonly rejectedKeys?: readonly KeyObject[]
     readonly timeoutMs: number
     readonly url: string
-    /** Every key published under the ID; a signature by any of them is valid. */
   }) => Promise<Result<readonly KeyObject[]>>
 }
 
@@ -36,15 +27,12 @@ type CachedKey = { readonly expiresAt: number; readonly keys: readonly KeyObject
 
 type Entry = {
   attemptedAt?: number
-  /** Cause of the latest refresh; cleared by a successful one. */
   failure?: ExternalIdentityCallbackFailure
   keys: ReadonlyMap<string, CachedKey>
   pending?: Promise<void> | undefined
-  /** Key IDs that the latest document listed without importable key material. */
   unusableKeyIds: ReadonlySet<string>
 }
 
-/** In-memory signing keys per JWKS URL. */
 export function externalIdentityJwksCacheCreate(options: {
   readonly fetch: typeof fetch
   readonly now?: () => number
@@ -66,7 +54,6 @@ export function externalIdentityJwksCacheCreate(options: {
       const expiresAt = now() + lifetimeGet(response.headers)
       const keys = new Map<string, CachedKey>()
       for (const [keyId, published] of document.keys) keys.set(keyId, { expiresAt, keys: published })
-      // A key that arrives damaged keeps its earlier copy, which still ages out at its own expiry.
       for (const keyId of document.unusableKeyIds) {
         const earlier = entry.keys.get(keyId)
         if (earlier !== undefined) keys.set(keyId, earlier)
@@ -120,10 +107,6 @@ type KeysDocument = {
   readonly unusableKeyIds: ReadonlySet<string>
 }
 
-/**
- * Returns null unless the document holds at least one importable RS256 signing key with a key ID.
- * Entries meant for another purpose, type, or algorithm are ignored.
- */
 function keysParse(document: unknown): KeysDocument | null {
   if (typeof document !== "object" || document === null) return null
   const candidates = (document as Record<string, unknown>).keys
@@ -149,7 +132,6 @@ function signingKeyImport(jwk: Record<string, unknown>): KeyObject | null {
   if (jwk.kty !== "RSA" || !base64UrlValid(jwk.n) || !base64UrlValid(jwk.e)) return null
   try {
     const key = createPublicKey({ format: "jwk", key: jwk as never })
-    // Checked on the imported key: the import also accepts an empty, even, or oversized exponent.
     const { modulusLength = 0, publicExponent = 0n } = key.asymmetricKeyDetails ?? {}
     const exponentValid =
       publicExponent >= exponentMinimum && publicExponent < exponentLimit && publicExponent % 2n === 1n
@@ -159,7 +141,6 @@ function signingKeyImport(jwk: Record<string, unknown>): KeyObject | null {
   }
 }
 
-/** Non-empty unpadded base64url, as JWK parameters are encoded. */
 function base64UrlValid(value: unknown): boolean {
   return typeof value === "string" && /^[A-Za-z0-9_-]+$/.test(value) && value.length % 4 !== 1
 }

@@ -2,10 +2,6 @@ import { machineUserApiClientCreate } from "../client/machineUserApiClientCreate
 
 type MachineAdminFetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>
 
-/**
- * Binds the browser machine-user client to same-origin cookie credentials. The CSRF token is
- * resolved per mutation so a rotated session never sends a stale token.
- */
 export function machineAdminApiCreate(options: {
   readonly baseUrl: string
   readonly csrfToken?: string

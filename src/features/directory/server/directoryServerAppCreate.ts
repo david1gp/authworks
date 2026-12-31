@@ -77,9 +77,6 @@ export function directoryServerAppCreate(options: DirectoryServerAppCreateOption
       requiredPermission: "user.read",
     })
     if (!authorized.success) {
-      // Team leaders without user.read may still list their own roster
-      // (team=<own slug>) and add candidates (team=unassigned). Anything else
-      // keeps the denial non-privileged callers get.
       const fallbackQuery = directoryListQueryRead(context.req.url)
       if (!fallbackQuery.success) return directoryErrorResponseCreate(context, authorized)
       const leader = directoryLeaderListAuthorize({
@@ -107,7 +104,6 @@ export function directoryServerAppCreate(options: DirectoryServerAppCreateOption
       realmId,
     })
     if (!listed.success || query.data.include !== "summary") return directoryResultResponseCreate(context, listed)
-    // `include=summary` adds exactly what `/users/summary` returns, under that endpoint's own authorization.
     const summary = directoryOrganizationSummaryRead({
       actor,
       database: options.database,
@@ -177,8 +173,6 @@ export function directoryServerAppCreate(options: DirectoryServerAppCreateOption
       targetUserId,
     })
     if (!authorized.success) {
-      // A team leader may read access for members of their own team. Anyone
-      // else keeps the denial non-privileged callers get.
       if (actor.kind !== "user") return directoryErrorResponseCreate(context, authorized)
       const leader = directoryLeaderAccessAuthorize({
         actorId: actor.actorId,
@@ -235,7 +229,6 @@ function directoryLeaderListAuthorize(options: {
   return { data: scope.data.some((team) => team.slug === options.team), success: true }
 }
 
-/** The `/users/summary` read: `user.read` on the organization, then the counts. Shared with `include=summary`. */
 function directoryOrganizationSummaryRead(options: {
   readonly actor: AuthorizationActorContext
   readonly database: StorageDatabase

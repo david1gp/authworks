@@ -23,7 +23,6 @@ type OrganizationContextAuthorizeOptions = {
   readonly requiredPermission?: AuthorizationPermission
   readonly requiredRole?: "member" | "admin"
   readonly membership?: OrganizationMembershipRow | null
-  /** Precomputed `realmAdministratorIs` result for a user actor, so batch callers query it once. */
   readonly realmAdministrator?: Result<boolean>
   readonly requireOwner?: boolean
 }

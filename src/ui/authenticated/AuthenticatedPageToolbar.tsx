@@ -1,9 +1,5 @@
 import { type JSX } from "@solidjs/web"
 
-/**
- * Full-bleed filter row below `AuthenticatedPageHeader` for search, filters and view switches. It spans the
- * content width between hairlines; inputs inside shrink to the row on narrow screens.
- */
 export function AuthenticatedPageToolbar(props: { readonly children: JSX.Element; readonly label: string }) {
   return (
     <div

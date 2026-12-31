@@ -258,7 +258,6 @@ test("summarizes the membership count in the tile while helper text stays in the
   expect(area?.hasAttribute("hidden")).toBe(true)
   expect(area?.textContent).toContain("Select an organization to view its membership")
   expect(root.querySelectorAll('[role="tab"]')).toHaveLength(2)
-  // One Manage toggle plus the two organization tabs.
   expect(root.querySelectorAll("button")).toHaveLength(3)
 
   dispose()

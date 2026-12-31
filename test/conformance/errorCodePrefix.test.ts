@@ -2,26 +2,6 @@ import { expect, test } from "bun:test"
 import { readdir, readFile } from "node:fs/promises"
 import { join } from "node:path"
 
-// Error-code namespacing: a resultError*Create call in
-// src/features/<feature>/actions or .../server must create a code owned by
-// that feature (prefix matches the feature's own error catalog).
-//
-// Documented exceptions (creations, not branch comparisons — comparisons
-// against another feature's code, such as the realms.unauthorized branches in
-// the events and users server apps, are reads and never match this scan):
-// - authorization.* anywhere: authorization is the shared cross-cutting
-//   policy feature; impersonation, realms, and machine users surface its
-//   decisions directly instead of renaming them.
-// - sessions.assurance-required in organizations: the organization switch
-//   surfaces the session step-up requirement; both organization admin UIs
-//   already handle the sessions and organizations variants.
-// - users.not-found in projects: a project user assignment references a user,
-//   so a missing user surfaces the users code.
-// - teams.not-found in organizations: an invitation references a team,
-//   so a missing team surfaces the teams code.
-// - platform.configuration-invalid in emailOtp, passwords, whatsappOtp:
-//   rate limiting requires a deployment secret, and a missing secret is a
-//   platform deployment failure rather than feature-domain input.
 const codeExceptionAllow = new Map<string, readonly string[]>([
   ["authorization", []],
   ["sessions.assurance-required", ["organizations"]],

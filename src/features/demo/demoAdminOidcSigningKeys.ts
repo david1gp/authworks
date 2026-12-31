@@ -1,7 +1,6 @@
 import { oidcSigningKeyValidityMs } from "../oidc/public/index.js"
 import type { OidcSigningKey } from "../oidc/public/oidcSigningKeySchema.js"
 
-/** A deterministic, non-secret RSA modulus placeholder. Signing keys never expose private material. */
 const modulus =
   "sXchDaQebHnPiGvyDOAT4saGEUetSyo9MKLOoWFsueri23bOdgWp4Dy1WlUzewbgBHod5pcM9H95GQRV3JDXboIRROSBigeC5yjU1hGzHHyXss8UDp_zHhAoR8U0zKrqIrRWM-9Dz5rHqmi-4jrvSgtNGe_wYzPMTh7SEuTfXCoiSw"
 

@@ -1,50 +1,30 @@
 import type { ConsentCategory } from "./consent/consentTypes.js"
 
-/** Texts describing a single consent category card. */
 export type CookieCategoryLabels = {
   title: string
   description: string
   tools: string
 }
 
-/** An opt-in category, tying its texts to the consent key it toggles. */
 export type OptionalCategory = CookieCategoryLabels & { id: ConsentCategory }
 
-/** Every user-facing string in the banner — override individually via the `labels` prop. */
 export type CookieBannerLabels = {
-  /** Heading shown on the initial (non-settings) view. */
   defaultTitle: string
-  /** Heading shown on the settings view. */
   settingsTitle: string
-  /** Body copy shown on the initial view. */
   defaultDescription: string
-  /** Body copy shown on the settings view. */
   settingsDescription: string
-  /** The always-on "necessary" category card. */
   necessary: CookieCategoryLabels
-  /** The opt-in categories rendered in the settings view. */
   optionalCategories: OptionalCategory[]
-  /** "Services:" prefix inside each category card. */
   servicesLabel: string
-  /** Appended to a category's aria-label when it is enabled. */
   enabledSuffix: string
-  /** Appended to a category's aria-label when it is disabled. */
   disabledSuffix: string
-  /** Reject-all button. */
   rejectAll: string
-  /** Open-settings button (initial view). */
   customize: string
-  /** Save-selection button (settings view). */
   saveSelection: string
-  /** Accept-all button. */
   acceptAll: string
-  /** Privacy-policy link text. */
   privacyLabel: string
-  /** Imprint link text. */
   imprintLabel: string
-  /** Reassurance note in the footer. */
   footerNote: string
-  /** Default label for the standalone `CookieSettingsButton`. */
   settingsButton: string
 }
 

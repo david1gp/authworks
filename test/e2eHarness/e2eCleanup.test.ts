@@ -104,10 +104,7 @@ test("cleanup selection never takes non-matching names, the service user, or oth
 test("cleanup selection requires both the name timestamp and server createdAt to be stale", () => {
   const selected = e2eCleanupSelect({
     currentRunIds: new Set(),
-    entities: [
-      // Old name but freshly created on the server (clock race): keep.
-      { createdAt: now.getTime(), id: "u2", kind: "user", name: "e2e-aw-202610200000-old111-x" },
-    ],
+    entities: [{ createdAt: now.getTime(), id: "u2", kind: "user", name: "e2e-aw-202610200000-old111-x" }],
     now,
     outcome: "failure",
     runId: undefined,
@@ -120,8 +117,6 @@ test("cleanup selection includes already soft-deleted users matching the stale e
   const selected = e2eCleanupSelect({
     currentRunIds: new Set(),
     entities: [
-      // Soft-deleted users disappear from the default list, so they arrive here from the
-      // state=deleted listing; selection uses the same age and run rules.
       {
         createdAt: new Date("2026-10-24T20:00:00.000Z").getTime(),
         id: "u3",

@@ -1,7 +1,6 @@
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { OidcAdminPageState } from "./oidcAdminPageStateCreate.js"
 
-/** View state for administrator consent review: choosing a subject and revoking a grant. */
 export function oidcAdminConsentsViewStateCreate(options: {
   readonly consentUserId: () => string | undefined
   readonly consentUserIdSet: (userId: string) => void

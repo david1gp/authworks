@@ -7,10 +7,6 @@ import type { DirectoryRealmAdministratorsAdapter } from "./directoryRealmAdmini
 
 type DirectoryRealmAdministratorsFetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>
 
-/**
- * Production adapter. Every call is realm-scoped and cookie-authenticated, so
- * tenant boundaries and permissions are enforced by the server, not the view.
- */
 export function directoryRealmAdministratorsProductionAdapterCreate(options: {
   readonly baseUrl: string
   readonly fetch?: DirectoryRealmAdministratorsFetch

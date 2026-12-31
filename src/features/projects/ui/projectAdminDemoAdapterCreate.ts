@@ -20,11 +20,6 @@ import type { ProjectAdminAdapter } from "./projectAdminAdapter.js"
 
 const neverResolves = <T>(): Promise<Result<T>> => new Promise<Result<T>>(() => undefined)
 
-/**
- * Fixture-backed adapter. It performs no network access and derives every
- * success, empty, loading, error, denied, and cross-tenant response from the
- * URL-selected fixture state so each demo destination is deterministic.
- */
 export function projectAdminDemoAdapterCreate(fixtureState: () => DemoFixtureState): ProjectAdminAdapter {
   const projects = [...demoAdminProjects]
   const applications = [...demoAdminProjectApplications]

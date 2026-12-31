@@ -13,9 +13,6 @@ export type OidcProjectBoundaryConfig = {
   readonly allowedScopes?: readonly string[]
 }
 
-// Development callbacks keep the legacy `leonardomora.de` host next to its
-// same-prefix `wonder1.de` alias. The ensure commands overwrite the client
-// redirect URIs with these lists, so a live-only alias would be erased again.
 const oidcProjectBoundaryConfigs: readonly OidcProjectBoundaryConfig[] = [
   {
     slug: "eventoren",
@@ -86,10 +83,6 @@ const oidcProjectBoundaryConfigs: readonly OidcProjectBoundaryConfig[] = [
     ],
   },
   {
-    // The live "CRM SSO (preview + production)" client predates the split
-    // production/development boundary and holds the preview + production
-    // callbacks under one differently named client. Adopt it by redirect-URI
-    // match: never rename, delete, or rotate it.
     slug: "crm",
     displayName: "CRM",
     productionName: "CRM production",
@@ -135,9 +128,6 @@ const oidcProjectBoundaryConfigs: readonly OidcProjectBoundaryConfig[] = [
     productionPostLogoutRedirectUris: ["https://archive.contentoren.de"],
   },
   {
-    // No live development client exists; the registry type requires both
-    // environments, so development stays an empty list the server would
-    // reject on ensure until a live development callback is known.
     slug: "billing",
     displayName: "Billing",
     productionName: "Billing production",
@@ -146,7 +136,6 @@ const oidcProjectBoundaryConfigs: readonly OidcProjectBoundaryConfig[] = [
     developmentRedirectUris: [],
   },
   {
-    // No live development client exists; see the billing entry.
     slug: "services",
     displayName: "Services",
     productionName: "Services production",
@@ -169,7 +158,6 @@ const oidcProjectBoundaryConfigs: readonly OidcProjectBoundaryConfig[] = [
     developmentPostLogoutRedirectUris: ["https://multisub-dev.wonder1.de/", "https://multisub-dev.leonardomora.de/"],
   },
   {
-    // No live development client exists; see the billing entry.
     slug: "work",
     displayName: "Work",
     productionName: "Work production",
@@ -181,8 +169,6 @@ const oidcProjectBoundaryConfigs: readonly OidcProjectBoundaryConfig[] = [
     developmentRedirectUris: [],
   },
   {
-    // No leonardomora.de alias: the legacy host is retired, so development
-    // holds only the live wonder1.de callback.
     slug: "assets-service",
     displayName: "Assets Service",
     productionName: "Assets Service production",

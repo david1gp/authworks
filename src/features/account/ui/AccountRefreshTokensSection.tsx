@@ -14,7 +14,6 @@ import { accountRefreshTokenStatusLabelGet } from "./accountRefreshTokenStatusLa
 import { accountRefreshTokensSectionStateCreate } from "./accountRefreshTokensSectionStateCreate.js"
 import type { AccountSecurityViewState } from "./accountSecurityViewState.js"
 
-/** Applications with refresh-token access as dense rows; revoke one or all through icon buttons + confirmation. */
 export function AccountRefreshTokensSection(props: { readonly state: AccountSecurityViewState }) {
   const state = accountRefreshTokensSectionStateCreate(
     () => props.state.refreshTokens(),

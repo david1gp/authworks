@@ -58,7 +58,6 @@ export function accountProfilePictureFieldStateCreate(options: {
   createEffect(options.status, (current, previous) => {
     if ((previous === "uploading" || previous === "removing") && current === "success") untrack(() => openChange(false))
   })
-  // Disposal only releases the object URL; writing signals while the owner is disposed is not allowed.
   onCleanup(() => {
     const url = untrack(previewUrl.get)
     if (url) URL.revokeObjectURL(url)

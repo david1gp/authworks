@@ -430,7 +430,6 @@ test("storage repairs legacy external identity provider scopes to the type defau
     )
     const providerInsert =
       "INSERT INTO external_identity_providers (id, realm_id, organization_id, type, display_name, enabled, allow_account_creation, client_id, client_secret, redirect_uri, scopes, created_at, updated_at, version) VALUES (?, 'realm-1', NULL, ?, ?, 1, 1, 'client', 'secret', 'https://repair.example.com/idps/callback', ?, 1, 1, 1)"
-    // Legacy rows bypass current validation, like the GitHub setup stored with only user:email.
     opened.data.sqlite.run(providerInsert, ["provider-github-legacy", "github", "GitHub", '["user:email"]'])
     opened.data.sqlite.run(providerInsert, ["provider-github-valid", "github", "GitHub", '["read:user","user:email"]'])
     opened.data.sqlite.run(providerInsert, [
@@ -461,7 +460,6 @@ test("storage repairs legacy external identity provider scopes to the type defau
     expect(JSON.parse(scopesOf("provider-microsoft-legacy"))).toEqual(["openid", "email", "profile"])
     reopened.data.close()
 
-    // Idempotent across restarts.
     const rereopened = storageDatabaseOpen(path, platformTestkitCreate().runtime)
     expect(rereopened.success).toBe(true)
     if (!rereopened.success) return

@@ -53,12 +53,10 @@ const emptyPolicy: OrganizationLoginPolicy = {
   forceMfaLocalOnly: false,
 }
 
-/** Only a 401 carrying a session code ends the session; every other refusal stays with the action that failed. */
 const sessionExpiredGet = (failure: { code?: string; statusCode?: number }): boolean =>
   failure.statusCode === 401 &&
   (failure.code === "sessions.unauthorized" || failure.code === "sessions.authentication-required")
 
-/** Last-good content of one organization screen; a field is present only for the screens that display it. */
 type OrganizationAdminMemorySnapshot = {
   readonly branding?: OrganizationBranding
   readonly domains?: OrganizationDomain[]
@@ -73,10 +71,6 @@ type OrganizationAdminMemorySnapshot = {
   readonly realmPolicy?: OrganizationLoginPolicy
 }
 
-/**
- * Shared, adapter-agnostic behaviour for every organization administration page: loading,
- * pagination, mutation, one-time invitation tokens, and destructive confirmation handling.
- */
 export function organizationAdminPageStateCreate(options: {
   readonly adapter: OrganizationAdminAdapter
   readonly confirm?: (message: string) => boolean | Promise<boolean>
@@ -84,14 +78,11 @@ export function organizationAdminPageStateCreate(options: {
   readonly listSearch?: () => string
   readonly listStatus?: () => OrganizationListQuery["status"]
   readonly onInvitationTokenDismiss?: () => void
-  /** Called after a successful rename or slug change, so surfaces that list organizations can show the new values. */
   readonly onOrganizationUpdated?: (organization: Organization) => void
   readonly organizationId: () => string
   readonly reloadKey?: () => string
   readonly screen: () => OrganizationAdminScreen
 }) {
-  // Every destructive guard awaits the shared in-app prompt. Without a wired prompt the
-  // guard declines, so an unwired screen can never destroy anything silently.
   const confirmed = async (message: string) => (await options.confirm?.(message)) === true
   const status = createSignalObject<OrganizationAdminStatus>("loading")
   const error = createSignalObject<string | undefined>(undefined)
@@ -99,18 +90,13 @@ export function organizationAdminPageStateCreate(options: {
   const pendingId = createSignalObject<string | undefined>(undefined)
   let domainClaimInFlight = false
   const domainClaimError = createSignalObject<string | undefined>(undefined)
-  /** Inline notice for a refused action on the page (menu items, confirmations, inline forms). */
   const actionError = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
-  /** Refused submit of an open dialog: shown inside the dialog, which stays open for a retry. */
   const dialogError = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
   const organizations = createSignalObject<Organization[]>([])
   const organization = createSignalObject<Organization | undefined>(undefined)
   const memberships = createSignalObject<OrganizationMembership[]>([])
   const invitations = createSignalObject<OrganizationInvitation[]>([])
   const domains = createSignalObject<OrganizationDomain[]>([])
-  // The claim response is the only place the DNS verification record is ever returned (the server stores just its
-  // hash), and every later list omits it. Keep it for the page session so the reload after a claim, or a later
-  // reload while the domain is still unverified, does not drop the record the administrator needs to publish.
   const claimedVerifications = new Map<string, NonNullable<OrganizationDomain["verification"]>>()
   const domainWithClaimedVerification = (domain: OrganizationDomain): OrganizationDomain => {
     if (domain.verified) {
@@ -133,7 +119,6 @@ export function organizationAdminPageStateCreate(options: {
   const invitationToken = createSignalObject<string | undefined>(untrack(() => options.initialInvitationToken?.()))
 
   const pageReload = productionPageReloadStateCreate()
-  /** Load failures and session expiry only: this replaces the page state. */
   const fail = (failure: { code?: string; errorMessage: string; statusCode?: number }) => {
     error.set(failure.errorMessage)
     if (sessionExpiredGet(failure)) return status.set("expired")
@@ -142,10 +127,6 @@ export function organizationAdminPageStateCreate(options: {
   const configurationUnavailableNoticeSet = () => {
     if (notice.get() === undefined) notice.set("configuration-partial")
   }
-  // Partial-failure helper for the configuration screen. Essential reads fail the page;
-  // non-essential reads (realm default policy, provider list) degrade to empty data with a
-  // section-level notice. The supplemental result runs outside the essential await chain so a
-  // slow or failing optional read can never delay or break the page.
   const configurationSupplementalLoad = (configurationId: string, isCurrent: () => boolean) => {
     void Promise.all([
       options.adapter.loginPolicyGet(""),
@@ -167,8 +148,6 @@ export function organizationAdminPageStateCreate(options: {
   const collectionStatus = (length: number) => status.set(length === 0 ? "empty" : "ready")
   const pageToken = () => pageTokens.get().at(-1)
 
-  // Last-good content of each screen. It holds only the records the screen displays; one-time values such as the
-  // invitation token are never part of a snapshot.
   const memorySnapshotCreate = (screen: OrganizationAdminScreen): OrganizationAdminMemorySnapshot => {
     if (screen === "organizations")
       return { nextPageToken: nextPageToken.get(), organizations: [...organizations.get()] }
@@ -215,8 +194,6 @@ export function organizationAdminPageStateCreate(options: {
         })
       : ""
 
-  // A refetch of the same screen and organization keeps the last-good content visible (dimmed); a different
-  // organization or screen shows the full loading state. A revisit restores the last-good content from memory first.
   const load = async () => {
     const screen = options.screen()
     const identity = screen === "organizations" ? screen : `${screen}:${options.organizationId()}`
@@ -331,7 +308,6 @@ export function organizationAdminPageStateCreate(options: {
     return status.set("error")
   }
 
-  /** A refused action with no dialog open: an inline notice; a lost session or a step-up request uses the page state. */
   const refusalShow = (result: ResultErr) => {
     if (sessionExpiredGet(result) || productionStepUpRefusalIs(result)) return fail(result)
     actionError.set(productionErrorDetailGet(result))
@@ -350,7 +326,6 @@ export function organizationAdminPageStateCreate(options: {
     return result.data
   }
 
-  /** `mutate` for the submit of an open dialog: the refusal is shown in the dialog and the dialog stays open. */
   const dialogMutate = async <T>(id: string, operation: () => Promise<Result<T>>) => {
     pendingId.set(id)
     dialogError.set(undefined)
@@ -365,8 +340,6 @@ export function organizationAdminPageStateCreate(options: {
     return result.data
   }
 
-  // A new search or status filter always restarts from the first page; otherwise the
-  // cursor of the previous filter would page through the new result set.
   const listSignature = () => `${options.listSearch?.() ?? ""}:${options.listStatus?.() ?? ""}`
   const appliedListSignature = createSignalObject("")
   createEffect(
@@ -407,8 +380,6 @@ export function organizationAdminPageStateCreate(options: {
         domainClaimInFlight = false
         pendingId.set(undefined)
       })
-      // Claim errors belong to the open form, not the page boundary: replacing the
-      // page with an error would unmount the dialog and discard the retry journey.
       if (!claimed.success) {
         domainClaimError.set(claimed.errorMessage)
         return false
@@ -565,7 +536,6 @@ export function organizationAdminPageStateCreate(options: {
       if (updated === undefined) return undefined
       organization.set({ ...updated.organization })
       options.onOrganizationUpdated?.(updated.organization)
-      // No success notice: the follow-up navigation to the new slug URL is the confirmation.
       return updated.organization
     },
     organizations: organizations.get,
@@ -628,7 +598,6 @@ export function organizationAdminPageStateCreate(options: {
       notice.set("provider-updated")
       return true
     },
-    /** Save of the provider edit dialog: a refusal stays in that dialog. */
     providerEdit: async (providerId: string, input: ExternalIdentityProviderUpdateRequest) => {
       const updated = await dialogMutate(`provider:${providerId}`, () =>
         options.adapter.providerUpdate(providerId, input),

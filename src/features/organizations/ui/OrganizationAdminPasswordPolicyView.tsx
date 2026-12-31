@@ -19,7 +19,6 @@ const complexityFields = [
   { key: "requireSymbol", labelKey: "admin.organizations.passwordPolicy.requireSymbol" },
 ] as const satisfies readonly { key: ComplexityKey; labelKey: MessageKey }[]
 
-/** Realm password policy: complexity requirements and lockout limits for password sign-in. */
 export function OrganizationAdminPasswordPolicyView(props: {
   readonly lockoutMinutes: number
   readonly onLockoutMinutesInput: (minutes: number) => void

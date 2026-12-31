@@ -443,7 +443,6 @@ describe("account production adapter state", () => {
         path: `/realms/${workspaceRealmId}/me/phone-change/start`,
       },
     ])
-    // The CSRF token is cached per realm, so it is fetched once for all phone-change calls.
     expect(csrfPaths).toEqual([`/realms/${workspaceRealmId}/sessions/csrf`])
     expect(state.phoneStatus.get()).toBe("error")
     expect(state.phoneErrorDetail.get()?.message).toBe("The WhatsApp OTP is currently unavailable.")
@@ -497,7 +496,6 @@ describe("account production adapter state", () => {
 
     setKind("overview")
     await waitFor(() => requests.length === 7 && state.status.get() === "ready")
-    // The overview page shows the email card, so it loads the address list like the email page.
     flush()
     expect(requests).toEqual(["me", "me", "emails", "me", "me", "me", "emails"])
 

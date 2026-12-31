@@ -20,7 +20,6 @@ export function accountProfileViewStateCreate(options: {
     genderSelect: authenticatedSelectStateCreate(),
     boundary: () => accountViewBoundaryStateGet(options.status(), options.errorDetail()),
     personalSummary,
-    /** Read-only facts of the personal information tile, derived from the live form values. */
     personalFacts: () => {
       const nickName = options.nickName().trim()
       const language = languagesSupported.find((item) => item.code === options.preferredLanguage())?.nativeName

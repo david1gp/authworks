@@ -1,6 +1,5 @@
 import type { LoginRecentAccount } from "./loginRecentAccountSchema.js"
 
-/** Derives compact avatar initials from a remembered account label, falling back to its identifier. */
 export function loginRecentAccountInitialsGet(account: LoginRecentAccount): string {
   const words = (account.label ?? account.identifier).trim().split(/\s+/u).filter(Boolean)
   if (words.length > 1)

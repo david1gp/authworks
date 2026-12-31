@@ -21,9 +21,6 @@ import type { MayHaveDisabled } from "#ui/utils/MayHaveDisabled.js"
 import type { MayHaveId } from "#ui/utils/MayHaveId.js"
 import type { MayHaveInnerClass } from "#ui/utils/MayHaveInnerClass.js"
 
-/**
- * https://github.com/radix-ui/primitives/blob/main/packages/react/checkbox/src/Checkbox.tsx
- */
 export interface SelectMultipleProps
   extends
     HasValueSignalStringArray,
@@ -43,7 +40,6 @@ export interface SelectMultipleProps
   texts?: SelectMultipleTexts
 }
 
-/** Popover multi-select showing chosen values as removable chips. */
 export function SelectMultiple(p: SelectMultipleProps) {
   const texts = p.texts ?? selectMultipleTextDefault
 
@@ -63,7 +59,7 @@ export function SelectMultiple(p: SelectMultipleProps) {
         "ring-offset-background ",
         "rounded-md",
         "focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
-        "flex flex-col items-center justify-center gap-1", // layout
+        "flex flex-col items-center justify-center gap-1",
         p.class,
       )}
     >
@@ -183,7 +179,6 @@ function ListOption(p: ListOptionProps) {
   const label = () => (p.valueText ? p.valueText(p.option) : p.option)
   return (
     <ButtonIcon
-      // id={`${p.id}-option-${p.index}`}
       role="option"
       aria-selected={optionIsSelected(p) ? "true" : "false"}
       iconRight={optionIsSelected(p) ? mdiCheck : undefined}
@@ -231,9 +226,8 @@ function NoItems(p: NoItemsProps) {
     <div
       class={classMerge(
         "py-2 px-3",
-        // button
-        "rounded-md ring-offset-background", // rounded, rings
-        "border border-slate-200 dark:border-slate-700 dark:hover:bg-slate-900", // border
+        "rounded-md ring-offset-background",
+        "border border-slate-200 dark:border-slate-700 dark:hover:bg-slate-900",
         p.class,
       )}
     >

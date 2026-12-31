@@ -7,10 +7,8 @@ export interface IconProps extends MayHaveClass {
   color?: string | null
 }
 
-/** Renders an SVG icon from an MDI path string. */
 export function Icon(p: IconProps) {
   return (
-    // aria-hidden is set when no title is given (title is not rendered)
     <svg
       viewBox={"0 0 24 24"}
       aria-hidden={!p.title ? "true" : "false"}

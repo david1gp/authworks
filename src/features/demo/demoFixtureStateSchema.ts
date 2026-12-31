@@ -31,7 +31,6 @@ export const demoFixtureStateSchema = v.picklist([
   "recovery-loading",
   "reset-invalid",
   "reset-loading",
-  // Guarded impersonation states.
   "assurance-required",
   "active",
   "expiring",

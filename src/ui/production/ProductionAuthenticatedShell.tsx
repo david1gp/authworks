@@ -82,12 +82,6 @@ function ProductionTopBarBrand(props: { readonly state: ProductionAuthenticatedS
   )
 }
 
-/**
- * Production authenticated frame. Contextual shells (administration, invitations) use the suite
- * shell: scope selector, labelled navigation, Apps and the user popover live in the sidebar (icon
- * rail when collapsed, drawer below `lg`). The account workspace renders its own toolbar and
- * therefore gets no shell chrome.
- */
 export function ProductionAuthenticatedShell(props: {
   readonly children: JSX.Element
   readonly kind: "account" | "admin" | "invitations"

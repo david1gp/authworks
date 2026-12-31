@@ -32,10 +32,6 @@ import type { OrganizationMetadataSetRequest } from "../public/organizationMetad
 import type { OrganizationResponse } from "../public/organizationResponseSchema.js"
 import type { OrganizationRoleListResponse } from "../public/organizationRoleListResponseSchema.js"
 
-/**
- * Every side effect an organization administration page performs. The production adapter binds these
- * to realm-scoped cookie/CSRF browser clients; the demo adapter binds them to deterministic fixtures.
- */
 export type OrganizationAdminAdapter = {
   readonly brandingGet: (organizationId: string) => Promise<Result<OrganizationBrandingResponse>>
   readonly brandingSet: (

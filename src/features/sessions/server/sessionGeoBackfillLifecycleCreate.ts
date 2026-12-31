@@ -18,7 +18,6 @@ type SessionGeoBackfillLifecycleCreateOptions = {
   readonly setInterval?: (handler: () => void, timeout: number) => SessionGeoBackfillTimer
 }
 
-/** Periodically fills session country and region without touching request handling. */
 export function sessionGeoBackfillLifecycleCreate(options: SessionGeoBackfillLifecycleCreateOptions) {
   const setIntervalFn = options.setInterval ?? globalThis.setInterval
   const clearIntervalFn =
@@ -27,9 +26,7 @@ export function sessionGeoBackfillLifecycleCreate(options: SessionGeoBackfillLif
   const logFailure = (message: string): void => {
     try {
       log(message)
-    } catch (_error) {
-      // Geo logging must not turn a backfill failure into an unhandled rejection.
-    }
+    } catch (_error) {}
   }
   let drainInFlight: Promise<Result<void>> | undefined
   let started = false

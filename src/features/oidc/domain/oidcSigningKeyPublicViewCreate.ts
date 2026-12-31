@@ -12,8 +12,6 @@ export function oidcSigningKeyPublicViewCreate(
   const op = "oidcSigningKeyPublicViewCreate"
   try {
     const publicJwk = JSON.parse(row.publicJwk) as unknown
-    // Rows written before expiry scheduling (or by writers that omit the column)
-    // keep NULL; present them with the same createdAt + validity every writer sets.
     const expiresAt = typeof row.expiresAt === "number" ? row.expiresAt : row.createdAt + oidcSigningKeyValidityMs
     const parsed = v.safeParse(oidcSigningKeySchema, {
       algorithm: row.algorithm,

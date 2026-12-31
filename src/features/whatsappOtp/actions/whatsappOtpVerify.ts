@@ -504,7 +504,6 @@ function whatsappOtpFailureLockoutRecord(
   const users = userLookupCreate(options.database)
   const user = users.userGet(options.realmId, options.userId)
   if (!user.success) return user
-  // Only an active user is locked: locking a suspended user would let the expiry lift the suspension.
   if (user.data === null || user.data.state !== "active") return resultCreate({ locked: true })
   const fullUser = passwordRepositoryCreate(options.database).passwordUserGet(options.realmId, options.userId)
   if (!fullUser.success) return fullUser

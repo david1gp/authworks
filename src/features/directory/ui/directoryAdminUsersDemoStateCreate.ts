@@ -11,7 +11,6 @@ import { directoryTeamsDemoAdapterCreate } from "./directoryTeamsDemoAdapterCrea
 import { directoryTeamsDialogsStateCreate } from "./directoryTeamsDialogsStateCreate.js"
 import { directoryTeamsPageStateCreate } from "./directoryTeamsPageStateCreate.js"
 
-/** Binds the users page to network-free demo fixtures honouring `?as=` and all URL params. */
 export function directoryAdminUsersDemoStateCreate() {
   const location = useLocation()
   const navigate = useNavigate()
@@ -22,8 +21,6 @@ export function directoryAdminUsersDemoStateCreate() {
     const access = adminDemoAccessSelect(location.search)
     return access === "realm-admin" ? "realm-admin" : access
   }
-  // One store shared by the users and teams adapters so assignments stay
-  // visible on both the People and Teams tabs.
   const store = directoryAdminDemoDirectoryStoreCreate()
   const adapter = directoryAdminDemoAdapterCreate(fixtureState, demoAccess, store)
   const page = directoryAdminUsersPageStateCreate({

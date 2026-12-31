@@ -30,7 +30,6 @@ import { ProjectAdminRefusalNotice } from "./ProjectAdminRefusalNotice.js"
 import { projectAdminStatusTone } from "./projectAdminStatusTone.js"
 import type { projectAdminAccessTabStateCreate } from "./projectDetailAccessTabStateCreate.js"
 
-/** Access tab: organization grants, direct user assignments, and the effective-access panel. */
 export function ProjectDetailAccessTab(props: {
   readonly owned: boolean
   readonly state: ReturnType<typeof projectAdminAccessTabStateCreate>

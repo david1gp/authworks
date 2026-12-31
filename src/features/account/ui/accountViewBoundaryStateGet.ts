@@ -2,10 +2,6 @@ import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 import type { AccountViewStatus } from "./accountViewStatusSchema.js"
 
-/**
- * Maps a profile, password, or deletion status onto the shared boundary state. `success` keeps the
- * form mounted so the page can announce the saved change next to the controls that produced it.
- */
 export function accountViewBoundaryStateGet(
   status: AccountViewStatus,
   errorDetail?: ProductionErrorDetailValue,

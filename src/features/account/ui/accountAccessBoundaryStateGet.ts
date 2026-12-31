@@ -1,7 +1,6 @@
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { AccountAccessStatus } from "./accountAccessStatusSchema.js"
 
-/** Maps an account access status onto the shared boundary state, its detail, and its title. */
 export function accountAccessBoundaryStateGet(
   status: AccountAccessStatus,
   options: { readonly emptyDetail: string; readonly error?: string },

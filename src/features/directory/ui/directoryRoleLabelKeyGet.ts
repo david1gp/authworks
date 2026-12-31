@@ -8,7 +8,6 @@ const directoryRoleLabelKeys = {
   owner: "admin.users.directoryRoleOwner",
 } as const satisfies Record<OrganizationRoleId, MessageKey>
 
-/** Catalog key of the human-readable label for an organization role id. Never throws: unknown roles fall back to member. */
 export function directoryRoleLabelKeyGet(role: OrganizationRoleId): MessageKey {
   return ((directoryRoleLabelKeys as Record<string, MessageKey>)[role] ?? directoryRoleLabelKeys.member) as MessageKey
 }

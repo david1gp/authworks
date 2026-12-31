@@ -17,7 +17,6 @@ type UserEmailAddressAdministratorListOptions = {
   readonly userId: string
 }
 
-/** Reads another realm-local user's email rows after administrator authorization. */
 export function userEmailAddressAdministratorList(
   options: UserEmailAddressAdministratorListOptions,
 ): Result<UserEmailAddressListResponse> {

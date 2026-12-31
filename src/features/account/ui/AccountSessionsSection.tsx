@@ -14,7 +14,6 @@ import { AccountRow } from "./AccountRow.js"
 import type { AccountSecurityViewState } from "./accountSecurityViewState.js"
 import { accountSessionsSectionStateCreate } from "./accountSessionsSectionStateCreate.js"
 
-/** Active sessions as dense rows; a non-current session is revoked with a trailing icon button + confirmation. */
 export function AccountSessionsSection(props: { readonly state: AccountSecurityViewState }) {
   const state = accountSessionsSectionStateCreate(() => props.state.sessions())
   return (

@@ -23,10 +23,6 @@ const tableRowsSort = (rows: readonly DemoUiKitTableRow[], sort: AuthenticatedDa
   })
 }
 
-/**
- * Local showcase state for the authenticated UI kit: URL-backed search, sort, tab, and section
- * plus toggles for the skeleton and empty presentations.
- */
 export function authenticatedUiKitDemoStateCreate() {
   const location = useLocation()
   const [loading, setLoading] = createSignal(false)
@@ -74,7 +70,6 @@ export function authenticatedUiKitDemoStateCreate() {
 
   const menuSelect = (label: string) => setActionMessage(label)
 
-  // Confirm dialog showcase: the first confirmation fails after a short pending phase, the second succeeds.
   const [confirmOpen, setConfirmOpen] = createSignal(false)
   const [confirmPending, setConfirmPending] = createSignal(false)
   const [confirmError, setConfirmError] = createSignal<string | undefined>(undefined)

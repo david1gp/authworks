@@ -10,9 +10,7 @@ export function createLocalStore<T extends object>(initState: T, storageKey: str
       (value) => {
         try {
           localStorage.setItem(storageKey, value)
-        } catch {
-          // Storage may be disabled or over quota. The in-memory store still works.
-        }
+        } catch {}
       },
     )
   }

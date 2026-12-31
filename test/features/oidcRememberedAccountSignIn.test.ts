@@ -129,7 +129,6 @@ async function setupCreate() {
   if (!app.success) throw new Error(app.errorMessage)
   cleanups.push(() => app.data.stop())
 
-  /** A browser: one cookie jar for page requests and the login page's own API calls. */
   const cookies = new Map<string, string>()
   const requests: string[] = []
   const browserFetch = async (input: string | URL | Request, init?: RequestInit) => {
@@ -178,7 +177,6 @@ async function setupCreate() {
       { headers: { accept: "text/html" }, redirect: "manual" },
     )
 
-  /** Opens the hosted login as production wires it; `resumed` is the response the application's browser gets. */
   const loginPageOpen = async (handle: string | undefined, server?: "sign-in-route-missing") => {
     const loginFetch: typeof browserFetch = async (input, init) => {
       const response = await browserFetch(input, init)
@@ -230,7 +228,6 @@ async function setupCreate() {
     await settle()
   }
 
-  /** Signs in through the normal password method, as the chooser offers it. */
   const otherMethodSignIn = async (page: Awaited<ReturnType<typeof loginPageOpen>>) => {
     page.state.go("password")
     await settle()
@@ -321,7 +318,6 @@ describe("a remembered account while the application asks for a fresh sign-in", 
   for (const [name, params] of secondFactorRequests) {
     test(`${name} with a second factor: password, code, then the application receives its code`, async () => {
       const setup = await signedInBrowserCreate()
-      // The remembered session stays single-factor: the factor is added after it signed in.
       setup.totpEnroll()
       const handle = handleRead(await setup.authorize(params))
       const page = await setup.loginPageOpen(handle)
@@ -367,12 +363,10 @@ test("the interaction answer is unchanged and a separate route tells the login p
   ])
   const signIn = await setup.browserFetch(`${origin}/oauth2/interaction/sign-in?interaction=${handle}`)
   expect(await signIn.json()).toEqual({ sign_in_required: true })
-  // A browser that did not start the request (no interaction cookie) gets no answer.
   const foreign = await setup.browserFetch(`${origin}/oauth2/interaction/sign-in?interaction=${"a".repeat(43)}`)
   expect(foreign.ok).toBe(false)
 })
 
-/** A request that started signed out, with the browser signed in since (another tab): any sign-in completes it. */
 async function signedInDuringRequestCreate() {
   const setup = await setupCreate()
   const handle = handleRead(await setup.authorize({}))

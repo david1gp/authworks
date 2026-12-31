@@ -24,7 +24,6 @@ type MfaRecoveryCodesAdministratorInvalidateOptions = {
   readonly correlationId?: string
 }
 
-/** Invalidates every remaining recovery code of a realm-local user after administrator authorization. */
 export function mfaRecoveryCodesAdministratorInvalidate(
   options: MfaRecoveryCodesAdministratorInvalidateOptions,
 ): Result<MfaRecoveryCodesInvalidateResponse> {

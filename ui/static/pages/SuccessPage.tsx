@@ -17,14 +17,8 @@ export interface SuccessPageProps extends MayHaveClass, MayHaveInnerClass, MayHa
   subtitleClass?: string
 }
 
-const classesPageWrapperInner = classArr(
-  "max-w-md w-full", // sizing
-  "bg-white dark:bg-gray-800", // background
-  "rounded-lg shadow-md", // styling
-  "p-8", // spacing
-)
+const classesPageWrapperInner = classArr("max-w-md w-full", "bg-white dark:bg-gray-800", "rounded-lg shadow-md", "p-8")
 
-/** Centered success page with icon, title, and subtitle. */
 export function SuccessPage(p: SuccessPageProps) {
   return (
     <div class={classMerge(classesPageWrapper, p.class)}>
@@ -32,34 +26,16 @@ export function SuccessPage(p: SuccessPageProps) {
         <Show when={p.icon}>
           <Icon
             path={p.icon ?? mdiCheckCircleOutline}
-            class={classMerge(
-              "w-16 h-16", // sizing
-              "mx-auto", // positioning
-              "fill-green-500",
-              p.iconClass,
-            )}
+            class={classMerge("w-16 h-16", "mx-auto", "fill-green-500", p.iconClass)}
           />
         </Show>
         <h1
-          class={classMerge(
-            "text-2xl font-bold", // typography
-            "text-gray-800 dark:text-white", // text color
-            "mt-4", // spacing
-            "text-center", // text
-            p.titleClass,
-          )}
+          class={classMerge("text-2xl font-bold", "text-gray-800 dark:text-white", "mt-4", "text-center", p.titleClass)}
         >
           {p.title}
         </h1>
         <Show when={p.subtitle}>
-          <p
-            class={classMerge(
-              "text-gray-600 dark:text-gray-300", // text color
-              "mt-2", // spacing
-              "text-center", // text
-              p.subtitleClass,
-            )}
-          >
+          <p class={classMerge("text-gray-600 dark:text-gray-300", "mt-2", "text-center", p.subtitleClass)}>
             {p.subtitle}
           </p>
         </Show>

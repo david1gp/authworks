@@ -7,7 +7,6 @@ import { directoryRealmAdministratorsDemoAdapterCreate } from "./directoryRealmA
 import { directoryRealmAdministratorsPageStateCreate } from "./directoryRealmAdministratorsPageStateCreate.js"
 import { directoryRealmAdministratorsViewStateCreate } from "./directoryRealmAdministratorsViewStateCreate.js"
 
-/** Binds the realm administrators screen to deterministic fixtures honouring `?state=`. */
 export function directoryRealmAdministratorsDemoStateCreate() {
   const location = useLocation()
   const navigate = useNavigate()

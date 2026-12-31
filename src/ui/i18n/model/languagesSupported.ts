@@ -6,7 +6,6 @@ export type LanguageOption = {
   readonly dir: "ltr" | "rtl"
 }
 
-/** The 15 locales supported by the shared Authworks UI foundation. */
 export const languagesSupported: readonly LanguageOption[] = [
   { code: "en", nativeName: "English", dir: "ltr" },
   { code: "de", nativeName: "Deutsch", dir: "ltr" },

@@ -23,15 +23,10 @@ import type { ProjectAdminStatus } from "./projectAdminStatusSchema.js"
 type ProjectAdminOrganization = { readonly id: string; readonly name: string }
 type FailedResult = { readonly code?: string; readonly errorMessage: string; readonly statusCode?: number }
 
-/** Only a 401 carrying a session code ends the session; every other refusal stays with the action that failed. */
 const sessionExpiredGet = (failure: FailedResult): boolean =>
   failure.statusCode === 401 &&
   (failure.code === "sessions.unauthorized" || failure.code === "sessions.authentication-required")
 
-/**
- * Last-good content of one project screen. Holds only the records the screen displays: the one-time values of the
- * project forms (for example a created application's secret) are never part of a snapshot.
- */
 type ProjectAdminMemorySnapshot = {
   readonly access?: ProjectAccessResponse
   readonly applications?: readonly ProjectApplication[]
@@ -54,10 +49,6 @@ type ProjectAdminPageStateCreateOptions = {
   readonly screen: () => ProjectAdminScreen
 }
 
-/**
- * Shared, adapter-agnostic state for every project administration screen.
- * Views read only from here, so production and demo render identically.
- */
 export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreateOptions) {
   const adapter = options.adapter
   const status = createSignalObject<ProjectAdminStatus>("loading")
@@ -74,13 +65,10 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
   const access = createSignalObject<ProjectAccessResponse | undefined>(undefined)
   const nextPageToken = createSignalObject<string | undefined>(undefined)
   const pageTokens = createSignalObject<readonly string[]>([])
-  /** Inline notice for a refused action on the page (menu items, confirmations, inline forms). */
   const actionError = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
-  /** Refused submit of an open dialog: shown inside the dialog, which stays open for a retry. */
   const dialogError = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
 
   const pageReload = productionPageReloadStateCreate()
-  /** Load failures and session expiry only: this replaces the page state. */
   const fail = (result: FailedResult) => {
     error.set(result.errorMessage)
     if (sessionExpiredGet(result)) return status.set("expired")
@@ -89,8 +77,6 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
     status.set("error")
   }
 
-  // A refetch of the same screen (and project) keeps the last-good content visible; any other load shows the
-  // full loading state so a different project never shows the previous one.
   const memoryQuery = (screen: ProjectAdminScreen) =>
     screen === "projects"
       ? JSON.stringify({
@@ -120,7 +106,6 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
     const screen = options.screen()
     const identity = screen === "projects" ? screen : `${screen}:${options.projectId() ?? ""}`
     const query = memoryQuery(screen)
-    // Revisits render the last-good content at once (dimmed by the reload region) and refetch behind it.
     if (!pageReload.shows(identity)) {
       const snapshot = productionPageMemory.get<ProjectAdminMemorySnapshot>(identity, query)
       if (snapshot !== undefined) {
@@ -210,8 +195,6 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
     status.set("ready")
   }
 
-  // Every destructive guard awaits the same in-app prompt, so cancel is always non-destructive.
-  // A guard may name the action so the prompt is project-specific rather than generic.
   const confirmed = async (
     key: MessageKey,
     labels?: { readonly acceptKey: MessageKey; readonly titleKey: MessageKey },
@@ -223,7 +206,6 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
         : { acceptLabel: messageTranslate(labels.acceptKey), title: messageTranslate(labels.titleKey) }),
     })) === true
 
-  /** A refused action with no dialog open: an inline notice; a lost session still expires the page. */
   const refusalShow = (result: ResultErr) => {
     if (sessionExpiredGet(result)) return fail(result)
     actionError.set(productionErrorDetailGet(result))
@@ -241,7 +223,6 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
     return result.data
   }
 
-  /** `mutate` for the submit of an open dialog: the refusal is shown in the dialog and the dialog stays open. */
   const dialogMutate = async <T>(id: string, operation: () => Promise<Result<T>>): Promise<T | undefined> => {
     pendingId.set(id)
     dialogError.set(undefined)
@@ -255,8 +236,6 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
     return result.data
   }
 
-  // A new search or status filter always restarts from the first page; otherwise the
-  // cursor of the previous filter would page through the new result set.
   const listSignature = () => `${options.listSearch?.() ?? ""}:${options.listStatus?.() ?? ""}`
   const appliedListSignature = createSignalObject("")
   createEffect(
@@ -412,7 +391,6 @@ export function projectAdminPageStateCreate(options: ProjectAdminPageStateCreate
       projects.set(projects.get().map((item) => (item.id === projectId ? { ...updated } : item)))
       notice.set(updated.name)
     },
-    /** Rename submitted from the rename dialog: a refusal stays in that dialog. */
     projectRename: async (
       projectId: string,
       input: {

@@ -12,10 +12,8 @@ import { ProductionErrorDetail } from "./ProductionErrorDetail.js"
 import type { ProductionErrorDetailValue } from "./productionErrorDetailValueSchema.js"
 
 export function ProductionStatePanel(props: {
-  /** Removes the panel chrome and shrinks the block so it can sit inside an authenticated section. */
   readonly compact?: boolean
   readonly detail?: string
-  /** Error state only: replaces `detail` with the message, error code and request id of a failed request. */
   readonly errorDetail?: ProductionErrorDetailValue
   readonly onRetry?: () => void
   readonly onSignInAgain?: () => void

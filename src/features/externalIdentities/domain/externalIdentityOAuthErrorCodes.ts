@@ -1,4 +1,3 @@
-/** OAuth/OIDC `error` values (plus documented GitHub, Google, and Apple ones) that are safe to record. */
 export const externalIdentityOAuthErrorCodes = [
   "access_denied",
   "account_selection_required",

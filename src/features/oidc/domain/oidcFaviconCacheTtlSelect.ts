@@ -1,10 +1,5 @@
 const oidcFaviconCacheDefaultTtlMs = 7 * 24 * 60 * 60 * 1000
 
-/**
- * Selects how long a fetched favicon stays cached: the upstream
- * `Cache-Control` age when configured (`s-maxage` wins over `max-age`,
- * `no-store` disables caching), else the `Expires` delta, else one week.
- */
 export function oidcFaviconCacheTtlSelect(options: {
   readonly cacheControl: string | null
   readonly expires: string | null

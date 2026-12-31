@@ -8,7 +8,6 @@ import { directoryUserProfilePageStateCreate } from "./directoryUserProfilePageS
 import { directoryUserProfileProductionAdapterCreate } from "./directoryUserProfileProductionAdapterCreate.js"
 import { directoryUserProfileDialogSelect, directoryUserProfileTabSelect } from "./directoryUserProfileUrlState.js"
 
-/** Binds the user profile screen to realm-scoped browser clients and the active session context. */
 export function directoryUserProfileProductionStateCreate(options: { readonly userId?: string } = {}) {
   const session = productionSessionContextGet()
   const location = useLocation()
@@ -45,9 +44,6 @@ export function directoryUserProfileProductionStateCreate(options: { readonly us
     realmId,
   })
   const confirmState = confirmStateCreate()
-  // Production routes render through catch-all entries, so `useParams` carries no
-  // `:userId`; prefer the explicit prop, which the route resolves from its own path
-  // contract (same pattern as the machine-user and project screens).
   const userId = () => options.userId ?? params.userId
   const page = directoryUserProfilePageStateCreate(adapter, {
     actorOrganizationRoles: actorRoles,
@@ -67,8 +63,6 @@ export function directoryUserProfileProductionStateCreate(options: { readonly us
   }
   const dialogOpenSet =
     (dialog: "edit-profile" | "assign-roles" | "set-password" | "delete" | "purge" | undefined) => (open: boolean) => {
-      // A newly opened dialog starts with a clean error slate; a previous surface's failure
-      // must not linger into it (dialogs render the shared form error).
       if (open) page.formErrorClear()
       paramsSet((next) => {
         if (open && dialog !== undefined) next.set("dialog", dialog)

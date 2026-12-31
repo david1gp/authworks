@@ -52,7 +52,6 @@ test("a sign-in rejected by the registration gate is recorded up to the lockout 
     expect(database.sqlite.query("SELECT * FROM password_lockouts").all()).toEqual([])
     expect(database.sqlite.query("SELECT state FROM users").get()).toEqual({ state: "active" })
 
-    // A later window records again, so support sees that the rejection persists.
     now += 16 * 60 * 1_000
     signIn("Wrong Horse 12")
     expect(

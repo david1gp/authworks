@@ -91,9 +91,6 @@ export function teamMemberAssign(options: TeamMemberAssignOptions): Result<TeamM
         "The user already leads another team in this organization.",
         "teams.leader-conflict",
       )
-    // Leader-scoped assigns may only add people who are currently unassigned in
-    // this organization (same-team assigns stay idempotent above). Moving a
-    // member of another team stays an administrator operation.
     if (authorized.data.scope === "leader" && existing.data !== null && existing.data.teamId !== targetTeamId)
       return resultErrorCodedCreate(
         op,

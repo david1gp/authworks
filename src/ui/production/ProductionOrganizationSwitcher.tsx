@@ -11,18 +11,10 @@ import { ProductionOrganizationTile } from "./ProductionOrganizationTile.js"
 import type { ProductionContextOption } from "./productionContextOption.js"
 import { productionOrganizationSwitcherStateCreate } from "./productionOrganizationSwitcherStateCreate.js"
 
-/**
- * Sidebar scope selector: a compact initials-plus-name row (initials only in the icon rail) that
- * opens a listbox with a Realm entry (realm administrators only) followed
- * by organizations. Selecting the realm shows realm administration entries in
- * the sidebar; selecting an organization shows organization entries. There is no
- * collapsible Realm group.
- */
 export function ProductionOrganizationSwitcher(props: {
   readonly activeOrganizationId: string
   readonly activeScope: "organization" | "realm"
   readonly canAccessRealm: boolean
-  /** Icon rail: only the initials tile is shown. */
   readonly collapsed?: boolean
   readonly error: string | undefined
   readonly onOrganizationSelect: (organizationId: string) => void

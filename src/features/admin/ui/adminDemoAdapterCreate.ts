@@ -10,10 +10,6 @@ import { adminDemoUserFixtures } from "./adminDemoUserFixtures.js"
 import { adminDemoWhatsappUsageFixture } from "./adminDemoWhatsappUsageFixture.js"
 import { adminSessionDemoAdapterCreate } from "./adminSessionDemoAdapterCreate.js"
 
-/**
- * Deterministic in-memory administration adapter. Every response is produced locally so
- * `/demo/admin/**` requires no backend, authentication, or network access.
- */
 export function adminDemoAdapterCreate(
   fixtureState: () => DemoFixtureState,
   options: { readonly signedInInitially?: boolean } = {},
@@ -116,8 +112,6 @@ export function adminDemoAdapterCreate(
           senders: [],
           totals: { sentLastDay: 0, sentLastHour: 0 },
         })
-      // The fixture pins rows to a fixed reference instant; rebase them onto now so the window
-      // selector filters against live ages. Totals and tiles stay fixture constants.
       const dayMs = 86_400_000
       const windowMs = query?.window === "7d" ? 7 * dayMs : query?.window === "3d" ? 3 * dayMs : dayMs
       const fixture = structuredClone(adminDemoWhatsappUsageFixture)

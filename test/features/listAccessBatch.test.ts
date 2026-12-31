@@ -23,10 +23,6 @@ import type { StorageDatabase } from "../../src/platform/storage/storageDatabase
 import { storageDatabaseOpen } from "../../src/platform/storage/storageDatabaseOpen.js"
 import { platformTestkitCreate } from "../../src/platform/testkit/platformTestkitCreate.js"
 
-// Regression coverage for the batched list paths (organizations, projects, teams). Each actor kind
-// (realm admin, organization owner, organization member, non-member) must see exactly the same rows
-// and receive the same errors as the per-row authorization they replaced.
-
 async function withDatabase<T>(operation: (database: StorageDatabase) => Promise<T>) {
   const directory = await mkdtemp(join(tmpdir(), "authworks-list-access-batch-"))
   const testkit = platformTestkitCreate()
@@ -206,7 +202,6 @@ async function seedFixture(database: StorageDatabase): Promise<Fixture> {
       realmId,
     }),
   )
-  // A deleted org member is never counted as unassigned.
   must(await userDelete({ context: system, database, realmId, userId: deletedAId }))
 
   return { realmId, realmAdminId, ownerAId, memberAId, outsiderId, orgAId: orgA.id, orgBId: orgB.id }

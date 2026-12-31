@@ -2,7 +2,6 @@ import type { DirectoryUserProfileViewState } from "./DirectoryUserProfileView.j
 import { DirectoryUserProfileView } from "./DirectoryUserProfileView.js"
 import { directoryUserProfileProductionStateCreate } from "./directoryUserProfileProductionStateCreate.js"
 
-/** Production mount for the user profile screen: session-bound adapter plus the shared view. */
 export function DirectoryUserProfileProductionAdapter(props: { readonly userId?: string }) {
   const screen = directoryUserProfileProductionStateCreate({ userId: props.userId })
   const state: DirectoryUserProfileViewState = {
@@ -18,7 +17,5 @@ export function DirectoryUserProfileProductionAdapter(props: { readonly userId?:
     userId: screen.userId,
     withActor: screen.withActor,
   }
-  // The view renders the single shared ConfirmDialog; a second mount on the same state
-  // re-opens the focus trap against itself and dismisses confirmations instantly.
   return <DirectoryUserProfileView state={state} />
 }

@@ -6,7 +6,6 @@ import type { OidcConsent } from "../../oidc/public/oidcConsentSchema.js"
 import { accountAccessBoundaryStateGet } from "./accountAccessBoundaryStateGet.js"
 import type { AccountAccessStatus } from "./accountAccessStatusSchema.js"
 
-/** Presentation only: the adapters still own consent loading, confirmation and revocation. */
 export function accountConsentsViewStateCreate(inputs: {
   readonly consents: () => readonly OidcConsent[]
   readonly error: () => string | undefined
@@ -27,7 +26,6 @@ export function accountConsentsViewStateCreate(inputs: {
     return state
   }
   const selectedId = () => {
-    // Validate against the supplied records: demo clients use slugs, production clients use UUIDs.
     const parsed = v.safeParse(
       v.picklist(inputs.consents().map((consent) => consent.clientId)),
       new URLSearchParams(location.search).get("accountConsent"),
@@ -65,7 +63,6 @@ export function accountConsentsViewStateCreate(inputs: {
       revocationInFlight = false
       revoking.set(false)
     }
-    // Cancellation and failure retain the details; only a removed consent clears its selection.
     if (
       !inputs.consents().some((consent) => consent.clientId === clientId) &&
       new URLSearchParams(location.search).get("accountConsent") === clientId

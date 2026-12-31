@@ -7,7 +7,6 @@ import type { organizationAdminScreenStateCreate } from "./organizationAdminScre
 
 type OrganizationAdminScreenState = ReturnType<typeof organizationAdminScreenStateCreate>
 
-/** Renders any organization administration screen purely from the shared state; no adapter knowledge here. */
 export function OrganizationAdminScreenView(props: { readonly state: OrganizationAdminScreenState }) {
   const state = props.state
   return (

@@ -21,19 +21,8 @@ type ExternalIdentityAppleNotificationHandleOptions = {
 
 const appleNotificationIssuer = "https://appleid.apple.com"
 const appleNotificationJwksEndpoint = "https://appleid.apple.com/auth/keys"
-// The Contentoren group primary App ID is accepted as an S2S audience next to the
-// provider's own Services ID, since Apple signs for either one.
 const appleNotificationGroupAudience = "de.contentoren.signin"
 
-/**
- * Handles an Apple server-to-server notification for an Apple-type external identity
- * provider. The signed `payload` JWT is verified against Apple's JWKS (issuer
- * `https://appleid.apple.com`, audience = provider client id or the Contentoren group
- * App ID). `email-disabled`/`email-enabled` set/clear the user's relay flag;
- * `consent-revoked`/`account-delete` remove only the external identity row, never the
- * user. Valid payloads with an unknown subject succeed as no-ops; anything else is
- * invalid.
- */
 export async function externalIdentityAppleNotificationHandle(
   options: ExternalIdentityAppleNotificationHandleOptions,
 ): Promise<Result<ExternalIdentityAppleNotificationResponse>> {

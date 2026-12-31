@@ -6,10 +6,6 @@ export type LoginLegalSegment =
 const termsToken = "[[terms]]"
 const privacyToken = "[[privacy]]"
 
-/**
- * Splits the translated legal sentence into text and link segments so each locale keeps control of
- * where the Terms and Privacy links appear inside its own wording.
- */
 export function loginLegalSegmentsGet(): readonly LoginLegalSegment[] {
   const sentence = messageTranslate("login.common.legal", { privacy: privacyToken, terms: termsToken })
   return sentence

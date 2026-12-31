@@ -19,11 +19,6 @@ type OidcAuthorizationPromptValidated = {
   readonly prompts: readonly (typeof oidcPromptValues)[number][]
 }
 
-/**
- * Validate the OIDC `prompt` (space-separated `none login consent
- * select_account` combination; `none` must stand alone) and `max_age`
- * (non-negative integer seconds) request parameters.
- */
 export function oidcAuthorizationPromptValidate(input: {
   readonly max_age?: string
   readonly prompt?: string

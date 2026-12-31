@@ -1,10 +1,5 @@
 const storageKey = "authworks.organizations.acknowledged-invitations"
 
-/**
- * Overrides the session storage used for acknowledgement. Tests inject a real storage
- * implementation here instead of installing a global `window`, which would otherwise make
- * unrelated modules treat the process as a browser.
- */
 let storageOverride: Storage | undefined
 
 const sessionStorageGet = (): Storage | undefined => {
@@ -12,7 +7,6 @@ const sessionStorageGet = (): Storage | undefined => {
   try {
     return typeof window === "undefined" ? undefined : window.sessionStorage
   } catch {
-    // A blocked storage partition must not break the screen; acknowledgement then stays in memory.
     return undefined
   }
 }
@@ -30,11 +24,6 @@ const readAll = (): ReadonlySet<string> => {
   }
 }
 
-/**
- * Remembers, for the current browser session only, which one-time organization invitation
- * tokens have already been acknowledged or dismissed. Only a non-secret marker derived from
- * the organization identity and fixture state is stored: token material is never persisted.
- */
 export const organizationAdminInvitationAcknowledgementStore = {
   acknowledged: (marker: string) => readAll().has(marker),
   acknowledge: (marker: string) => {
@@ -43,13 +32,9 @@ export const organizationAdminInvitationAcknowledgementStore = {
     if (storage === undefined) return
     try {
       storage.setItem(storageKey, JSON.stringify([...readAll(), marker]))
-    } catch {
-      // Storage quota or a private mode denial leaves the in-memory marker in place.
-    }
+    } catch {}
   },
-  /** A stable marker for a one-time invitation token fixture that contains no secret material. */
   markerBuild: (organizationId: string, fixtureState = "one-time") => `${organizationId}:${fixtureState}`,
-  /** Test-only seam for exercising acknowledgement against a real storage implementation. */
   storageSet: (storage: Storage | undefined) => {
     storageOverride = storage
     memory.clear()

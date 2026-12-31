@@ -23,7 +23,6 @@ export function AccountInvitationView(props: {
   readonly onRetry: () => void
   readonly organizationsHref?: string
   readonly pendingId?: string
-  /** A refused accept or decline, shown inline with its code and request id; the invitation stays. */
   readonly refusal?: ProductionErrorDetailValue
   readonly status: AccountAccessStatus
 }) {

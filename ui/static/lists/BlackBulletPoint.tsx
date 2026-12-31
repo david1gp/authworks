@@ -4,15 +4,14 @@ import { classMerge } from "#ui/utils/classMerge.js"
 
 export interface BlackBulletPointProps extends ComponentProps<"span"> {}
 
-/** A single black bullet dot marker. */
 export function BlackBulletPoint(p: BlackBulletPointProps) {
   const rest = omit(p, "class")
   return (
     <span
       class={classMerge(
-        "inline-block size-1 shrink-0 rounded-full bg-current", // dot
-        "mt-2 mr-1.5", // spacing
-        "text-black dark:text-white", // color
+        "inline-block size-1 shrink-0 rounded-full bg-current",
+        "mt-2 mr-1.5",
+        "text-black dark:text-white",
         p.class,
       )}
       aria-hidden="true"

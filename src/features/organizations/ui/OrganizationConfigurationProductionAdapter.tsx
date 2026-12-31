@@ -5,7 +5,6 @@ import { organizationAdminProductionStateCreate } from "./organizationAdminProdu
 import { organizationConfigurationScreenStateCreate } from "./organizationConfigurationScreenStateCreate.js"
 import { organizationConfigurationSectionSelect } from "./organizationConfigurationSectionSelect.js"
 
-/** Production configuration adapter: shell access from the session context. */
 export function OrganizationConfigurationProductionAdapter(props: { readonly section?: string }) {
   const session = productionSessionContextGet()
   const screen = organizationAdminProductionStateCreate({

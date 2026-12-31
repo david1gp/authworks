@@ -33,7 +33,6 @@ export function eventList(options: EventListOptions): Result<EventListResponse> 
     realmId: options.realmId,
   })
   if (!authorized.success) return authorized
-  // Filters, ordering, and the cursor are applied in SQL; the page reads pageSize + 1 rows.
   const rows = eventRepositoryCreate(options.database.db).eventRealmPage(options.realmId, options.query)
   if (!rows.success) return rows
   const sortBy = listSortByResolve(options.query?.sortBy, ["occurredAt", "id"], "occurredAt")

@@ -1,7 +1,6 @@
 import { onCleanup } from "solid-js"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 
-/** Clipboard feedback is only shown after a successful write. */
 export function authenticatedCopyableIdStateCreate(value: () => string) {
   const copied = createSignalObject(false)
   let timer: ReturnType<typeof setTimeout> | undefined

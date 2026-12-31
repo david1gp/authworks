@@ -1,4 +1,3 @@
-/** Stable message keys introduced with the shared i18n foundation. */
 export const englishCatalog = {
   "account.tile.actionFor": "{action}: {title}",
   "account.tile.manage": "Manage",

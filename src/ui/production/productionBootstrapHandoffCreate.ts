@@ -2,7 +2,6 @@ import type { OrganizationMeListResponse } from "../../features/organizations/pu
 import type { SessionResponse } from "../../features/sessions/public/sessionResponseSchema.js"
 import type { UserCurrentResponse } from "../../features/users/public/userCurrentResponseSchema.js"
 
-/** The reads the bootstrap resolved for one page load. An absent kind was not read (or failed). */
 export type ProductionBootstrapHandoffValues = {
   readonly memberships?: OrganizationMeListResponse | undefined
   readonly session?: SessionResponse | undefined
@@ -23,14 +22,6 @@ type Primed = {
   readonly values: ProductionBootstrapHandoffValues
 }
 
-/**
- * Keeps the reads the bootstrap already made, so the first page reads of the same load use them instead of
- * requesting the same data again. A value is served only for the realm it was read in, and user-scoped kinds
- * only for the same user. Values expire `windowMs` after priming, and are never served once cleared.
- *
- * The value is not consumed by the first reader: one page can mount several readers of the same data (for
- * example the shell banner and the admin realm home), and each of them should see the bootstrap value.
- */
 export function productionBootstrapHandoffCreate(options: { readonly now: () => number; readonly windowMs: number }): {
   readonly clear: () => void
   readonly prime: (entry: {

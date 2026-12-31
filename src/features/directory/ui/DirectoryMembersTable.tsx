@@ -9,10 +9,6 @@ import type { DirectoryEntry } from "../public/directoryEntrySchema.js"
 import { DirectoryCopyValue } from "./DirectoryCopyValue.js"
 import { directoryRoleLabelKeyGet } from "./directoryRoleLabelKeyGet.js"
 
-/**
- * Dense table of people inside a team (or the unassigned group): avatar + name linking to the profile, email,
- * role badges, and a trailing slot for per-row icon actions (remove from team, assign to a team).
- */
 export function DirectoryMembersTable(props: {
   readonly actions?: (entry: DirectoryEntry) => JSX.Element
   readonly actionsLabel: string

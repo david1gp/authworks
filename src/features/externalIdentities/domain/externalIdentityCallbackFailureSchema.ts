@@ -1,10 +1,6 @@
 import * as v from "valibot"
 import { externalIdentityOAuthErrorCodes } from "./externalIdentityOAuthErrorCodes.js"
 
-/**
- * Why an external identity callback failed, as recorded on the server. Every field is a fixed
- * vocabulary or a number, so no provider- or user-controlled text can reach logs or events.
- */
 export const externalIdentityCallbackFailureSchema = v.strictObject({
   providerError: v.optional(v.picklist([...externalIdentityOAuthErrorCodes, "unknown"])),
   providerStatus: v.optional(v.pipe(v.number(), v.integer(), v.minValue(100), v.maxValue(599))),

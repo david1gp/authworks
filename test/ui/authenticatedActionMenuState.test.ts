@@ -23,7 +23,6 @@ test("menu actions run only after the popover restores focus, so a dialog opened
   await tick()
   flush()
   expect(ran).toBe(1)
-  // The safety timer must not run the action a second time.
   await tick(300)
   flush()
   expect(ran).toBe(1)
@@ -75,7 +74,6 @@ test("the organization switcher filters by name and selects an organization", ()
       state.select("b")
       flush()
       expect(selected).toEqual(["b"])
-      // Selecting closes the menu and clears the filter.
       expect(state.open()).toBe(false)
       expect(state.query()).toBe("")
       dispose()

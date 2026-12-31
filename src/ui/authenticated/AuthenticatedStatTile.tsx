@@ -2,10 +2,6 @@ import { type JSX } from "@solidjs/web"
 import { Show } from "solid-js"
 import { classMerge } from "#ui/utils/classMerge.js"
 
-/**
- * Compact KPI tile: label, prominent value, optional hint, and an optional link target that
- * wraps the tile without nesting interactive children. Lay tiles out with `AuthenticatedCardGrid size="stat"`.
- */
 export function AuthenticatedStatTile(props: {
   readonly class?: string
   readonly hint?: string

@@ -16,7 +16,6 @@ type OidcAuthorizationRedirectUriResolveOptions = {
   readonly realmId: string
 }
 
-/** Returns the request's redirect URI only when it is registered for an active client, for error responses. */
 export function oidcAuthorizationRedirectUriResolve(
   options: OidcAuthorizationRedirectUriResolveOptions,
 ): Result<string> {

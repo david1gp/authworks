@@ -4,12 +4,6 @@ type OidcFaviconOriginSource = {
   readonly redirectUris: readonly string[]
 }
 
-/**
- * Selects the origin used for a client's favicon: the first http(s) redirect
- * URI origin, falling back to post-logout redirect URIs then additional
- * origins. Returns undefined when nothing usable is configured, so callers
- * render their fallback instead of a broken image.
- */
 export function oidcFaviconOriginSelect(source: OidcFaviconOriginSource): string | undefined {
   for (const candidate of [...source.redirectUris, ...source.postLogoutRedirectUris, ...source.additionalOrigins]) {
     const origin = oidcFaviconOriginNormalize(candidate)

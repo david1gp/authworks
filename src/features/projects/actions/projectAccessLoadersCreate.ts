@@ -10,10 +10,6 @@ type ProjectAccessLoadersOptions = {
   readonly actorId: string
   readonly database: StorageDatabase
   readonly realmId: string
-  /**
-   * `project`: each lookup queries only the project it is asked about (single-project checks).
-   * `realm`: realm-wide lists are read once per loader set and filtered in memory (batch checks).
-   */
   readonly scope: "project" | "realm"
 }
 

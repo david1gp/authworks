@@ -2,7 +2,6 @@ import { For } from "solid-js"
 import { AuthenticatedSkeleton } from "../../../ui/authenticated/AuthenticatedSkeleton.js"
 import { authenticatedTableClasses } from "../../../ui/authenticated/authenticatedTableClasses.js"
 
-/** Placeholder rows inside the table frame while a directory list loads. */
 export function DirectoryTableSkeleton(props: { readonly rows: number }) {
   return (
     <div aria-hidden="true" class={`${authenticatedTableClasses.frame} grid`}>

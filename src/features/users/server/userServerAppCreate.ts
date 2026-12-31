@@ -794,9 +794,6 @@ export function userServerAppCreate(options: UserServerAppCreateOptions) {
       targetUserId,
     )
     if (!authenticated.success) {
-      // A team leader may read the basic profile of their own team members so
-      // member profiles open from the team roster. Anything else keeps the
-      // denial non-privileged callers get.
       const actor = context.get("authorizationActor")
       if (actor.kind !== "user") return userErrorResponseCreate(context, authenticated)
       const leader = directoryLeaderAccessAuthorize({

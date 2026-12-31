@@ -1,10 +1,5 @@
 const storageKey = "authworks.oidc.acknowledged-secrets"
 
-/**
- * Overrides the session storage used for acknowledgement. Tests inject a real storage
- * implementation here instead of installing a global `window`, which would otherwise make
- * unrelated modules treat the process as a browser.
- */
 let storageOverride: Storage | undefined
 
 const sessionStorageGet = (): Storage | undefined => {
@@ -12,7 +7,6 @@ const sessionStorageGet = (): Storage | undefined => {
   try {
     return typeof window === "undefined" ? undefined : window.sessionStorage
   } catch {
-    // A blocked storage partition must not break the screen; acknowledgement then stays in memory.
     return undefined
   }
 }
@@ -30,11 +24,6 @@ const readAll = (): ReadonlySet<string> => {
   }
 }
 
-/**
- * Remembers, for the current browser session only, which one-time secrets have already been
- * acknowledged. Only a non-reversible marker derived from the client identity and the kind
- * is stored: the secret value itself is never persisted, logged, or placed in a URL.
- */
 export const oidcAdminSecretAcknowledgementStore = {
   acknowledged: (marker: string) => readAll().has(marker),
   acknowledge: (marker: string) => {
@@ -43,13 +32,9 @@ export const oidcAdminSecretAcknowledgementStore = {
     if (storage === undefined) return
     try {
       storage.setItem(storageKey, JSON.stringify([...readAll(), marker]))
-    } catch {
-      // Storage quota or a private mode denial leaves the in-memory marker in place.
-    }
+    } catch {}
   },
-  /** A stable marker for a one-time secret that contains no secret material. */
   markerBuild: (clientId: string, kind: string) => `${clientId}:${kind}`,
-  /** Test-only seam for exercising acknowledgement against a real storage implementation. */
   storageSet: (storage: Storage | undefined) => {
     storageOverride = storage
     memory.clear()

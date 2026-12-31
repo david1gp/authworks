@@ -40,14 +40,10 @@ export function organizationList(options: OrganizationListOptions): Result<Organ
     if (!memberships.success) return memberships
     for (const membership of memberships.data) membershipsByOrganization.set(membership.organizationId, membership)
   }
-  // Realm administrator status is an actor-level fact: resolve it once per list call, not per row.
   const realmAdministrator =
     options.context.kind === "tenant" && options.context.actor.kind === "user"
       ? realmAdministratorIs({ database: options.database, realmId: options.realmId, userId: options.context.actorId })
       : undefined
-  // An explicit status filter overrides the default visibility: tenants see only active
-  // organizations unless they ask for inactive (or all), while system callers see every
-  // non-removed organization unless they narrow it. Removed organizations never list.
   const status = options.query?.status
   const search = options.query?.search?.trim().toLowerCase()
   const organizations = [] as OrganizationListResponse["items"]

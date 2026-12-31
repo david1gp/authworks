@@ -27,7 +27,6 @@ type ProjectListOptions = {
   readonly grantedToOrganizationId?: string
 }
 
-/** Same first-page size the directory roles screen reads per project. */
 const projectListRolesPageSize = 100
 
 export function projectList(options: ProjectListOptions): Result<{ items: ProjectListItem[]; nextPageToken?: string }> {
@@ -52,7 +51,6 @@ export function projectList(options: ProjectListOptions): Result<{ items: Projec
   }
   const status = options.query?.status ?? "active"
   const search = options.query?.search?.trim().toLowerCase()
-  // Actor-level access facts (realm admin, memberships, grants, assignments) are loaded once per call.
   const tenant =
     options.context.kind === "tenant"
       ? {
@@ -132,18 +130,12 @@ export function projectList(options: ProjectListOptions): Result<{ items: Projec
   })
 }
 
-/**
- * The first page of one project's roles for `include=roles`. Authorization is the roles endpoint's
- * (`project.role.read` on that project, evaluated with the same batched loaders as the list). A project
- * the actor may see but not read roles for yields no roles, so the list still succeeds.
- */
 function projectRolesIncludeRead(options: {
   readonly database: StorageDatabase
   readonly realmId: string
   readonly row: ProjectRow
   readonly tenant: { readonly context: RealmTenantContext; readonly loaders: ProjectAccessLoaders } | undefined
 }): Result<ProjectRolesIncludeFields | undefined> {
-  // The standalone roles endpoint answers 404 for a project that is not active.
   if (options.row.status !== "active") return resultCreate(undefined)
   if (options.tenant !== undefined) {
     const decision = projectAccessDecide({

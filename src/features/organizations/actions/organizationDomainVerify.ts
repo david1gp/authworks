@@ -64,7 +64,6 @@ export async function organizationDomainVerify(
     return resultErrorCodedCreate(op, "The organization domain was not found.", "organizations.domain-not-found")
   if (current.data.verified) return resultCreate({ domain: organizationDomainPublicViewCreate(current.data) })
 
-  // DNS is an external network port and is intentionally called before the commit transaction.
   const recordName = organizationDomainVerificationRecordNameCreate(domain)
   const records = await options.dnsPort.txtRecordsGet(recordName)
   if (!records.success)

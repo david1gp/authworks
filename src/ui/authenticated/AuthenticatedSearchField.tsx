@@ -8,10 +8,6 @@ import { authenticatedButtonClassGet } from "./authenticatedButtonClassGet.js"
 import { authenticatedControlClasses } from "./authenticatedControlClasses.js"
 import { authenticatedSearchFieldStateCreate } from "./authenticatedSearchFieldStateCreate.js"
 
-/**
- * Search input with a leading icon and a clear button. Reports keystrokes through `onInput`;
- * pair it with `authenticatedUrlSearchParamWrite` to persist `?q=` in the URL.
- */
 export function AuthenticatedSearchField(props: {
   readonly class?: string
   readonly label?: string

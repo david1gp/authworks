@@ -1,4 +1,3 @@
-/** One URL-driven tab: each tab owns its `href` so tabs survive reloads and deep links. */
 export type AuthenticatedTabItem = {
   readonly value: string
   readonly label: string

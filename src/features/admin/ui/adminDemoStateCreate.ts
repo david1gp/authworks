@@ -43,7 +43,6 @@ export function adminDemoStateCreate(screen: () => AdminScreen) {
   const confirmState = confirmStateCreate()
   const page = adminPageStateCreate({
     adapter,
-    // Every guarded administration action is answered by the same visible, cancelable dialog.
     confirm: confirmState.confirm,
     eventFilterSearch: () => location.search,
     sessionListSearch: () => new URLSearchParams(location.search).get("q") ?? "",

@@ -3,11 +3,9 @@ import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { UserEmailAddress } from "../../users/public/userEmailAddressSchema.js"
 
-/** Presentation-only selection; account mutations and verification challenges remain adapter-owned. */
 export function accountEmailAddressViewStateCreate(addresses: Accessor<readonly UserEmailAddress[]>) {
   const selectedId = createSignalObject<string | undefined>(undefined)
   const primary = () => addresses().find((address) => address.isPrimary)
-  /** Primary address, other verified addresses and addresses waiting for verification, e.g. `a@b.c (primary) · 1 pending`. */
   const summaryFacts = () => {
     const all = addresses()
     const primaryAddress = primary()

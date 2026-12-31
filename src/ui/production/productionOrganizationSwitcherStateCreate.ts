@@ -4,13 +4,8 @@ import { authenticatedAvatarColorGet } from "../authenticated/authenticatedAvata
 import { authenticatedInitialsGet } from "../authenticated/authenticatedInitialsGet.js"
 import type { ProductionContextOption } from "./productionContextOption.js"
 
-/** Lists longer than this get a filter field at the top of the menu. */
 const organizationSwitcherSearchThreshold = 7
 
-/**
- * View state for the sidebar organization switcher: a workspace-style trigger with an initials
- * tile, and a popover listbox with optional filtering and roving arrow-key focus.
- */
 export function productionOrganizationSwitcherStateCreate(options: {
   readonly activeId: () => string
   readonly disabled: () => boolean
@@ -70,7 +65,6 @@ export function productionOrganizationSwitcherStateCreate(options: {
       query.set("")
       options.onSelect(organizationId)
     },
-    /** Arrow keys move between options; ArrowDown from the filter field enters the list. */
     optionKeyDown: (event: KeyboardEvent & { readonly currentTarget: HTMLElement }) => {
       if (event.key === "ArrowDown") {
         event.preventDefault()

@@ -56,8 +56,6 @@ export async function externalIdentityStart(
   const realm = realmGet({ context, database: options.database, realmId: options.realmId })
   if (!realm.success || realm.data.realm.status !== "active")
     return resultErrorCreate(op, "The external identity provider is unavailable.", "external-identities.read-failed")
-  // A running OIDC request keeps its organization when a later start omits it. A different one from the client
-  // is refused below, where the interaction context is set.
   let requestedOrganizationId = parsed.output.organizationId
   if (requestedOrganizationId === undefined && parsed.output.interaction !== undefined) {
     const interactionOrganization = oidcInteractionOrganizationContextGet({

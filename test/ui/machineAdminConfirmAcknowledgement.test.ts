@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, mock, test } from "bun:test"
 
-/** A real storage implementation so acknowledgement is exercised through the browser API. */
 const sessionStorageCreate = (): Storage => {
   const entries = new Map<string, string>()
   return {
@@ -36,8 +35,6 @@ const [{ confirmStateCreate }, { machineAdminSecretAcknowledgementStore }, { mac
     import("../../src/features/machineUsers/ui/machineAdminPageStateCreate.js"),
   ])
 
-// A real storage is injected rather than a global `window`, which would make unrelated
-// modules treat this process as a browser and change their locale resolution.
 beforeEach(() => {
   sessionStorage.clear()
   machineAdminSecretAcknowledgementStore.storageSet(sessionStorage)
@@ -65,7 +62,6 @@ const adapterCreate = (calls: string[]) =>
     },
     machineUserList: async () => ({ success: true as const, data: { items: [] } }),
     personalAccessTokenCreate: async () => ({ success: false as const, code: "unused", errorMessage: "unused" }),
-    // The adapter surface is exercised only for confirmation gating here.
   }) as unknown as Parameters<typeof machineAdminPageStateCreate>[0]["adapter"]
 
 const pageCreate = (confirm: (message: string) => boolean | Promise<boolean>, calls: string[]) =>

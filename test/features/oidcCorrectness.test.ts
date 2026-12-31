@@ -668,9 +668,7 @@ test("oidcJwtVerify enforces exp and nbf with skew only when a clock is provided
     )
     expect(signed.success).toBe(true)
     if (!signed.success) return
-    // Signature-only verification keeps working for callers without a clock.
     expect(oidcJwtVerify(signed.data, publicJwk).success).toBe(true)
-    // Within skew the token is still valid; a minute past expiry it is not.
     expect(oidcJwtVerify(signed.data, publicJwk, { now: now + 3_000 }).success).toBe(true)
     expect(oidcJwtVerify(signed.data, publicJwk, { now: now + 60_000 }).success).toBe(false)
     const future = oidcJwtSign(

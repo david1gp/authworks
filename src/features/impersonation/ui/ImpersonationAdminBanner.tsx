@@ -9,15 +9,9 @@ import { ImpersonationAdminRefusalNotice } from "./ImpersonationAdminRefusalNoti
 import type { ImpersonationAdminSession } from "./impersonationAdminAdapter.js"
 import { impersonationAdminRemainingFormat } from "./impersonationAdminRemainingFormat.js"
 
-/**
- * The persistent impersonation banner. It names the acting administrator and the subject,
- * counts down to the enforced expiry, links to the matching audit events, and always offers
- * an explicit end action. It never renders any session credential.
- */
 export function ImpersonationAdminBanner(props: {
   readonly eventsHref: string
   readonly onEnd: () => void
-  /** A refused end, shown inside the banner with its message, code, and request id. */
   readonly refusal?: ProductionErrorDetailValue
   readonly pending: boolean
   readonly remainingSeconds: number

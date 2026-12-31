@@ -7,7 +7,6 @@ export interface BadgeProps extends ComponentProps<"div"> {
   variant?: BadgeVariant
 }
 
-/** Small styled badge label with variant. */
 export const Badge: Component<BadgeProps> = (p) => {
   const rest = omit(p, "variant", "class")
   return (

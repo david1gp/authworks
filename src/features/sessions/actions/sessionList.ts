@@ -38,8 +38,6 @@ export function sessionList(options: SessionListOptions): Result<SessionListResp
   const views = sessions.data.map((session) =>
     sessionPublicViewCreate(session, session.id === options.currentSessionId),
   )
-  // Display names and emails are resolved before pagination so a search matches the whole
-  // realm, not only the sessions that happen to land on the current page.
   const users = userSessionDisplayList({
     database: options.database,
     realmId: options.realmId,

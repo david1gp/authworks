@@ -6,12 +6,10 @@ import { ProductionReloadRegion } from "../../../ui/production/ProductionReloadR
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
 import type { ImpersonationAdminStatus } from "./impersonationAdminStatusSchema.js"
 
-/** Renders the shared loading, error, denied, assurance, and nested-rejected states. */
 export function ImpersonationAdminStateBoundary(props: {
   readonly children: JSX.Element
   readonly error?: string
   readonly onRetry: () => void
-  /** True while a refetch keeps the previous content on screen. */
   readonly reloading?: boolean
   readonly status: ImpersonationAdminStatus
 }) {

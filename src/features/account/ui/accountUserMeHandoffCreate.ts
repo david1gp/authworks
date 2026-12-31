@@ -5,10 +5,6 @@ import type { userApiClientCreate } from "../../users/client/userApiClientCreate
 
 type UserMeGet = ReturnType<typeof userApiClientCreate>["userMeGet"]
 
-/**
- * Serves the bootstrap `/me` to the account reads of the same page load. Conditional reads and reads after a
- * mutation or the handoff window go to the network, so profile edits always re-read fresh data.
- */
 export function accountUserMeHandoffCreate(userMeGet: UserMeGet, session: ProductionSessionContextValue): UserMeGet {
   return (realmId, getOptions) => {
     if (getOptions === undefined) {

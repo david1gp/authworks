@@ -25,7 +25,6 @@ const roleFixture = (projectId: string, key: string): ProjectRole => ({
   updatedAt: 1_755_782_400_000,
 })
 
-/** A project as the list request returns it with `include=roles`; `roles` is absent when the actor may not read them. */
 const projectFixture = (id: string, roles?: ProjectRole[]): ProjectListItem => ({
   authorizationRequired: false,
   createdAt: 1_755_782_400_000,

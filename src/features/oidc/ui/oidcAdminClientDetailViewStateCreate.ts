@@ -17,10 +17,6 @@ import { oidcAdminResponseTypesSupported } from "./oidcAdminResponseTypesSupport
 import { oidcAdminScopesSupported } from "./oidcAdminScopesSupported.js"
 import { oidcAdminUriListParse } from "./oidcAdminUriListParse.js"
 
-/**
- * View state for a single OIDC client. The editable form mirrors the loaded client, and the
- * client secret is write-only: it can be rotated or revoked but never read back.
- */
 export function oidcAdminClientDetailViewStateCreate(options: {
   readonly applicationList?: (projectId: string) => Promise<Result<readonly ProjectApplication[]>>
   readonly onRemoved: () => void

@@ -13,15 +13,11 @@ export interface ThemeButtonProps extends MayHaveClass {
   texts?: ThemeButtonText
 }
 
-/** Button cycling through the color theme. */
 export function ThemeButton(p: ThemeButtonProps) {
   const navigate = (to: string) => {}
   const handleGlobalKeyDown = createGlobalKeyHandler(navigate)
 
   const texts = p.texts ?? themeButtonTextDefault
-  // SSR always starts as `os` ("Operation system"). Showing that label then
-  // swapping to Light/Dark after themeInit shifts the navbar. Wait until the
-  // stored theme is applied before rendering the label.
   const [themeReady, setThemeReady] = createSignal(false)
 
   onSettled(() => {

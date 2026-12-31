@@ -150,11 +150,9 @@ export function passwordLogin(options: PasswordLoginOptions): Result<PasswordLog
   if (!resolved.success) return resultErrorCreate(op, "The credentials are invalid.", "passwords.unauthorized")
   const passwordPolicy = resolved.data
   const correlationId = options.correlationId ?? uuidv7Create(runtime)
-  // Rejections that do not depend on the password are answered before it is looked at again.
   const gate = passwordLoginGateResolve(options.database.db, { now, realmId: options.realmId, user: userRow })
   if (!gate.success) return resultErrorCreate(op, "The credentials are invalid.", "passwords.unauthorized")
   if (gate.data === "not_verified")
-    // The response ignores the outcome of the record.
     passwordLoginRegistrationRejectionRecord({
       actorId: options.context.actorId,
       correlationId,

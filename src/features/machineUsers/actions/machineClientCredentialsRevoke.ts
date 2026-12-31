@@ -33,8 +33,6 @@ export function machineClientCredentialsRevoke(options: MachineClientCredentials
     const repository = machineRepositoryCreate(transaction)
     const candidates = repository.userListByNameForRealm(options.realmId, options.clientId.trim().toLowerCase())
     if (!candidates.success) return candidates
-    // client_id is unique per organization: revoke only when the name resolves
-    // to a single machine user and fail closed on ambiguity.
     if (candidates.data.length !== 1)
       return resultErrorCreate(
         "machineClientCredentialsInvalidClient",

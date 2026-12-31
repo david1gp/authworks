@@ -3,11 +3,6 @@ import { AuthenticatedConfirmDialog } from "../../../ui/authenticated/Authentica
 import type { ConfirmState } from "../../../ui/confirm/confirmStateCreate.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 
-/**
- * Renders the promise-based confirmation state of an account adapter as the shared destructive confirm
- * dialog. Every revoke/remove/unlink icon button calls into a state action that awaits this dialog, so no
- * native prompt is ever used. Unmounting settles an open request as declined.
- */
 export function AccountConfirmDialog(props: { readonly state: ConfirmState }) {
   onCleanup(() => props.state.dispose())
   return (

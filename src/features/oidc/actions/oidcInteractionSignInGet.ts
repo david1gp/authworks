@@ -7,10 +7,6 @@ import { oidcAuthorizationAuthenticationCheck } from "./oidcAuthorizationAuthent
 import { oidcAuthorizationInteractionResolve } from "./oidcAuthorizationInteractionResolve.js"
 import { oidcInteractionDetailsGet } from "./oidcInteractionDetailsGet.js"
 
-/**
- * Tells the login page whether the running request needs a new sign-in. It answers only where the interaction
- * details would, so the same session and interaction cookie are required.
- */
 export function oidcInteractionSignInGet(
   options: Parameters<typeof oidcInteractionDetailsGet>[0],
 ): Result<OidcInteractionSignIn> {
@@ -25,9 +21,7 @@ export function oidcInteractionSignInGet(
   if (!authenticated.success) return resultErrorCreate(op, "Session authorization is required.")
   const interaction = oidcAuthorizationInteractionResolve(options)
   if (!interaction.success) return interaction
-  // A request already waiting for consent has passed the check.
   if (interaction.data.interaction.authorizationRequestId !== null) return resultCreate({ sign_in_required: false })
-  // The same check the resumed request runs.
   const authentication = oidcAuthorizationAuthenticationCheck({
     database: options.database,
     executor: options.database.db,

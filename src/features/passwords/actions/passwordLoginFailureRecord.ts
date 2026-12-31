@@ -32,7 +32,6 @@ type PasswordLoginFailureRecordOptions = {
   readonly correlationId?: string
 }
 
-/** Records one failed password verification: increments attempts and locks the user at the policy maximum. */
 export function passwordLoginFailureRecord(
   options: PasswordLoginFailureRecordOptions,
   userId: string,

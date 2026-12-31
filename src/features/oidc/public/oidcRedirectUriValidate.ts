@@ -14,9 +14,6 @@ export function oidcRedirectUriValidate(uri: string, allowHttpLocalhost = true, 
   }
   if (parsed.username.length > 0 || parsed.password.length > 0 || parsed.hash.length > 0)
     return resultErrorCreate(op, "The redirect URI is invalid.", "oidc.redirect-uri-invalid")
-  // Dev-mode clients (Zitadel dev_mode parity) may register plain-http
-  // redirects on any host; production clients stay https-only except the
-  // long-standing http-on-loopback allowance.
   if (devMode && parsed.protocol === "http:") return resultCreate(uri)
   const isLocalhost = parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1" || parsed.hostname === "[::1]"
   if (parsed.protocol !== "https:" && !(allowHttpLocalhost && isLocalhost && parsed.protocol === "http:"))

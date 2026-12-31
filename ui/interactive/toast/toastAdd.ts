@@ -13,11 +13,9 @@ export function toastAdd(addToast: AddToastProps, log: boolean = false): string 
     console.trace("given props:", addToast)
     console.trace({ msg: "toaster", toasts, timeouts })
   }
-  // console.trace({ op, title: addToast.title })
 
   const toastId = addToast.id ?? generateToastId()
 
-  // add icon if variant
   if (addToast.variant && addToast.icon == null) {
     const variantIcon = toastVariantIcon[addToast.variant]
     if (variantIcon) addToast.icon = variantIcon
@@ -25,16 +23,12 @@ export function toastAdd(addToast: AddToastProps, log: boolean = false): string 
 
   const foundToastIndex = toasts.findIndex((t) => t.id === toastId)
   if (foundToastIndex >= 0) {
-    // remove old timeout
     const timeout = timeouts[toastId]
     if (timeout) clearTimeout(timeout)
-    // create new timeout
     const newTimeout = setTimeout(() => {
       toastDismiss(toastId)
     }, addToast.duration ?? toasterSettings.removeDelayMs)
-    // update list: timeouts
     const newTimeouts = { ...timeouts, [toastId]: newTimeout }
-    // update list: toasts
     const newToasts = toasts.with(foundToastIndex, {
       ...addToast,
       id: toastId,

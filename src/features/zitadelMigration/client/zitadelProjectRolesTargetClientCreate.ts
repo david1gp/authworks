@@ -14,12 +14,10 @@ type ZitadelProjectRolesTargetClientCreateOptions = {
 
 export type ZitadelProjectRolesTargetClient = ReturnType<typeof zitadelProjectRolesTargetClientCreate>
 
-/** The realm's administrator routes with an administrator session token. No `/system` route is used. */
 export function zitadelProjectRolesTargetClientCreate(options: ZitadelProjectRolesTargetClientCreateOptions) {
   const { realmId } = options
   const fetcher = options.fetch ?? fetch
   const users = userApiClientCreate({ baseUrl: options.baseUrl, fetch: fetcher, token: options.token })
-  // The tenant methods of the project client are written for browser cookies, so the session token is added here.
   const projects = projectApiClientCreate({
     baseUrl: options.baseUrl,
     fetch: (input, init) => {
@@ -45,7 +43,6 @@ export function zitadelProjectRolesTargetClientCreate(options: ZitadelProjectRol
       ),
     assignmentCreate: (projectId: string, userId: string, roleKeys: readonly string[]) =>
       projects.projectTenantUserAssignmentCreate(realmId, projectId, { roleKeys: [...roleKeys], userId }),
-    // A server without `expectedRoleKeys` rejects the unknown field, so it can never update without the comparison.
     assignmentUpdate: (
       projectId: string,
       assignmentId: string,
@@ -59,7 +56,6 @@ export function zitadelProjectRolesTargetClientCreate(options: ZitadelProjectRol
   }
 }
 
-/** Authworks pages by cursor and reports no total: the listing ends where the server returns no next page token. */
 async function pagesRead<T extends { readonly id: string }>(
   pageRead: (pageToken: string | undefined) => Promise<Result<{ items: T[]; nextPageToken?: string }>>,
 ): Promise<Result<T[]>> {

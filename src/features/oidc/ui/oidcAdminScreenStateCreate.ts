@@ -11,10 +11,6 @@ import type { OidcAdminScreen } from "./oidcAdminScreenSchema.js"
 
 const dialogSchema = v.picklist(["client"])
 
-/**
- * Wires the adapter-agnostic page state to URL-held view state so dialogs, search, and the
- * selected consent subject survive reloads and deep links.
- */
 export function oidcAdminScreenStateCreate(options: {
   readonly adapter: OidcAdminAdapter
   readonly basePath: string
@@ -23,7 +19,6 @@ export function oidcAdminScreenStateCreate(options: {
   readonly onIssuedSecretAcknowledge?: (issued: OidcAdminIssuedSecret) => void
   readonly screen: () => OidcAdminScreen
 }) {
-  // Destructive prompts are rendered in-app, so they are translated and always cancelable.
   const confirmState = confirmStateCreate()
   const location = useLocation()
   const navigate = useNavigate()

@@ -5,7 +5,6 @@ import { classMerge } from "#ui/utils/classMerge.js"
 import { messageTranslate } from "../i18n/model/messageTranslate.js"
 import { AuthenticatedIconButton } from "./AuthenticatedIconButton.js"
 
-/** Sidebar header row: the scope selector plus the desktop-only collapse button (stacked in the rail). */
 export function AuthenticatedSidebarHeader(props: {
   readonly children: JSX.Element
   readonly collapsed: boolean

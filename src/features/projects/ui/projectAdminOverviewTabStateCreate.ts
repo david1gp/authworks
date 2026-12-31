@@ -2,7 +2,6 @@ import { createEffect } from "solid-js"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { ProjectAdminPageState } from "./projectAdminPageStateCreate.js"
 
-/** View state for the project overview tab: the editable name and the two access flags. */
 export function projectAdminOverviewTabStateCreate(options: {
   readonly canManage: () => boolean
   readonly page: ProjectAdminPageState

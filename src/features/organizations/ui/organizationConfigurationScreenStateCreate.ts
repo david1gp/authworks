@@ -11,10 +11,6 @@ type ConfigurationPage = ReturnType<typeof organizationAdminPageStateCreate>
 type ConfigurationForm = ReturnType<typeof organizationAdminFormStateCreate>
 type ConfigurationScreen = ReturnType<typeof organizationAdminScreenStateCreate>
 
-/**
- * Glues the configuration sections to access and branding state. Demo resolves `?as=` into
- * owner/admin/realm-admin; production passes the shell access explicitly.
- */
 export function organizationConfigurationScreenStateCreate(options: {
   readonly form: ConfigurationForm
   readonly organizationId: () => string

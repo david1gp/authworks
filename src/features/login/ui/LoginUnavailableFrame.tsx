@@ -5,7 +5,6 @@ import { loginBackgroundNameGet } from "./loginBackgroundNameGet.js"
 import { loginUnavailableFrameStateCreate } from "./loginUnavailableFrameStateCreate.js"
 import "./loginPage.css"
 
-/** Login shell used before or instead of realm discovery, when no branding is available yet. */
 export function LoginUnavailableFrame(props: {
   readonly busy?: boolean
   readonly children: JSX.Element

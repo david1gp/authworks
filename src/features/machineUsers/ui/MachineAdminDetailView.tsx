@@ -30,7 +30,6 @@ import { MachineAdminStateBoundary } from "./MachineAdminStateBoundary.js"
 import type { machineAdminDetailViewStateCreate } from "./machineAdminDetailViewStateCreate.js"
 import { machineUserStatusTone } from "./machineUserStatusTone.js"
 
-/** Machine user detail: header with icon actions, a facts grid, the client secret strip, and the credential table. */
 export function MachineAdminDetailView(props: {
   readonly state: ReturnType<typeof machineAdminDetailViewStateCreate>
 }) {

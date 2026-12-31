@@ -189,8 +189,6 @@ describe("account security management", () => {
       new URL("../../src/features/account/ui/AccountStateBoundary.tsx", import.meta.url),
     ).text()
 
-    // The cards are boundary children, and the boundary only renders them in the ready state.
-    // A pending or failed load therefore never shows a "not configured" alert badge.
     expect(view).toContain("<AccountStateBoundary")
     expect(view.indexOf("<AccountStateBoundary")).toBeLessThan(view.indexOf("<AccountSecurityManagement"))
     expect(boundary).toContain('when={props.state === "ready"}')
@@ -274,7 +272,6 @@ describe("account security management", () => {
     expect(factors.match(/<AuthenticatedDialog/g)).toHaveLength(3)
     expect(factors).toContain("open={props.state.totpDialogOpen()}")
     expect(factors).toContain("onOpenChange={props.state.totpDialogOpenSet}")
-    // The add action sits in the opened area's header and only opens the setup dialog.
     expect(factors).toContain('label={messageTranslate("account.factors.addTotp")}')
     expect(factors).toContain("onClick={() => props.state.totpDialogOpenSet(true)}")
     expect(factors).toContain('disabled={props.state.pendingId()?.startsWith("totp:")}')

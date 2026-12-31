@@ -3,11 +3,6 @@ import type { Team } from "../../teams/public/teamSchema.js"
 import { directoryTeamSlugSuggest } from "./directoryTeamSlugSuggest.js"
 import type { DirectoryTeamsPageState } from "./directoryTeamsPageStateCreate.js"
 
-/**
- * Local create/edit dialog form state for the Teams tab. Dialog visibility
- * lives in `?dialog=`; the slug auto-suggests from the name until the admin
- * edits the slug manually, then the manual value sticks.
- */
 export function directoryTeamsDialogsStateCreate(options: { readonly page: DirectoryTeamsPageState }) {
   const page = options.page
   const createName = createSignalObject("")

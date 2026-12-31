@@ -59,7 +59,6 @@ function createUser(
     },
     realmId,
   })
-  // Only active users can get a session.
   if (created.success)
     expect(
       userLifecycleSet({
@@ -246,8 +245,6 @@ test("the storage backfill sets last sign-in from non-impersonation sessions onl
     expect(second.success).toBe(true)
     if (!second.success) return
 
-    // Simulate rows written before last_sign_in_at existed: blank both rows. Reopening the
-    // database replays storageSchemaCreate, whose idempotent UPDATE backfills them.
     database.sqlite.query("UPDATE users SET last_sign_in_at = NULL").run()
     const sqlitePath = join(directory, "authworks.sqlite")
     database.close()

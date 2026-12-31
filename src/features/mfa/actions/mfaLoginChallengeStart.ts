@@ -34,10 +34,6 @@ type MfaLoginChallengeStartOptions = {
     readonly ipAddress?: string
     readonly userAgent?: string
   }
-  /**
-   * Login only. When MFA is required but no permitted factor is enrolled, issue an enrollment-scoped challenge
-   * (purpose `enroll`) instead of refusing, so the user can set a factor up before any session exists.
-   */
   readonly enrollmentAllowed?: boolean
   readonly executor?: StorageTransaction
   readonly factor?: MfaPolicyFactor
@@ -279,7 +275,6 @@ function mfaLoginChallengeStartTransaction(
   })
 }
 
-/** Factors a user without any enrolled factor can set up from a challenge token. Only TOTP is token-enrollable. */
 function mfaEnrollableFactorsGet(
   options: MfaLoginChallengeStartTransactionOptions,
   permittedFactors: readonly MfaPolicyFactor[],

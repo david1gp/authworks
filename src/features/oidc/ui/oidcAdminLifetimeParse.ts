@@ -3,10 +3,6 @@ import { type Result } from "#result"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
 
-/**
- * Parses a lifetime text input. Empty means "no override" so the caller can map
- * it to undefined on create or null on edit, following the patch-clearable schemas.
- */
 export function oidcAdminLifetimeParse(
   raw: string,
   schema: v.GenericSchema<number | null>,

@@ -1,7 +1,3 @@
-/**
- * Builds the URL of one query-driven tab: the current path and every other query parameter are kept (for example
- * the demo `?as=` access preview), only `tab` is replaced. The default tab omits the parameter so its URL stays clean.
- */
 export function authenticatedTabHrefBuild(options: {
   readonly defaultTab: string
   readonly pathname: string

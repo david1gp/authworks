@@ -319,9 +319,6 @@ function oidcLogoutIdTokenVerify(
     const verified = oidcJwtVerify(token, publicJwk.output, { now })
     if (!verified.success) return resultErrorCreate("oidcLogout", "The logout request is invalid.")
     const claims = verified.data
-    // Expired hints stay rejected (with 5s skew), unlike the MAY-accept
-    // allowance in OIDC RP-Initiated Logout: logout must not revive sessions
-    // on the strength of a stale hint alone.
     if (
       claims.iss !== issuer ||
       typeof claims.aud !== "string" ||

@@ -13,10 +13,6 @@ import { mfaLoginChallengeContextSchema } from "../public/mfaLoginChallengeConte
 type MfaLoginChallengeContextGetOptions = {
   readonly executor: StorageExecutor
   readonly expectedFactor?: "totp" | "email_otp" | "passkey"
-  /**
-   * Enrollment challenges only authorise TOTP setup, so every other consumer rejects them unless it asks for
-   * the `enroll` purpose explicitly.
-   */
   readonly expectedPurpose?: "login" | "step_up" | "enroll"
   readonly now: number
   readonly realmId: string

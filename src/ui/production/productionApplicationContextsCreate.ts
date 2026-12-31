@@ -41,7 +41,6 @@ export async function productionApplicationContextsCreate(): Promise<{
   if (discovery === undefined || !discovery.found) return productionAnonymousContextsCreate()
 
   const realmId = discovery.organization.realmId
-  // Share this discovery with the shell and admin states so they do not repeat `/organization-discovery`.
   productionDiscoveryPrime({
     baseUrl: new URL(window.location.href).origin,
     discovery,
@@ -60,8 +59,6 @@ export async function productionApplicationContextsCreate(): Promise<{
   }
 
   const session = current.session
-  // Independent reads start together. The tenant list is the only one that needs the user's
-  // capabilities, so it waits for `/me` alone instead of blocking on memberships or the realm read.
   const userRequest =
     session.subjectType === "user"
       ? productionJsonResultGet(
@@ -84,9 +81,6 @@ export async function productionApplicationContextsCreate(): Promise<{
     realmResponseSchema,
     "productionRealmGet",
   )
-  // Realm administrators may switch into any active organization, not just their memberships.
-  // Bootstrap sessions carry no memberships, so they read the same tenant list: without it the
-  // organization list has no slugs and every `/orgs/{slug}` URL (and `/admin/*` redirect) breaks.
   const allOrganizationsRequest = userRequest.then((userLoad) => {
     const loadedUser = userLoad?.success === true ? userLoad.data : undefined
     const realmAdministratorSession =
@@ -97,13 +91,10 @@ export async function productionApplicationContextsCreate(): Promise<{
   const [userLoad, memberships, realm, allOrganizations] = await Promise.all([
     userRequest,
     membershipsRequest,
-    // A 403 on the realm read (org admins are not realm admins) must not break org pages: fall back to
-    // the realm id as the label. `productionJsonGet` already swallows failures into `undefined`.
     realmRequest,
     allOrganizationsRequest,
   ])
   const user = userLoad?.success === true ? userLoad.data : undefined
-  // A 401 is the session guard's concern; any other failed read of the signed-in user is a page-wide load error.
   const userFailure = userLoad?.success === false && userLoad.statusCode !== 401 ? userLoad : undefined
   const organizations = (
     allOrganizations?.items.map((item) => ({
@@ -127,7 +118,6 @@ export async function productionApplicationContextsCreate(): Promise<{
   const organization = createSignalObject<ProductionRouteGuardContext["organization"]>(
     selectedOrganization === undefined ? "missing" : { organizationId: selectedOrganization.id, status: "available" },
   )
-  // The shell list is read through this signal so an in-app rename can update the label and slug without a reload.
   const organizationList = createSignalObject<readonly ProductionContextOption[]>(organizations)
   const organizationSwitchPending = createSignalObject(false)
   let organizationSwitchGeneration = 0
@@ -187,9 +177,6 @@ export async function productionApplicationContextsCreate(): Promise<{
     return resultCreate(undefined)
   }
 
-  // The URL slug wins over the session: resolve the selected org from the path and keep the
-  // server session in sync through the existing switch endpoint. Unknown slugs never fall back
-  // to another org; guards then render the inaccessible panel.
   const urlOrganizationSlug = productionUrlOrganizationSlugGet(new URL(window.location.href).pathname)
   if (urlOrganizationSlug !== undefined) {
     const urlOrganization = organizations.find((item) => item.slug === urlOrganizationSlug)
@@ -204,15 +191,12 @@ export async function productionApplicationContextsCreate(): Promise<{
     }
   }
 
-  // The first page reads of this load reuse what the bootstrap just resolved instead of requesting it again.
-  // It is primed after the URL organization switch, so the switch cannot leave the handed-off session stale.
   productionBootstrapHandoff.prime({
     realmId,
     userId: session.userId ?? session.subjectId,
     values: { memberships, session: current, user },
   })
 
-  // Page snapshots are kept per realm and subject; the bootstrap subject is the only one this document may show.
   productionPageMemory.scopeSet({ realmId, subjectId: session.userId ?? session.subjectId })
 
   const membershipsByOrganization = new Map(
@@ -272,8 +256,6 @@ export async function productionApplicationContextsCreate(): Promise<{
   })
 }
 
-// The tenant list is paged; the slug lookup for `/orgs/{slug}` URLs and the organization switcher need every
-// organization, so later pages are followed (bounded, so a runaway token chain cannot loop forever).
 const productionOrganizationTenantListPageMax = 50
 
 async function productionOrganizationTenantListGet(realmId: string) {
@@ -305,7 +287,6 @@ async function productionJsonGet<T>(
   return result.success ? result.data : undefined
 }
 
-/** The Result of a bootstrap GET, for the reads whose failure the route must show. */
 function productionJsonResultGet<T>(
   path: string,
   schema: v.GenericSchema<T>,

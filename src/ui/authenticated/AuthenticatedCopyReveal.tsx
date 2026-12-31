@@ -1,10 +1,6 @@
 import { type JSX } from "@solidjs/web"
 import { classMerge } from "#ui/utils/classMerge.js"
 
-/**
- * Hides the copy buttons inside it until the wrapper is hovered or holds keyboard focus, so a list of identifiers
- * is not a column of icons. Devices without hover keep the buttons visible and the buttons stay focusable.
- */
 export function AuthenticatedCopyReveal(props: { readonly children: JSX.Element; readonly class?: string }) {
   return (
     <span

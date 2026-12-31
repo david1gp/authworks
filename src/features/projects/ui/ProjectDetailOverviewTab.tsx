@@ -11,7 +11,6 @@ import { authenticatedControlClasses } from "../../../ui/authenticated/authentic
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { projectAdminOverviewTabStateCreate } from "./projectAdminOverviewTabStateCreate.js"
 
-/** Overview tab: name, the two enforcement flags with help text, and Save. */
 export function ProjectDetailOverviewTab(props: {
   readonly owned: boolean
   readonly state: ReturnType<typeof projectAdminOverviewTabStateCreate>

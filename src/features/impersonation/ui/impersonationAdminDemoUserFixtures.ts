@@ -3,7 +3,6 @@ import type { User } from "../../users/public/userSchema.js"
 const fixtureNow = Date.UTC(2026, 7, 21, 9, 30)
 const realmId = "01900000-0000-7000-8000-000000000001"
 
-/** User targets used only by the impersonation demo adapter. */
 export const impersonationAdminDemoUserFixtures: readonly User[] = [
   {
     createdAt: fixtureNow - 15_768_000_000,

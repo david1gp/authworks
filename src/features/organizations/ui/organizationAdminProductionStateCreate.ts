@@ -10,7 +10,6 @@ import { organizationAdminPageStateCreate } from "./organizationAdminPageStateCr
 import type { OrganizationAdminScreen } from "./organizationAdminScreenSchema.js"
 import { organizationAdminScreenStateCreate } from "./organizationAdminScreenStateCreate.js"
 
-/** Binds the organization administration screens to realm-scoped browser clients. */
 export function organizationAdminProductionStateCreate(options: {
   readonly organizationId: () => string | undefined
   readonly screen: () => OrganizationAdminScreen
@@ -23,9 +22,6 @@ export function organizationAdminProductionStateCreate(options: {
   }
   const organizationId = () => {
     if (new URLSearchParams(location.search).get("scope") === "realm") return ""
-    // Production routes render through catch-all entries, so `useParams` carries no
-    // `:organizationId`; prefer the explicit prop, which the route resolves from its own
-    // path contract (same pattern as the machine-user and project screens).
     const fromRoute = options.organizationId()
     if (fromRoute !== undefined) return fromRoute
     const organization = session.guard.organization
@@ -38,7 +34,6 @@ export function organizationAdminProductionStateCreate(options: {
       pathname: location.pathname,
     })
   const adapter = organizationAdminApiCreate({ baseUrl: window.location.origin, fetch: productionApiFetch, realmId })
-  // Destructive prompts are rendered in-app, so they are translated and always cancelable.
   const confirmState = confirmStateCreate()
   const page = organizationAdminPageStateCreate({
     adapter,

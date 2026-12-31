@@ -12,7 +12,6 @@ afterEach(() => {
   for (const cleanup of cleanups.splice(0)) cleanup()
 })
 
-/** A refused request as the HTTP client reports it: the error code plus the response status. */
 function refusalCreate(op: string, message: string, code: string, statusCode: number): Result<never> {
   const failure = resultErrorCodedCreate(op, message, code)
   failure.statusCode = statusCode

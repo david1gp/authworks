@@ -4,11 +4,6 @@ import { organizationApiClientCreate } from "./organizationApiClientCreate.js"
 import { organizationDiscoveryKeyCreate } from "./organizationDiscoveryKeyCreate.js"
 import { organizationDiscoveryMemoStore } from "./organizationDiscoveryMemoStore.js"
 
-/**
- * Organization discovery per origin and domain for this page load. The shell bootstrap primes the host it
- * already discovered, so the login and admin states reuse that answer instead of repeating
- * `/organization-discovery`. Failed lookups are dropped so the next call retries.
- */
 export function organizationDiscoveryMemoGet(options: {
   readonly baseUrl: string
   readonly domain: string

@@ -1,7 +1,6 @@
 import { authenticatedImageFallbackStateCreate } from "../../../ui/authenticated/authenticatedImageFallbackStateCreate.js"
 import { authenticatedInitialsGet } from "../../../ui/authenticated/authenticatedInitialsGet.js"
 
-/** Favicon view state: proxied icon while it loads, neutral initial on missing or failed icons. */
 export function projectFaviconImageStateCreate(options: {
   readonly href: () => string | undefined
   readonly name: () => string

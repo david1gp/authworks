@@ -32,7 +32,6 @@ test("application consents are one summary tile whose management list revokes th
   expect(opening).toContain("facts={[state.summaryValue()]}")
   expect(opening).toContain('manageLabel={messageTranslate("account.tile.manage")}')
   expect(opening).toContain('title={messageTranslate("account.access.consentTitle")}')
-  // The description lives in the management area, not in the summary tile.
   expect(opening).toContain('description={messageTranslate("account.access.consentDescription")}')
   const boundary = elements.find((element) => name(element) === "AccountStateBoundary")!
   expect(ancestor(boundary, "AccountPanel")).toBe(panel)

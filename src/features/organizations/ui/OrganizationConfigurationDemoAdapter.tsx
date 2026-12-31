@@ -5,7 +5,6 @@ import { organizationAdminDemoStateCreate } from "./organizationAdminDemoStateCr
 import { organizationConfigurationScreenStateCreate } from "./organizationConfigurationScreenStateCreate.js"
 import { organizationConfigurationSectionSelect } from "./organizationConfigurationSectionSelect.js"
 
-/** Demo configuration adapter: fixtures plus `?as=` role selection. */
 export function OrganizationConfigurationDemoAdapter() {
   const params = useParams<{ section?: string }>()
   const screen = organizationAdminDemoStateCreate(() => "configuration")

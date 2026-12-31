@@ -23,7 +23,6 @@ type IdentityState = Pick<
 
 const linkDialogSchema = v.literal("open")
 
-/** URL-held presentation only; provider callbacks, confirmation tokens and mutations stay in the adapter. */
 export function accountIdentitiesSectionStateCreate(security: Accessor<IdentityState>) {
   const location = useLocation()
   const navigate = useNavigate()
@@ -86,8 +85,6 @@ export function accountIdentitiesSectionStateCreate(security: Accessor<IdentityS
   const identityValue = (identity: ExternalIdentity) =>
     identity.email ?? identity.username ?? identity.displayName ?? identity.externalSubject
 
-  // A callback can arrive after the user closes the picker or collapses the card. Keep explicit
-  // confirmation reachable in a dialog, without ever linking as a side effect of opening it.
   createEffect(
     () => security().identityLinkConfirmation(),
     (confirmation) => {
@@ -140,7 +137,6 @@ export function accountIdentitiesSectionStateCreate(security: Accessor<IdentityS
     linkDialogOpenChange,
     linkProviderLabel: () =>
       providerLabel(security().identityLinkProvider()) ?? messageTranslate("account.identities.externalAccount"),
-    /** `2 linked identities · GitHub, Microsoft`: the count and the linked providers. */
     summaryFacts: () => {
       if (count() === 0) return [messageTranslate("account.facts.identitiesNone")]
       const providers = new Set(security().identities().map(identityLabel))

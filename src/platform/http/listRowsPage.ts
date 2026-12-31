@@ -52,7 +52,6 @@ function listRowIsAfterCursor(
 ): boolean {
   const { compared } = listSortValueCompare(sortValue ?? null, cursor.k, nullsLast)
   if (compared === 0) return direction === "desc" ? id < cursor.id : id > cursor.id
-  // Nulls sort last in both directions, so after a null cursor every row is behind us.
   if (cursor.k === null) return false
   if (sortValue === null || sortValue === undefined) return true
   return direction === "desc" ? compared < 0 : compared > 0
@@ -68,7 +67,6 @@ function listRowsCompare(
 ): number {
   const { compared, nullRank } = listSortValueCompare(leftSortValue ?? null, rightSortValue ?? null, nullsLast)
   if (compared !== 0) {
-    // Nulls always sort last regardless of direction; only non-null values flip.
     if (nullRank !== 0) return compared
     return direction === "desc" ? -compared : compared
   }

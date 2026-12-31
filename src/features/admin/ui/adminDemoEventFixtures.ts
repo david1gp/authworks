@@ -40,7 +40,6 @@ export const adminDemoEventFixtures: readonly TenantEvent[] = [
     },
     realmId,
   },
-  // A payload carrying real secret-shaped fields, so the view proves it redacts before rendering.
   demoAdminRedactedEvent,
   {
     actorId: "01900000-0000-7000-8000-0000000000b1",
@@ -77,7 +76,6 @@ export const adminDemoEventFixtures: readonly TenantEvent[] = [
     id: "01900000-0000-7000-8000-0000000000d3",
     metadata: { source: "admin" },
     occurredAt: fixtureNow - 172_800_000,
-    // Secret values are redacted before an event is stored, so fixtures show the redaction marker.
     payload: { name: "Northwind customer identity", secret: "[redacted]" },
     realmId,
   },

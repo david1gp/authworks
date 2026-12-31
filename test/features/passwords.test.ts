@@ -650,7 +650,6 @@ test("password login rejects incomplete, mismatched, and invalid registration ve
       ).toBe(true)
       const user = database.sqlite.query("SELECT id FROM users WHERE realm_id = ?").get(realm.id) as { id: string }
 
-      // Exercise malformed rows without going through repository invariants.
       const invalidMethod = state.registrationVerificationMethod === "sms"
       if (invalidMethod) database.sqlite.exec("PRAGMA ignore_check_constraints = ON")
       try {

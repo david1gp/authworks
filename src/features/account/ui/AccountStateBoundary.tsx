@@ -5,11 +5,6 @@ import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { ProductionStatePanel } from "../../../ui/production/ProductionStatePanel.js"
 import type { ProductionErrorDetailValue } from "../../../ui/production/productionErrorDetailValueSchema.js"
 
-/**
- * Shared loading, empty, error, and inaccessible frame for the self-service account pages. Loading
- * keeps an explicit `status` role so a screen reader announces the pending fetch, which the shared
- * panel cannot express because its polite live region carries no role of its own.
- */
 export function AccountStateBoundary(props: {
   readonly children: JSX.Element
   readonly detail?: string

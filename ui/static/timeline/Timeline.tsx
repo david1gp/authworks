@@ -17,12 +17,6 @@ export type TimelineProps = {
   lineSize?: number
 }
 
-/*
-  No bullet or line is active when activeItem is -1
-  First bullet is active only if activeItem is 0 or more
-  First line is active only if activeItem is 1 or more
-*/
-
 const Timeline: Component<TimelineProps> = (rawProps) => {
   const p = merge({ bulletSize: 16, lineSize: 2 }, rawProps)
 

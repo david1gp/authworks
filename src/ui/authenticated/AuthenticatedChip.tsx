@@ -4,7 +4,6 @@ import { classMerge } from "#ui/utils/classMerge.js"
 import type { AuthenticatedChipTone } from "./authenticatedChipTone.js"
 import { authenticatedChipToneClassGet } from "./authenticatedChipToneClassGet.js"
 
-/** Small pill for counts, flags, and categories; shorter than a status pill and dot-free. */
 export function AuthenticatedChip(props: {
   readonly class?: string
   readonly icon?: string

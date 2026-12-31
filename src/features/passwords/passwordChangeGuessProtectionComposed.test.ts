@@ -99,7 +99,6 @@ test("unauthenticated password change counts wrong current passwords as failed a
       expect(denied.status).toBe(401)
       expect((await denied.json()).error.code).toBe("passwords.unauthorized")
     }
-    // The account is now locked: the correct current password is refused with the same error, for change and login.
     const lockedChange = await change(userId, "Correct Horse 12", "Brand New Horse 34")
     expect(lockedChange.status).toBe(401)
     const lockedError = (await lockedChange.json()).error
@@ -120,7 +119,6 @@ test("wrong password change attempts accumulate with wrong login attempts and a 
     for (let attempt = 1; attempt < passwordPolicyDefaults.maximumAttempts - 1; attempt++)
       expect((await change(userId, "Wrong Horse 12", "Brand New Horse 34")).status).toBe(401)
     expect((await login("guess", "Wrong Horse 12")).status).toBe(401)
-    // maximumAttempts - 1 failures so far: one correct change succeeds and resets the counter.
     const changed = await change(userId, "Correct Horse 12", "Brand New Horse 34")
     expect(changed.status).toBe(200)
     expect((await changed.json()).changed).toBe(true)
@@ -128,7 +126,6 @@ test("wrong password change attempts accumulate with wrong login attempts and a 
     expect((await login("guess", "Brand New Horse 34")).status).toBe(200)
     for (let attempt = 1; attempt < passwordPolicyDefaults.maximumAttempts; attempt++)
       expect((await change(userId, "Wrong Horse 12", "Another Horse 56")).status).toBe(401)
-    // Counter was reset by the successful change, so the account is still usable.
     expect((await login("guess", "Brand New Horse 34")).status).toBe(200)
   })
 })

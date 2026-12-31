@@ -6,10 +6,6 @@ import type { MayHaveChildren } from "#ui/utils/MayHaveChildren.js"
 import type { MayHaveClass } from "#ui/utils/MayHaveClass.js"
 import { isDisabled, type MayHaveDisabledAccessor } from "#ui/utils/MayHaveDisabledAccessor.js"
 
-/**
- * https://github.com/radix-ui/primitives/blob/main/packages/react/toggle/src/Toggle.tsx
- * https://github.com/mui/base-ui/blob/master/packages/react/src/toggle/useToggle.ts
- */
 export interface ToggleButtonProps
   extends
     ToggleButtonStateProps,
@@ -26,7 +22,6 @@ type ToggleButtonStateProps = {
   pressedSignal: SignalObject<boolean>
 }
 
-/** Button toggling a pressed signal on click. */
 export function ToggleButton(p: ToggleButtonProps) {
   const rest = omit(p, "title", "pressedSignal", "disabled", "onPressedChange", "onClick", "children")
   return (

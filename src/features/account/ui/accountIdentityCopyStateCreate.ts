@@ -1,7 +1,6 @@
 import { onCleanup } from "solid-js"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 
-/** Local feedback for a single identity value; the value is read only when copying. */
 export function accountIdentityCopyStateCreate(options: {
   readonly value: () => string
   readonly writeText?: (value: string) => Promise<void>

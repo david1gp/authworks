@@ -5,11 +5,6 @@ import { translationDictionaryLoad } from "./translationDictionaryLoad.js"
 
 let languageApplyRequest = 0
 
-/**
- * Applies document direction and reactively loads the selected locale catalog. When the catalog
- * cannot be loaded the previous locale is restored, so the selector never claims a language
- * the interface is not actually showing.
- */
 export async function languageApply(language: Language, browserWindow: Window = window): Promise<void> {
   const request = ++languageApplyRequest
   const previousLanguage = i18nStore.language.get()

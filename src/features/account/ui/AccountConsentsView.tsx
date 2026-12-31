@@ -15,7 +15,6 @@ import { AccountStateBoundary } from "./AccountStateBoundary.js"
 import type { AccountAccessStatus } from "./accountAccessStatusSchema.js"
 import { accountConsentsViewStateCreate } from "./accountConsentsViewStateCreate.js"
 
-/** Application consents as dense rows: client, dates, granted scopes, and a trailing revoke icon button. */
 export function AccountConsentsView(props: {
   readonly consents: readonly OidcConsent[]
   readonly error?: string
@@ -23,7 +22,6 @@ export function AccountConsentsView(props: {
   readonly onRetry: () => void
   readonly onRevoke: (clientId: string) => void | Promise<void>
   readonly pendingId?: string
-  /** A refused revoke, shown inline with its code and request id; the list stays. */
   readonly refusal?: ProductionErrorDetailValue
   readonly status: AccountAccessStatus
 }) {

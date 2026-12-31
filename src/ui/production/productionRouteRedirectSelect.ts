@@ -6,7 +6,6 @@ type ProductionRouteRedirectContext = {
   readonly search: string
 }
 
-/** First `/admin/<segment>` values that moved to realm scope; everything else under `/admin/` moved to org scope. */
 const realmFirstSegments = new Set([
   "events",
   "login-policy",
@@ -23,11 +22,6 @@ function productionRouteRedirectTargetComplete(target: string, search: string, h
   return withSearch.includes("#") || hash === "" ? withSearch : `${withSearch}${hash}`
 }
 
-/**
- * Client-side redirects from removed `/admin` routes (and bare `/orgs`) to their
- * `/orgs/{slug}` or `/realm` replacements. Returns undefined when the pathname renders as-is,
- * including unknown `/orgs/{slug}` paths (the route renders the inaccessible panel instead).
- */
 export function productionRouteRedirectSelect(
   pathname: string,
   context: ProductionRouteRedirectContext,
@@ -80,8 +74,6 @@ export function productionRouteRedirectSelect(
     if (defaultSlug === undefined) return undefined
     return productionRouteRedirectTargetComplete(`/orgs/${defaultSlug}`, context.search, context.hash)
   }
-  // Legacy realm paths already carry the `realm` segment (`/admin/realm/...`), so re-rooting
-  // them only swaps the prefix; every other realm suffix gains the `/realm` prefix.
   if (first === "realm") return productionRouteRedirectTargetComplete(`/${rest}`, context.search, context.hash)
   if (first === "organizations" || realmFirstSegments.has(first)) {
     return productionRouteRedirectTargetComplete(`/realm/${rest}`, context.search, context.hash)

@@ -12,7 +12,6 @@ import { impersonationAdminProductionAdapterCreate } from "./impersonationAdminP
 export function impersonationAdminProductionStateCreate() {
   const session = productionSessionContextGet()
   const location = useLocation()
-  // The pre-selected subject lives in the URL, so a deep link from a user detail survives reloads.
   const [searchParams] = useSearchParams<{ userId?: string }>()
   const fallbackRealmId = () => {
     const realm = session.guard.realm
@@ -28,10 +27,7 @@ export function impersonationAdminProductionStateCreate() {
     }).then(realmId.set)
   })
 
-  // The same localized dialog as the demo answers the destructive end action.
   const confirmState = confirmStateCreate()
-  // Non-realm-admins browse candidates through the org-scoped directory; realm admins
-  // and bootstrap sessions keep the realm-wide list (empty org falls back to realm scope).
   const organizationId = () => {
     const access = session.guard.access
     if (access === "loading" || access.realmAdministrator) return ""

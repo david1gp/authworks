@@ -1,9 +1,3 @@
-/**
- * Organization administration base path for the current URL. The URL slug is the source of
- * truth (it always matches the selected organization after a switch navigates first); the
- * guard-selected organization covers realm pages and transient states. With no slug at all
- * the realm root keeps links routable instead of pointing at a made-up organization.
- */
 export function productionOrganizationBasePathGet(options: {
   readonly organizationId: string | undefined
   readonly organizations: readonly { readonly id: string; readonly slug?: string | undefined }[]

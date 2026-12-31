@@ -10,11 +10,6 @@ import type { DirectoryTeamsAdapter } from "./directoryTeamsAdapter.js"
 
 type DirectoryTeamsFetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>
 
-/**
- * Production adapter. Every call is realm-scoped and cookie-authenticated, so tenant
- * boundaries, permissions, and assurance are enforced by the server rather than the view.
- * Writes carry a fresh realm-scoped CSRF token; reads reuse the session cookie.
- */
 export function directoryTeamsProductionAdapterCreate(options: {
   readonly baseUrl: string
   readonly fetch?: DirectoryTeamsFetch

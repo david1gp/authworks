@@ -4,10 +4,6 @@ import { LoaderSpin4Square } from "#ui/static/loaders/LoaderSpin4Square.jsx"
 import { classMerge } from "#ui/utils/classMerge.js"
 import { messageTranslate } from "../i18n/model/messageTranslate.js"
 
-/**
- * Keeps last-good content on screen during a refetch: dimmed, inert (no pointer or keyboard interaction), announced as
- * busy, with a small corner spinner that is absolutely positioned so it never shifts the layout.
- */
 export function ProductionReloadRegion(props: { readonly children: JSX.Element; readonly reloading: boolean }) {
   return (
     <div

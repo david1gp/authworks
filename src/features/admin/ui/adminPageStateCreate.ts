@@ -32,15 +32,10 @@ import type { AdminViewStatus } from "./adminViewStatusSchema.js"
 
 type FailedResult = { readonly code?: string; readonly errorMessage: string; readonly statusCode?: number }
 
-/** Only a 401 carrying a session code means the administrator session is gone; any other refusal is not expiry. */
 const sessionExpiredGet = (failure: FailedResult): boolean =>
   failure.statusCode === 401 &&
   (failure.code === "sessions.unauthorized" || failure.code === "sessions.authentication-required")
 
-/**
- * Last-good list and summary data of one admin screen. Holds only what the screen displays: the signed-in admin
- * session, the sign-in credential, and every form draft are never part of a snapshot.
- */
 type AdminMemorySnapshot = {
   readonly events?: readonly TenantEvent[]
   readonly nextPageToken?: string
@@ -53,26 +48,17 @@ type AdminMemorySnapshot = {
 
 type AdminPageStateOptions = {
   readonly adapter: AdminAdapter
-  /**
-   * Confirmation for every guarded action. It is answered by the shared in-app dialog rather
-   * than a native prompt, so it may resolve asynchronously and the operator can always cancel.
-   */
   readonly confirm: (message: string) => boolean | Promise<boolean>
   readonly initialStatus?: AdminViewStatus
   readonly pageSize?: number
-  /** An extra reactive key that forces a reload, such as the selected demo fixture state. */
   readonly reloadKey?: () => string
   readonly screen: () => AdminScreen
-  /** URL-held audit-event filters, so a filtered list survives reloads and deep links. */
   readonly eventFilterSearch?: () => string
-  /** URL-held session search (?q=), so a filtered session list survives reloads and deep links. */
   readonly sessionListSearch?: () => string
-  /** URL-held WhatsApp recent-activity window (?window=), validated against the public usage query. */
   readonly whatsappWindowSearch?: () => string
   readonly userId?: () => string | undefined
 }
 
-/** Owns every administration list, detail, mutation, and pagination behavior shared by both adapters. */
 export function adminPageStateCreate(options: AdminPageStateOptions) {
   const pageSize = options.pageSize ?? 20
   const confirmAction = options.confirm
@@ -80,9 +66,7 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
   const error = createSignalObject<string | undefined>(undefined)
   const notice = createSignalObject<string | undefined>(undefined)
   const validationMessage = createSignalObject<string | undefined>(undefined)
-  /** Refused inline action (sign-out, session revoke, export): shown on the screen, the screen stays. */
   const actionRefusal = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
-  /** Refused submit of an open form (sign-in, realm save, lifecycle): shown in the form, the form stays. */
   const formRefusal = createSignalObject<ProductionErrorDetailValue | undefined>(undefined)
   const pendingId = createSignalObject<string | undefined>(undefined)
   const events = createSignalObject<readonly TenantEvent[]>([])
@@ -90,12 +74,8 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
   const realm = createSignalObject<Realm | undefined>(undefined)
   const realmSummary = createSignalObject<RealmSummaryResponse | undefined>(undefined)
   const whatsappUsage = createSignalObject<WhatsappOtpUsageResponse | undefined>(undefined)
-  // Sessions arrive server-filtered by the URL-held ?q= search; the view renders the page as-is.
   const sessionSearch = (): string => options.sessionListSearch?.() ?? ""
   const sessionSearchInput = (value: string) => authenticatedUrlSearchParamWrite("q", value)
-  // The recent-activity window is explicit once the operator picks it, so selecting a window
-  // refetches immediately even though external history.replaceState calls stay invisible to the
-  // router; the URL param still carries the selection across reloads and deep links.
   const whatsappWindowSelected = createSignalObject<WhatsappOtpUsageQuery["window"] | undefined>(undefined)
   const whatsappWindow = (): WhatsappOtpUsageQuery["window"] => {
     const selected = whatsappWindowSelected.get()
@@ -112,7 +92,6 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
     authenticatedUrlSearchParamWrite("window", window)
   }
   const eventMoreFilters = createSignalObject(false)
-  // Filters live in the URL; the state parses them on every load so typing stays in the address bar.
   const eventFilters = (): AdminEventFilters => adminEventFiltersParse(options.eventFilterSearch?.() ?? "")
   const eventFiltersKey = () =>
     (["actorId", "aggregateId", "aggregateType", "eventType", "occurredFrom", "occurredTo", "userSubjectId"] as const)
@@ -129,7 +108,6 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
   const lifecycleConfirmation = createSignalObject("")
 
   const pageReload = productionPageReloadStateCreate()
-  /** Load failures only: this replaces the screen state. */
   const fail = (result: FailedResult) => {
     error.set(result.errorMessage)
     if (result.code === "sessions.unauthorized") return status.set("expired")
@@ -138,7 +116,6 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
     if (result.statusCode === 403) return status.set("permission-denied")
     status.set("error")
   }
-  /** A refused mutation shows inline or inside the open form; only a lost session expires the screen. */
   const refusalShow = (failure: ResultErr, channel: "action" | "form") => {
     if (sessionExpiredGet(failure)) return fail(failure)
     const detail = productionErrorDetailGet(failure)
@@ -160,7 +137,6 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
     return token === undefined ? { pageSize } : { pageSize, pageToken: token }
   }
 
-  // The page query (filters, cursor, search, window) that a stored snapshot is keyed by.
   const memoryQuery = () =>
     JSON.stringify({
       events: eventFiltersKey(),
@@ -204,9 +180,6 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
     status.set(snapshot.status)
   }
 
-  // A refetch of the same screen keeps its last-good content visible (dimmed) while filters, pages, or
-  // windows change. A revisit restores the stored content at once and refetches behind it; a first visit
-  // shows the full loading state. The sign-in screen holds no list, so it is never stored.
   const load = async () => {
     const screen = options.screen()
     const query = memoryQuery()
@@ -235,13 +208,9 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
 
   const loadContent = async (attempt: { readonly isCurrent: () => boolean }) => {
     if (options.screen() === "sign-in") {
-      // An existing administrator session is shown when present, but the sign-in form must stay
-      // reachable when there is none, so a failed probe is not an error.
       const current = await options.adapter.sessionCurrent()
       if (!attempt.isCurrent()) return
       if (!current.success) {
-        // The sign-in form must stay reachable without a session, but a fixture or backend
-        // failure still has to surface so the operator sees why sign-in cannot proceed.
         if (current.code !== "sessions.unauthorized" && current.statusCode !== 401) error.set(current.errorMessage)
         return status.set("ready")
       }
@@ -261,8 +230,6 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
       return status.set(result.data.items.length === 0 ? "empty" : "ready")
     }
     if (options.screen() === "realm") {
-      // The realm home loads are independent; failures keep their precedence: session, then realm.
-      // Summary, recent events and WhatsApp usage stay optional and only fill their own tiles.
       const [current, result, summary, recent, usage] = await Promise.all([
         options.adapter.sessionCurrent(),
         options.adapter.realmGet(),
@@ -316,8 +283,6 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
     return result.data
   }
 
-  // A new session search always restarts from the first page; otherwise the cursor of the
-  // previous search would page through the new result set.
   const sessionListSignature = () => sessionSearch()
   const appliedSessionListSignature = createSignalObject("")
   createEffect(
@@ -349,9 +314,7 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
       status.set("loading")
       formRefusal.set(undefined)
       const result = await options.adapter.adminSignIn(credential)
-      // The credential is cleared immediately so it never survives the submission.
       signInSecret.set("")
-      // A refused sign-in is a form error: there is no session to expire, so the form stays for another try.
       if (!result.success) {
         formRefusal.set(productionErrorDetailGet(result))
         return status.set("ready")
@@ -376,7 +339,6 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
         "action",
       )
       if (data === undefined) return
-      // Reload the page so the revoked session disappears even when pagination shifted.
       await load()
       notice.set(messageTranslate("admin.sessions.revoked"))
     },
@@ -409,11 +371,9 @@ export function adminPageStateCreate(options: AdminPageStateOptions) {
     formRefusal: formRefusal.get,
     signInSecret,
     error: error.get,
-    // Events arrive server-filtered; the view renders the loaded page as-is.
     events: events.get,
     eventFilters,
     eventFilterSet: (key: AdminEventFilterKey, value: string) => {
-      // A changed filter restarts from the first page.
       pageTokens.set([])
       authenticatedUrlSearchParamWrite(key, value.trim())
     },

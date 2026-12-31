@@ -27,11 +27,6 @@ type TeamMembershipInvitationAssignOutcome = {
   readonly skipped?: "leader-conflict" | "team-not-found"
 }
 
-/**
- * Transaction-scoped team assignment for invitation acceptance. Move semantics
- * apply (one team per person); a leader-conflict or a missing team skips the
- * assignment without failing the organization membership.
- */
 export function teamMembershipInvitationAssign(
   options: TeamMembershipInvitationAssignOptions,
 ): Result<TeamMembershipInvitationAssignOutcome> {

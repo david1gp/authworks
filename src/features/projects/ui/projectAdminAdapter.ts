@@ -26,7 +26,6 @@ import type { ProjectUserAssignmentListResponse } from "../public/projectUserAss
 import type { ProjectUserAssignment } from "../public/projectUserAssignmentSchema.js"
 import type { ProjectUserAssignmentUpdateRequest } from "../public/projectUserAssignmentUpdateRequestSchema.js"
 
-/** List query for the project directory; the active organization scopes owned and shared projects. */
 export type ProjectAdminProjectListQuery = {
   readonly organizationId?: string
   readonly pageToken?: ProjectListQuery["pageToken"]
@@ -34,10 +33,6 @@ export type ProjectAdminProjectListQuery = {
   readonly status?: ProjectListQuery["status"]
 }
 
-/**
- * The single boundary that separates the shared stateless project administration
- * views from their production (network) and demo (fixture) data sources.
- */
 export type ProjectAdminAdapter = {
   readonly applicationCreate: (
     projectId: string,
@@ -78,7 +73,6 @@ export type ProjectAdminAdapter = {
     grantId: string,
     input: ProjectGrantUpdateRequest,
   ) => Promise<Result<ProjectGrant>>
-  /** Read-only fixed role/permission catalogue used by the effective access view. */
   readonly permissionRoles: () => readonly AuthorizationRoleDefinition[]
   readonly projectAccessCheck: (projectId: string) => Promise<Result<ProjectAccessResponse>>
   readonly projectCreate: (input: ProjectCreateRequest) => Promise<Result<Project>>
@@ -95,12 +89,6 @@ export type ProjectAdminAdapter = {
     roleId: string,
     input: ProjectRoleUpdateRequest,
   ) => Promise<Result<ProjectRole>>
-  /** Organizations the operator may reference when creating projects or grants. */
   readonly organizations: () => Promise<Result<readonly { readonly id: string; readonly name: string }[]>>
-  /**
-   * Browser URL of the project's proxied callback-origin favicon. Undefined
-   * when the adapter has no favicon source (for example demo fixtures), in
-   * which case views render their neutral fallback.
-   */
   readonly projectFaviconHref?: (projectId: string) => string | undefined
 }

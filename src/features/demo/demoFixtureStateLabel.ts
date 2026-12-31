@@ -40,7 +40,6 @@ const demoFixtureStateKeys: Record<DemoFixtureState, MessageKey> = {
   success: "demo.fixture.success",
 }
 
-/** Translates the fixture-state selector labels, falling back to the raw state key. */
 export function demoFixtureStateLabel(state: DemoFixtureState): string {
   const key = demoFixtureStateKeys[state]
   if (key !== undefined) return messageTranslate(key)

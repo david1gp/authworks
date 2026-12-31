@@ -1,7 +1,6 @@
 import { mdiLinkVariant } from "@adaptive-ds/mdi/mdiLinkVariant.js"
 import { Icon } from "#ui/static/icon/Icon.jsx"
 
-/** Section heading whose title is a clickable permalink to the section's stable anchor. */
 export function AccountSectionAnchorHeading(props: { readonly id: string; readonly title: string }) {
   return (
     <h2 class="m-0 text-sm font-semibold" id={`account-workspace-${props.id}-title`}>

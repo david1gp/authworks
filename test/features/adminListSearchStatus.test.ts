@@ -88,7 +88,6 @@ test("project list applies server-side search before pagination", async () => {
       if (!created.success) return
     }
 
-    // The match is last alphabetically, so a page-only filter on the first page would miss it.
     const searched = projectList({
       context: system,
       database,

@@ -10,7 +10,6 @@ import { directoryRolesViewStateCreate } from "./directoryRolesViewStateCreate.j
 
 const activeOrganizationId = "01900000-0000-7000-8000-000000000011"
 
-/** Binds the roles screen to deterministic fixtures, honouring `?as=` and `?state=`. */
 export function directoryRolesDemoStateCreate() {
   const location = useLocation()
   const access = () => adminDemoAccessSelect(location.search)

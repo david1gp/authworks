@@ -2,7 +2,6 @@ import type { Accessor } from "solid-js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { AccountSecurityHistoryItem } from "../public/accountSecurityHistoryItemSchema.js"
 
-/** The card count describes only the events loaded so far, not all pages. */
 export function accountSecurityHistorySectionStateCreate(history: Accessor<readonly AccountSecurityHistoryItem[]>) {
   return {
     summaryStatus: () =>

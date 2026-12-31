@@ -11,10 +11,6 @@ import type { ProjectRoleRow } from "../persistence/projectRoleTable.js"
 import type { ProjectRow } from "../persistence/projectTable.js"
 import type { ProjectUserAssignmentRow } from "../persistence/projectUserAssignmentTable.js"
 
-/**
- * Actor-scoped lookups used by the project access rules. Each loader returns the same Result the
- * per-project query would, so callers can either query per call or serve from a batch snapshot.
- */
 export type ProjectAccessLoaders = {
   readonly administrator: () => Result<boolean>
   readonly actorUser: () => Result<{ state: string; deletedAt: number | null } | null>

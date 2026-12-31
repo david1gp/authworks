@@ -9,13 +9,6 @@ import { authenticatedShellDrawerAttribute } from "./authenticatedShellDrawerSta
 import { authenticatedShellMainId } from "./authenticatedShellMainId.js"
 import type { AuthenticatedShellState } from "./authenticatedShellStateCreate.js"
 
-/**
- * Suite shell layout shared by the production and demo shells: a 220px sidebar (`w-16` icon rail when
- * collapsed) from `lg`, an off-canvas drawer with a compact top bar below. The content column is full
- * width; the main area keeps the page gutter and lets page headers bleed to its edges.
- *
- * `sidebar` renders the sidebar content for the rail (`collapsed`) or the drawer (never collapsed).
- */
 export function AuthenticatedShellFrame(props: {
   readonly banner?: JSX.Element
   readonly children: JSX.Element
@@ -36,7 +29,6 @@ export function AuthenticatedShellFrame(props: {
       <Show when={shell.drawer.open()}>
         <div class="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={shell.drawer.dismiss} />
       </Show>
-      {/* aria-modal reflects the open mobile drawer state; behaviour kept */}
       <aside
         {...{ [authenticatedShellDrawerAttribute]: "" }}
         aria-label={props.drawerLabel}

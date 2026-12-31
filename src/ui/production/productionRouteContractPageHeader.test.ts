@@ -28,7 +28,6 @@ const viewSourceByScreenKey: Readonly<Record<string, string>> = {
   whatsapp: "../../features/admin/ui/AdminWhatsappView.tsx",
 }
 
-/** The hosted sign-in screen renders inside the focus shell, which has its own title. */
 const focusShellScreenKeys = new Set(["sign-in"])
 
 test("admin screens own their page header exactly when their view renders one", () => {

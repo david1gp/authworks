@@ -24,31 +24,19 @@ import { saveConsent } from "./consent/saveConsent.js"
 import { type CookieBannerLabels, defaultCookieBannerLabels } from "./cookieBannerLabels.js"
 
 export interface CookieBannerProps {
-  /** GA4 measurement id, e.g. `G-XXXXXXXXXX`. */
   gaId?: string
-  /** Google Ads id, e.g. `AW-XXXXXXXXXX`. */
   adsId?: string
-  /** Link to the privacy policy. Defaults to `/datenschutz`. */
   privacyHref?: string
-  /** Link to the imprint. Hidden when omitted. */
   imprintHref?: string
-  /** Override any of the banner texts / categories. Merged over the German defaults. */
   labels?: Partial<CookieBannerLabels>
-  /** Override the `localStorage` key + event names. */
   consentConfig?: Partial<ConsentConfig>
-  /** Controlled visibility. When provided, the banner reflects this instead of its internal signal. */
   open?: boolean
-  /** Notified whenever the banner wants to open/close. */
   onOpenChange?: (open: boolean) => void
-  /** Controlled settings view. When provided, overrides the internal signal. */
   showSettings?: boolean
-  /** Notified whenever the settings view is toggled. */
   onShowSettingsChange?: (showSettings: boolean) => void
-  /** Called whenever consent is persisted (accept / reject / save). */
   onConsentChange?: (preferences: ConsentPreferences) => void
 }
 
-/** Cookie consent banner gating Google tracking. */
 export function CookieBanner(p: CookieBannerProps) {
   const [internalVisible, setInternalVisible] = createSignal(false)
   const [internalShowSettings, setInternalShowSettings] = createSignal(false)
@@ -88,7 +76,6 @@ export function CookieBanner(p: CookieBannerProps) {
         statistics: stored.statistics,
         marketing: stored.marketing,
       })
-      // Returning visitor with prior consent — re-arm Google tracking on this page load.
       enableGoogleTracking(trackingConfig(), config())
     } else {
       setVisible(true)
@@ -140,8 +127,6 @@ export function CookieBanner(p: CookieBannerProps) {
   const toggle = (id: ConsentCategory) => setChoices((c) => ({ ...c, [id]: !c[id] }))
 
   return (
-    // Consent gate: non-dismissable (no Esc / outside-click / close button) so a choice must be made.
-    // The corvu Dialog primitive gives focus-trap, scroll-lock and aria wiring for free.
     <Dialog
       open={isVisible()}
       onOpenChange={setVisible}

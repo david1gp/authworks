@@ -19,11 +19,6 @@ type DirectoryLeaderScopeResolveOptions = {
   readonly realmId: string
 }
 
-/**
- * Cross-feature scope read: the teams an actor leads, with member ids, for one
- * organization (when given) or every active organization the actor belongs to.
- * Callers authorize; an empty result means the actor leads nothing in scope.
- */
 export function directoryLeaderScopeResolve(
   options: DirectoryLeaderScopeResolveOptions,
 ): Result<readonly DirectoryLeaderScopeTeam[]> {

@@ -20,7 +20,6 @@ import { organizationInvitationSubjectValidate } from "../server/organizationInv
 type OrganizationInvitationDeclineOptions = {
   readonly database: StorageDatabase
   readonly input: OrganizationInvitationAcceptRequest
-  /** Realm of the signed-in caller; the invitation and the user must both belong to it. */
   readonly realmId: string
   readonly runtime?: Pick<ReturnType<typeof runtimeCreate>, "now" | "randomBytes">
   readonly correlationId?: string

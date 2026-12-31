@@ -169,8 +169,6 @@ export function accountAccessDemoStateCreate(
     if (current === "success") {
       return collection.length === 0 ? "empty" : "ready"
     }
-    // States that only affect how a value is presented, and states owned by other features,
-    // still render the ready page.
     const presentational: readonly string[] = [
       "one-time",
       "cross-tenant",

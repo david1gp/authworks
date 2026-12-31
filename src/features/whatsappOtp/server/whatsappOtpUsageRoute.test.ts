@@ -369,7 +369,6 @@ test("WhatsApp usage reports per-sender quota, totals, realm requests, and statu
     expect(body.attempts.byStatusLastHour).toEqual({ blocked: 0, failed: 1, sent: 2 })
     expect(body.attempts.byStatusLastDay).toEqual({ blocked: 1, failed: 1, sent: 3 })
     expect(body.attempts.byPurposeLastDay).toEqual({ registration: 1, sign_in: 3, unknown: 1 })
-    // The default 24h recent window excludes the 25h-old sixth seed row.
     expect(body.recent).toHaveLength(5)
     expect(body.recent.map((row) => row.createdAt)).toEqual(
       [...body.recent.map((row) => row.createdAt)].sort((a, b) => b - a),

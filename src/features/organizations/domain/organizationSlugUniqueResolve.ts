@@ -2,11 +2,6 @@ import { type Result } from "#result"
 import { resultCreate } from "../../../platform/errors/resultCreate.js"
 import { resultErrorCodedCreate } from "../../../platform/errors/resultErrorCodedCreate.js"
 
-/**
- * Resolves a unique organization slug from a suggested base: returns the base
- * when it is free, otherwise appends `-2`, `-3`, … (truncating the stem to fit
- * 64 characters) until a free candidate is found.
- */
 export function organizationSlugUniqueResolve(
   base: string,
   slugTaken: (slug: string) => Result<boolean>,

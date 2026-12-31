@@ -28,10 +28,8 @@ const noticeKeys = {
   "configuration-partial": "admin.configuration.partialUnavailable",
 } as const satisfies Readonly<Record<string, MessageKey>>
 
-/** Announces the outcome of the most recent organization administration mutation, and a refused one inline. */
 export function OrganizationAdminNotice(props: {
   readonly notice?: string
-  /** A refused action on the same screen, with its message, code, and request id. */
   readonly refusal?: ProductionErrorDetailValue
   readonly values?: Record<string, string>
 }) {

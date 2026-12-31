@@ -3,10 +3,6 @@ type OidcBasicCredentials = {
   readonly clientSecret?: string
 }
 
-/**
- * Parse OAuth Basic credentials: split the base64-decoded value on the first
- * colon, then form-decode each component as required by RFC 6749 §2.3.1.
- */
 export function oidcBasicCredentialsParse(
   authorization: string | undefined,
   body: Record<string, string>,

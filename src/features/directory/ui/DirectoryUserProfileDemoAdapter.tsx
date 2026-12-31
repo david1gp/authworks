@@ -2,7 +2,6 @@ import type { DirectoryUserProfileViewState } from "./DirectoryUserProfileView.j
 import { DirectoryUserProfileView } from "./DirectoryUserProfileView.js"
 import { directoryUserProfileDemoStateCreate } from "./directoryUserProfileDemoStateCreate.js"
 
-/** Demo mount for the user profile screen: fixture adapter honouring `?as=` plus the shared view. */
 export function DirectoryUserProfileDemoAdapter() {
   const screen = directoryUserProfileDemoStateCreate()
   const state: DirectoryUserProfileViewState = {

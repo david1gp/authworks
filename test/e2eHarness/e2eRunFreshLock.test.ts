@@ -19,7 +19,6 @@ test("e2e run --fresh leaves the checkpoint of a run that holds the lock untouch
     version: 1,
   })}\n`
   writeFileSync(checkpointPath, checkpoint)
-  // The test process itself is the live lock owner.
   writeFileSync(
     join(stateDir, "local", "run.lock"),
     `${JSON.stringify({ pid: process.pid, startedAt: new Date().toISOString() })}\n`,

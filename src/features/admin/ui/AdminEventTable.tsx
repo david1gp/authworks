@@ -11,7 +11,6 @@ import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import { adminEventPayloadDisplay } from "./adminEventPayloadDisplay.js"
 import type { adminPageStateCreate } from "./adminPageStateCreate.js"
 
-/** Dense audit event table with an expandable payload row; `bare` drops the frame inside a bordered section. */
 export function AdminEventTable(props: {
   readonly bare?: boolean
   readonly state: ReturnType<typeof adminPageStateCreate>

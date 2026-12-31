@@ -5,8 +5,6 @@ export interface ParsedComponentExport {
 
 const exportRe = /^export (?:const|function) ([A-Z]\w*)/
 
-// Collect every PascalCase value export in a file, pairing each with the
-// one-line description from a JSDoc block directly above it (if present).
 export function parseComponentExports(fileContent: string): ParsedComponentExport[] {
   const lines = fileContent.split("\n")
   const exports: ParsedComponentExport[] = []
@@ -38,8 +36,6 @@ function jsdocDescriptionAbove(lines: string[], exportIndex: number): string | n
     )
     .filter((line) => line.length > 0 && !line.startsWith("@"))
 
-  // Use the first JSDoc line only. It must be a short prose summary, so reject
-  // a leading URL or a single-token label (e.g. a bare reference comment).
   const summary = content[0]
   if (!summary || /https?:\/\//.test(summary)) return null
   if (summary.split(/\s+/).length < 2) return null

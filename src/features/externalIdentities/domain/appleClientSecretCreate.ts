@@ -11,12 +11,6 @@ type AppleClientSecretCreateInput = {
   readonly teamId: string
 }
 
-/**
- * Creates the `client_secret` JWT for Apple's token endpoint. Apple issues no static
- * secret: the server signs a short-lived ES256 JWT with the Sign in with Apple .p8
- * private key (header `kid` is the key ID; `iss` is the team ID, `sub` is the Services
- * ID / client ID, `aud` is `https://appleid.apple.com`).
- */
 export function appleClientSecretCreate(input: AppleClientSecretCreateInput): Result<string> {
   const op = "appleClientSecretCreate"
   if (

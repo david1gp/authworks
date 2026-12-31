@@ -13,21 +13,9 @@ export interface SortableTableDProps<T> extends Table2Signals<T>, MayHaveClass {
   desktopClasses?: DesktopTableClassNames
 }
 
-//
-// table
-//
-
-/** Renders table2 sortable desktop full-table layout. */
 export function Table2D<T>(p: SortableTableDProps<T>) {
-  // const l = useAtomValue(languageAtom)
-  // const columns = useAtomValue(atoms.columns)
-  // const [data, setData] = useAtom(atoms.rows)
-  // const [sortDir, setSortDir] = useAtom(atoms.sortDir)
-  // const [prevHeader, setPrevHeader] = useAtom(atoms.prevHeader)
-
   function doSort(sortHeader: TableColumnDef<T>) {
     const nextSortDirState = nextSortDir(p.prevHeader.get(), sortHeader, p.sortDir.get())
-    // console.log(prevHeader?.name, "->", sortHeader.name, sortDir, "->", nextSortDirState)
     p.sortDir.set(nextSortDirState)
     p.prevHeader.set(sortHeader)
     const sortedData = sortData<T>(p.rows.get(), sortHeader, p.sortDir.get())

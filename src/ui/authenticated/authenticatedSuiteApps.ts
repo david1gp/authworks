@@ -5,7 +5,6 @@ import { mdiReceiptTextOutline } from "@adaptive-ds/mdi/mdiReceiptTextOutline.js
 import { mdiShieldCheckOutline } from "@adaptive-ds/mdi/mdiShieldCheckOutline.js"
 import type { AuthenticatedSuiteAppUrls } from "./authenticatedSuiteAppUrls.js"
 
-/** The other suite apps pinned in the sidebar "Apps" section (this app is never listed). Product names are not translated. */
 export const authenticatedSuiteApps: readonly {
   readonly key: keyof AuthenticatedSuiteAppUrls
   readonly label: string

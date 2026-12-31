@@ -9,10 +9,6 @@ import { projectAdminApiCreate } from "./projectAdminApiCreate.js"
 
 const pageSize = 25
 
-/**
- * Production adapter. Every call is realm-scoped and cookie-authenticated, so
- * tenant boundaries and permissions are enforced by the server, not the view.
- */
 export function projectAdminProductionAdapterCreate(options: {
   readonly baseUrl: string
   readonly realmId: () => string
@@ -36,10 +32,6 @@ export function projectAdminProductionAdapterCreate(options: {
     if (!result.success) return result
     return resultCreate(select(result.data))
   }
-  /**
-   * Resolves a fresh realm-scoped CSRF token before each mutation so a rotated
-   * session never replays a stale token, then unwraps the response envelope.
-   */
   const mutate = async <TResponse, TValue>(
     operation: (client: ReturnType<typeof apiCreate>) => Promise<Result<TResponse>>,
     select: (response: TResponse) => TValue,
@@ -132,7 +124,6 @@ export function projectAdminProductionAdapterCreate(options: {
         () => ({ deleted: true }) as const,
       ),
     projectGet: async (projectId) => {
-      // No conditional request header is sent, so a "current" response is always expected.
       const result = await api().projects.projectTenantGet(realm(), projectId)
       if (!result.success) return result
       if (result.status !== "current")

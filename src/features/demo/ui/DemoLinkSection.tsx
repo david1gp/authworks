@@ -2,7 +2,6 @@ import { For, Show } from "solid-js"
 
 export type DemoLink = { readonly detail?: string; readonly href: string; readonly label: string }
 
-/** A small section label over an auto-fill grid of compact link cards. */
 export function DemoLinkSection(props: {
   readonly id: string
   readonly links: readonly DemoLink[]

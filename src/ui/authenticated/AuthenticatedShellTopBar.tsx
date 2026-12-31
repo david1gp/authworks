@@ -4,7 +4,6 @@ import { messageTranslate } from "../i18n/model/messageTranslate.js"
 import { AuthenticatedIconButton } from "./AuthenticatedIconButton.js"
 import { authenticatedShellDrawerId } from "./authenticatedShellDrawerId.js"
 
-/** Compact top bar (below `lg`) with the drawer button and the current scope brand. */
 export function AuthenticatedShellTopBar(props: {
   readonly children?: JSX.Element
   readonly drawerOpen: boolean

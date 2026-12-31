@@ -29,7 +29,6 @@ const [
 const organizationId = "01900000-0000-7000-8000-000000000011"
 const projectId = "01900000-0000-7000-8000-000000000031"
 
-/** Records which adapter mutations ran so a cancelled prompt can be proven non-destructive. */
 const adapterRecord = <T extends object>(adapter: T, calls: string[]): T =>
   new Proxy(adapter, {
     get: (target, property, receiver) => {

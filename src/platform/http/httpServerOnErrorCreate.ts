@@ -7,7 +7,6 @@ import { httpServerRequestIdGet } from "./httpServerRequestIdGet.js"
 
 const internalErrorMessage = "The server could not complete the request."
 
-/** Unhandled route errors: structured server log with the request id, JSON body without stack or cause. */
 export function httpServerOnErrorCreate(): ErrorHandler {
   return (error, context) => {
     const requestId = httpServerRequestIdGet(context)

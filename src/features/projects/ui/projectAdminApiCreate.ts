@@ -3,10 +3,6 @@ import { projectApiClientCreate } from "../client/projectApiClientCreate.js"
 
 type ProjectAdminFetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>
 
-/**
- * Binds the browser project and organization clients to same-origin cookie credentials.
- * The CSRF token is resolved per mutation so a rotated session never sends a stale token.
- */
 export function projectAdminApiCreate(options: {
   readonly baseUrl: string
   readonly csrfToken?: string

@@ -12,18 +12,15 @@ const oidcMultichatAllowedScopes = [
   "urn:zitadel:iam:user:resourceowner",
 ] as const
 
-// Per-user dev servers (`project-registry dev up multichat`) run on `https://<user>-multichat.wonder1.de`.
 const oidcMultichatDevOrigins = ["david", "leo", "mit", "tim"].map((user) => `https://${user}-multichat.wonder1.de`)
 
 type OidcMultichatClientConfiguration = {
   readonly name: string
   readonly redirectUris: readonly string[]
   readonly postLogoutRedirectUris: readonly string[]
-  // Only managed when declared; the live preview client keeps its hand-set origin.
   readonly additionalOrigins?: readonly string[]
 }
 
-// `development` is the client the wonder1 preview uses; `dev` is the separate client for the per-user dev servers.
 const oidcMultichatClientConfiguration = {
   dev: {
     name: "Multichat dev",

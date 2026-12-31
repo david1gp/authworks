@@ -104,7 +104,6 @@ function mfaChallengeCompleteTransaction(options: MfaChallengeCompleteTransactio
     challenge.data.attempts >= challenge.data.maxAttempts
   )
     return resultErrorCreate(op, "The MFA challenge is invalid.", "mfa.invalid")
-  // Checked before any code is looked at, so a blocked user neither gets a session nor uses up a recovery code.
   const activeUser = userSessionContextValidate({
     executor: options.database,
     realmId: options.realmId,

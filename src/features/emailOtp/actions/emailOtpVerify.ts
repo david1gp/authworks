@@ -447,7 +447,6 @@ function emailOtpFailureLockoutRecord(
   if (!locked) return resultCreate({ locked: false })
   const user = emailOtpRepositoryCreate(options.database).emailOtpUserGet(options.realmId, options.userId)
   if (!user.success) return user
-  // Only an active user is locked: locking a suspended user would let the expiry lift the suspension.
   if (user.data === null || user.data.state !== "active") return resultCreate({ locked: true })
   const updated = options.database
     .update(userTable)

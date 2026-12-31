@@ -11,13 +11,6 @@ type AppleRelayMailDeliveryGuardCreateOptions = {
   readonly inner: MailDeliveryPort
 }
 
-/**
- * Wraps a mail delivery port so recipients whose Apple private-relay email is disabled
- * never receive mail: the delivery is skipped and logged instead. A recipient without
- * a flagged user row (or with an unreadable address) is delivered normally. Database
- * lookup failures fail open to delivery so transient storage errors cannot silently
- * drop authentication mail.
- */
 export function appleRelayMailDeliveryGuardCreate(options: AppleRelayMailDeliveryGuardCreateOptions): MailDeliveryPort {
   return {
     async deliver(delivery): Promise<Result<void>> {

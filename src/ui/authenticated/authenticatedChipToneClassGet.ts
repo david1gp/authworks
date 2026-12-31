@@ -8,7 +8,6 @@ const toneClasses = {
   danger: "border-danger/35 bg-danger-soft text-danger",
 } as const satisfies Record<AuthenticatedChipTone, string>
 
-/** Returns the token-based border, background, and text classes for a chip tone. */
 export function authenticatedChipToneClassGet(tone: AuthenticatedChipTone): string {
   return toneClasses[tone]
 }

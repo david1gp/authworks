@@ -144,8 +144,6 @@ export function directoryOrganizationUserList(
     })
   }
 
-  // Organization-scoped counts and role pills describe membership of this organization only,
-  // so the filter must ignore roles the person holds in other organizations.
   const roleFiltered =
     parsed.output.role === undefined
       ? entries

@@ -5,13 +5,10 @@ import { defaultCookieBannerLabels } from "./cookieBannerLabels.js"
 
 export interface CookieSettingsButtonProps {
   class?: string
-  /** Button text. Defaults to the German "Cookie-Einstellungen". */
   children?: string
-  /** Override storage key / event names so it targets the matching banner. */
   consentConfig?: Partial<ConsentConfig>
 }
 
-/** Small text button to re-open the cookie settings (e.g. in a footer). */
 export function CookieSettingsButton(p: CookieSettingsButtonProps) {
   return (
     <button

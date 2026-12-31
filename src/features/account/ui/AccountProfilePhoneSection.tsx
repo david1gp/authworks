@@ -18,7 +18,6 @@ import { AccountPanel } from "./AccountPanel.js"
 import { AccountTileAction } from "./AccountTileAction.js"
 import type { AccountPhoneViewStatus } from "./accountPhoneViewStatus.js"
 
-/** The phone panel shows the number inline; changing it runs the OTP flow inside a dialog. */
 export function AccountProfilePhoneSection(props: {
   readonly addDialogOpen: boolean
   readonly candidate: string

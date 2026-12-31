@@ -3,10 +3,6 @@ import { Icon } from "#ui/static/icon/Icon.jsx"
 import { authenticatedButtonClassGet } from "./authenticatedButtonClassGet.js"
 import { authenticatedIconButtonToneClasses } from "./authenticatedIconButtonToneClasses.js"
 
-/**
- * Compact icon-only control (`size-9`, `size-8` in compact density) whose accessible name and tooltip are the
- * same `label`. Renders an `<a>` when `href` is set. Pair the `danger` tone with `AuthenticatedConfirmDialog`.
- */
 export function AuthenticatedIconButton(props: {
   readonly class?: string
   readonly controls?: string

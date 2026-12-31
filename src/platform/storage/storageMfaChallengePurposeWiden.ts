@@ -6,12 +6,6 @@ import { resultErrorCreate } from "../errors/resultErrorCreate.js"
 const purposeCheckPattern = /CHECK \(purpose IN \([^)]*\)\)/
 const widenedPurposeCheck = "CHECK (purpose IN ('login', 'step_up', 'enroll'))"
 
-/**
- * Databases created before enrollment-scoped login challenges keep the narrower MFA challenge purpose CHECK, which
- * SQLite cannot alter in place. Rebuild the table (SQLite's documented 12-step procedure) with foreign keys disabled
- * so passkey ceremonies bound to a challenge are not cascade-deleted. Must run outside a transaction, before the
- * schema is created.
- */
 export function storageMfaChallengePurposeWiden(sqlite: Database): Result<void> {
   const op = "storageMfaChallengePurposeWiden"
   const row = sqlite.query("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'mfa_challenges'").get() as {

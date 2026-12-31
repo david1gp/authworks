@@ -1,7 +1,6 @@
 import { readdir } from "node:fs/promises"
 import { join } from "node:path"
 
-// Directories under ui/ that hold infra/generators rather than reusable components.
 const skipDirs = new Set(["generate_demo_list", "generate_ui_index", "demo_pages"])
 
 export async function findComponentFilesRecursive(path: string): Promise<string[]> {
@@ -14,7 +13,6 @@ export async function findComponentFilesRecursive(path: string): Promise<string[
       found.push(...(await findComponentFilesRecursive(entryPath)))
       continue
     }
-    // Components are .tsx; Demo* files are exercised separately via the demo list.
     if (!entry.name.endsWith(".tsx")) continue
     if (entry.name.startsWith("Demo")) continue
     found.push(entryPath)

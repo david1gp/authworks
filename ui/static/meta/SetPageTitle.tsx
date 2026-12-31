@@ -4,7 +4,6 @@ export type SetPageTitleProps = {
   title: string
 }
 
-/** Sets the document title; renders nothing. */
 export function SetPageTitle(p: SetPageTitleProps) {
   createEffect(
     () => p.title,

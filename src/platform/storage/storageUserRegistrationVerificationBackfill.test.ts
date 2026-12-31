@@ -80,7 +80,6 @@ test("the backfill lets email-verified users sign in once and leaves every other
           "UPDATE users SET state = 'active', email_verified_at = ?, registration_verified_at = ?, registration_verification_method = ? WHERE user_name = ?",
         )
         .run(row.email_verified_at, row.registration_verified_at, row.registration_verification_method, userName)
-      // A verified address is recorded on the user and on its email row.
       database.sqlite
         .query("UPDATE user_emails SET verified_at = ? WHERE email = ?")
         .run(row.email_verified_at, `${userName}@example.com`)
@@ -96,7 +95,6 @@ test("the backfill lets email-verified users sign in once and leaves every other
     expect(signIn("migrated")).toBe(false)
     expect(signIn("migrated@example.com")).toBe(false)
 
-    // An existing database has no marker the first time it is opened with the migration.
     database.sqlite
       .query("DELETE FROM storage_data_migrations WHERE name = 'users_registration_verification_backfill_v1'")
       .run()
@@ -116,7 +114,6 @@ test("the backfill lets email-verified users sign in once and leaves every other
       expect(signIn(`${userName}@example.com`)).toBe(false)
     }
 
-    // The repaired user also gets through a second factor, by user name and by email.
     const encryptionSecret = "backfill-mfa-secret"
     const { runtime } = testkit
     const userId = (database.sqlite.query("SELECT id FROM users WHERE user_name = 'migrated'").get() as { id: string })
@@ -161,7 +158,6 @@ test("the backfill lets email-verified users sign in once and leaves every other
       expect(completed.success && completed.data.session?.session.assurance).toBe("multi_factor")
     }
 
-    // A second open must not run the migration again.
     database.sqlite
       .query(
         "UPDATE users SET registration_verified_at = NULL, registration_verification_method = NULL WHERE user_name = 'migrated'",

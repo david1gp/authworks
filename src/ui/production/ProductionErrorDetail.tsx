@@ -4,7 +4,6 @@ import { AuthenticatedCopyButton } from "../authenticated/AuthenticatedCopyButto
 import { messageTranslate } from "../i18n/model/messageTranslate.js"
 import type { ProductionErrorDetailValue } from "./productionErrorDetailValueSchema.js"
 
-/** Message, error code and copyable request id for a failed request. Shared by panels and inline notices. */
 export function ProductionErrorDetail(props: { readonly class?: string; readonly detail: ProductionErrorDetailValue }) {
   return (
     <div class={classMerge("grid justify-items-center gap-2 text-sm", props.class)} data-error-code={props.detail.code}>

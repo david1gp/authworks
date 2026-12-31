@@ -3,7 +3,6 @@ import { For, Show } from "solid-js"
 import { AuthenticatedFieldList } from "./AuthenticatedFieldList.js"
 import type { AuthenticatedField } from "./authenticatedField.js"
 
-/** One stacked record inside {@link AuthenticatedRecordList}: title, status badges, fields, actions. */
 export function AuthenticatedRecordItem(props: {
   readonly actions?: JSX.Element
   readonly children?: JSX.Element

@@ -32,7 +32,6 @@ const demoAccessSchema = v.optional(v.picklist(["owner", "admin", "realm-admin"]
 
 export type AdminDemoAccess = v.InferOutput<typeof demoAccessSchema>
 
-/** Validated demo `?as=` role: owner/admin drive organization-admin visibility, realm-admin sees all. */
 export function adminDemoAccessSelect(search: string): AdminDemoAccess {
   const parsed = v.safeParse(demoAccessSchema, new URLSearchParams(search).get("as"))
   return parsed.success ? parsed.output : "realm-admin"
@@ -53,10 +52,6 @@ export type AdminDemoNavGroup = {
   readonly items: readonly AdminDemoNavItem[]
 }
 
-/**
- * Demo navigation mirroring the production administration shell: organization items
- * and realm items in always-expanded groups. Visibility follows `?as=`.
- */
 const demoNavigationGroups: readonly AdminDemoNavGroup[] = [
   {
     label: "Organization",
@@ -138,7 +133,6 @@ const demoNavigationGroups: readonly AdminDemoNavGroup[] = [
 const demoOrganizationHomeHref = "/demo/admin/users"
 const demoRealmHomeHref = "/demo/admin/realm"
 
-/** Fixture organizations offered by the demo scope selector (same shape as the production session options). */
 const demoOrganizationOptions: readonly ProductionContextOption[] = demoAdminOrganizations.map((organization) => ({
   id: organization.id,
   label: organization.name,
@@ -149,7 +143,6 @@ const demoRealmHrefs = demoNavigationGroups
   .filter((group) => group.access === "realm-admin")
   .flatMap((group) => group.items.map((item) => item.href))
 
-/** Realm destinations (everything outside the organization group) belong to the realm scope. */
 const demoRealmPath = (pathname: string): boolean =>
   demoRealmHrefs.some((href) => productionNavigationItemActive(href, pathname))
 
@@ -211,7 +204,6 @@ export function adminDemoAppStateCreate() {
   const canAccessRealm = () => access() === "realm-admin"
   const accessSearch = () => (access() === "realm-admin" ? "" : `?as=${access()}`)
 
-  /** The scope follows the URL (like production); organization is the default for non-realm paths. */
   const scope = (): "organization" | "realm" =>
     canAccessRealm() && demoRealmPath(location.pathname) ? "realm" : "organization"
 
@@ -243,7 +235,6 @@ export function adminDemoAppStateCreate() {
             ? messageTranslate("shell.nav.organizationSwitcher")
             : (group.label ?? "")
 
-  /** Sidebar sections: the way back to the demo hub, then the visible destinations with `?as=` preserved. */
   const sections = (): readonly AuthenticatedSidebarSection[] => [
     {
       items: [{ current: false, href: "/demo", icon: mdiArrowLeft, label: messageTranslate("demo.nav.label") }],
@@ -282,7 +273,6 @@ export function adminDemoAppStateCreate() {
       scope() === "realm"
         ? messageTranslate("demo.admin.realmFixtureName")
         : (demoOrganizationOptions.find((option) => option.id === organizationId.get())?.label ?? ""),
-    /** Only the most specific destination is highlighted, so `/realm/administrators` does not also light up `/realm`. */
     isActive: (href: string) => activeHref() === href,
     navigationGroups: translatedGroups,
     sections,

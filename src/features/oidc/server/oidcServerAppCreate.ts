@@ -446,7 +446,6 @@ export function oidcServerAppCreate(options: OidcServerAppCreateOptions) {
       oidcInteractionCookieClear(context)
     }
     if (context.req.header("accept")?.includes("application/json")) {
-      // Browser clients follow the server-built redirect verbatim instead of rebuilding RP parameters.
       if (interaction?.success) return context.json({ redirect: oidcConsentRedirectUrlCreate(consent.data) })
       return context.json(consent.data)
     }
@@ -1019,7 +1018,6 @@ function oidcAuthorizationInteractionResume(
       op: "oidcAuthorizationInteractionResume",
     })
   if (interaction.data.interaction.authorizationRequestId === null) {
-    // Checked before binding: an interaction bound to the old session could not be resumed by the new one.
     const authentication = oidcAuthorizationAuthenticationCheck({
       database: options.database,
       executor: options.database.db,
@@ -1112,7 +1110,6 @@ function oidcPromptNoneRequested(input: OidcAuthorizationRequest): boolean {
   return input.prompt === "none"
 }
 
-/** Returns an authorization error to the application, but only to a registered redirect URI. */
 function oidcAuthorizationErrorReturn(
   context: OidcInteractionContext,
   database: StorageDatabase,
@@ -1847,8 +1844,6 @@ function oidcBearerTokenGet(authorization: string | undefined): string | null {
 function oidcAuthorizationRequestInputCreate(context: {
   req: { query: (name: string) => string | undefined }
 }): Record<string, string> {
-  // Voluntary values: only the ones this server knows are kept, so a long list cannot lose one of them.
-  // A raw value over 4096 characters stays as it is and is refused by the request schema.
   const acrValuesRaw = context.req.query("acr_values")
   const acrValues =
     acrValuesRaw === undefined || acrValuesRaw.length > 4096

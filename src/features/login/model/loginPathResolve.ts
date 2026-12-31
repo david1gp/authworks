@@ -13,10 +13,6 @@ type LoginPathResolution = {
   readonly providerSubroute?: ExternalIdentityLoginSubroute
 }
 
-/**
- * Maps a hosted login sub-path onto its screen. Legacy `/demo/login` paths that encoded an outcome
- * additionally resolve the fixture state they were named after.
- */
 const loginPathTable: Readonly<Record<string, LoginPathResolution>> = {
   "": { screen: "chooser" },
   "/chooser": { screen: "chooser" },

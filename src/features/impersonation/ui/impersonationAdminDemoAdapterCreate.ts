@@ -11,13 +11,6 @@ import { impersonationAdminUserLabel } from "./impersonationAdminUserLabel.js"
 
 const neverResolves = <T>(): Promise<Result<T>> => new Promise<Result<T>>(() => undefined)
 
-/**
- * Fixture-backed adapter. It performs no network access and derives every eligible, denied,
- * assurance-required, active, expiring, nested-rejected, ended, and error response from the
- * URL-selected fixture state, so each `/demo/admin/**` destination is deterministic.
- *
- * No session credential is ever produced here, so no demo screen can suggest a usable token.
- */
 export function impersonationAdminDemoAdapterCreate(fixtureState: () => DemoFixtureState): ImpersonationAdminAdapter {
   const users = impersonationAdminDemoUserFixtures.map((user) => ({ ...user }))
   const organizations = demoAdminOrganizations.map((organization) => ({ ...organization }))
@@ -25,7 +18,6 @@ export function impersonationAdminDemoAdapterCreate(fixtureState: () => DemoFixt
     const state = fixtureState()
     if (state === "active") return { ...demoAdminImpersonationSession }
     if (state === "expiring") return { ...demoAdminImpersonationSession, expiresAt: demoAdminImpersonationNow + 45_000 }
-    // A nested attempt is only possible from inside an impersonation, so one is active here.
     if (state === "nested-rejected") return { ...demoAdminImpersonationSession }
     return null
   }
@@ -59,14 +51,12 @@ export function impersonationAdminDemoAdapterCreate(fixtureState: () => DemoFixt
     return undefined
   }
 
-  /** Reads stay available in the guarded states so the reason for the guard is always visible. */
   const read = <T>(value: () => Result<T>): Promise<Result<T>> => {
     const state = fixtureState()
     if (state === "loading") return neverResolves<T>()
     if (state === "error") return Promise.resolve(failure(state) as Result<T>)
     return Promise.resolve(value())
   }
-  /** Mutations honour every guard, exactly as the server would reject them. */
   const mutate = <T>(value: () => Result<T>): Promise<Result<T>> => {
     const state = fixtureState()
     if (state === "loading") return neverResolves<T>()

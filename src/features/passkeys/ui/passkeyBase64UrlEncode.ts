@@ -1,4 +1,3 @@
-/** Encodes raw WebAuthn bytes as the unpadded base64url form used by the public contracts. */
 export function passkeyBase64UrlEncode(value: ArrayBuffer): string {
   const bytes = new Uint8Array(value)
   let binary = ""

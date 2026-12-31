@@ -30,7 +30,6 @@ export interface CorvuPopoverProps
   onOpenChange?: (open: boolean) => void
 }
 
-/** Popover anchored to a labeled trigger button. */
 export function CorvuPopover(p: CorvuPopoverProps) {
   const [trigger, setTrigger] = createSignal<HTMLElement>()
   const rest = omit(

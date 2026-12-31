@@ -5,7 +5,6 @@ import { projectApplicationCreateRequestSchema } from "../public/projectApplicat
 import { projectAdminDeactivateStateCreate } from "./projectAdminDeactivateStateCreate.js"
 import type { ProjectAdminPageState } from "./projectAdminPageStateCreate.js"
 
-/** View state for the project applications tab: create dialog and lifecycle actions. */
 export function projectAdminApplicationsTabStateCreate(options: {
   readonly createOpen: () => boolean
   readonly createOpenSet: (open: boolean) => void

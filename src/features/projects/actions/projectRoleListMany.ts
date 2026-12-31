@@ -15,11 +15,6 @@ type ProjectRoleListManyOptions = {
   readonly query?: ListQuery
 }
 
-/**
- * Bulk form of `projectRoleList`: runs the same per-project read (including its
- * authorization) for each id and fails with the first project error, so a bulk
- * request grants exactly what the equivalent single requests would.
- */
 export function projectRoleListMany(options: ProjectRoleListManyOptions): Result<ProjectRoleListManyResponse> {
   const items: ProjectRoleListManyResponse["items"][number][] = []
   for (const projectId of new Set(options.projectIds)) {

@@ -1,8 +1,5 @@
 const invalidPercentEncoding = /%(?![0-9A-Fa-f]{2})/
 
-/**
- * Validate an untrusted local return path without changing its exact value.
- */
 export function localReturnPathSelect(returnPath: string | null | undefined, fallback: string): string {
   if (
     returnPath === null ||

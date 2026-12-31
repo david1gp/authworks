@@ -42,7 +42,6 @@ export function projectRoleList(
   return projectRolePageCreate(rows.data, options.query)
 }
 
-/** One page of already-authorized project role rows; shared by the single read and the project list include. */
 export function projectRolePageCreate(
   rows: readonly ProjectRoleRow[],
   query?: ListQuery,

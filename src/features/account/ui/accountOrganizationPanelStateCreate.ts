@@ -1,7 +1,6 @@
 import type { AccountEffectiveAccessEntry } from "../public/accountEffectiveAccessEntrySchema.js"
 import type { AccountEffectiveAccessGroup } from "../public/accountEffectiveAccessGroupSchema.js"
 
-/** Derived, organization-scoped access lists for the selected-organization detail panel. */
 export function accountOrganizationPanelStateCreate(inputs: {
   readonly group: () => AccountEffectiveAccessGroup | undefined
   readonly organizationId: () => string | undefined

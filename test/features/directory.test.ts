@@ -492,7 +492,6 @@ test("organization role filter matches only memberships of the requested organiz
       database,
       "directory-cross-role.example.com",
     )
-    // memberA is a plain member of A but an admin of B: the A-scoped admin filter must not leak them in.
     const cross = organizationMembershipCreate({
       context: realmTenantContextCreate(realmId, ownerBId),
       database,
@@ -527,7 +526,6 @@ test("organization role filter matches only memberships of the requested organiz
     expect(adminsOfB.success).toBe(true)
     if (!adminsOfB.success) return
     expect(new Set(adminsOfB.data.items.map((item) => item.user.id))).toEqual(new Set([memberAId, memberBId]))
-    // The realm-wide list keeps anywhere semantics: memberA is an admin somewhere.
     const realmAdmins = directoryRealmUserList({ context, database, query: { role: "admin" }, realmId })
     expect(realmAdmins.success).toBe(true)
     if (!realmAdmins.success) return
@@ -541,7 +539,6 @@ test("organization user summary agrees with the role-filtered list for membershi
       database,
       "directory-dangling.example.com",
     )
-    // Membership rows carry no foreign key to users, so a membership can outlive its user.
     const ghost = organizationMembershipCreate({
       context: realmTenantContextCreate(realmId, ownerAId),
       database,
@@ -638,7 +635,6 @@ test("organization users list include=summary adds the summary endpoint payload 
     expect(includedBody.summary).toEqual(await standaloneSummary.json())
     expect(includedBody.summary).toEqual({ roles: { admin: 0, guest: 0, member: 1, owner: 1 }, total: 2 })
 
-    // A member is denied the list and the summary alike; a user of another organization is denied both.
     expect((await get("/users?include=summary", memberAId)).status).toBe(403)
     expect((await get("/users/summary", memberAId)).status).toBe(403)
     const outsider = await get("/users?include=summary", ownerBId)

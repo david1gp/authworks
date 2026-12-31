@@ -7,10 +7,6 @@ import { OidcAdminStateBoundary } from "./OidcAdminStateBoundary.js"
 import type { OidcAdminPageState } from "./oidcAdminPageStateCreate.js"
 import { oidcAdminProtocolDocumentsViewStateCreate } from "./oidcAdminProtocolDocumentsViewStateCreate.js"
 
-/**
- * Discovery and JWKS are protocol-owned documents. This page is explicitly read-only:
- * it offers viewing and copying only, and exposes no edit or delete control.
- */
 export function OidcAdminProtocolDocumentsView(props: { readonly state: OidcAdminPageState }) {
   const state = oidcAdminProtocolDocumentsViewStateCreate({ page: props.state })
   return (
@@ -24,7 +20,6 @@ export function OidcAdminProtocolDocumentsView(props: { readonly state: OidcAdmi
         }
         title={messageTranslate("admin.oidc.documents.title")}
       />
-      {/* The page offers no mutation at all, so its intent is stated once above the documents. */}
       <p
         class="m-0 grid gap-0.5 rounded-panel border border-border-subtle bg-surface px-3 py-2 text-sm"
         data-read-only-notice
@@ -51,7 +46,6 @@ export function OidcAdminProtocolDocumentsView(props: { readonly state: OidcAdmi
               title={messageTranslate("admin.oidc.documents.discoveryTitle")}
               url={`${state.page.discovery()?.issuer}/.well-known/openid-configuration`}
             >
-              {/* Endpoint URLs are long, so they read as dense truncating identifier fields. */}
               <AuthenticatedFieldList
                 columns={3}
                 fields={state.discoveryEndpoints().map((endpoint) => ({

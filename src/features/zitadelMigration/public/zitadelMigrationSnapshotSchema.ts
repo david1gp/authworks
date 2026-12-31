@@ -96,9 +96,6 @@ const projectGrantSchema = v.strictObject({
 })
 
 const oidcApplicationSchema = v.strictObject({
-  // Kept optional so snapshots written before task 16 remain readable.  The
-  // endpoint is source-wide in ZITADEL and has no per-application Authworks
-  // setting, so new exports do not write it and imports intentionally ignore it.
   authorizationEndpoint: v.optional(v.nullable(v.pipe(v.string(), v.url()))),
   allowedScopes: v.optional(
     v.pipe(v.array(v.pipe(v.string(), v.minLength(1), v.maxLength(100))), v.minLength(1), v.maxLength(100)),

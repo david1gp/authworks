@@ -86,9 +86,7 @@ function OrganizationAdminPolicyInheritedBadge(props: { readonly show: boolean }
 export function OrganizationAdminLoginPolicyView(props: {
   readonly error?: string
   readonly notice?: string
-  /** A refused action on this screen, shown inline. */
   readonly refusal?: ProductionErrorDetailValue
-  /** A refused submit of the provider edit dialog, shown inside it. */
   readonly dialogRefusal?: ProductionErrorDetailValue
   readonly onMfaLifetimeInput: (key: PolicyMfaLifetimeKey, value: string) => void
   readonly onPasswordPolicyLockoutMinutesInput: (minutes: number) => void

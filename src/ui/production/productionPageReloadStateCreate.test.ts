@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { productionPageReloadStateCreate } from "./productionPageReloadStateCreate.js"
 
-// Solid 2 applies signal writes outside a reactive root on the next task, so reads of `reloading` wait for it.
 const settled = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
 const reloadingAfterSettle = async (reload: ReturnType<typeof productionPageReloadStateCreate>) => {
   await settled()

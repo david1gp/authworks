@@ -6,8 +6,6 @@ import { ProductionStatePanel } from "./ProductionStatePanel.js"
 import { productionRouteAppStateCreate } from "./productionRouteAppStateCreate.js"
 import type { ProductionRouteContract } from "./productionRouteContract.js"
 
-// Authenticated screens (admin, account, invitations, consent) load as one chunk on first use, so /login
-// ships only the login adapter and the route guard state.
 const ProductionAuthenticatedRouteApp = lazy(
   () => recoverableChunkImport({ load: () => import("./ProductionAuthenticatedRouteApp.js") }),
   { export: "ProductionAuthenticatedRouteApp" },
@@ -19,8 +17,6 @@ export function ProductionRouteApp(props: { readonly route: ProductionRouteContr
   createEffect(state.redirectTarget, (target) => {
     if (target !== undefined) navigate(target, { replace: true })
   })
-  // The hosted login owns its own branded shell and resolves its realm through runtime discovery,
-  // so it must render before the session-context route guard.
   if (props.route.feature === "login") return <LoginProductionAdapter />
   return (
     <Loading fallback={<ProductionStatePanel compact state="loading" />}>

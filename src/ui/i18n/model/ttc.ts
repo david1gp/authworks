@@ -12,7 +12,6 @@ for (const [key, text] of Object.entries(englishCatalog) as [MessageKey, string]
   }
 }
 
-/** Translates an English source string, preserving compatibility with ZITADEL catalog keys. */
 export function ttc(englishText: string, values?: PlaceholderValues): string {
   if (i18nStore.language.get() === "en") return translationPlaceholdersApply(englishText, values)
   const dictionary = i18nStore.dictionary.get()

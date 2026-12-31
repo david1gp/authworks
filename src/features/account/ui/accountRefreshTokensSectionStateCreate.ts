@@ -3,7 +3,6 @@ import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { messageTranslate } from "../../../ui/i18n/model/messageTranslate.js"
 import type { OidcRefreshTokenMetadata } from "../../oidc/public/oidcRefreshTokenMetadataSchema.js"
 
-/** Counts describe loaded families only; a cursor can still hide additional applications. */
 export function accountRefreshTokensSectionStateCreate(
   tokens: Accessor<readonly OidcRefreshTokenMetadata[]>,
   nextPageToken: Accessor<string | undefined>,
@@ -37,7 +36,6 @@ export function accountRefreshTokensSectionStateCreate(
     void revoke()
   }
 
-  /** `1 application · Acme Dashboard` for the applications with active access, or `No active applications`. */
   const summaryFacts = () => {
     const active = tokens().filter((token) => token.status === "active")
     if (active.length === 0) return [messageTranslate("account.refreshTokens.noneActive")]

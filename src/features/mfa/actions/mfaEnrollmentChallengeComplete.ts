@@ -23,10 +23,6 @@ type MfaEnrollmentChallengeCompleteOptions = {
   readonly token: string
 }
 
-/**
- * Consumes an enrollment-scoped login challenge after the user confirmed their new TOTP factor, and issues the
- * multi-factor session the primary authentication was waiting for.
- */
 export function mfaEnrollmentChallengeComplete(
   options: MfaEnrollmentChallengeCompleteOptions,
 ): Result<MfaLoginResponse> {
@@ -54,7 +50,6 @@ export function mfaEnrollmentChallengeComplete(
       userId: challenge.data.userId,
     })
     if (!activeUser.success) return resultErrorCreate(op, "The MFA code is invalid.", "mfa.unauthorized")
-    // The session may only be issued once the challenge's user really holds an active TOTP factor.
     const active = repository.mfaEnrollmentActiveGet(options.realmId, challenge.data.userId)
     if (!active.success) return active
     if (active.data === null) return resultErrorCreate(op, "The MFA challenge is invalid.", "mfa.invalid")

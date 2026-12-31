@@ -136,8 +136,6 @@ export function emailOtpStart(options: EmailOtpStartOptions): Result<EmailOtpSta
     if (!previous.success) return previous
     const user = repository.emailOtpUserFindByEmail(options.realmId, email.data)
     if (!user.success) return user
-    // Locked accounts receive real challenges so a correct code can unlock them
-    // once every lock has expired; verification still rejects while any lock is active.
     const eligible =
       user.data !== null &&
       (user.data.user.state === "active" || user.data.user.state === "locked") &&

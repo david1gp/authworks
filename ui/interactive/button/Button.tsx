@@ -7,7 +7,6 @@ import { classesButtonClickAnimation } from "#ui/interactive/button/classesButto
 
 export interface ButtonProps extends ComponentProps<"button">, ButtonCvaProps {}
 
-/** Primary clickable button with variant styling and a click animation. */
 export const Button: Component<ButtonProps> = (p) => {
   const rest = omit(p, "variant", "class", "type")
   return (

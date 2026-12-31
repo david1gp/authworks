@@ -1,7 +1,5 @@
 import { describe, expect, mock, test } from "bun:test"
 
-// The Solid runtime is not resolvable under the test condition, so the effect is
-// captured and re-run manually to simulate screen changes.
 let capturedEffect: (() => void) | undefined
 mock.module("solid-js", () => ({
   createEffect: (compute: () => unknown, apply: (next: unknown) => unknown, options?: { defer?: boolean }) => {
@@ -74,8 +72,6 @@ describe("oidc admin page screen changes", () => {
     await flush()
     expect(keyCalls).toEqual([undefined])
 
-    // Page the signing keys, then switch to the clients screen: the client list
-    // must start from the first page instead of reusing the keys cursor.
     page.pageNext()
     expect(page.hasPreviousPage()).toBe(true)
     currentScreen = "oidc-clients"

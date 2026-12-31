@@ -21,10 +21,6 @@ type MfaEnrollmentChallengeTotpConfirmOptions = {
   readonly runtime?: Pick<ReturnType<typeof runtimeCreate>, "now" | "randomBytes">
 }
 
-/**
- * Confirms the TOTP factor started from an enrollment-scoped challenge, then completes the challenge so the
- * session withheld at primary authentication is issued. Wrong codes spend challenge attempts.
- */
 export function mfaEnrollmentChallengeTotpConfirm(
   options: MfaEnrollmentChallengeTotpConfirmOptions,
 ): Result<MfaLoginResponse> {

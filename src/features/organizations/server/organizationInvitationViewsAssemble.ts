@@ -15,7 +15,6 @@ type OrganizationInvitationViewsAssembleOptions = {
   readonly rows: readonly OrganizationInvitationRow[]
 }
 
-/** Batch-enrich invitation rows with resolved inviter and team summaries. Callers authorize. */
 export function organizationInvitationViewsAssemble(
   options: OrganizationInvitationViewsAssembleOptions,
 ): Result<OrganizationInvitation[]> {

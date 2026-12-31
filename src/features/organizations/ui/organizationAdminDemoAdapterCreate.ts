@@ -29,10 +29,6 @@ const demoRealmId = "01900000-0000-7000-8000-000000000001"
 const demoOrganizationId = "01900000-0000-7000-8000-000000000011"
 const now = 1_755_782_400_000
 
-/**
- * Deterministic, network-free organization administration fixtures. The selected demo state drives
- * empty, loading, error, denied, and secret-redacted variants without any backend.
- */
 export function organizationAdminDemoAdapterCreate(fixtureState: () => DemoFixtureState): OrganizationAdminAdapter {
   const organizations: Organization[] = demoAdminOrganizations.map((organization) => ({ ...organization }))
   const memberships: OrganizationMembership[] = demoAdminMemberships
@@ -324,7 +320,6 @@ export function organizationAdminDemoAdapterCreate(fixtureState: () => DemoFixtu
       }),
     providerCreate: (input) =>
       guard("organizationAdminDemoProviderCreate", () => {
-        // The submitted client secret is intentionally dropped; stored secrets are never readable.
         const provider: ExternalIdentityProvider = {
           allowAccountCreation: input.allowAccountCreation ?? false,
           clientId: input.clientId,

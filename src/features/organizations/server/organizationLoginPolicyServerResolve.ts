@@ -13,7 +13,6 @@ type OrganizationLoginPolicyServerResolveOptions = {
   readonly runtimeAvailableFactors?: readonly MfaPolicyFactor[]
 }
 
-/** Server-surface entry point for the resolved realm/organization login policy. */
 export function organizationLoginPolicyServerResolve(
   options: OrganizationLoginPolicyServerResolveOptions,
 ): Result<OrganizationLoginPolicy> {

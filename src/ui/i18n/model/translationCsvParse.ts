@@ -74,7 +74,6 @@ function translationCsvRowsParse(csv: string): Result<string[][]> {
   return resultCreate(rows.filter((entry) => entry.some((value) => value.trim() !== "")))
 }
 
-/** Parses the `english,{locale}` or `key,{locale}` catalog format used by the UI. */
 export function translationCsvParse(csv: string): Result<Record<string, string>> {
   const parsedRows = translationCsvRowsParse(csv)
   if (!parsedRows.success) return parsedRows

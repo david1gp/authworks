@@ -33,7 +33,6 @@ const demoDirectoryPersonProfileGet = (displayName: string | undefined, userName
   return { displayName: name, firstName: firstName ?? name, lastName: rest.join(" ") || firstName || name }
 }
 
-/** Every person listed on the users page also resolves to a profile, so each list row opens a working detail page. */
 const demoDirectoryUsers: User[] = directoryAdminDemoPeople.map((entry) => ({
   createdAt: entry.user.createdAt,
   email: entry.user.email,
@@ -220,13 +219,6 @@ const demoTotpRemoved = new Set<string>()
 const demoRecoveryInvalidated = new Set<string>()
 const demoPasskeysRevoked = new Set<string>()
 
-/**
- * Fixture-backed adapter. It performs no network access and derives every success, empty,
- * loading, error, and denied response from the URL-selected fixture state so the user
- * profile destination is deterministic. The `?as=` actor gates writes: admins never manage
- * owners, owners never touch realm administrators, and only realm administrators set
- * passwords or manage realm administrator status.
- */
 export function directoryUserProfileDemoAdapterCreate(
   fixtureState: () => DemoFixtureState,
   demoAccess: () => "owner" | "admin" | "realm-admin",

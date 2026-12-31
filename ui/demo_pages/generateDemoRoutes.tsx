@@ -44,7 +44,6 @@ function getDemosL2(
   return objectEntries(demoList).flatMap(([category, tree]) => {
     return Object.entries(tree).map(([compName, Comp]) => {
       const path = `${prefix}/${category}/${compName}`
-      // if (log) console.log(subTree, compName, "->", path)
       if (log) console.log(op, path)
       return {
         path,
@@ -79,13 +78,7 @@ function getDemosL1(
       component: () => (
         <LayoutWrapperDemo title={category}>
           <Dynamic component={Nav} demoList={demoList} category={category} demoPrefix={prefix} />
-          <div
-            class={classArr(
-              "flex flex-col items-center justify-center", // layout
-              "bg-gray-50 dark:bg-gray-900", // background
-              "p-4", // spacing
-            )}
-          >
+          <div class={classArr("flex flex-col items-center justify-center", "bg-gray-50 dark:bg-gray-900", "p-4")}>
             <div>
               <LinkBlock header={category} removeUrlPrefix={removePrefix} links={links} />
             </div>
@@ -117,13 +110,7 @@ function getDemosL0(
         return (
           <LayoutWrapperDemo title={"demos"}>
             <Dynamic component={Nav} demoList={demoList} demoPrefix={prefix} />
-            <div
-              class={classArr(
-                "flex flex-col items-center justify-center", // layout
-                "bg-gray-50 dark:bg-gray-700", // background
-                "p-4", // spacing
-              )}
-            >
+            <div class={classArr("flex flex-col items-center justify-center", "bg-gray-50 dark:bg-gray-700", "p-4")}>
               <div class={classArr(classesGridCols5xl, "gap-4")}>
                 <For each={categories}>
                   {([category, tree]) => {
@@ -156,8 +143,6 @@ function getDemos404(
       path: `${prefix}/*`,
       component: () => (
         <LayoutWrapperDemo>
-          {/*<SetPageTitle title={"demos"} />*/}
-          {/*<DemoPageList />*/}
           <Dynamic component={Nav} demoList={demoList} demoPrefix={prefix} />
           <h1 class={"text-xl font-semibold"}>not found</h1>
           <LinkButtonExternal href={prefix}>back to demos</LinkButtonExternal>

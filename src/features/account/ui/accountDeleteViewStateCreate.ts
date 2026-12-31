@@ -10,7 +10,6 @@ export function accountDeleteViewStateCreate(props: {
 }) {
   return {
     boundary: () => accountViewBoundaryStateGet(props.status, props.errorDetail),
-    /** The submit handler only deletes when the typed text equals the account email exactly; the button mirrors it. */
     confirmationMatches: () => props.email.length > 0 && props.confirmation === props.email,
   }
 }

@@ -22,7 +22,6 @@ import { userLifecycleSet } from "../actions/userLifecycleSet.js"
 const password = "Correct Horse 12"
 const rateLimitSecret = "registration-verification-rate-secret"
 
-/** Active user with a password, an unverified primary email and no registration verification. */
 async function withUnverifiedUser<T>(operation: (seed: Seed) => T) {
   const directory = await mkdtemp(join(tmpdir(), "authworks-registration-verification-"))
   const testkit = platformTestkitCreate()

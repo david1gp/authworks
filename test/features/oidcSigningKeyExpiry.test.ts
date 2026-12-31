@@ -151,7 +151,6 @@ describe("signing-key expiry scheduling", () => {
       expect(created.success).toBe(true)
       if (!created.success) return
       const createdAt = created.data.signingKey.createdAt
-      // Simulate a database written before expiry scheduling existed.
       opened.data.sqlite.exec("ALTER TABLE oidc_signing_keys DROP COLUMN expires_at")
       opened.data.close()
       const reopened = storageDatabaseOpen(join(directory, "authworks.sqlite"), platformTestkitCreate().runtime)

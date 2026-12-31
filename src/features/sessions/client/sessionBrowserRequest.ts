@@ -18,14 +18,8 @@ type SessionBrowserRequestOptions<T> = {
   readonly schema: v.GenericSchema<T>
 }
 
-// Message the server's session middleware returns for a missing or mismatched CSRF token (403 `forbidden`).
 const csrfMismatchMessage = "The CSRF token is invalid."
 
-/**
- * Sends a browser-session request. The server checks CSRF only for unsafe methods (mirrors
- * sessionProtectedMiddlewareCreate), so safe reads skip the token. Unsafe requests use the cached token and retry
- * once with a fresh token when the server reports a CSRF mismatch. Sign-out drops the cached token.
- */
 export async function sessionBrowserRequest<T>(options: SessionBrowserRequestOptions<T>): Promise<Result<T>> {
   const result = await sessionBrowserRequestWithCsrf(options)
   if (options.path.endsWith("/sessions/logout")) sessionCsrfTokenCacheInvalidate(options)

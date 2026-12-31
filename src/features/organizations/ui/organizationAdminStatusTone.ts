@@ -6,7 +6,6 @@ const tones = { active: "success", inactive: "warning", removed: "danger" } as c
   AuthenticatedStatusTone
 >
 
-/** Maps an organization lifecycle status onto the shared authenticated status tone. Never throws. */
 export function organizationAdminStatusTone(status: OrganizationStatus): AuthenticatedStatusTone {
   return (tones as Record<string, AuthenticatedStatusTone>)[status] ?? "neutral"
 }

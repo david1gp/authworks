@@ -19,11 +19,6 @@ type DirectoryUserProfileFetch = (input: string | URL | Request, init?: RequestI
 
 const pageSize = 100
 
-/**
- * Production adapter. Every call is realm-scoped and cookie-authenticated, so tenant
- * boundaries and permissions are enforced by the server, not the view. Writes carry a
- * fresh realm-scoped CSRF token; reads reuse the session cookie.
- */
 export function directoryUserProfileProductionAdapterCreate(options: {
   readonly baseUrl: string
   readonly fetch?: DirectoryUserProfileFetch
@@ -44,12 +39,6 @@ export function directoryUserProfileProductionAdapterCreate(options: {
     sessions: sessionApiClientCreate({ baseUrl: options.baseUrl, fetch: browserFetch }),
     users: userApiClientCreate({ baseUrl: options.baseUrl, fetch: browserFetch }),
   })
-  /**
-   * Cookie-authenticated fetch for the MFA and passkey client surfaces. Those clients send
-   * bearer tokens by default and never attach the session cookie or CSRF header themselves,
-   * so the adapter binds the fresh realm-scoped token exactly like `sessionBrowserRequest`
-   * does for the users tenant surface.
-   */
   const adminFactorFetch =
     (csrfToken: string): DirectoryUserProfileFetch =>
     (input, init) => {
@@ -71,10 +60,6 @@ export function directoryUserProfileProductionAdapterCreate(options: {
   ): Promise<Result<T>> => {
     const csrf = await sessionCsrfTokenGet({ baseUrl: options.baseUrl, fetch: options.fetch, realmId: realm() })
     if (!csrf.success) return csrf
-    // Users, directory, organization, project, and password writes bind the fresh token;
-    // the realm and session clients sign their own CSRF exchange through
-    // `sessionBrowserRequest` and the ambient session cookie. MFA and passkey writes bind
-    // the same token through the cookie-authenticated factor fetch.
     return operation(
       {
         directory: directoryApiClientCreate({ baseUrl: options.baseUrl, csrfToken: csrf.data, fetch: browserFetch }),
@@ -240,9 +225,6 @@ export function directoryUserProfileProductionAdapterCreate(options: {
         const entry = listed.data.items.find((item) => item.user.id === userId)
         return resultCreate({ team: entry?.team ?? null })
       }
-      // Leader-scoped fallback: the unfiltered list needs user.read, so resolve
-      // through the team lists the caller can see (leaders see only their own
-      // teams). Admins never reach here; their unfiltered call succeeds above.
       const teams = await readClients().teams.teamList(realm(), organization())
       if (!teams.success) return listed as unknown as Result<{ readonly team: null }>
       for (const team of teams.data.items) {

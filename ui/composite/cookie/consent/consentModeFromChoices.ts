@@ -1,6 +1,5 @@
 import type { ConsentChoices, ConsentModeState } from "./consentTypes.js"
 
-/** Map the user's category choices onto Google Consent Mode v2 storage flags. */
 export function consentModeFromChoices(choices: ConsentChoices): ConsentModeState {
   return {
     analytics_storage: choices.statistics ? "granted" : "denied",

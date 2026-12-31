@@ -1,4 +1,3 @@
-/** Derives one or two display initials from a person's name for avatar fallback rendering. */
 export function authenticatedInitialsGet(name: string): string {
   const parts = name
     .trim()

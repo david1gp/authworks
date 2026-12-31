@@ -4,7 +4,6 @@ const demoUiKitDayMs = 86_400_000
 
 const demoUiKitNow = Date.UTC(2026, 9, 23, 12, 0, 0)
 
-/** Fixture user rows for the UI-kit data-table showcase: mixed roles, states, and sign-in ages. */
 export const demoUiKitTableRows: readonly DemoUiKitTableRow[] = [
   {
     id: "01900000-0000-7000-8000-0000000000a1",

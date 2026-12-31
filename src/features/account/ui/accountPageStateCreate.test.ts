@@ -408,7 +408,6 @@ describe("account email verification link", () => {
     const adapter = accountDemoAdapterCreate(() => "success")
     const states = createRoot((dispose) => {
       cleanups.push(dispose)
-      // The password and delete tiles settle before the overview tile, which also loads the address list.
       const password = accountPageStateCreate({ adapter, kind: "password" })
       const deletion = accountPageStateCreate({ adapter, kind: "delete" })
       const overview = accountPageStateCreate({ adapter, kind: "overview" })

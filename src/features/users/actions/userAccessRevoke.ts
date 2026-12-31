@@ -18,10 +18,6 @@ type UserAccessRevokeOptions = {
   readonly userId: string
 }
 
-/**
- * Ends everything that was signed in or half signed in as this user, so that it stays dead after a
- * reactivation. For blocks decided by an administrator and for deletion, never for automatic lockouts.
- */
 export function userAccessRevoke(options: UserAccessRevokeOptions): Result<void> {
   const sessions = sessionUserRevokeAll(options)
   if (!sessions.success) return sessions

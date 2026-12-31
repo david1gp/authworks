@@ -77,7 +77,6 @@ export function mfaPrimaryAuthenticationComplete<TSession>(
     })
     if (!available.success) return available
     const permitted = organizationPolicy?.allowedFactors ?? ["totp"]
-    // Verified email is available as an OTP destination, but is not an enrolled MFA factor.
     enrolledFactorRequiresMfa = available.data.some(
       (factor) => (factor === "totp" || factor === "passkey") && permitted.includes(factor),
     )
@@ -108,7 +107,6 @@ export function mfaPrimaryAuthenticationComplete<TSession>(
     const challenge = mfaLoginChallengeStart({
       actorId: options.actorId,
       deviceMetadata: options.deviceMetadata,
-      // Required MFA without an enrolled factor yields an enrollment challenge rather than a refusal.
       enrollmentAllowed: true,
       executor: options.executor,
       organizationId: options.organizationId,

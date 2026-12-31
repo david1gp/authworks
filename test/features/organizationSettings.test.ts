@@ -154,7 +154,6 @@ test("branding and verified domain discovery are tenant-safe and DNS-port based"
 test("organization domain realm seed marks same-realm domains verified without DNS", async () => {
   await withDatabase(async (database) => {
     const { realm, organization } = await createOrganization(database)
-    // Cross-realm and foreign domains stay rejected, and tenant callers are refused.
     expect(
       organizationDomainRealmSeed({
         context: realmSystemContextCreate(),
@@ -184,7 +183,6 @@ test("organization domain realm seed marks same-realm domains verified without D
     if (!seeded.success) return
     expect(seeded.data.domain.verified).toBe(true)
     expect(seeded.data.domain.domain).toBe(realm.domain)
-    // The seed is idempotent, and discovery resolves with or without a port suffix.
     expect(
       organizationDomainRealmSeed({
         context: realmSystemContextCreate(),

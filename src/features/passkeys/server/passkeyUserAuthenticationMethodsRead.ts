@@ -11,7 +11,6 @@ type PasskeyUserAuthenticationMethodsReadOptions = {
   readonly userId: string
 }
 
-/** Reads the public passkey credential views for a realm-local user. */
 export function passkeyUserAuthenticationMethodsRead(
   options: PasskeyUserAuthenticationMethodsReadOptions,
 ): Result<PasskeyCredential[]> {

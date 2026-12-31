@@ -7,10 +7,6 @@ import { AuthenticatedSidebarSuiteApps } from "./AuthenticatedSidebarSuiteApps.j
 import type { AuthenticatedSidebarSection } from "./authenticatedSidebarSection.js"
 import type { AuthenticatedSuiteAppUrls } from "./authenticatedSuiteAppUrls.js"
 
-/**
- * Suite sidebar content: scope selector header, labelled nav sections, optional pinned Apps section and the
- * user footer. `collapsed` renders the icon rail; the mobile drawer always renders the full sidebar.
- */
 export function AuthenticatedSidebar(props: {
   readonly collapsed: boolean
   readonly footer: JSX.Element

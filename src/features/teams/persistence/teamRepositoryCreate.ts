@@ -203,7 +203,6 @@ export function teamRepositoryCreate(database: StorageExecutor) {
       }
     },
 
-    /** Organization members who exist in the realm, are not deleted, and belong to no team of the organization. */
     teamUnassignedMemberCount(realmId: string, organizationId: string): Result<number> {
       try {
         const assigned = database
